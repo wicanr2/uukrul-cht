@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 用 dosgolem 執行原版並觀測。
 #   tools/probe.sh setup                   解壓原版、建立 dosgolem 副本並套修補
-#   tools/probe.sh build                   建 workplace/bin/probe
+#   tools/probe.sh build                   建 workplace/bin/ 的 probe、uukrul-trace、uukrul-play
+#   tools/probe.sh export                  把 dosgolem 副本的提交匯出到 patches/dosgolem/
 #   tools/probe.sh run <名稱> <probe 參數…> 輸出在 workplace/probe/<名稱>/，容器內為 /out
+#   tools/probe.sh trace <名稱> <參數…>    用 uukrul-trace 跑，列出印字事件與截圖，存檔在同目錄的 save/
 # 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +18,7 @@ box() {
 }
 case "${1:-}" in
 setup)
-    mkdir -p "$work"/{original,bin,gocache,probe,tdd}
+    mkdir -p "$work"/{original,bin,font,gocache,probe,tdd}
     if [[ ! -d "$work/original/drkhrtuu" ]]; then
         test -f "$root/$zip"
         box 60 --name "uukrul-unzip-$$" --memory 512m --cpus 1 -v "$root:/in:ro" -v "$work/original:/out" \
@@ -27,16 +29,21 @@ setup)
         git clone -q "$upstream" "$work/dosgolem"
         git -C "$work/dosgolem" switch -q -c uukrul "$base"
         git -C "$work/dosgolem" config user.email wicanr2@gmail.com
-        for p in "$root"/patches/dosgolem/*.patch; do git -C "$work/dosgolem" apply "$p"; done
+        git -C "$work/dosgolem" am -q "$root"/patches/dosgolem/*.patch
     fi ;;
+export)
+    test -z "$(git -C "$work/dosgolem" status --porcelain)" || { echo "dosgolem 副本還有未提交的改動" >&2; exit 1; }
+    rm -f "$root"/patches/dosgolem/*.patch
+    git -C "$work/dosgolem" format-patch -q --no-signature --zero-commit -o "$root/patches/dosgolem" "$(cat "$root/patches/dosgolem/BASE")" ;;
 build)
     for d in "$work/dosgolem" "$work/gocache" "$work/bin" "$upstream/workplace/gomodcache"; do
         test -d "$d" || { echo "缺少 $d，先跑 setup" >&2; exit 1; }
     done
     box 170 --name "uukrul-build-$$" --memory 3g --cpus 3 -v "$work/dosgolem:/src:ro" \
         -v "$upstream/workplace/gomodcache:/gomodcache:ro" -v "$work/gocache:/gocache" -v "$work/bin:/out" \
-        -e GOCACHE=/gocache -e GOMODCACHE=/gomodcache -e GOPROXY=off -e CGO_ENABLED=0 -w /src \
-        dosgolem-go-ebiten:1.24-r1 go build -buildvcs=false -trimpath -o /out/probe ./cmd/probe ;;
+        -e GOCACHE=/gocache -e GOMODCACHE=/gomodcache -e GOPROXY=off -w /src dosgolem-go-ebiten:1.24-r1 \
+        sh -c 'CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/ ./cmd/probe ./cmd/uukrul-trace &&
+               go build -buildvcs=false -trimpath -o /out/ ./cmd/uukrul-play' ;;
 run)
     name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }
     shift 2
@@ -48,5 +55,17 @@ run)
         /b/probe -root /orig -scratch /out/scratch -log-calls "$@" >"$work/probe/$name/log.txt" 2>&1 || code=$?
     grep -E '停止原因|視訊模式|^probe:' "$work/probe/$name/log.txt" || true
     exit "$code" ;;
-*) sed -n '3,7p' "$0" >&2; exit 2 ;;
+trace)
+    name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }
+    shift 2
+    for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
+    mkdir -p "$work/probe/$name"
+    code=0
+    box 100 --name "uukrul-trace-$name" --memory 1g --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" \
+        -v "$work/bin:/b:ro" -v "$root/text:/text:ro" -v "$work/font:/font:ro" -v "$work/probe/$name:/out" python:3.12-slim \
+        /b/uukrul-trace -original /orig -save /out/save -text /text -font /font/uukrul-zh-TW.golemfnt -out /out "$@" \
+        >"$work/probe/$name/trace.txt" 2>&1 || code=$?
+    tail -n 3 "$work/probe/$name/trace.txt"
+    exit "$code" ;;
+*) sed -n '3,9p' "$0" >&2; exit 2 ;;
 esac

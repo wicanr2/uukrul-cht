@@ -1,3 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Tue, 22 Dec 2026 17:19:49 +0800
+Subject: [PATCH 1/7] =?UTF-8?q?=E8=BC=89=E5=85=A5=E6=B2=92=E6=9C=89=20MZ?=
+ =?UTF-8?q?=20=E6=AA=94=E9=A0=AD=E7=9A=84=20overlay?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ internal/dos/dos_test.go   | 39 ++++++++++++++++++++++++++++++++++++++
+ internal/machine/loader.go | 24 ++++++++++++++++++++++-
+ 2 files changed, 62 insertions(+), 1 deletion(-)
+
 diff --git a/internal/dos/dos_test.go b/internal/dos/dos_test.go
 index c9594b10..928b0699 100644
 --- a/internal/dos/dos_test.go

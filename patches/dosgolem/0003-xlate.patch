@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Tue, 22 Dec 2026 17:39:25 +0800
+Subject: [PATCH 3/7] =?UTF-8?q?xlate=EF=BC=9A=E7=96=8A=E5=AD=97=E5=8F=AF?=
+ =?UTF-8?q?=E9=80=90=E6=A0=BC=E6=8C=87=E5=AE=9A=E5=89=8D=E6=99=AF=E8=89=B2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ xlate/cell_fg_test.go | 21 +++++++++++++++++++++
+ xlate/layer.go        | 10 ++++++++--
+ 2 files changed, 29 insertions(+), 2 deletions(-)
+ create mode 100644 xlate/cell_fg_test.go
+
+diff --git a/xlate/cell_fg_test.go b/xlate/cell_fg_test.go
+new file mode 100644
+index 00000000..dfcaf27c
+--- /dev/null
++++ b/xlate/cell_fg_test.go
+@@ -0,0 +1,21 @@
++package xlate
++
++import "testing"
++
++// TestCellFGOverridesForegroundPerCell：同一筆疊字裡逐格換前景色，沒給的格沿用 FG。
++func TestCellFGOverridesForegroundPerCell(t *testing.T) {
++	font := &Font{W: 1, H: 1, Glyphs: map[rune][]byte{'x': {0x80}}}
++	white, yellow := [3]uint8{9, 9, 9}, [3]uint8{8, 8, 0}
++	s := &Stamp{Cells: 3, CellW: 1, CellH: 1, Font: font, GlyphScale: 1, Text: []rune("xxx"), State: Shown, FG: white}
++	field(s, [][3]uint8{white, yellow})
++	l := &Layer{W: 3, H: 1, Stamps: []*Stamp{s}}
++	dst := make([]uint8, 3*4)
++	l.Draw(dst, 1, nil)
++	for i, want := range [][3]uint8{white, yellow, white} {
++		if got := [3]uint8{dst[i*4], dst[i*4+1], dst[i*4+2]}; got != want {
++			t.Errorf("第 %d 格 %v，預期 %v", i, got, want)
++		}
++	}
++}
++
++func field(s *Stamp, c [][3]uint8) { s.CellFG = c }
+diff --git a/xlate/layer.go b/xlate/layer.go
+index 60ed7ab0..479f6682 100644
+--- a/xlate/layer.go
++++ b/xlate/layer.go
+@@ -43,7 +43,9 @@ type Stamp struct {
+ 	Transparent []bool
+ 	// SwapColors 把定色的背景與前景對調（spec 202 §2.3）。用途：字比底密的區塊
+ 	// （字模填滿整條橫幅時，字的像素多於底），「最多的當背景」在那裡會反過來。
+-	SwapColors        bool
++	SwapColors bool
++	// CellFG 逐格指定前景色，長度可以短於 Cells，缺的格用 FG。顏色由呼叫端每幀更新，不進快照。
++	CellFG            [][3]uint8
+ 	State             State
+ 	FG                [3]uint8
+ 	BG                [3]uint8
+@@ -824,6 +826,10 @@ func drawGlyphs(dst []uint8, W int, s *Stamp, scale int, missing func(r rune)) {
+ 			}
+ 			continue
+ 		}
++		fg := s.FG
++		if i < len(s.CellFG) {
++			fg = s.CellFG[i]
++		}
+ 		cx, cy := (s.X+i*s.CellW)*scale, s.Y*scale
+ 		for gy := 0; gy < font.H; gy++ {
+ 			for gx := 0; gx < font.W; gx++ {
+@@ -840,7 +846,7 @@ func drawGlyphs(dst []uint8, W int, s *Stamp, scale int, missing func(r rune)) {
+ 						if lx < 0 || lx >= cellW {
+ 							continue
+ 						}
+-						set(dst, W, cx+lx, cy+ly, s.FG)
++						set(dst, W, cx+lx, cy+ly, fg)
+ 					}
+ 				}
+ 			}

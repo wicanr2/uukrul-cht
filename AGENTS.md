@@ -27,7 +27,8 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 
 採用 dosgolem，DOSBox-X 只作交叉比對。評估與證據見 `docs/re/001-runtime-evaluation.md`。
 
-- dosgolem 的改動只在 `workplace/dosgolem`（本機副本，分支 `uukrul`）進行。
+- dosgolem 的改動只在 `workplace/dosgolem`（本機副本，分支 `uukrul`）進行，一個主題一個提交，
+  再用 `tools/probe.sh export` 匯出到 `patches/dosgolem/`。
   通用能力放通用層，遊戲專屬位址與攔截點只放 `apps/uukrul/`。
 - 不改 `~/cht/dosgolem` 主工作樹，不 push。要併回上游先問使用者。
 - dosgolem 沒涵蓋的 DOS 行為，依 `~/cht/DOSBox-X-MCP-Debugger/dosbox-src/` 補進去。
@@ -42,10 +43,10 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `UUKRUL.OVR` | 137,056 bytes，SHA-256 `d85db288…32e307`。開頭不是 `TPOV`。檔頭是 u32 單元起點表，共 16 筆 |
 | 啟動參數 | `-p` 略過標題選單；`-v/-m/-e/-c/-t/-h` 指定 VGA、MCGA、EGA、CGA、Tandy、Hercules；最後可接隊伍名 |
 | 顯示模式 | `-e` 為 0Dh，`-v` 為 13h，`-c` 為 04h，皆 320×200 |
-| 按鍵 | `int 16h`。`cmd/probe` 要用 `-bios-keys`，`-press` 走 IRQ1，送不到 |
+| 按鍵 | `int 16h`，讀完一個就清空緩衝區。`cmd/probe` 要用 `-bios-keys`，`-press` 走 IRQ1，送不到。前端要開 `BlockingBIOSKeys`，否則會漏鍵 |
 | 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
-| 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示 |
+| 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示 |
 | 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |
 
 `^`、`\x7f`、`[`、`]`、`{`、`}`、`|` 等符號的意義還沒查證，見 worklist 的 `symbols`。
@@ -65,6 +66,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 3. `bash tools/tdd.sh red <case> <work-id>`。只有斷言失敗才算紅燈。略過、零測試、語法錯誤、缺檔都不算。
 4. 做最小修正，`bash tools/tdd.sh green <case>`。紅綠之間測試檔有變動，紅燈就失效，要重跑。
    只動到同檔其他案例時，可附理由轉綠，理由會留在收據。
+   為既有行為補測試時用 `guard`，先以突變確認測試會失敗。
 5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。
 6. 更新 worklist 與規格。教訓寫成規則，經過追加到 `WORKLOG.md`。
 
@@ -82,12 +84,14 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - key：資料表用 `msg:<檔名>:<索引>`，程式常數用 `code:<檔名>:<檔案位移十六進位>`。
 - `text/authority.tsv` 是唯一譯名表。人名、地名、神祇、咒語、物品先入表再翻譯。
 - 控制碼與佔位符號的種類和數量要與原文一致。
-- 字型子集由正式譯文重建，不因缺字改譯。發行用可散布字型，倚天字型只在本機使用。
+- 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 由正式譯文重建子集，不因缺字改譯。
+  hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。
 
 ## 7. 執行環境規則
 
 - 解壓、分析、建置、測試、執行遊戲一律在 Docker：`--rm --network none`，帶 UID/GID、記憶體、CPU、pids 與 log 上限，加外層 timeout。
   原版唯讀掛載。容器名稱用 `uukrul-` 前綴。
+- 要改 `workplace/dosgolem` 並在背景跑測試時，先匯出一份快照再跑，執行中不要更動該份來源。
 - 單次探測控制在一分鐘內。先存檢查點（`-save-state`），後續實驗從檢查點展開。
 - 互不相依的探測與測試並行跑，先看 `uptime`。這台機器與其他專案共用，同時最多三個單核容器。
 - 禁止 docker prune、rmi，禁止動別人的容器。
@@ -98,7 +102,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | 路徑 | 內容 |
 |---|---|
 | `.claude/skills/uukrul-cht/` | 本專案中文化 skill |
-| `tools/` | 抽取、檢查、跑原版、TDD 包裝 |
+| `tools/` | 抽取、檢查、跑原版、開視窗、TDD 包裝 |
 | `patches/dosgolem/` | dosgolem 修補與基準 commit |
 | `text/` | 英文原文、譯文與譯名表 |
 | `docs/spec/`、`docs/re/` | 規格、證據 |

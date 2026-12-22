@@ -25,12 +25,12 @@
 
 ## 需要補的 dosgolem 能力
 
-1. `AX=4B03h` 載入裸映像。已在 `workplace/dosgolem` 分支 `uukrul` 修補，內容存為 `patches/dosgolem/0001-raw-overlay.patch`。
+1. `AX=4B03h` 載入裸映像。已在 `workplace/dosgolem` 分支 `uukrul` 修補，內容存為 `patches/dosgolem/` 的第一個修補檔。
    規則依 DOSBox-X `src/dos/dos_execute.cpp` 的 `iscom` 分支：整份放到載入段位移 0，不套重定位。
    測試 `TestLoadOverlayAcceptsRawImage`。
 2. 顯示模式的判斷。遊戲在 `0110:459A` 把 BIOS 資料區 `0040:0049` 由 0Dh 改寫成 03h，畫面仍是 0Dh。
    `Machine.VideoMode()` 直接讀該 byte，截圖功能因此拒絕輸出。
-   目前以 `-poke "lin:449@<步數>=0D"` 避開，正式做法待規格。
+   已修補，規格 `docs/spec/001-display-mode.md`。
 
 ## 文字輸出點
 
@@ -49,6 +49,20 @@
 `1F96:00F0` 起逐字元比對 `7Eh`：遇到 `~`，下一個字元改用強調色。`$` 在畫面上是 Enter 圖示。
 
 呼叫端可回推到檔案：執行期 `1869:1E55` 的字串是 `UUKRUL.OVR` 檔案位移 `0x1EFD5`，單元起點 `0x1D180`。
+
+## 標題選單（`UUKRUL.EXE`）
+
+冷開機按三次任意鍵後，程式重新載入到別的段，印字入口是 `1EFC:006A`。四項都經由置中程序，中心 x 是 179。
+
+| 來源字串 | y | 墨跡 x |
+|---|---|---|
+| `17F5:3D5C` `~Play the game` | 95 | 143 至 209 |
+| `17F5:3D6B` `~Generate a party` | 108 | 135 至 218 |
+| `17F5:3D7D` `~Utilities` | 121 | 157 至 196 |
+| `17F5:3D88` `~Quit to DOS` | 134 | 148 至 204 |
+
+`17F5` 是程式映像起點，加上檔頭 `0xE10` 就是檔案位移，例如 `3D5C` 對應 `0x4B6C`。
+原版置中時把 `~` 算進字寬，所以墨跡比 179 偏左約 2 點。
 
 ## 未量
 

@@ -10,13 +10,34 @@
 
 ## 現況
 
-還不能以中文遊玩。
+可以開視窗遊玩，但只有標題選單是中文。
 
-- dosgolem 可以執行原版的 EGA 模式，走到標題選單、迷宮探索與隊伍資料畫面。
+- 從冷開機進迷宮、移動、存檔、離開、重開後接續，已用正常按鍵驗證。目前沒有聲音。
 - 已抽出 2,298 條英文，另有 9 筆訊息未解。物品、咒語、怪物名稱尚未抽出。
-- 中文覆繪與譯文還沒開始。
+- 標題選單四項是中文，進出工具選單沒有殘字，原版記憶體與畫面不受影響。
+- 戰鬥、商店與其他顯示模式還沒驗證。
 
 待辦在 [docs/worklist.json](docs/worklist.json)，證據在 [docs/re/](docs/re/)。
+
+## 遊玩
+
+```bash
+bash tools/probe.sh setup && bash tools/run.sh font && bash tools/probe.sh build
+bash tools/play.sh -party hobbit
+```
+
+`tools/run.sh font` 需要 GNU Unifont 17.0.05 官方套件裡的 `font/precompiled/unifont_t-17.0.05.hex`，放在 `workplace/font/`。
+存檔在 `workplace/play/save/`，原版檔案不會被改寫。
+
+| 按鍵 | 作用 |
+|---|---|
+| `W`、`A`、`D` | 前進、左轉、右轉 |
+| `Q W E A S D Z X C` 或數字鍵盤 | 戰鬥移動 |
+| 畫面上的黃色字母 | 選該項目 |
+| `Esc` | 存檔與離開選單 |
+| `F12`、`F11`、`F10` | 中文與原版切換、全螢幕、截圖 |
+
+壓縮檔附的預設隊伍是玩到一半的進度，四人中三人已死，所以上面用 `-party hobbit`。
 
 ## 開發
 
@@ -36,6 +57,7 @@ bash tools/tdd.sh verify all
 | [.claude/skills/uukrul-cht/SKILL.md](.claude/skills/uukrul-cht/SKILL.md) | 翻譯、跑原版、覆繪的步驟 |
 | [docs/re/001-runtime-evaluation.md](docs/re/001-runtime-evaluation.md) | 執行環境評估與文字輸出點 |
 | [docs/re/002-text-format.md](docs/re/002-text-format.md) | 字典壓縮與訊息表格式 |
+| [docs/re/003-save-and-keys.md](docs/re/003-save-and-keys.md) | 存檔欄位與讀鍵方式 |
 
 ## 授權
 

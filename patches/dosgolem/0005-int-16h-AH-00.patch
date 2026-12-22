@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Tue, 22 Dec 2026 23:22:29 +0800
+Subject: [PATCH 5/7] =?UTF-8?q?int=2016h=20AH=3D00=20=E5=8F=AF=E9=81=B8?=
+ =?UTF-8?q?=E6=93=87=E5=81=9C=E4=BD=8F=E7=AD=89=E9=8D=B5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ internal/dos/bios.go                | 13 +++++-
+ internal/dos/dos.go                 |  7 +++
+ internal/dos/int16_blocking_test.go | 66 +++++++++++++++++++++++++++++
+ 3 files changed, 84 insertions(+), 2 deletions(-)
+ create mode 100644 internal/dos/int16_blocking_test.go
+
+diff --git a/internal/dos/bios.go b/internal/dos/bios.go
+index 2422bc01..4b1cc89e 100644
+--- a/internal/dos/bios.go
++++ b/internal/dos/bios.go
+@@ -406,12 +406,14 @@ func (d *DOS) int33(c *cpu.CPU) {
+ // ASCII 的鍵只能走它），`Stdin` 是與 `int 21h` 共用的位元組佇列，
+ // 讓同一份可重播輸入不必知道程式採哪一種介面。**先看 Keys**。
+ //
+-// 佇列空的時候回「沒有按鍵」，**不阻塞**：這一層沒有排程器，
+-// 呼叫端本來就會再問一次。
++// 佇列空的時候，AH=00 預設回 0、不阻塞；開了 BlockingBIOSKeys 才像真 BIOS 那樣停住。
+ func (d *DOS) int16(c *cpu.CPU) {
+ 	switch ah(c) {
+ 	case 0x00, 0x10: // 讀按鍵（真 BIOS 是阻塞的）
+ 		d.KeyPolls++
++		if d.BlockingBIOSKeys {
++			d.Blocked = false
++		}
+ 		// **BDA 的環形緩衝優先。** 那是 BIOS 真正的鍵盤佇列，
+ 		// 程式也可能繞過 int 16h 直接讀它（見 machine.PushBIOSKey）；
+ 		// 兩邊各留一份的話，同一個鍵會被讀兩次。
+@@ -432,6 +434,13 @@ func (d *DOS) int16(c *cpu.CPU) {
+ 		}
+ 		if len(d.Stdin) == 0 {
+ 			d.noteKeyPoll(c, ah(c), false)
++			if d.BlockingBIOSKeys {
++				// 停住：下一步重跑這道 INT，計時器照走（同 conIn）。
++				d.KeyWaits++
++				d.Blocked = true
++				c.Rewind()
++				return
++			}
+ 			c.R[cpu.AX] = 0
+ 			return
+ 		}
+diff --git a/internal/dos/dos.go b/internal/dos/dos.go
+index b7091d0e..b24499bc 100644
+--- a/internal/dos/dos.go
++++ b/internal/dos/dos.go
+@@ -225,6 +225,13 @@ type DOS struct {
+ 	// 不是一個安靜說謊的模型。規格 `docs/spec/008`。
+ 	NonBlockingKeys bool
+ 
++	// BlockingBIOSKeys 讓 `int 16h AH=00h`／`10h` 在沒有鍵時停住，與真 BIOS 相同。
++	//
++	// 預設 false：既有收據是用「立刻回 0」錄的，全域改掉會重播出不同畫面。
++	// 給人玩的前端要打開。讀完一個鍵就清空緩衝區的程式，在立刻回 0 的模型下
++	// 會把剛好在兩步之間進來的鍵清掉，玩家感覺是「有時候按了沒反應」。
++	BlockingBIOSKeys bool
++
+ 	// Blocked 表示這一步停在阻塞式輸入上（佇列空）。取到鍵時清掉。
+ 	// 上層可以據此停下來、餵鍵、再繼續。
+ 	Blocked bool
+diff --git a/internal/dos/int16_blocking_test.go b/internal/dos/int16_blocking_test.go
+new file mode 100644
+index 00000000..2787fb99
+--- /dev/null
++++ b/internal/dos/int16_blocking_test.go
+@@ -0,0 +1,66 @@
++package dos
++
++import (
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/cpu"
++)
++
++// readThenFlush 是《The Dark Heart of Uukrul》的讀鍵方式：AH=00 讀一個鍵，再把緩衝區清空。
++// 讀到的鍵依序存到 DS:0200 起，DI 是下一格。
++var readThenFlush = []uint8{
++	0x32, 0xE4, //       0000 xor ah,ah
++	0xCD, 0x16, //       0002 int 16h
++	0x0B, 0xC0, //       0004 or ax,ax
++	0x74, 0x03, //       0006 jz 000B
++	0x89, 0x05, //       0008 mov [di],ax
++	0x47,       //       000A inc di
++	0xB4, 0x01, //       000B mov ah,1
++	0xCD, 0x16, //       000D int 16h
++	0x74, 0xEF, //       000F jz 0000
++	0xB4, 0x00, //       0011 mov ah,0
++	0xCD, 0x16, //       0013 int 16h
++	0xEB, 0xF4, //       0015 jmp 000B
++}
++
++// lostKeys 在每一個相位各跑一次，回傳鍵沒有被讀到的相位數。
++func lostKeys(t *testing.T, blocking bool) (lost, phases int) {
++	t.Helper()
++	const code = 0x3000
++	for phase := 0; phase < 40; phase++ {
++		m, d := newTest(t)
++		d.BlockingBIOSKeys = blocking
++		m.WriteBytes(cpu.Addr(code, 0), readThenFlush)
++		m.CPU.Seg[cpu.CS], m.CPU.IP = code, 0
++		m.CPU.Seg[cpu.DS], m.CPU.R[cpu.DI] = code, 0x200
++		m.CPU.Seg[cpu.SS], m.CPU.R[cpu.SP] = 0x5000, 0x1000
++		for i := 0; i < 100+phase; i++ {
++			if err := m.Step(); err != nil {
++				t.Fatal(err)
++			}
++		}
++		d.PushKey(Key{Scan: 0x1F, ASCII: 's'})
++		for i := 0; i < 200; i++ {
++			if err := m.Step(); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if m.Read16(cpu.Addr(code, 0x200)) != 0x1F73 {
++			lost++
++		}
++		phases++
++	}
++	return lost, phases
++}
++
++// TestInt16BlockingNeverLosesKeys：真機的 AH=00 會停住等鍵，所以讀完再清的寫法不會漏。
++// 立刻回 0 的話，鍵在「讀」與「清」之間進來就被清掉。
++func TestInt16BlockingNeverLosesKeys(t *testing.T) {
++	if lost, phases := lostKeys(t, true); lost != 0 {
++		t.Errorf("停住等待時，%d 個時間點裡漏了 %d 次", phases, lost)
++	}
++	// 對照：不停住時確實會漏，否則上面是空過。
++	if lost, _ := lostKeys(t, false); lost == 0 {
++		t.Error("對照組沒有漏鍵，這個測試量不到問題")
++	}
++}

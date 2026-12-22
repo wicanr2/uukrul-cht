@@ -1,0 +1,1258 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Tue, 22 Dec 2026 23:22:30 +0800
+Subject: [PATCH 7/7] =?UTF-8?q?uukrul=EF=BC=9A=E5=8F=AF=E4=BB=A5=E6=93=8D?=
+ =?UTF-8?q?=E4=BD=9C=E7=9A=84=E5=89=8D=E7=AB=AF=E8=88=87=E5=8D=B0=E5=AD=97?=
+ =?UTF-8?q?=E7=B4=80=E9=8C=84=E5=B7=A5=E5=85=B7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/live.go            |  24 +++-
+ apps/uukrul/play/flow_test.go  | 160 ++++++++++++++++++++++
+ apps/uukrul/play/input.go      | 113 +++++++++++++++
+ apps/uukrul/play/pace.go       |  31 +++++
+ apps/uukrul/play/pace_test.go  |  37 +++++
+ apps/uukrul/play/play.go       | 201 +++++++++++++++++++++++++++
+ apps/uukrul/play/play_test.go  | 146 ++++++++++++++++++++
+ apps/uukrul/play/speed_test.go |  25 ++++
+ apps/uukrul/title_test.go      |   2 +
+ apps/uukrul/watch.go           |   4 +
+ cmd/uukrul-play/main.go        | 243 +++++++++++++++++++++++++++++++++
+ cmd/uukrul-trace/main.go       | 119 ++++++++++++++++
+ 12 files changed, 1100 insertions(+), 5 deletions(-)
+ create mode 100644 apps/uukrul/play/flow_test.go
+ create mode 100644 apps/uukrul/play/input.go
+ create mode 100644 apps/uukrul/play/pace.go
+ create mode 100644 apps/uukrul/play/pace_test.go
+ create mode 100644 apps/uukrul/play/play.go
+ create mode 100644 apps/uukrul/play/play_test.go
+ create mode 100644 apps/uukrul/play/speed_test.go
+ create mode 100644 cmd/uukrul-play/main.go
+ create mode 100644 cmd/uukrul-trace/main.go
+
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 6df6e4a7..62638924 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -5,8 +5,9 @@ import "github.com/wicanr2/dosgolem/xlate"
+ // Live 把印字事件變成覆繪（規格 003）。
+ type Live struct {
+ 	Layer   *xlate.Layer
+-	Prints  []Print // 全部印字事件，供收據使用
+-	Skipped []Print // 有譯文但放不下或缺字，留英文
++	Prints  []Print // 印字事件，Record 開著才記
++	Skipped []Print // 有譯文但放不下或缺字而留英文的，Record 開著才記
++	Record  bool    // 供收據與盤點使用；平常關著，長時間遊玩才不會一直累積
+ 
+ 	font    *xlate.Font
+ 	catalog Catalog
+@@ -36,7 +37,9 @@ func (l *Live) BeforeStep(c CPU) {
+ 	if !ok {
+ 		return
+ 	}
+-	l.Prints = append(l.Prints, p)
++	if l.Record {
++		l.Prints = append(l.Prints, p)
++	}
+ 	zh, found := l.catalog[p.Text]
+ 	if found {
+ 		cells, colors, fits := layout(p, zh, l.font)
+@@ -44,7 +47,9 @@ func (l *Live) BeforeStep(c CPU) {
+ 			l.add(p, cells, colors)
+ 			return
+ 		}
+-		l.Skipped = append(l.Skipped, p)
++		if l.Record {
++			l.Skipped = append(l.Skipped, p)
++		}
+ 	}
+ 	// 原版在這裡印了沒有譯文的字，舊覆繪立刻讓開。
+ 	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
+@@ -73,7 +78,7 @@ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+ 
+ // Frame 在每個畫格呼叫；palette 要與 indexed 配對（machine.FramePalette）。
+ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+-	if len(indexed) != l.Layer.W*l.Layer.H {
++	if len(indexed) != l.Layer.W*l.Layer.H || len(l.Layer.Stamps) == 0 {
+ 		return
+ 	}
+ 	for _, ln := range l.lines {
+@@ -152,3 +157,12 @@ func top(count [256]int, except int) int {
+ 	}
+ 	return best
+ }
++
++// Translated 回這筆印字有沒有顯示成中文。
++func (l *Live) Translated(p Print) bool {
++	zh, ok := l.catalog[p.Text]
++	if ok {
++		_, _, ok = layout(p, zh, l.font)
++	}
++	return ok
++}
+diff --git a/apps/uukrul/play/flow_test.go b/apps/uukrul/play/flow_test.go
+new file mode 100644
+index 00000000..0e092729
+--- /dev/null
++++ b/apps/uukrul/play/flow_test.go
+@@ -0,0 +1,160 @@
++package play
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++// 存檔（隊伍名.IMG）的欄位，由「不動、前進一格、左轉」三次存檔比對得到（docs/re/003）。
++const (
++	savePosition = 10
++	saveFacing   = 20
++)
++
++type player struct {
++	t    *testing.T
++	s    *Session
++	seen int
++}
++
++func start(t *testing.T, save string) *player {
++	t.Helper()
++	s, err := Open(Config{Original: origDir, Save: save, Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { s.Close() })
++	s.Live.Record = true
++	return &player{t: t, s: s}
++}
++
++func (p *player) tick(names ...string) bool {
++	p.t.Helper()
++	var keys []dos.Key
++	for _, n := range names {
++		k, err := ParseScript("1:" + n)
++		if err != nil {
++			p.t.Fatal(err)
++		}
++		keys = append(keys, k[1]...)
++	}
++	running, err := p.s.Tick(keys)
++	if err != nil {
++		p.t.Fatal(err)
++	}
++	return running
++}
++
++func (p *player) wait(frames int) {
++	for i := 0; i < frames; i++ {
++		p.tick()
++	}
++}
++
++// until 等到畫面印出 text。只看上一次之後的事件，舊的不算。
++func (p *player) until(text string) {
++	p.t.Helper()
++	for frame := 0; frame < 1200; frame++ {
++		for ; p.seen < len(p.s.Live.Prints); p.seen++ {
++			if p.s.Live.Prints[p.seen].Text == text {
++				p.seen++
++				p.wait(5)
++				return
++			}
++		}
++		p.tick()
++	}
++	p.t.Fatalf("等了 1200 格，沒有印出 %q", text)
++}
++
++// toDungeon 從冷開機以正常按鍵走到探索畫面。
++func (p *player) toDungeon() {
++	p.t.Helper()
++	for i := 0; i < 3; i++ {
++		p.wait(90)
++		p.tick("Space")
++	}
++	p.until("~Quit to DOS")
++	if bytes.Equal(p.s.Compose(true), p.s.Compose(false)) {
++		p.t.Error("標題選單沒有中文")
++	}
++	p.tick("p")
++	p.until("~Examine party")
++}
++
++// save 開選單存檔，等到檔案內容變了再回傳。原版存檔後沒有任何提示，寫檔要一秒多。
++func (p *player) save(path string) []byte {
++	p.t.Helper()
++	read := func() []byte {
++		b, err := os.ReadFile(path)
++		if err != nil {
++			p.t.Fatal(err)
++		}
++		return b
++	}
++	before := read()
++	p.tick("Escape")
++	p.until("~$ to resume game")
++	p.tick("s")
++	for i := 0; i < 600; i++ {
++		if p.tick(); !bytes.Equal(read(), before) {
++			p.wait(30) // 等同一次存檔的其餘寫入
++			return read()
++		}
++	}
++	p.t.Fatal("按 S 之後 600 格，存檔內容沒有變")
++	return nil
++}
++
++func TestPlaySaveQuitAndResume(t *testing.T) {
++	requireOriginal(t)
++	if _, err := os.Stat("/font/uukrul-zh-TW.golemfnt"); err != nil {
++		t.Skip("沒有字型")
++	}
++	originals := digests(t, origDir)
++	fresh, err := os.ReadFile(filepath.Join(origDir, "HOBBIT.IMG"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	dir := filepath.Join(t.TempDir(), "save")
++	path := filepath.Join(dir, "HOBBIT.IMG")
++
++	p := start(t, dir)
++	p.toDungeon()
++	p.tick("w")
++	p.wait(30)
++	first := p.save(path)
++	if first[savePosition] != fresh[savePosition]+1 || first[saveFacing] != fresh[saveFacing] {
++		t.Fatalf("前進一格後，位置 %d、面向 %d；原本是 %d、%d",
++			first[savePosition], first[saveFacing], fresh[savePosition], fresh[saveFacing])
++	}
++	p.tick("q")
++	ended := false
++	for i := 0; i < 300 && !ended; i++ {
++		ended = !p.tick()
++	}
++	if !ended {
++		t.Fatal("按 Q 之後遊戲沒有結束")
++	}
++
++	// 重開同一個存檔目錄，不移動，只左轉。
++	p = start(t, dir)
++	p.toDungeon()
++	p.tick("a")
++	p.wait(30)
++	second := p.save(path)
++	if second[savePosition] != first[savePosition] {
++		t.Errorf("重開後位置是 %d，存檔時是 %d", second[savePosition], first[savePosition])
++	}
++	if second[saveFacing] == first[saveFacing] {
++		t.Error("左轉後面向沒有變，這次存檔可能沒寫出去")
++	}
++	if !reflect.DeepEqual(digests(t, origDir), originals) {
++		t.Error("原版目錄被更動")
++	}
++}
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+new file mode 100644
+index 00000000..ca2b785d
+--- /dev/null
++++ b/apps/uukrul/play/input.go
+@@ -0,0 +1,113 @@
++package play
++
++import (
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++// Action 是前端自己處理的動作，遊戲看不到。
++type Action int
++
++const (
++	Toggle     Action = iota + 1 // F12：中文／原版
++	Mute                         // F3
++	Shot                         // F10
++	Fullscreen                   // F11
++)
++
++var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11": Fullscreen}
++
++// Input 是一個畫格的主機鍵盤狀態。Held 的值是按住的格數，剛按下為 1。
++type Input struct {
++	Chars []rune
++	Held  map[string]int
++}
++
++const (
++	repeatDelay    = 30 // 按住幾格後開始連發
++	repeatInterval = 6
++)
++
++func fires(held int) bool {
++	if held == 1 {
++		return true
++	}
++	over := held - 1 - repeatDelay
++	return over >= 0 && over%repeatInterval == 0
++}
++
++// keypad 是數字鍵盤對應的字元。遊戲比對的是數字字元（移動鍵表 `78963214`），
++// 所以不管主機的 NumLock，一律送數字。
++var keypad = map[string]rune{
++	"KP0": '0', "KP1": '1', "KP2": '2', "KP3": '3', "KP4": '4',
++	"KP5": '5', "KP6": '6', "KP7": '7', "KP8": '8', "KP9": '9',
++}
++
++// MapKeys 把一個畫格的輸入轉成 BIOS 鍵與前端動作。
++func MapKeys(in Input) (keys []dos.Key, acts []Action) {
++	names := make([]string, 0, len(in.Held))
++	padHeld := false
++	for n := range in.Held {
++		names = append(names, n)
++		padHeld = padHeld || keypad[n] != 0
++	}
++	slices.Sort(names)
++	for _, r := range in.Chars {
++		if padHeld && r >= '0' && r <= '9' {
++			continue // 同一次按鍵由下面的 KPn 送
++		}
++		if k, ok := dos.KeyForRune(r); ok {
++			keys = append(keys, k)
++		}
++	}
++	for _, n := range names {
++		held := in.Held[n]
++		if a, ok := reserved[n]; ok {
++			if held == 1 {
++				acts = append(acts, a)
++			}
++			continue
++		}
++		if !fires(held) {
++			continue
++		}
++		if r, ok := keypad[n]; ok {
++			k, _ := dos.KeyForRune(r)
++			keys = append(keys, k)
++		} else if k, ok := dos.KeyNamed(n); ok {
++			keys = append(keys, k)
++		}
++	}
++	return keys, acts
++}
++
++// ParseScript 解析 `畫格:鍵[,…]`。鍵是單一字元、Space，或 dos.KeyNamed 認得的名稱。
++func ParseScript(s string) (map[int][]dos.Key, error) {
++	out := map[int][]dos.Key{}
++	if s == "" {
++		return out, nil
++	}
++	for _, item := range strings.Split(s, ",") {
++		at, name, _ := strings.Cut(item, ":")
++		frame, err := strconv.Atoi(at)
++		if err != nil || frame < 1 {
++			return nil, fmt.Errorf("play: 腳本 %q 要寫 畫格:鍵", item)
++		}
++		if name == "Space" {
++			name = " "
++		}
++		key, ok := dos.KeyNamed(name)
++		if r := []rune(name); !ok && len(r) == 1 {
++			key, ok = dos.KeyForRune(r[0])
++		}
++		if !ok {
++			return nil, fmt.Errorf("play: 腳本 %q 的鍵不認得", item)
++		}
++		out[frame] = append(out[frame], key)
++	}
++	return out, nil
++}
+diff --git a/apps/uukrul/play/pace.go b/apps/uukrul/play/pace.go
+new file mode 100644
+index 00000000..c3ecc579
+--- /dev/null
++++ b/apps/uukrul/play/pace.go
+@@ -0,0 +1,31 @@
++package play
++
++import "time"
++
++const (
++	tickTime = time.Second / 60
++	maxTicks = 12 // 一次最多補 0.2 秒；再多就放棄，不讓遊戲快轉追趕
++)
++
++// Pacer 依實際經過的時間決定這一次更新要推進幾個遊戲畫格。
++// 畫面更新慢的時候（例如沒有 GPU），遊戲仍以正常速度進行。
++type Pacer struct {
++	last time.Time
++	debt time.Duration
++}
++
++// Ticks 回從上次呼叫到 now 應該推進的畫格數。
++func (p *Pacer) Ticks(now time.Time) int {
++	if p.last.IsZero() {
++		p.last = now
++		return 1
++	}
++	p.debt += now.Sub(p.last)
++	p.last = now
++	n := int(p.debt / tickTime)
++	p.debt -= time.Duration(n) * tickTime
++	if n > maxTicks {
++		n, p.debt = maxTicks, 0
++	}
++	return max(n, 0)
++}
+diff --git a/apps/uukrul/play/pace_test.go b/apps/uukrul/play/pace_test.go
+new file mode 100644
+index 00000000..9410bc46
+--- /dev/null
++++ b/apps/uukrul/play/pace_test.go
+@@ -0,0 +1,37 @@
++package play
++
++import (
++	"testing"
++	"time"
++)
++
++func TestPacerFollowsWallClock(t *testing.T) {
++	start := time.Unix(1000, 0)
++	count := func(step time.Duration, calls int) (total, most int) {
++		var p Pacer
++		p.Ticks(start)
++		for i := 1; i <= calls; i++ {
++			n := p.Ticks(start.Add(time.Duration(i) * step))
++			total, most = total+n, max(most, n)
++		}
++		return total, most
++	}
++	// 十秒應該是 600 格，不管畫面更新得快或慢。
++	for name, step := range map[string]time.Duration{"144 Hz": time.Second / 144, "60 Hz": time.Second / 60, "10 Hz": 100 * time.Millisecond} {
++		if total, _ := count(step, int(10*time.Second/step)); total < 598 || total > 600 {
++			t.Errorf("%s：十秒推進 %d 格，預期 600", name, total)
++		}
++	}
++	// 停很久（視窗被拖動、電腦休眠）之後不追趕。
++	var p Pacer
++	p.Ticks(start)
++	if n := p.Ticks(start.Add(time.Minute)); n < 1 || n > 12 {
++		t.Errorf("停一分鐘後一次推進 %d 格", n)
++	}
++	if n := p.Ticks(start.Add(time.Minute + time.Second/60)); n > 2 {
++		t.Errorf("恢復後下一次推進 %d 格，欠的格數沒有丟掉", n)
++	}
++	if n := new(Pacer).Ticks(start); n != 1 {
++		t.Errorf("第一次呼叫推進 %d 格，預期 1", n)
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+new file mode 100644
+index 00000000..1965e525
+--- /dev/null
++++ b/apps/uukrul/play/play.go
+@@ -0,0 +1,201 @@
++// Package play 是繁中版《The Dark Heart of Uukrul》前端的核心，不依賴視窗系統（uukrul-cht 規格 004）。
++package play
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/audio/mixer"
++	"github.com/wicanr2/dosgolem/bootroot"
++	"github.com/wicanr2/dosgolem/host"
++	"github.com/wicanr2/dosgolem/internal/dos"
++	"github.com/wicanr2/dosgolem/internal/machine"
++	"github.com/wicanr2/dosgolem/session"
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++const (
++	exeName = "UUKRUL.EXE"
++	// exeSHA256 是 docs/re/001 所依據的版本。印字程序與字串位址只在這一版驗過。
++	exeSHA256 = "b90a2b719146ebfd515e66108c7b1e62247a749861cc101754dc139bb714a6de"
++
++	Width, Height = 640, 400 // 合成畫面
++	scale         = 2
++
++	// DefaultClock 約每秒 173 萬道指令，相當於當年的高階 286。計時器跟著縮放，遊戲時間不變。
++	DefaultClock = 15
++)
++
++// Config 是開機需要的路徑與選項。
++type Config struct {
++	Original string // 唯讀的原版目錄
++	Save     string // 可寫的存檔目錄，不存在就建立
++	Text     string // 譯文目錄（*.zh-TW.tsv）
++	Font     string // 8×16 GOLEMFNT
++	Party    string // 隊伍名，空字串用遊戲預設
++	Clock    int    // 機器時脈百分比，0 用預設
++}
++
++// PrepareSave 準備存檔目錄，回主執行檔的內容。
++//
++// 目錄裡已有雜湊相符的主執行檔就沿用，存檔不動；否則目錄要是空的或不存在，由原版複製。
++func PrepareSave(original, save string) ([]byte, error) {
++	want := exeDigest()
++	path := filepath.Join(save, exeName)
++	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
++		if _, err := bootroot.Prepare(bootroot.BootRootInput{OriginalRoot: original, SaveRoot: save,
++			Required: []bootroot.RequiredFile{{Name: exeName, SHA256: want}}}); err != nil {
++			return nil, err
++		}
++	}
++	exe, err := os.ReadFile(path)
++	if err != nil {
++		return nil, err
++	}
++	if sha256.Sum256(exe) != want {
++		return nil, fmt.Errorf("play: %s 不是支援的版本", path)
++	}
++	return exe, nil
++}
++
++func exeDigest() (sum [32]byte) {
++	b, err := hex.DecodeString(exeSHA256)
++	if err != nil || copy(sum[:], b) != len(sum) {
++		panic("play: exeSHA256 寫錯")
++	}
++	return sum
++}
++
++// Session 是一場遊戲。所有方法只能由同一個 goroutine 呼叫。
++type Session struct {
++	Live *uukrul.Live
++
++	owner   *session.Owner
++	mix     *mixer.Mixer
++	budget  uint64
++	samples []float32
++	indexed []uint8
++	palette [256][3]uint8
++}
++
++// Open 準備存檔目錄並開機。
++func Open(cfg Config) (*Session, error) {
++	font, err := xlate.LoadFont(cfg.Font)
++	if err != nil {
++		return nil, err
++	}
++	catalog, err := loadText(cfg.Text)
++	if err != nil {
++		return nil, err
++	}
++	exe, err := PrepareSave(cfg.Original, cfg.Save)
++	if err != nil {
++		return nil, err
++	}
++	if cfg.Clock == 0 {
++		cfg.Clock = DefaultClock
++	}
++	// 每個主機畫格推進 1/60 秒的指令數；DefaultVGAFrameEvery 是 70 Hz 一格。
++	budget := machine.ScaleSteps(machine.DefaultVGAFrameEvery, cfg.Clock) * 70 / 60
++	s := &Session{Live: uukrul.NewLive(font, catalog), budget: budget, mix: mixer.New(budget * 60)}
++	s.owner, err = session.New(session.Config{InitialScale: host.OutputScale2, InitialLayout: layout, ClockPercent: cfg.Clock,
++		BlockingBIOSKeys: true, Observer: observer{s}})
++	if err != nil {
++		return nil, err
++	}
++	tail := " -e"
++	if cfg.Party != "" {
++		tail += " " + cfg.Party
++	}
++	if _, err := s.owner.BootOriginal(session.BootInput{EXE: exe, ExpectedEXESHA256: exeDigest(), SaveRoot: cfg.Save, CmdTail: tail}); err != nil {
++		return nil, errors.Join(err, s.owner.Close())
++	}
++	return s, nil
++}
++
++// layout 是 session 要求的固定版面；這款遊戲不用滑鼠。
++var layout = host.MouseLayout{Epoch: 1, Scale: host.OutputScale2, ChromeHeight: 36,
++	Canvas: host.Canvas{Width: 320, Height: 200}, FrameWidth: 640, FrameHeight: 436}
++
++func loadText(dir string) (uukrul.Catalog, error) {
++	paths, err := filepath.Glob(filepath.Join(dir, "*.zh-TW.tsv"))
++	if err != nil {
++		return nil, err
++	}
++	if len(paths) == 0 {
++		return nil, fmt.Errorf("play: %s 裡沒有譯文", dir)
++	}
++	files := make([][]byte, len(paths))
++	for i, p := range paths {
++		if files[i], err = os.ReadFile(p); err != nil {
++			return nil, err
++		}
++	}
++	return uukrul.LoadCatalog(files...)
++}
++
++// Tick 送鍵並推進一個主機畫格。遊戲結束時 running 為 false。
++func (s *Session) Tick(keys []dos.Key) (running bool, err error) {
++	view, err := s.owner.View()
++	if err != nil {
++		return false, err
++	}
++	if _, err := s.owner.Deliver(session.CapturedUpdate{StartedPanel: view.Panel, Layout: view.Layout,
++		SourceGeneration: view.SourceGeneration, BIOSKeys: keys}); err != nil {
++		return false, err
++	}
++	tick, err := s.owner.Advance(session.InstructionBudget(s.budget))
++	if err != nil {
++		return false, err
++	}
++	s.samples = s.mix.Render(s.samples[:0], tick.MachineStepsBefore, tick.MachineStepsAfter)
++	return tick.Phase != session.PhaseStopped, nil
++}
++
++// Samples 是上一次 Tick 的聲音，下一次 Tick 之後失效。
++func (s *Session) Samples() []float32 { return s.samples }
++
++// Digest 是原版記憶體與畫面的雜湊，收據用。
++func (s *Session) Digest() (session.StateDigest, error) { return s.owner.Digest() }
++
++// Close 結束這一場。
++func (s *Session) Close() error { return s.owner.Close() }
++
++// Compose 回 640×400 的 RGBA。chinese 為 false 時是原版畫面。還沒有畫格時回 nil。
++func (s *Session) Compose(chinese bool) []uint8 {
++	if len(s.indexed) != Width*Height/scale/scale {
++		return nil
++	}
++	out := make([]uint8, Width*Height*4)
++	for i := 0; i < Width*Height; i++ {
++		c := s.palette[s.indexed[i/Width/scale*(Width/scale)+i%Width/scale]]
++		out[i*4], out[i*4+1], out[i*4+2], out[i*4+3] = c[0], c[1], c[2], 0xFF
++	}
++	if chinese {
++		s.Live.Layer.Draw(out, scale, nil)
++	}
++	return out
++}
++
++// observer 把 session 的觀測事件轉給覆繪與混音器。
++type observer struct{ s *Session }
++
++func (o observer) BeforeStep(v session.StepView) error {
++	if uukrul.Wants(v.IP()) {
++		o.s.Live.BeforeStep(v)
++	}
++	return nil
++}
++func (o observer) VideoWrite(machine.VideoWrite) {}
++func (o observer) Frame(indexed []byte, palette [256][3]uint8) {
++	o.s.indexed, o.s.palette = append(o.s.indexed[:0], indexed...), palette
++	o.s.Live.Frame(indexed, palette)
++}
++func (o observer) OPLWrite(w machine.OPLWrite)           { o.s.mix.OPLWrite(w) }
++func (o observer) SpeakerSample(v machine.SpeakerSample) { o.s.mix.SpeakerSample(v) }
++func (o observer) PITChannel2(c machine.PIT2Change)      { o.s.mix.PITChannel2(c) }
+diff --git a/apps/uukrul/play/play_test.go b/apps/uukrul/play/play_test.go
+new file mode 100644
+index 00000000..c87be1fd
+--- /dev/null
++++ b/apps/uukrul/play/play_test.go
+@@ -0,0 +1,146 @@
++package play
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sort"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++const origDir = "/orig"
++
++// digests 回目錄下每個檔案的雜湊。
++func digests(t *testing.T, dir string) map[string]string {
++	t.Helper()
++	out := map[string]string{}
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, e := range entries {
++		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
++		if err != nil {
++			t.Fatal(err)
++		}
++		out[e.Name()] = fmt.Sprintf("%x", sha256.Sum256(b))
++	}
++	return out
++}
++
++func requireOriginal(t *testing.T) {
++	t.Helper()
++	if _, err := os.Stat(filepath.Join(origDir, "UUKRUL.EXE")); err != nil {
++		t.Skip("沒有原版檔案")
++	}
++}
++
++func TestPrepareSaveCopiesOnceAndKeepsSaves(t *testing.T) {
++	requireOriginal(t)
++	before := digests(t, origDir)
++	save := filepath.Join(t.TempDir(), "save")
++	if exe, err := PrepareSave(origDir, save); err != nil || len(exe) != 43584 {
++		t.Fatalf("第一次準備：%d bytes，err=%v", len(exe), err)
++	}
++	if got := digests(t, save); !reflect.DeepEqual(got, before) {
++		t.Error("第一次準備後，存檔目錄與原版不同")
++	}
++	marker := filepath.Join(save, "HOBBIT.IMG")
++	if err := os.WriteFile(marker, []byte("saved"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := PrepareSave(origDir, save); err != nil {
++		t.Fatalf("第二次準備：%v", err)
++	}
++	if b, _ := os.ReadFile(marker); string(b) != "saved" {
++		t.Error("第二次準備蓋掉了存檔")
++	}
++	if !reflect.DeepEqual(digests(t, origDir), before) {
++		t.Error("原版目錄被更動")
++	}
++}
++
++func TestPrepareSaveRefusesOtherContent(t *testing.T) {
++	requireOriginal(t)
++	for name, files := range map[string]map[string]string{
++		"別的檔案":  {"letter.txt": "hello"},
++		"主程式改過": {"UUKRUL.EXE": "MZ patched"},
++	} {
++		save := t.TempDir()
++		for f, body := range files {
++			if err := os.WriteFile(filepath.Join(save, f), []byte(body), 0o600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		before := digests(t, save)
++		if _, err := PrepareSave(origDir, save); err == nil {
++			t.Errorf("%s：應該拒絕", name)
++		}
++		if !reflect.DeepEqual(digests(t, save), before) {
++			t.Errorf("%s：拒絕之後目錄內容變了", name)
++		}
++	}
++	altered := t.TempDir()
++	if err := os.WriteFile(filepath.Join(altered, "UUKRUL.EXE"), []byte("MZ"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	save := filepath.Join(t.TempDir(), "save")
++	if _, err := PrepareSave(altered, save); err == nil {
++		t.Error("原版的主程式雜湊不符：應該拒絕")
++	}
++	// 對照：正確的原版要能準備，否則上面都是空過。
++	if _, err := PrepareSave(origDir, save); err != nil {
++		t.Errorf("對照組失敗：%v", err)
++	}
++}
++
++func TestMapKeys(t *testing.T) {
++	key := func(scan, ascii uint8) dos.Key { return dos.Key{Scan: scan, ASCII: ascii} }
++	for _, c := range []struct {
++		name string
++		in   Input
++		keys []dos.Key
++		acts []Action
++	}{
++		{"字元", Input{Chars: []rune("p"), Held: map[string]int{}}, []dos.Key{key(0x19, 'p')}, nil},
++		{"方向鍵與 Esc", Input{Held: map[string]int{"Up": 1, "Escape": 1}}, []dos.Key{key(0x01, 0x1B), key(0x48, 0)}, nil},
++		{"保留鍵不進遊戲", Input{Held: map[string]int{"F12": 1, "F3": 1}}, nil, []Action{Toggle, Mute}},
++		{"保留鍵按住不重複", Input{Held: map[string]int{"F12": 40}}, nil, nil},
++		{"按住 29 格還不連發", Input{Held: map[string]int{"Up": 30}}, nil, nil},
++		{"按住 30 格開始連發", Input{Held: map[string]int{"Up": 31}}, []dos.Key{key(0x48, 0)}, nil},
++		{"數字鍵盤只送一次", Input{Chars: []rune("8"), Held: map[string]int{"KP8": 1}}, nil, nil},
++	} {
++		keys, acts := MapKeys(c.in)
++		if c.name == "數字鍵盤只送一次" {
++			if len(keys) != 1 {
++				t.Errorf("%s：%v", c.name, keys)
++			}
++			continue
++		}
++		sort.Slice(keys, func(i, j int) bool { return keys[i].Scan < keys[j].Scan })
++		sort.Slice(acts, func(i, j int) bool { return acts[i] < acts[j] })
++		if fmt.Sprint(keys) != fmt.Sprint(c.keys) || fmt.Sprint(acts) != fmt.Sprint(c.acts) {
++			t.Errorf("%s：鍵 %v 動作 %v，預期 %v、%v", c.name, keys, acts, c.keys, c.acts)
++		}
++	}
++}
++
++func TestParseScript(t *testing.T) {
++	got, err := ParseScript("5:p,9:Space,9:Enter,12:Escape")
++	want := map[int][]dos.Key{5: {{Scan: 0x19, ASCII: 'p'}}, 9: {{Scan: 0x39, ASCII: ' '}, {Scan: 0x1C, ASCII: 0x0D}}, 12: {{Scan: 0x01, ASCII: 0x1B}}}
++	if err != nil || !reflect.DeepEqual(got, want) {
++		t.Errorf("%v err=%v，預期 %v", got, err, want)
++	}
++	for _, bad := range []string{"p", "0:p", "x:p", "3:", "3:Nope"} {
++		if _, err := ParseScript(bad); err == nil {
++			t.Errorf("%q 應該報錯", bad)
++		}
++	}
++	if got, err := ParseScript(""); err != nil || len(got) != 0 {
++		t.Errorf("空腳本：%v %v", got, err)
++	}
++}
+diff --git a/apps/uukrul/play/speed_test.go b/apps/uukrul/play/speed_test.go
+new file mode 100644
+index 00000000..0635ebdd
+--- /dev/null
++++ b/apps/uukrul/play/speed_test.go
+@@ -0,0 +1,25 @@
++package play
++
++import (
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++// BenchmarkTick 量即時遊玩的餘裕：b.N 個主機畫格，回報每秒百萬道指令。
++func BenchmarkTick(b *testing.B) {
++	s, err := Open(Config{Original: origDir, Save: b.TempDir() + "/save", Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	if err != nil {
++		b.Skip(err)
++	}
++	defer s.Close()
++	keys, _ := ParseScript("60:Space,150:Space,270:Space,450:p")
++	b.ResetTimer()
++	for i := 1; i <= b.N; i++ {
++		var k []dos.Key
++		if _, err := s.Tick(append(k, keys[i]...)); err != nil {
++			b.Fatal(err)
++		}
++	}
++	b.ReportMetric(float64(b.N)*float64(s.budget)/b.Elapsed().Seconds()/1e6, "M道/s")
++}
+diff --git a/apps/uukrul/title_test.go b/apps/uukrul/title_test.go
+index 12e6fafb..676883c9 100644
+--- a/apps/uukrul/title_test.go
++++ b/apps/uukrul/title_test.go
+@@ -121,6 +121,7 @@ var titleRows = []struct {
+ 
+ func TestTitleMenuPrints(t *testing.T) {
+ 	live := NewLive(testFont(), nil)
++	live.Record = true
+ 	g := boot(t, " -e", live)
+ 	g.toTitleMenu()
+ 	if len(live.Prints) != len(titleRows) {
+@@ -171,6 +172,7 @@ func TestTitleMenuOverlay(t *testing.T) {
+ 	}
+ 	altered, _ := LoadCatalog([]byte(strings.Replace(string(title), "~Utilities", "~Utilitiez", 1)))
+ 	live, partial := NewLive(font, catalog), NewLive(font, altered)
++	live.Record = true
+ 	g := boot(t, " -e", live, partial)
+ 
+ 	// 對照組不掛攔截，與主測試同時跑。
+diff --git a/apps/uukrul/watch.go b/apps/uukrul/watch.go
+index d706e7cd..92e2d73a 100644
+--- a/apps/uukrul/watch.go
++++ b/apps/uukrul/watch.go
+@@ -1,5 +1,9 @@
+ package uukrul
+ 
++// Wants 回報攔截點是否關心這個 IP。逐指令迴圈先問這一句，
++// 省下把 CPU 狀態包成介面的配置（量到約兩成的時間）。
++func Wants(ip uint16) bool { return ip == printEntry || ip == printExit }
++
+ // Step 在每道指令前呼叫。印字程序結束時回那一筆 Print（規格 002）。
+ //
+ // 平常只比一次 IP，所以可以掛在逐指令迴圈裡。EXEC 換程式後不必重新綁定：
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+new file mode 100644
+index 00000000..9771a9fd
+--- /dev/null
++++ b/cmd/uukrul-play/main.go
+@@ -0,0 +1,243 @@
++// Command uukrul-play 是繁中版《The Dark Heart of Uukrul》的視窗程式（uukrul-cht 規格 004）。
++//
++// 核心在 apps/uukrul/play；這裡只有視窗、鍵盤與聲音。
++// F12 切換中文與原版，F11 全螢幕，F10 截圖，F3 靜音，其餘按鍵都送進遊戲。
++//
++// 自動模式（-frames）供驗收：照 -script 送鍵，結束時把視窗實際畫出的內容存成 PNG。
++package main
++
++import (
++	"errors"
++	"flag"
++	"fmt"
++	"image"
++	"image/png"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/hajimehoshi/ebiten/v2"
++	"github.com/hajimehoshi/ebiten/v2/audio"
++	"github.com/hajimehoshi/ebiten/v2/inpututil"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul/play"
++	"github.com/wicanr2/dosgolem/audio/mixer"
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++const title = "The Dark Heart of Uukrul 繁體中文版"
++
++var keyNames = map[ebiten.Key]string{
++	ebiten.KeyEnter: "Enter", ebiten.KeyNumpadEnter: "Enter", ebiten.KeyEscape: "Escape",
++	ebiten.KeyBackspace: "Backspace", ebiten.KeyTab: "Tab",
++	ebiten.KeyArrowUp: "Up", ebiten.KeyArrowDown: "Down", ebiten.KeyArrowLeft: "Left", ebiten.KeyArrowRight: "Right",
++	ebiten.KeyHome: "Home", ebiten.KeyEnd: "End", ebiten.KeyPageUp: "PgUp", ebiten.KeyPageDown: "PgDn",
++	ebiten.KeyInsert: "Insert", ebiten.KeyDelete: "Delete",
++	ebiten.KeyF3: "F3", ebiten.KeyF10: "F10", ebiten.KeyF11: "F11", ebiten.KeyF12: "F12",
++}
++
++func init() {
++	for i := 0; i < 10; i++ {
++		keyNames[ebiten.KeyNumpad0+ebiten.Key(i)] = fmt.Sprintf("KP%d", i)
++	}
++}
++
++type game struct {
++	s       *play.Session
++	ring    *mixer.Ring
++	player  *audio.Player
++	pacer   play.Pacer
++	keys    []dos.Key // 還沒送進遊戲的鍵
++	chinese bool
++	shots   string
++
++	script  map[int][]dos.Key
++	toggles map[int]bool
++	frames  int // 自動模式的長度，0 是互動
++	frame   int
++	shot    string
++	done    bool
++}
++
++func (g *game) Update() error {
++	if g.done {
++		return ebiten.Termination
++	}
++	if g.frames > 0 {
++		// 自動模式不等畫面，一次推進多格。
++		for i := 0; i < 30 && g.frame < g.frames; i++ {
++			g.frame++
++			if g.toggles[g.frame] {
++				g.act(play.Toggle)
++			}
++			if err := g.tick(g.script[g.frame]); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	in := play.Input{Chars: ebiten.AppendInputChars(nil), Held: map[string]int{}}
++	for k, name := range keyNames {
++		if d := inpututil.KeyPressDuration(k); d > 0 && (in.Held[name] == 0 || d < in.Held[name]) {
++			in.Held[name] = d
++		}
++	}
++	keys, acts := play.MapKeys(in)
++	for _, a := range acts {
++		g.act(a)
++	}
++	g.keys = append(g.keys, keys...)
++	for n := g.pacer.Ticks(time.Now()); n > 0; n-- {
++		if err := g.tick(g.keys); err != nil {
++			return err
++		}
++		g.keys = g.keys[:0]
++	}
++	return nil
++}
++
++func (g *game) tick(keys []dos.Key) error {
++	running, err := g.s.Tick(keys)
++	if err != nil {
++		return err
++	}
++	if g.ring != nil {
++		g.ring.Push(g.s.Samples())
++	}
++	if !running {
++		return ebiten.Termination
++	}
++	return nil
++}
++
++func (g *game) act(a play.Action) {
++	switch a {
++	case play.Toggle:
++		g.chinese = !g.chinese
++	case play.Fullscreen:
++		ebiten.SetFullscreen(!ebiten.IsFullscreen())
++	case play.Mute:
++		if g.player != nil {
++			g.player.SetVolume(1 - g.player.Volume())
++		}
++	case play.Shot:
++		name := filepath.Join(g.shots, "uukrul-"+time.Now().Format("20060102-150405.000")+".png")
++		if err := errors.Join(os.MkdirAll(g.shots, 0o755), writePNG(name, g.s.Compose(g.chinese))); err != nil {
++			fmt.Fprintln(os.Stderr, "uukrul-play：截圖失敗：", err)
++		}
++	}
++}
++
++func (g *game) Draw(screen *ebiten.Image) {
++	rgba := g.s.Compose(g.chinese)
++	if rgba == nil {
++		return
++	}
++	screen.WritePixels(rgba)
++	if g.frames > 0 && g.frame >= g.frames && !g.done {
++		// 存視窗實際的內容，不是送進去的那一份。
++		out := make([]uint8, len(rgba))
++		screen.ReadPixels(out)
++		if err := writePNG(g.shot, out); err != nil {
++			fmt.Fprintln(os.Stderr, "uukrul-play：", err)
++		}
++		g.done = true
++	}
++}
++
++func (g *game) Layout(int, int) (int, int) { return play.Width, play.Height }
++
++// DrawFinalScreen 以整數倍、最近鄰放大到視窗，其餘留黑邊。視窗比畫面小時照比例縮小。
++func (g *game) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Image, _ ebiten.GeoM) {
++	b := screen.Bounds()
++	k := min(float64(b.Dx())/play.Width, float64(b.Dy())/play.Height)
++	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
++	if k >= 1 {
++		k, op.Filter = float64(int(k)), ebiten.FilterNearest
++	}
++	op.GeoM.Scale(k, k)
++	op.GeoM.Translate(float64(int((float64(b.Dx())-play.Width*k)/2)), float64(int((float64(b.Dy())-play.Height*k)/2)))
++	screen.DrawImage(offscreen, op)
++}
++
++func writePNG(path string, rgba []uint8) error {
++	if path == "" || rgba == nil {
++		return errors.New("沒有路徑或沒有畫面")
++	}
++	f, err := os.Create(path)
++	if err != nil {
++		return err
++	}
++	img := &image.RGBA{Pix: rgba, Stride: play.Width * 4, Rect: image.Rect(0, 0, play.Width, play.Height)}
++	return errors.Join(png.Encode(f, img), f.Close())
++}
++
++// parseScript 把 F12 從腳本分出來，其餘交給 play.ParseScript。
++func parseScript(s string) (map[int][]dos.Key, map[int]bool, error) {
++	var keys []string
++	toggles := map[int]bool{}
++	for _, item := range strings.Split(s, ",") {
++		var frame int
++		if n, _ := fmt.Sscanf(item, "%d:F12", &frame); n == 1 && strings.HasSuffix(item, ":F12") {
++			toggles[frame] = true
++		} else if item != "" {
++			keys = append(keys, item)
++		}
++	}
++	parsed, err := play.ParseScript(strings.Join(keys, ","))
++	return parsed, toggles, err
++}
++
++func run() error {
++	var cfg play.Config
++	flag.StringVar(&cfg.Original, "original", "", "唯讀原版目錄（含 UUKRUL.EXE）")
++	flag.StringVar(&cfg.Save, "save", "", "存檔目錄；第一次會由原版複製")
++	flag.StringVar(&cfg.Text, "text", "", "譯文目錄")
++	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
++	flag.StringVar(&cfg.Party, "party", "", "隊伍名（最多 7 字），不給就用遊戲預設")
++	flag.IntVar(&cfg.Clock, "clock", 0, fmt.Sprintf("機器時脈百分比 10 至 100（預設 %d）", play.DefaultClock))
++	sound := flag.Bool("audio", true, "播放聲音")
++	shots := flag.String("shots", "", "F10 截圖目錄（預設在存檔目錄旁的 screenshots）")
++	script := flag.String("script", "", "自動模式：畫格:鍵[,…]，可用 F12")
++	frames := flag.Int("frames", 0, "自動模式：跑幾格後存 -shot 並結束")
++	shot := flag.String("shot", "", "自動模式：PNG 路徑")
++	flag.Parse()
++	if cfg.Original == "" || cfg.Save == "" || cfg.Text == "" || cfg.Font == "" {
++		flag.Usage()
++		return errors.New("original、save、text、font 必填")
++	}
++	keys, toggles, err := parseScript(*script)
++	if err != nil {
++		return err
++	}
++	s, err := play.Open(cfg)
++	if err != nil {
++		return err
++	}
++	defer s.Close()
++	if *shots == "" {
++		*shots = filepath.Join(filepath.Dir(filepath.Clean(cfg.Save)), "screenshots")
++	}
++	g := &game{s: s, chinese: true, shots: *shots, script: keys, toggles: toggles, frames: *frames, shot: *shot}
++	if *sound && *frames == 0 {
++		g.ring = mixer.NewRing(200)
++		if g.player, err = audio.NewContext(mixer.SampleRate).NewPlayerF32(g.ring); err != nil {
++			return err
++		}
++		g.player.SetBufferSize(50 * time.Millisecond)
++		g.player.Play()
++	}
++	ebiten.SetWindowTitle(title)
++	ebiten.SetWindowSize(play.Width*2, play.Height*2)
++	ebiten.SetTPS(ebiten.SyncWithFPS) // 節奏由 play.Pacer 管
++	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
++	return ebiten.RunGame(g)
++}
++
++func main() {
++	if err := run(); err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul-play：", err)
++		os.Exit(1)
++	}
++}
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+new file mode 100644
+index 00000000..823620ff
+--- /dev/null
++++ b/cmd/uukrul-trace/main.go
+@@ -0,0 +1,119 @@
++// Command uukrul-trace 無視窗地跑《The Dark Heart of Uukrul》：照腳本送鍵、存 PNG、列出印字事件。
++//
++// 查「這個畫面印了哪些字、哪些還沒有譯文」用（uukrul-cht 規格 004）。輸出含遊戲原文，放工作區就好。
++//
++//	uukrul-trace -original /orig -save /out/save -text /text -font /font/uukrul-zh-TW.golemfnt \
++//	  -party hobbit -script '120:Space,300:Space,540:Space,900:p' -shots 1500:explore -frames 1500 -out /out
++package main
++
++import (
++	"flag"
++	"fmt"
++	"image"
++	"image/png"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul/play"
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++func main() {
++	var cfg play.Config
++	flag.StringVar(&cfg.Original, "original", "", "唯讀原版目錄")
++	flag.StringVar(&cfg.Save, "save", "", "可寫存檔目錄")
++	flag.StringVar(&cfg.Text, "text", "", "譯文目錄")
++	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
++	flag.StringVar(&cfg.Party, "party", "", "隊伍名")
++	flag.IntVar(&cfg.Clock, "clock", 0, "機器時脈百分比（0＝預設）")
++	script := flag.String("script", "", "畫格:鍵[,…]；鍵是單一字元或 Space、Enter、Escape、Up 等具名鍵")
++	shots := flag.String("shots", "", "畫格:名稱[,…]，各存中文與原版 PNG")
++	frames := flag.Int("frames", 0, "跑幾個主機畫格（60 格＝1 秒）")
++	out := flag.String("out", ".", "輸出目錄")
++	flag.Parse()
++	if err := run(cfg, *script, *shots, *frames, *out); err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul-trace：", err)
++		os.Exit(1)
++	}
++}
++
++func run(cfg play.Config, script, shots string, frames int, out string) error {
++	keys, err := play.ParseScript(script)
++	if err != nil {
++		return err
++	}
++	names := map[int]string{}
++	for _, item := range split(shots) {
++		at, name, ok := strings.Cut(item, ":")
++		n, err := strconv.Atoi(at)
++		if !ok || err != nil || name == "" || strings.ContainsAny(name, "/\\") {
++			return fmt.Errorf("-shots %q 要寫 畫格:名稱", item)
++		}
++		names[n] = name
++	}
++	s, err := play.Open(cfg)
++	if err != nil {
++		return err
++	}
++	defer s.Close()
++	s.Live.Record = true
++	seen := 0
++	for frame := 1; frame <= frames; frame++ {
++		var send []dos.Key
++		send = append(send, keys[frame]...)
++		running, err := s.Tick(send)
++		if err != nil {
++			return err
++		}
++		for ; seen < len(s.Live.Prints); seen++ {
++			p := s.Live.Prints[seen]
++			mark := "英"
++			if s.Live.Translated(p) {
++				mark = "中"
++			}
++			fmt.Printf("%d\t%s\t%d-%d,%d\t%q\n", frame, mark, p.X0, p.X1, p.Y, p.Text)
++		}
++		if name, ok := names[frame]; ok {
++			for suffix, chinese := range map[string]bool{"": true, "-original": false} {
++				if err := save(filepath.Join(out, name+suffix+".png"), s.Compose(chinese)); err != nil {
++					return err
++				}
++			}
++		}
++		if !running {
++			fmt.Printf("%d\t結束\n", frame)
++			break
++		}
++	}
++	d, err := s.Digest()
++	if err != nil {
++		return err
++	}
++	fmt.Printf("steps=%d memory=%x screen=%x\n", d.Steps, d.MemorySHA256, d.IndexedSHA256)
++	return nil
++}
++
++func split(s string) []string {
++	if s == "" {
++		return nil
++	}
++	return strings.Split(s, ",")
++}
++
++func save(path string, rgba []uint8) error {
++	if rgba == nil {
++		return fmt.Errorf("%s：還沒有畫面", path)
++	}
++	f, err := os.Create(path)
++	if err != nil {
++		return err
++	}
++	img := &image.RGBA{Pix: rgba, Stride: play.Width * 4, Rect: image.Rect(0, 0, play.Width, play.Height)}
++	if err := png.Encode(f, img); err != nil {
++		f.Close()
++		return err
++	}
++	return f.Close()
++}

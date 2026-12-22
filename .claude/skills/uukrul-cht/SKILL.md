@@ -46,7 +46,7 @@ bash tools/run.sh extract   # 抽取程式改過才要重跑，重跑後看 text
 1. 譯名先進 `text/authority.tsv`。來源順序是手冊 `DHU.TXT`、訊息表、音譯。
 2. 依畫面分檔，例如 `text/title.zh-TW.tsv`。從 `text/en.tsv` 複製 `key` 與 `source` 兩欄，頭尾空白也要保留。
 3. 不是給玩家看的字串，例如檔名與方向鍵表，標 `skip`，譯文留空。
-4. 寫完跑 `check`。
+4. 寫完跑 `check`，再跑 `bash tools/run.sh font` 重建字型。漏跑的話，新字會讓整句退回英文。
 
 文字裡的符號：
 
@@ -67,16 +67,25 @@ bash tools/probe.sh setup && bash tools/probe.sh build     # 只需一次
 bash tools/probe.sh run hobbit -exe /orig/UUKRUL.EXE -args " -p -e hobbit" \
     -steps 24000000 -bios-keys "     " -bios-key-every 3000000 -save-state "23900000:/out/st"
 bash tools/probe.sh run hobbit -load-state /out/st -steps 24400000 -bios-keys "e" \
-    -poke "lin:449@23900010=0D" -dump-screen-png /out/exam.png
+    -dump-screen-png /out/exam.png
 ```
 
 第一段停在探索畫面並存檢查點，約 9 秒。第二段按 `e` 看隊伍資料，不到一秒。
 
 - 步數是絕對值，要大於檢查點的步數。
 - 按鍵用 `-bios-keys`。`-press` 走 IRQ1，這個遊戲收不到。
-- 主遊戲會把 BIOS 模式 byte 寫成 03h，截圖前要用 `-poke` 還原成 0D。
-- `-dump-at` 遇到模式 03h 會中止整輪。
+- 報告裡的「視訊模式 03h」是遊戲改寫 BIOS 資料區的結果，實際顯示看下一行的「顯示模式」。
 - 現成隊伍：`hobbit`、`tornado`、`warrior`、`zorros`、`maldos`，不給名稱就是 `GAME`。
+
+看某個畫面印了哪些字、哪些還沒有譯文，用 `trace`。它從冷開機照腳本玩，60 格是 1 秒：
+
+```bash
+bash tools/probe.sh trace look -party hobbit -frames 760 -shots 755:options \
+    -script "60:Space,150:Space,270:Space,560:p,690:Escape"
+```
+
+輸出在 `workplace/probe/look/trace.txt`，每行是畫格、中或英、x 範圍與 y、原文。
+同一個名稱會沿用 `save/` 裡的存檔，要從頭來就換名稱。
 
 找某句在哪裡印：`-regs-at "1F96:039D,1F96:0445,1F96:03FB" -regs-from <步數>`。
 堆疊上有字串遠指標與返回位址。字串指標的位移加上所在單元的檔案起點，就是 `code:` key。
@@ -84,14 +93,13 @@ bash tools/probe.sh run hobbit -load-state /out/st -steps 24400000 -bios-keys "e
 
 ## 覆繪
 
-攔截點是 `1F96:006A`，所有外層印字程序都經過它。完整位址表在 `docs/re/001-runtime-evaluation.md`。
+標題選單已接通，程式在 `workplace/dosgolem/apps/uukrul/`，規格是 `docs/spec/002`、`003`。
+加譯文就會顯示，不必改程式，前提是原文在執行時是完整的一句，而且譯文放得進原文的框。
 
-1. 進入時讀出 Pascal 字串、游標（`DS:8807`、`DS:8809`）與返回位址，只讀不寫。
-2. 以英文原文與呼叫端查譯文。查不到就不畫，留下原版英文。
-3. 用 dosgolem 的 `xlate.Layer` 蓋上中文。原版重寫同一格時由它的指紋機制移除。
-4. 驗收用同一檢查點、同一按鍵跑兩次，一次開覆繪、一次關。原版記憶體與畫面雜湊要相同，
+1. 沒顯示中文時，先看 `Live.Prints` 有沒有那一筆、文字是否與 `en.tsv` 逐字相同，再看 `Live.Skipped`。
+2. 每個新畫面都要驗收離開後沒有殘字。補底的空白段壓在純空白上時不會自己失效，由 `Live.Frame` 跟著譯文收掉。
+3. 驗收用同一檢查點、同一按鍵跑兩次，一次開覆繪、一次關。原版記憶體與畫面雜湊要相同，
    差異只能落在預期的格子。離開畫面再回來，確認沒有殘字。
 
-程式放 `workplace/dosgolem/apps/uukrul/`，寫法參考 `apps/buckrogers` 的 `live_runtime.go`。
-改完更新 `patches/dosgolem/`，因為 `workplace/` 不進版控：
-`git -C workplace/dosgolem add -N . && git -C workplace/dosgolem diff > patches/dosgolem/0001-….patch`。
+要親手試，跑 `bash tools/play.sh -party hobbit`。改完在 `workplace/dosgolem` 提交，再跑 `bash tools/probe.sh export`，因為 `workplace/` 不進版控。
+要看圖時，測試設 `UUKRUL_SHOT_DIR` 會存出 640×400 的 RGBA。

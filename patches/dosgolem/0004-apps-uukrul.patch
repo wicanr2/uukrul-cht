@@ -1,0 +1,1048 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Tue, 22 Dec 2026 17:39:26 +0800
+Subject: [PATCH 4/7] =?UTF-8?q?apps/uukrul=EF=BC=9A=E6=94=94=E6=88=AA?=
+ =?UTF-8?q?=E5=8D=B0=E5=AD=97=E4=B8=A6=E8=A6=86=E7=B9=AA=E6=A8=99=E9=A1=8C?=
+ =?UTF-8?q?=E9=81=B8=E5=96=AE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go    |  45 ++++++
+ apps/uukrul/line.go       |  37 +++++
+ apps/uukrul/line_test.go  | 146 ++++++++++++++++++
+ apps/uukrul/live.go       | 154 +++++++++++++++++++
+ apps/uukrul/print.go      |  63 ++++++++
+ apps/uukrul/print_test.go | 137 +++++++++++++++++
+ apps/uukrul/title_test.go | 313 ++++++++++++++++++++++++++++++++++++++
+ apps/uukrul/watch.go      |  75 +++++++++
+ 8 files changed, 970 insertions(+)
+ create mode 100644 apps/uukrul/catalog.go
+ create mode 100644 apps/uukrul/line.go
+ create mode 100644 apps/uukrul/line_test.go
+ create mode 100644 apps/uukrul/live.go
+ create mode 100644 apps/uukrul/print.go
+ create mode 100644 apps/uukrul/print_test.go
+ create mode 100644 apps/uukrul/title_test.go
+ create mode 100644 apps/uukrul/watch.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+new file mode 100644
+index 00000000..846c0bc0
+--- /dev/null
++++ b/apps/uukrul/catalog.go
+@@ -0,0 +1,45 @@
++package uukrul
++
++import (
++	"fmt"
++	"strings"
++)
++
++// Catalog 以英文原文查譯文（規格 003 §1）。
++type Catalog map[string]string
++
++const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
++
++// unescape 還原 TSV 的跳脫：`\\` 是反斜線，`\x7f` 是控制字元 7F。
++// 一次掃描，不能分兩次取代：原文可能真的有反斜線接 x7f。
++var unescape = strings.NewReplacer(`\\`, `\`, `\x7f`, "\x7f")
++
++// LoadCatalog 讀 text/*.zh-TW.tsv 的內容。status 為 skip 的列不收。
++// 同一句英文有兩種譯文時報錯：目前只用原文辨識，分不出該用哪一種。
++func LoadCatalog(files ...[]byte) (Catalog, error) {
++	c := Catalog{}
++	for n, file := range files {
++		lines := strings.Split(string(file), "\n")
++		if lines[0] != catalogHeader {
++			return nil, fmt.Errorf("uukrul: 第 %d 個譯文檔的檔頭不符：%q", n+1, lines[0])
++		}
++		for i, line := range lines[1:] {
++			if line == "" {
++				continue
++			}
++			f := strings.Split(line, "\t")
++			if len(f) != 5 {
++				return nil, fmt.Errorf("uukrul: 第 %d 個譯文檔第 %d 行有 %d 欄", n+1, i+2, len(f))
++			}
++			if f[3] == "skip" {
++				continue
++			}
++			source, zh := unescape.Replace(f[1]), unescape.Replace(f[2])
++			if old, ok := c[source]; ok && old != zh {
++				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
++			}
++			c[source] = zh
++		}
++	}
++	return c, nil
++}
+diff --git a/apps/uukrul/line.go b/apps/uukrul/line.go
+new file mode 100644
+index 00000000..12b889de
+--- /dev/null
++++ b/apps/uukrul/line.go
+@@ -0,0 +1,37 @@
++package uukrul
++
++import "github.com/wicanr2/dosgolem/xlate"
++
++const cellW = 4 // 原版像素；2 倍畫面放一個 8×16 半形字
++
++// rightHalf 加在全形字的碼點上，代表它的右半。字型把 16×16 字拆成兩個 8×16 字模。
++const rightHalf = 0x100000
++
++// layout 把譯文排成 4 點寬的字格。colors 是每格的邏輯色。放不下或缺字時 ok 為 false。
++func layout(p Print, zh string, font *xlate.Font) (cells []rune, colors []uint8, ok bool) {
++	color := p.Normal
++	for _, r := range zh {
++		if r == '~' && p.Tilde {
++			color = p.Highlight
++			continue
++		}
++		if _, have := font.Glyphs[r]; !have {
++			return nil, nil, false
++		}
++		cells, colors = append(cells, r), append(colors, color)
++		if _, wide := font.Glyphs[r+rightHalf]; wide {
++			cells, colors = append(cells, r+rightHalf), append(colors, color)
++		}
++		color = p.Normal
++	}
++	return cells, colors, len(cells) > 0 && len(cells)*cellW <= p.X1-p.X0
++}
++
++// place 回譯文第一格的 x。置中時以原版給的中心點為準，但不超出原文的框。
++func place(p Print, cells int) int {
++	if !p.Centered {
++		return p.X0
++	}
++	width := cells * cellW
++	return max(p.X0, min(p.Center-width/2, p.X1-width))
++}
+diff --git a/apps/uukrul/line_test.go b/apps/uukrul/line_test.go
+new file mode 100644
+index 00000000..a7f547fb
+--- /dev/null
++++ b/apps/uukrul/line_test.go
+@@ -0,0 +1,146 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// testFont 的半形字只有一格，全形字另有右半。
++func testFont() *xlate.Font {
++	f := &xlate.Font{W: 8, H: 16, Glyphs: map[rune][]byte{}}
++	for r := rune(0x20); r < 0x7F; r++ {
++		f.Glyphs[r] = make([]byte, 16)
++	}
++	for _, r := range "開始門" {
++		f.Glyphs[r], f.Glyphs[r+rightHalf] = make([]byte, 16), make([]byte, 16)
++	}
++	return f
++}
++
++const header = "key\tsource\ttranslation\tstatus\tnote\n"
++
++func TestCatalog(t *testing.T) {
++	c, err := LoadCatalog([]byte(header+"a\t Door \t門\tdraft\t\nb\tQWE\t\tskip\t\n"), []byte(header+"c\t\\x7f a\\\\x7f\t開\tdraft\t\n"))
++	if err != nil || len(c) != 2 || c[" Door "] != "門" || c["\x7f a\\x7f"] != "開" {
++		t.Errorf("譯文表 %q err=%v", c, err)
++	}
++	if _, err := LoadCatalog([]byte(header + "a\tDoor\t門\tdraft\t\nb\tDoor\t門\tdraft\t\n")); err != nil {
++		t.Errorf("同句同譯不應報錯：%v", err)
++	}
++	for name, body := range map[string]string{
++		"同句異譯": header + "a\tDoor\t門\tdraft\t\nb\tDoor\t開\tdraft\t\n",
++		"欄數不足": header + "a\tDoor\t門\n",
++		"檔頭不符": "key\ttranslation\n",
++	} {
++		if _, err := LoadCatalog([]byte(body)); err == nil {
++			t.Errorf("%s 沒有報錯", name)
++		}
++	}
++}
++
++func TestLayout(t *testing.T) {
++	font := testFont()
++	base := Print{X0: 100, X1: 100 + 4*8 + 3, Y: 50, Normal: 3, Highlight: 1, Tilde: true}
++	R := func(r rune) rune { return r + rightHalf }
++
++	cells, colors, ok := layout(base, "~P 開始", font)
++	if want := []rune{'P', ' ', '開', R('開'), '始', R('始')}; !ok || string(cells) != string(want) {
++		t.Errorf("字格 %q ok=%v，預期 %q", cells, ok, want)
++	}
++	if want := []uint8{1, 3, 3, 3, 3, 3}; string(colors) != string(want) {
++		t.Errorf("顏色 %v，預期 %v", colors, want)
++	}
++	plain := base
++	plain.Tilde = false
++	cells, _, _ = layout(plain, "~P", font)
++	if !strings.HasPrefix(string(cells), "~P") {
++		t.Errorf("開關關閉時 ~ 要照印，得到 %q", cells)
++	}
++	if _, _, ok := layout(base, "開始開始門", font); ok {
++		t.Error("10 格放進 8 格的框應該失敗")
++	}
++	if _, _, ok := layout(base, "開始開始", font); !ok {
++		t.Error("剛好 8 格要放得下")
++	}
++	if _, _, ok := layout(base, "缺", font); ok {
++		t.Error("字型缺字應該失敗，留英文")
++	}
++}
++
++// TestPlace：置中時以原版給的中心點為準，不超出原文的框。
++func TestPlace(t *testing.T) {
++	for _, c := range []struct {
++		name  string
++		p     Print
++		cells int
++		want  int
++	}{
++		{"靠左", Print{X0: 101, X1: 141}, 6, 101},
++		{"置中", Print{X0: 143, X1: 212, Centered: true, Center: 179}, 10, 159},
++		{"框窄一點也同一個左緣", Print{X0: 157, X1: 198, Centered: true, Center: 179}, 10, 158},
++		{"中心偏左時不越過左緣", Print{X0: 100, X1: 144, Centered: true, Center: 105}, 10, 100},
++	} {
++		if got := place(c.p, c.cells); got != c.want {
++			t.Errorf("%s：%d，預期 %d", c.name, got, c.want)
++		}
++	}
++}
++
++// TestLineFillsBoxWithPaper：字模全空時，框內要整片是底色，框外不動。
++// 譯文佔 20 點，右邊只剩 x=60 這一直行，而且全是墨跡；只看那一小塊會把字色當成底色。
++func TestLineFillsBoxWithPaper(t *testing.T) {
++	f := newPrintCall("Door", 40, 95)
++	live := NewLive(testFont(), Catalog{"Door": "門門A"})
++	live.BeforeStep(f)
++	f.leave(61)
++	live.BeforeStep(f)
++	indexed := make([]uint8, 320*200)
++	for y := 95; y < 103; y++ {
++		for _, x := range []int{40, 47, 60, 61} {
++			indexed[y*320+x] = 15
++		}
++	}
++	palette := [256][3]uint8{0: {1, 1, 1}, 15: {9, 9, 9}}
++	live.Frame(indexed, palette)
++	out := make([]uint8, 640*400*4)
++	live.Layer.Draw(out, 2, nil)
++	for y := 0; y < 400; y++ {
++		for x := 0; x < 640; x++ {
++			var want uint8
++			if x >= 80 && x < 122 && y >= 190 && y < 206 {
++				want = 1
++			}
++			if got := out[(y*640+x)*4]; got != want {
++				t.Fatalf("(%d,%d) 是 %d，預期 %d", x, y, got, want)
++			}
++		}
++	}
++}
++
++// TestPadsGoWithText：原文清掉後，壓在純空白上的補底段要跟著譯文一起消失。
++// 那一段底下的畫面從頭到尾沒變，自己不會失效，留著就會蓋住之後的內容。
++func TestPadsGoWithText(t *testing.T) {
++	f := newPrintCall("Door", 40, 95)
++	live := NewLive(testFont(), Catalog{"Door": "門"})
++	live.BeforeStep(f)
++	f.leave(61)
++	live.BeforeStep(f)
++	drawn := make([]uint8, 320*200)
++	for y := 95; y < 103; y++ {
++		drawn[y*320+41], drawn[y*320+45] = 15, 15 // 墨跡只在譯文底下
++	}
++	palette := [256][3]uint8{15: {9, 9, 9}}
++	live.Frame(drawn, palette)
++	if n := len(live.Layer.Stamps); n != 2 {
++		t.Fatalf("應有譯文與補底各一段，得到 %d 段", n)
++	}
++	blank := make([]uint8, 320*200)
++	for i := 0; i < 5; i++ {
++		live.Frame(blank, palette)
++	}
++	if n := len(live.Layer.Stamps); n != 0 {
++		t.Errorf("原文清掉後還留著 %d 段", n)
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+new file mode 100644
+index 00000000..6df6e4a7
+--- /dev/null
++++ b/apps/uukrul/live.go
+@@ -0,0 +1,154 @@
++package uukrul
++
++import "github.com/wicanr2/dosgolem/xlate"
++
++// Live 把印字事件變成覆繪（規格 003）。
++type Live struct {
++	Layer   *xlate.Layer
++	Prints  []Print // 全部印字事件，供收據使用
++	Skipped []Print // 有譯文但放不下或缺字，留英文
++
++	font    *xlate.Font
++	catalog Catalog
++	watch   Watcher
++	lines   []*line
++}
++
++// line 是一行覆繪：譯文本身，加上左右補底色的空白段。
++// 顏色在第一次畫格時由原版畫面取得。
++type line struct {
++	Print
++	text  *xlate.Stamp
++	pads  []*xlate.Stamp
++	logic []uint8 // 每格的邏輯色
++	index []uint8 // 每格的畫面色號，尚未取得時為 nil
++	paper uint8   // 底色，由整個框決定
++}
++
++// NewLive 建立覆繪。font 是 8×16 GOLEMFNT，全形字拆成左右兩半。
++func NewLive(font *xlate.Font, catalog Catalog) *Live {
++	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog}
++}
++
++// BeforeStep 在每道指令前呼叫。
++func (l *Live) BeforeStep(c CPU) {
++	p, ok := l.watch.Step(c)
++	if !ok {
++		return
++	}
++	l.Prints = append(l.Prints, p)
++	zh, found := l.catalog[p.Text]
++	if found {
++		cells, colors, fits := layout(p, zh, l.font)
++		if fits {
++			l.add(p, cells, colors)
++			return
++		}
++		l.Skipped = append(l.Skipped, p)
++	}
++	// 原版在這裡印了沒有譯文的字，舊覆繪立刻讓開。
++	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++}
++
++func (l *Live) add(p Print, cells []rune, colors []uint8) {
++	ln := &line{Print: p, logic: colors}
++	stamp := func(x, n, width int, text []rune) *xlate.Stamp {
++		s := &xlate.Stamp{
++			Key: p.Text, X: x, Y: p.Y, Cells: n, CellW: width, CellH: glyphH,
++			Font: l.font, GlyphScale: 1, Text: text, State: xlate.Pending,
++		}
++		l.Layer.Add(s)
++		return s
++	}
++	x := place(p, len(cells))
++	ln.text = stamp(x, len(cells), cellW, cells)
++	if x > p.X0 {
++		ln.pads = append(ln.pads, stamp(p.X0, 1, x-p.X0, nil))
++	}
++	if end := x + len(cells)*cellW; end < p.X1 {
++		ln.pads = append(ln.pads, stamp(end, 1, p.X1-end, nil))
++	}
++	l.lines = append(l.lines, ln)
++}
++
++// Frame 在每個畫格呼叫；palette 要與 indexed 配對（machine.FramePalette）。
++func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
++	if len(indexed) != l.Layer.W*l.Layer.H {
++		return
++	}
++	for _, ln := range l.lines {
++		if ln.index == nil {
++			ln.pickColors(indexed, l.Layer.W)
++		}
++	}
++	rgb := make([]uint8, len(indexed)*3)
++	for i, c := range indexed {
++		copy(rgb[i*3:], palette[c][:])
++	}
++	l.Layer.Frame(indexed, rgb)
++	alive := make(map[*xlate.Stamp]bool, len(l.Layer.Stamps))
++	for _, s := range l.Layer.Stamps {
++		alive[s] = true
++	}
++	keep := l.lines[:0]
++	for _, ln := range l.lines {
++		if !alive[ln.text] {
++			// 譯文失效時，空白段一起收掉：壓在空白上的段落自己不會失效。
++			for _, s := range ln.pads {
++				if alive[s] {
++					l.Layer.Clear(s.Rect())
++				}
++			}
++			continue
++		}
++		ln.paint(palette)
++		keep = append(keep, ln)
++	}
++	l.lines = keep
++}
++
++// egaInk 是邏輯色在 EGA 0Dh 的色號，只列量過的（規格 003 §8）。
++var egaInk = map[uint8]uint8{1: 14, 3: 15}
++
++// pickColors 由原版剛畫好的字決定底色與每格的色號。
++// 對照表的色號不在框內時，用框內最多的非底色。
++func (ln *line) pickColors(indexed []uint8, w int) {
++	var count [256]int
++	for y := max(ln.Y, 0); y < ln.Y+glyphH && (y+1)*w <= len(indexed); y++ {
++		for x := max(ln.X0, 0); x < min(ln.X1, w); x++ {
++			count[indexed[y*w+x]]++
++		}
++	}
++	paper := top(count, -1)
++	common := top(count, paper)
++	ln.paper, ln.index = uint8(paper), make([]uint8, len(ln.logic))
++	for i, c := range ln.logic {
++		ln.index[i] = uint8(common)
++		if ink, ok := egaInk[c]; ok && count[ink] > 0 {
++			ln.index[i] = ink
++		}
++	}
++}
++
++// paint 把色號換成目前色盤的顏色。xlate 會自己猜每個 Stamp 的底色，窄段會猜錯，這裡一律蓋掉。
++func (ln *line) paint(palette [256][3]uint8) {
++	ln.text.BG = palette[ln.paper]
++	for _, s := range ln.pads {
++		s.BG = palette[ln.paper]
++	}
++	ln.text.CellFG = ln.text.CellFG[:0]
++	for _, c := range ln.index {
++		ln.text.CellFG = append(ln.text.CellFG, palette[c])
++	}
++}
++
++// top 回最多的色號，跳過 except。
++func top(count [256]int, except int) int {
++	best := 0
++	for c, n := range count {
++		if c != except && (best == except || n > count[best]) {
++			best = c
++		}
++	}
++	return best
++}
+diff --git a/apps/uukrul/print.go b/apps/uukrul/print.go
+new file mode 100644
+index 00000000..64955110
+--- /dev/null
++++ b/apps/uukrul/print.go
+@@ -0,0 +1,63 @@
++// Package uukrul 是《The Dark Heart of Uukrul》（DOS，1.0）的繁中覆繪 adapter。
++//
++// 只放這款遊戲專屬的東西：印字程序的特徵、變數位址、譯文查表與版面。
++// 規格與證據在 uukrul-cht 儲存庫的 docs/spec、docs/re。
++package uukrul
++
++// CPU 是攔截點需要的機器狀態，只能讀。
++type CPU interface {
++	Read8(linear uint32) uint8
++	Read16(linear uint32) uint16
++	CS() uint16
++	IP() uint16
++	SS() uint16
++	SP() uint16
++	DS() uint16
++	BP() uint16
++}
++
++// 文字單元的位移（規格 002）。UUKRUL.EXE 與 UUKRUL.LIB 各有一份，位移相同、資料位址不同。
++const (
++	printEntry = 0x006A
++	printExit  = 0x0213
++	glyphH     = 8
++)
++
++// 變數與目前字型編號（特徵裡的第一個資料位址 F）的距離。
++const (
++	offX         = -0x10
++	offY         = -0x0E
++	offNormal    = -0x0A
++	offHighlight = -0x06
++	offTilde     = 0x97
++)
++
++// printSig 是印字程序開頭；-1 是資料位址，兩份程式不同。
++var printSig = [...]int16{
++	0x55, 0x89, 0xE5, 0x81, 0xEC, 0x0E, 0x01, 0x83, 0x3E, -1, -1, 0x00, 0x7F, 0x03, 0xE9, 0x98, 0x01,
++	0xA1, -1, -1, 0xBA, 0x05, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x8A, 0x85, -1, -1, 0x98,
++}
++
++const sigFontAt = 9
++
++// Print 是一次完成的印字。X0、X1 是原文左右緣，Y 是上緣，單位是原版像素。
++type Print struct {
++	Text              string
++	X0, X1, Y         int
++	Normal, Highlight uint8 // 邏輯色，不是畫面色號
++	Tilde             bool  // `~` 是否當強調記號
++	Centered          bool
++	Center            int    // 置中時原版給的中心 x
++	Source            uint32 // 外層程序的來源字串線性位址；0 表示沒有
++}
++
++// Watcher 辨識印字程序，把進入與離開配成一筆 Print（規格 002）。
++type Watcher struct {
++	open    bool
++	seg     uint16
++	ss, bp  uint16
++	font    uint16
++	pending Print
++}
++
++func linear(seg, off uint16) uint32 { return uint32(seg)<<4 + uint32(off) }
+diff --git a/apps/uukrul/print_test.go b/apps/uukrul/print_test.go
+new file mode 100644
+index 00000000..277f4d77
+--- /dev/null
++++ b/apps/uukrul/print_test.go
+@@ -0,0 +1,137 @@
++package uukrul
++
++import "testing"
++
++// fakeCPU 是手工排的記憶體；沒有原版內容。
++type fakeCPU struct {
++	mem                map[uint32]uint8
++	cs, ip, ss, sp, ds uint16
++	bp                 uint16
++}
++
++func (f *fakeCPU) Read8(a uint32) uint8 { return f.mem[a] }
++func (f *fakeCPU) Read16(a uint32) uint16 {
++	return uint16(f.mem[a]) | uint16(f.mem[a+1])<<8
++}
++func (f *fakeCPU) CS() uint16 { return f.cs }
++func (f *fakeCPU) IP() uint16 { return f.ip }
++func (f *fakeCPU) SS() uint16 { return f.ss }
++func (f *fakeCPU) SP() uint16 { return f.sp }
++func (f *fakeCPU) DS() uint16 { return f.ds }
++func (f *fakeCPU) BP() uint16 { return f.bp }
++
++func (f *fakeCPU) put(seg, off uint16, b ...uint8) {
++	for i, v := range b {
++		f.mem[uint32(seg)<<4+uint32(off)+uint32(i)] = v
++	}
++}
++func (f *fakeCPU) word(seg, off, v uint16) { f.put(seg, off, uint8(v), uint8(v>>8)) }
++
++const (
++	tCode, tData, tStack, tText = 0x2000, 0x3000, 0x4000, 0x5000
++	tFont                       = 0x6E6B // UUKRUL.EXE 的字型編號位址
++)
++
++// newPrintCall 排出一次遠呼叫：程式碼特徵、變數、堆疊上的返回位址與字串指標。
++func newPrintCall(text string, x, y uint16) *fakeCPU {
++	f := &fakeCPU{mem: map[uint32]uint8{}, cs: tCode, ip: 0x6A, ss: tStack, sp: 0x0800, ds: tData}
++	f.put(tCode, 0x6A, 0x55, 0x89, 0xE5, 0x81, 0xEC, 0x0E, 0x01, 0x83, 0x3E, 0x6B, 0x6E, 0x00, 0x7F, 0x03, 0xE9, 0x98, 0x01,
++		0xA1, 0x6B, 0x6E, 0xBA, 0x05, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x8A, 0x85, 0x6C, 0x6E, 0x98)
++	f.word(tData, tFont, 1)
++	f.word(tData, 0x6E5B, x)
++	f.word(tData, 0x6E5D, y)
++	f.word(tData, 0x6E61, 3)
++	f.word(tData, 0x6E65, 1)
++	f.put(tData, 0x6F02, 1)
++	f.word(tStack, 0x0800, 0x0400) // 返回位移
++	f.word(tStack, 0x0802, tCode)  // 返回段
++	f.word(tStack, 0x0804, 0x0010) // 字串位移
++	f.word(tStack, 0x0806, tText)  // 字串段
++	f.put(tText, 0x10, uint8(len(text)))
++	f.put(tText, 0x11, []uint8(text)...)
++	return f
++}
++
++// leave 走到程序結尾：push bp 之後 bp = sp-2，游標前進到 x1。
++func (f *fakeCPU) leave(x1 uint16) {
++
++	f.ip, f.bp, f.sp = 0x213, 0x07FE, 0x07FE-0x10E
++	f.word(tData, 0x6E5B, x1)
++}
++
++func TestWatcherPairsEntryAndExit(t *testing.T) {
++	f := newPrintCall("~Go now", 40, 95)
++	var w Watcher
++	if _, ok := w.Step(f); ok {
++		t.Fatal("進入時不應產生事件")
++	}
++	f.put(tText, 0x11, 'X') // 進入之後的改動不影響已記下的文字
++	f.leave(77)
++	got, ok := w.Step(f)
++	want := Print{Text: "~Go now", X0: 40, X1: 77, Y: 95, Normal: 3, Highlight: 1, Tilde: true}
++	if !ok || got != want {
++		t.Fatalf("得到 %+v ok=%v，預期 %+v", got, ok, want)
++	}
++	if _, ok := w.Step(f); ok {
++		t.Error("同一次結尾產生了兩筆事件")
++	}
++}
++
++func TestWatcherIgnoresOtherCode(t *testing.T) {
++	for name, change := range map[string]func(*fakeCPU){
++		"特徵差一個位元組": func(f *fakeCPU) { f.put(tCode, 0x6A+20, 0xBB) },
++		"字型編號為 0":  func(f *fakeCPU) { f.word(tData, tFont, 0) },
++		"空字串":      func(f *fakeCPU) { f.put(tText, 0x10, 0) },
++	} {
++		f := newPrintCall("Go", 40, 95)
++		change(f)
++		var w Watcher
++		w.Step(f)
++		f.leave(60)
++		if p, ok := w.Step(f); ok {
++			t.Errorf("%s：不應有事件，得到 %+v", name, p)
++		}
++	}
++	// 對照：沒有改動時要有事件，否則上面三項是空過。
++	f := newPrintCall("Go", 40, 95)
++	var w Watcher
++	w.Step(f)
++	f.leave(60)
++	if _, ok := w.Step(f); !ok {
++		t.Error("對照組沒有事件")
++	}
++}
++
++func TestWatcherRequiresMatchingFrame(t *testing.T) {
++	f := newPrintCall("Go", 40, 95)
++	var w Watcher
++	w.Step(f)
++	f.leave(60)
++	f.cs = tCode + 1
++	if _, ok := w.Step(f); ok {
++		t.Error("別的程式段走到 0213 不應結束這一筆")
++	}
++	f.cs = tCode
++	f.leave(40)
++	if _, ok := w.Step(f); ok {
++		t.Error("游標沒有前進就沒有畫出東西")
++	}
++}
++
++func TestWatcherReadsWrapperFrame(t *testing.T) {
++	f := newPrintCall("Go", 40, 95)
++	// 置中程序呼叫 006A：返回位址前 3 bytes 是 E8，前 1Fh bytes 起是 cwd; mov cx,2; idiv cx。
++	f.put(tCode, 0x0400-0x1F, 0x99, 0xB9, 0x02, 0x00, 0xF7, 0xF9)
++	f.put(tCode, 0x0400-3, 0xE8, 0x6A, 0xFC) // 0400 + FC6A = 006A
++	f.bp = 0x0900
++	f.word(tStack, 0x0906, 0x3D5C)
++	f.word(tStack, 0x090C, 179)
++	f.word(tStack, 0x0908, 0x17F5)
++	var w Watcher
++	w.Step(f)
++	f.leave(60)
++	got, ok := w.Step(f)
++	if !ok || !got.Centered || got.Center != 179 || got.Source != 0x17F5*16+0x3D5C {
++		t.Fatalf("置中=%v 來源=%05X ok=%v，預期 true、%05X", got.Centered, got.Source, ok, 0x17F5*16+0x3D5C)
++	}
++}
+diff --git a/apps/uukrul/title_test.go b/apps/uukrul/title_test.go
+new file mode 100644
+index 00000000..12e6fafb
+--- /dev/null
++++ b/apps/uukrul/title_test.go
+@@ -0,0 +1,313 @@
++package uukrul
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/cpu"
++	"github.com/wicanr2/dosgolem/internal/dos"
++	"github.com/wicanr2/dosgolem/internal/machine"
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 原版、譯文與字型的容器內路徑；缺任何一個就略過，收據工具會把略過判為無效。
++const (
++	origDir = "/orig"
++	textDir = "/text"
++	fontAt  = "/font/uukrul-zh-TW.golemfnt"
++)
++
++type stepCPU struct{ m *machine.Machine }
++
++func (c stepCPU) Read8(a uint32) uint8   { return c.m.Peek8(a) }
++func (c stepCPU) Read16(a uint32) uint16 { return c.m.Peek16(a) }
++func (c stepCPU) CS() uint16             { return c.m.CPU.Seg[cpu.CS] }
++func (c stepCPU) IP() uint16             { return c.m.CPU.IP }
++func (c stepCPU) SS() uint16             { return c.m.CPU.Seg[cpu.SS] }
++func (c stepCPU) SP() uint16             { return c.m.CPU.R[cpu.SP] }
++func (c stepCPU) BP() uint16             { return c.m.CPU.R[cpu.BP] }
++func (c stepCPU) DS() uint16             { return c.m.CPU.Seg[cpu.DS] }
++
++type game struct {
++	t     *testing.T
++	m     *machine.Machine
++	d     *dos.DOS
++	lives []*Live
++}
++
++func boot(t *testing.T, args string, lives ...*Live) *game {
++	t.Helper()
++	img, err := os.ReadFile(filepath.Join(origDir, "UUKRUL.EXE"))
++	if err != nil {
++		t.Skip("沒有原版檔案")
++	}
++	m := machine.New()
++	if err := m.LoadEXE(img); err != nil {
++		t.Fatal(err)
++	}
++	psp := uint32(machine.PSPSeg)*16 + 0x80
++	m.Write8(psp, uint8(len(args)))
++	m.WriteBytes(psp+1, append([]byte(args), 0x0D))
++	d := dos.New(m, origDir)
++	d.Install()
++	d.Scratch = t.TempDir()
++	g := &game{t, m, d, lives}
++	m.SetOnFrame(func() {
++		for _, l := range g.lives {
++			l.Frame(m.Indexed(), m.FramePalette())
++		}
++	})
++	return g
++}
++
++// until 跑到指定步數。
++func (g *game) until(steps uint64) {
++	g.t.Helper()
++	c := stepCPU{g.m}
++	for g.m.Steps < steps {
++		for _, l := range g.lives {
++			l.BeforeStep(c)
++		}
++		if err := g.m.Step(); err != nil {
++			g.t.Fatal(err)
++		}
++	}
++}
++
++func (g *game) press(scan, ascii uint8) { g.d.PushKey(dos.Key{Scan: scan, ASCII: ascii}) }
++
++// toTitleMenu 從冷開機按三次空白。步數取自 docs/re/001 的實測：選單在 1,684 萬步前印完。
++func (g *game) toTitleMenu() {
++	for _, at := range []uint64{3_000_000, 7_000_000, 12_500_000} {
++		g.until(at)
++		g.press(0x39, ' ')
++	}
++	g.until(18_000_000)
++}
++
++func (g *game) digest() string {
++	h := sha256.New()
++	h.Write(g.m.Mem[:])
++	h.Write(g.m.Indexed())
++	return fmt.Sprintf("%x steps=%d", h.Sum(nil), g.m.Steps)
++}
++
++func realAssets(t *testing.T) (*xlate.Font, []byte) {
++	t.Helper()
++	font, err := xlate.LoadFont(fontAt)
++	if err != nil {
++		t.Skip("沒有字型：", err)
++	}
++	title, err := os.ReadFile(filepath.Join(textDir, "title.zh-TW.tsv"))
++	if err != nil {
++		t.Skip("沒有譯文：", err)
++	}
++	return font, title
++}
++
++// y 取自 1EFC:006A 的暫存器紀錄。left、right 是原版截圖上那一列墨跡的最左與最右點，
++// 用 ImageMagick 逐點量得，與這裡的程式無關。原版置中時把 `~` 也算進字寬，字因此偏左約 2 點。
++var titleRows = []struct {
++	source         string
++	y, left, right int
++}{
++	{"~Play the game", 95, 143, 209}, {"~Generate a party", 108, 135, 218},
++	{"~Utilities", 121, 157, 196}, {"~Quit to DOS", 134, 148, 204},
++}
++
++func TestTitleMenuPrints(t *testing.T) {
++	live := NewLive(testFont(), nil)
++	g := boot(t, " -e", live)
++	g.toTitleMenu()
++	if len(live.Prints) != len(titleRows) {
++		t.Fatalf("事件 %d 筆，預期 %d：%+v", len(live.Prints), len(titleRows), live.Prints)
++	}
++	for i, want := range titleRows {
++		p := live.Prints[i]
++		if p.Text != want.source || p.Y != want.y || !p.Centered || !p.Tilde || p.Normal != 3 || p.Highlight != 1 {
++			t.Errorf("第 %d 筆 %+v，預期 %+v", i, p, want)
++		}
++		if p.X0 > want.left || p.X0 < want.left-2 || p.X1 <= want.right || p.X1 > want.right+3 {
++			t.Errorf("第 %d 筆的範圍 [%d,%d) 沒有貼著墨跡 %d 至 %d", i, p.X0, p.X1, want.left, want.right)
++		}
++		if n := g.m.Peek8(p.Source); int(n) != len(want.source) {
++			t.Errorf("第 %d 筆來源 %05X 的長度位元組是 %d", i, p.Source, n)
++		}
++	}
++}
++
++func shown(l *Live) []string {
++	var out []string
++	for _, s := range l.Layer.Stamps {
++		if text := strings.TrimSpace(plain(s.Text)); s.State == xlate.Shown && text != "" {
++			out = append(out, text)
++		}
++	}
++	return out
++}
++
++// plain 去掉右半字模，還原成人讀的字串。
++func plain(cells []rune) string {
++	var b strings.Builder
++	for _, r := range cells {
++		if r < rightHalf {
++			b.WriteRune(r)
++		}
++	}
++	return b.String()
++}
++
++var titleZh = []string{"P 開始遊戲", "G 建立隊伍", "U 工具程式", "Q 離開遊戲"}
++
++func TestTitleMenuOverlay(t *testing.T) {
++	font, title := realAssets(t)
++	catalog, err := LoadCatalog(title)
++	if err != nil {
++		t.Fatal(err)
++	}
++	altered, _ := LoadCatalog([]byte(strings.Replace(string(title), "~Utilities", "~Utilitiez", 1)))
++	live, partial := NewLive(font, catalog), NewLive(font, altered)
++	g := boot(t, " -e", live, partial)
++
++	// 對照組不掛攔截，與主測試同時跑。
++	control := make(chan string, 2)
++	go func() {
++		defer close(control)
++		c := boot(t, " -e")
++		c.toTitleMenu()
++		control <- c.digest()
++		c.press(0x16, 'u')
++		c.until(21_000_000)
++		control <- c.digest()
++	}()
++
++	g.toTitleMenu()
++	if got := shown(live); strings.Join(got, "|") != strings.Join(titleZh, "|") {
++		t.Fatalf("標題選單顯示 %q，預期 %q", got, titleZh)
++	}
++	if got := strings.Join(shown(partial), "|"); got != "P 開始遊戲|G 建立隊伍|Q 離開遊戲" {
++		t.Errorf("原文改一個字後顯示 %q", got)
++	}
++	if want := <-control; g.digest() != want {
++		t.Error("掛上覆繪後，原版的記憶體或畫面變了")
++	}
++	checkPixels(t, g, live, font)
++	left := map[int]int{}
++	for _, s := range live.Layer.Stamps {
++		if strings.TrimSpace(plain(s.Text)) != "" {
++			left[s.X]++
++		}
++	}
++	if len(left) > 2 || left[159] < 3 {
++		t.Errorf("四行等寬的中文左緣是 %v，預期 159，最窄的一行可以差 1 點", left)
++	}
++	shot(t, g, live, "title")
++
++	g.press(0x16, 'u')
++	g.until(21_000_000)
++	shot(t, g, live, "utilities")
++	for _, text := range shown(live) {
++		for _, old := range titleZh {
++			if text == old {
++				t.Errorf("進工具選單後還留著 %q", text)
++			}
++		}
++	}
++	// 工具選單還沒有譯文，合成畫面要與原版逐點相同。空白段殘留時這裡會抓到。
++	if n := overlayDiff(g, live); n != 0 {
++		t.Errorf("進工具選單後，覆繪仍改動 %d 點", n)
++	}
++	if want := <-control; g.digest() != want {
++		t.Error("進工具選單後，原版的記憶體或畫面變了")
++	}
++	g.press(0x1C, '\r')
++	g.until(27_000_000)
++	if got := shown(live); strings.Join(got, "|") != strings.Join(titleZh, "|") {
++		t.Errorf("回到標題選單顯示 %q", got)
++	}
++	shot(t, g, live, "back")
++}
++
++// checkPixels 逐點比對 2 倍畫面：差異只在四個框內，熱鍵是黃色、其餘是白色。
++func checkPixels(t *testing.T, g *game, live *Live, font *xlate.Font) {
++	t.Helper()
++	const w, h = 640, 400
++	idx, pal := g.m.Indexed(), g.m.FramePalette()
++	base := make([]uint8, w*h*4)
++	for i := 0; i < w*h; i++ {
++		c := pal[idx[(i/w/2)*320+i%w/2]]
++		copy(base[i*4:], []uint8{c[0], c[1], c[2], 0xFF})
++	}
++	over := append([]uint8(nil), base...)
++	live.Layer.Draw(over, 2, func(r rune) { t.Errorf("缺字 %q", r) })
++	at := func(img []uint8, x, y int) [3]uint8 { o := (y*w + x) * 4; return [3]uint8{img[o], img[o+1], img[o+2]} }
++	yellow, white, black := pal[14], pal[15], pal[0]
++	outside, seen := 0, map[[3]uint8]int{}
++	for y := 0; y < h; y++ {
++		for x := 0; x < w; x++ {
++			in := false
++			for _, p := range live.Prints[:4] {
++				in = in || x >= p.X0*2 && x < p.X1*2 && y >= p.Y*2 && y < (p.Y+glyphH)*2
++			}
++			if in {
++				seen[at(over, x, y)]++
++			} else if at(base, x, y) != at(over, x, y) {
++				outside++
++			}
++		}
++	}
++	if outside != 0 {
++		t.Errorf("框外有 %d 點不同", outside)
++	}
++	if len(seen) != 3 || seen[yellow] == 0 || seen[white] == 0 || seen[black] == 0 {
++		t.Errorf("框內顏色 %v，預期只有黑、白、黃", seen)
++	}
++	// 黃色的點數等於四個熱鍵字模的墨跡點數，由字型獨立算出。
++	ink := 0
++	for _, r := range "PGUQ" {
++		for _, b := range font.Glyphs[r] {
++			for ; b != 0; b &= b - 1 {
++				ink++
++			}
++		}
++	}
++	if seen[yellow] != ink {
++		t.Errorf("黃色 %d 點，熱鍵字模共 %d 點", seen[yellow], ink)
++	}
++}
++
++// overlayDiff 回 2 倍畫面上被覆繪填過的點數。畫布先填成不會出現的透明色，
++// 所以填上與原版同色的底也算。
++func overlayDiff(g *game, live *Live) int {
++	img := make([]uint8, 640*400*4)
++	live.Layer.Draw(img, 2, nil)
++	n := 0
++	for i := 3; i < len(img); i += 4 {
++		if img[i] != 0 {
++			n++
++		}
++	}
++	return n
++}
++
++// shot 在設了 UUKRUL_SHOT_DIR 時存一張 640×400 的 RGBA，給人看。
++func shot(t *testing.T, g *game, live *Live, name string) {
++	dir := os.Getenv("UUKRUL_SHOT_DIR")
++	if dir == "" {
++		return
++	}
++	idx, pal := g.m.Indexed(), g.m.FramePalette()
++	img := make([]uint8, 640*400*4)
++	for i := 0; i < 640*400; i++ {
++		c := pal[idx[(i/640/2)*320+i%640/2]]
++		copy(img[i*4:], []uint8{c[0], c[1], c[2], 0xFF})
++	}
++	live.Layer.Draw(img, 2, nil)
++	if err := os.WriteFile(filepath.Join(dir, name+".rgba"), img, 0o644); err != nil {
++		t.Error(err)
++	}
++}
+diff --git a/apps/uukrul/watch.go b/apps/uukrul/watch.go
+new file mode 100644
+index 00000000..d706e7cd
+--- /dev/null
++++ b/apps/uukrul/watch.go
+@@ -0,0 +1,75 @@
++package uukrul
++
++// Step 在每道指令前呼叫。印字程序結束時回那一筆 Print（規格 002）。
++//
++// 平常只比一次 IP，所以可以掛在逐指令迴圈裡。EXEC 換程式後不必重新綁定：
++// 進入點靠位元組特徵認，不靠固定的段。
++func (w *Watcher) Step(c CPU) (Print, bool) {
++	switch c.IP() {
++	case printEntry:
++		w.enter(c)
++	case printExit:
++		if w.open && c.CS() == w.seg && c.SS() == w.ss && c.BP() == w.bp {
++			w.open = false
++			w.pending.X1 = int(c.Read16(linear(c.DS(), uint16(int(w.font)+offX))))
++			return w.pending, w.pending.X1 > w.pending.X0
++		}
++	}
++	return Print{}, false
++}
++
++func (w *Watcher) enter(c CPU) {
++	code := linear(c.CS(), printEntry)
++	for i, b := range printSig {
++		if b >= 0 && c.Read8(code+uint32(i)) != uint8(b) {
++			return
++		}
++	}
++	w.open = false
++	font := c.Read16(code + sigFontAt)
++	at := func(off int) uint32 { return linear(c.DS(), uint16(int(font)+off)) }
++	if int16(c.Read16(at(0))) <= 0 {
++		return // 沒有選字型時程序直接返回
++	}
++	// 遠呼叫：SP+0 返回位移、+2 返回段、+4 字串位移、+6 字串段。
++	ss, sp := c.SS(), c.SP()
++	str := linear(c.Read16(linear(ss, sp+6)), c.Read16(linear(ss, sp+4)))
++	text := make([]byte, c.Read8(str))
++	for i := range text {
++		text[i] = c.Read8(str + 1 + uint32(i))
++	}
++	if len(text) == 0 {
++		return
++	}
++	w.open, w.seg, w.ss, w.bp, w.font = true, c.CS(), ss, sp-2, font
++	w.pending = Print{
++		Text:      string(text),
++		X0:        int(int16(c.Read16(at(offX)))),
++		Y:         int(int16(c.Read16(at(offY)))),
++		Normal:    c.Read8(at(offNormal)),
++		Highlight: c.Read8(at(offHighlight)),
++		Tilde:     c.Read8(at(offTilde)) != 0,
++	}
++	w.wrapper(c, c.Read16(linear(ss, sp+2)), c.Read16(linear(ss, sp)))
++}
++
++// centerCode 是置中程序把字寬除以 2 的指令，位在它呼叫印字程序的返回位址前 1Fh bytes。
++var centerCode = [...]uint8{0x99, 0xB9, 0x02, 0x00, 0xF7, 0xF9}
++
++// wrapper 認外層程序。文字單元自己的外層程序都以近呼叫（E8）進來，
++// 這時 BP 是它的堆疊框，[BP+6] 是呼叫端給的字串遠指標。
++func (w *Watcher) wrapper(c CPU, seg, off uint16) {
++	if seg != c.CS() || c.Read8(linear(seg, off-3)) != 0xE8 || off+c.Read16(linear(seg, off-2)) != printEntry {
++		return
++	}
++	bp := c.BP()
++	w.pending.Source = linear(c.Read16(linear(c.SS(), bp+8)), c.Read16(linear(c.SS(), bp+6)))
++	w.pending.Centered = true
++	w.pending.Center = int(int16(c.Read16(linear(c.SS(), bp+0xC))))
++	for i, b := range centerCode {
++		if c.Read8(linear(seg, off-0x1F+uint16(i))) != b {
++			w.pending.Centered, w.pending.Center = false, 0
++			break
++		}
++	}
++}

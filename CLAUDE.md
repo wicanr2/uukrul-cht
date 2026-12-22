@@ -10,10 +10,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 bash tools/probe.sh setup                    # 解壓原版、建立 dosgolem 副本並套修補
-bash tools/probe.sh build                    # 建 workplace/bin/probe
+bash tools/probe.sh build                    # 建 workplace/bin/ 的 probe、uukrul-trace、uukrul-play
 bash tools/probe.sh run <名稱> <參數…>       # 跑原版，輸出在 workplace/probe/<名稱>/
+bash tools/probe.sh trace <名稱> <參數…>     # 照腳本玩，列出每次印字與是否已有譯文
+bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
+bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
+bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
 bash tools/run.sh check                      # 檢查譯文
+bash tools/run.sh font                       # 由譯文產生字型子集，改譯文後要重跑
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
 bash tools/tdd.sh status
@@ -34,7 +39,12 @@ tools/extract.py → text/en.tsv（key、英文，由工具產生）
 text/*.zh-TW.tsv ← tools/uukcheck.py 檢查
   │ 執行時以「英文原文＋呼叫位置」查表
   ▼
-dosgolem 執行原版 → 1F96:006A 印字入口 → xlate.Layer 覆繪中文（尚未實作）
+dosgolem 執行原版 → apps/uukrul：watch.go 辨識印字程序 → live.go 查譯文、排版
+  │                                                      → xlate.Layer 覆繪中文
+  ▼
+apps/uukrul/play：開機、存檔目錄、送鍵、合成 640×400 畫面
+  ├ cmd/uukrul-play   視窗
+  └ cmd/uukrul-trace  無視窗，列出印字事件
 ```
 
 - 抽取端與執行端靠同一組 key 對上：執行期的字串遠指標加單元起點，等於 `code:` key 的檔案位移。

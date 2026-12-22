@@ -3,13 +3,16 @@
 # 在容器內跑文字工具。
 #   tools/run.sh extract   從原版抽出英文到 text/en.tsv
 #   tools/run.sh check     檢查 text/*.zh-TW.tsv
+#   tools/run.sh font      由譯文產生 workplace/font/uukrul-zh-TW.golemfnt
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 case "${1:-}" in
 extract) script=extract.py mode=rw orig=$root/workplace/original/drkhrtuu ;;
 check) script=uukcheck.py mode=ro orig=$root/tools ;; # 檢查不需要原版檔案
-*) sed -n '3,5p' "$0" >&2; exit 2 ;;
+font) script=font.py mode=ro orig=$root/tools ;;    # 需要 workplace/font/unifont_t-17.0.05.hex
+*) sed -n '3,6p' "$0" >&2; exit 2 ;;
 esac
+mkdir -p "$root/workplace/font"
 for dir in "$orig" "$root/text" "$root/tools"; do
     test -d "$dir" || { echo "缺少 $dir" >&2; exit 1; }
 done
@@ -17,5 +20,5 @@ exec timeout 60 docker run --rm --init --pull=never --name "uukrul-text-$$" --ne
     --memory 512m --cpus 1 --pids-limit 64 --log-opt max-size=10m --log-opt max-file=3 \
     --user "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1 \
     -v "$root/tools:/tools:ro" -v "$root/text:/text:$mode" \
-    -v "$orig:/orig:ro" -w /tools \
+    -v "$orig:/orig:ro" -v "$root/workplace/font:/font" -w /tools \
     python:3.12-slim python3 "/tools/$script"

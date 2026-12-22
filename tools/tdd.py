@@ -12,7 +12,7 @@ WORK = Path("/work")
 LOG = WORK / "tdd.jsonl"
 
 
-def outcome(case, text):
+def outcome(case, text, batch=False):
     """回傳 pass、fail 或 invalid。略過、零測試、編譯或匯入錯誤都是 invalid。"""
     exits = re.findall(r"^EXIT:(\d+)$", text, re.M)
     if len(exits) != 1:
@@ -23,7 +23,12 @@ def outcome(case, text):
         done = re.findall(rf"^--- (PASS|FAIL|SKIP): {name} ", text, re.M)
         if len(done) != 1 or "panic:" in text:
             return "invalid"
+        if batch and done[0] == "PASS" and code in (0, 1):
+            return "pass"  # 同一批裡別的案例失敗，不算在這一案
         return {("PASS", 0): "pass", ("FAIL", 1): "fail"}.get((done[0], code), "invalid")
+    name = re.escape(case[3:])
+    if not re.search(rf"^\w+ \({name}[.)].* \.\.\. ", text, re.M):
+        return "invalid"  # 這個案例沒有跑到
     ran = re.search(r"^Ran (\d+) tests? in", text, re.M)
     if not ran or int(ran[1]) == 0 or "skipped=" in text or "errors=" in text:
         return "invalid"
@@ -75,8 +80,10 @@ def verify(case, rows):
             sys.exit(f"要先綠：{c}")
         if last[c]["tests"] != test_digest(c):
             sys.exit(f"測試檔在上次收據之後變更過：{c}")
-    bad = [c for i, c in enumerate(cases)
-           if outcome(c, (WORK / f"tdd/verify-{i}.txt").read_text("utf-8", "replace")) != "pass"]
+    bad = []
+    for i, group in enumerate(batches(cases)):
+        text = (WORK / f"tdd/verify-{i}.txt").read_text("utf-8", "replace")
+        bad += [c for c in group if outcome(c, text, True) != "pass"]
     if bad or not cases:
         sys.exit("未通過：" + "、".join(bad))
     for c in cases if case == "all" else [case]:
@@ -84,14 +91,29 @@ def verify(case, rows):
                reran=[x for x in cases if x != c])
 
 
+def batches(cases):
+    """同一個 Go 套件的案例合成一批，Python 案例合成一批，只編譯、啟動一次。"""
+    groups = {}
+    for c in cases:
+        groups.setdefault(c.rsplit(":", 1)[0] if c.startswith("go:") else "py", []).append(c)
+    return list(groups.values())
+
+
 def self_test():
-    py = "Ran 1 test in 0.1s\n\n"
+    py = "test_x (m.C.test_x) ... ok\nRan 1 test in 0.1s\n\n"
     assert outcome("py:m", py + "FAILED (failures=1)\nEXIT:1\n") == "fail"
     assert outcome("py:m", py + "OK\nEXIT:0\n") == "pass"
     assert outcome("py:m", py + "FAILED (errors=1)\nEXIT:1\n") == "invalid"
     assert outcome("py:m", py + "FAILED (failures=1, errors=1)\nEXIT:1\n") == "invalid"
     assert outcome("py:m", py + "OK (skipped=1)\nEXIT:0\n") == "invalid"
     assert outcome("py:m", "Ran 0 tests in 0.0s\n\nOK\nEXIT:0\n") == "invalid"
+    assert outcome("py:m.C", py + "OK\nEXIT:0\n") == "pass"
+    assert outcome("py:m.D", py + "OK\nEXIT:0\n") == "invalid"
+    two = "--- PASS: TestA (0.0s)\n--- FAIL: TestB (0.0s)\nEXIT:1\n"
+    assert outcome("go:./p:TestA", two, True) == "pass" and outcome("go:./p:TestB", two, True) == "fail"
+    assert outcome("go:./p:TestA", two) == "invalid" and outcome("go:./p:TestC", two, True) == "invalid"
+    assert batches(["go:./p:A", "py:m", "go:./q:C", "go:./p:B", "py:n"]) == [
+        ["go:./p:A", "go:./p:B"], ["py:m", "py:n"], ["go:./q:C"]]
     assert outcome("go:./p:TestA", "--- FAIL: TestA (0.0s)\nEXIT:1\n") == "fail"
     assert outcome("go:./p:TestA", "--- PASS: TestA (0.0s)\nEXIT:0\n") == "pass"
     assert outcome("go:./p:TestA", "--- SKIP: TestA (0.0s)\nEXIT:0\n") == "invalid"
@@ -112,7 +134,7 @@ def main():
         return
     case = args[0]
     if phase == "suite":
-        return print("\n".join(suite(case, rows)))
+        return print("\n".join(" ".join(g) for g in batches(suite(case, rows))))
     if phase == "verify":
         return verify(case, rows)
     last = latest(rows).get(case)
@@ -127,6 +149,13 @@ def main():
             print(text[-3000:])
             sys.exit(f"不是有效紅燈：{got}")
         return append(phase="red", case=case, work=work, tests=digest)
+    if phase == "guard":
+        work, proof = (args[1:] + ["", ""])[:2]
+        if last or not work or not proof:
+            sys.exit("guard 只給沒有收據的案例用，要給 work-id 與突變說明")
+        if outcome(case, (WORK / "tdd" / os.environ["RUN"]).read_text("utf-8", "replace")) != "pass":
+            sys.exit("案例沒有通過")
+        return append(phase="green", case=case, work=work, tests=digest, guard=proof)
     if not last:
         sys.exit("沒有紅燈收據")
     reason = args[1] if phase == "green" and len(args) > 1 else ""
