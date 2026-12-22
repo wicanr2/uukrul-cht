@@ -101,5 +101,7 @@ bash tools/probe.sh trace look -party hobbit -frames 760 -shots 755:options \
 3. 驗收用同一檢查點、同一按鍵跑兩次，一次開覆繪、一次關。原版記憶體與畫面雜湊要相同，
    差異只能落在預期的格子。離開畫面再回來，確認沒有殘字。
 
-要親手試，跑 `bash tools/play.sh -party hobbit`。改完在 `workplace/dosgolem` 提交，再跑 `bash tools/probe.sh export`，因為 `workplace/` 不進版控。
+要親手試，跑 `bash tools/play.sh -party hobbit`。
+改到前端或按鍵時，另跑 `bash tools/keytest.sh`；改到 dosgolem 時，照 `docs/re/004-dosbox-parity.md` 重新對拍。
+改完在 `workplace/dosgolem` 提交，再跑 `bash tools/probe.sh export`，因為 `workplace/` 不進版控。
 要看圖時，測試設 `UUKRUL_SHOT_DIR` 會存出 640×400 的 RGBA。

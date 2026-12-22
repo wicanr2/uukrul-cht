@@ -15,6 +15,8 @@ bash tools/probe.sh run <名稱> <參數…>       # 跑原版，輸出在 workp
 bash tools/probe.sh trace <名稱> <參數…>     # 照腳本玩，列出每次印字與是否已有譯文
 bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
 bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
+bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
+bash tools/dosbox_oracle.sh                  # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
 bash tools/run.sh check                      # 檢查譯文

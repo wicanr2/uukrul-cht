@@ -1,0 +1,435 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 00:19:34 +0800
+Subject: [PATCH 8/8] =?UTF-8?q?uukrul=EF=BC=9A=E7=9F=AD=E6=8C=89=E4=B8=8D?=
+ =?UTF-8?q?=E6=BC=8F=E9=8D=B5=E3=80=81=E4=BE=9D=E7=9C=9F=E5=AF=A6=E6=99=82?=
+ =?UTF-8?q?=E9=96=93=E9=80=A3=E7=99=BC=EF=BC=8C=E7=84=A1=E8=81=B2=E6=99=82?=
+ =?UTF-8?q?=E4=B8=8D=E5=90=88=E6=88=90?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/play/flow_test.go   | 33 ++++++++++++++++++++
+ apps/uukrul/play/input.go       | 45 ++++++---------------------
+ apps/uukrul/play/play.go        | 30 ++++++++++++------
+ apps/uukrul/play/play_test.go   | 20 +++++-------
+ apps/uukrul/play/repeat.go      | 50 ++++++++++++++++++++++++++++++
+ apps/uukrul/play/repeat_test.go | 54 +++++++++++++++++++++++++++++++++
+ cmd/uukrul-play/main.go         | 22 +++++++++-----
+ 7 files changed, 190 insertions(+), 64 deletions(-)
+ create mode 100644 apps/uukrul/play/repeat.go
+ create mode 100644 apps/uukrul/play/repeat_test.go
+
+diff --git a/apps/uukrul/play/flow_test.go b/apps/uukrul/play/flow_test.go
+index 0e092729..72de6ef1 100644
+--- a/apps/uukrul/play/flow_test.go
++++ b/apps/uukrul/play/flow_test.go
+@@ -2,6 +2,7 @@ package play
+ 
+ import (
+ 	"bytes"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -158,3 +159,35 @@ func TestPlaySaveQuitAndResume(t *testing.T) {
+ 		t.Error("原版目錄被更動")
+ 	}
+ }
++
++// TestSoundOnlyWhenAsked：關掉聲音就不合成，而且遊戲本身的進行完全相同。
++func TestSoundOnlyWhenAsked(t *testing.T) {
++	requireOriginal(t)
++	run := func(sound bool) (samples int, digest string) {
++		s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: "/text",
++			Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit", Sound: sound})
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer s.Close()
++		for i := 0; i < 150; i++ {
++			if _, err := s.Tick(nil); err != nil {
++				t.Fatal(err)
++			}
++			samples += len(s.Samples())
++		}
++		d, err := s.Digest()
++		if err != nil {
++			t.Fatal(err)
++		}
++		return samples, fmt.Sprintf("%d %x %x", d.Steps, d.MemorySHA256, d.IndexedSHA256)
++	}
++	quiet, a := run(false)
++	loud, b := run(true)
++	if quiet != 0 || loud == 0 {
++		t.Errorf("樣本數：關 %d、開 %d", quiet, loud)
++	}
++	if a != b {
++		t.Error("開關聲音後，遊戲的狀態不同")
++	}
++}
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+index ca2b785d..748bda56 100644
+--- a/apps/uukrul/play/input.go
++++ b/apps/uukrul/play/input.go
+@@ -21,23 +21,10 @@ const (
+ 
+ var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11": Fullscreen}
+ 
+-// Input 是一個畫格的主機鍵盤狀態。Held 的值是按住的格數，剛按下為 1。
++// Input 是一次更新的主機鍵盤輸入。Keys 由 Repeater 產生；字元的連發由作業系統負責。
+ type Input struct {
+ 	Chars []rune
+-	Held  map[string]int
+-}
+-
+-const (
+-	repeatDelay    = 30 // 按住幾格後開始連發
+-	repeatInterval = 6
+-)
+-
+-func fires(held int) bool {
+-	if held == 1 {
+-		return true
+-	}
+-	over := held - 1 - repeatDelay
+-	return over >= 0 && over%repeatInterval == 0
++	Keys  []Press
+ }
+ 
+ // keypad 是數字鍵盤對應的字元。遊戲比對的是數字字元（移動鍵表 `78963214`），
+@@ -47,38 +34,26 @@ var keypad = map[string]rune{
+ 	"KP5": '5', "KP6": '6', "KP7": '7', "KP8": '8', "KP9": '9',
+ }
+ 
+-// MapKeys 把一個畫格的輸入轉成 BIOS 鍵與前端動作。
++// MapKeys 把一次更新的輸入轉成 BIOS 鍵與前端動作。
+ func MapKeys(in Input) (keys []dos.Key, acts []Action) {
+-	names := make([]string, 0, len(in.Held))
+-	padHeld := false
+-	for n := range in.Held {
+-		names = append(names, n)
+-		padHeld = padHeld || keypad[n] != 0
+-	}
+-	slices.Sort(names)
++	pad := slices.ContainsFunc(in.Keys, func(p Press) bool { return keypad[p.Name] != 0 })
+ 	for _, r := range in.Chars {
+-		if padHeld && r >= '0' && r <= '9' {
++		if pad && r >= '0' && r <= '9' {
+ 			continue // 同一次按鍵由下面的 KPn 送
+ 		}
+ 		if k, ok := dos.KeyForRune(r); ok {
+ 			keys = append(keys, k)
+ 		}
+ 	}
+-	for _, n := range names {
+-		held := in.Held[n]
+-		if a, ok := reserved[n]; ok {
+-			if held == 1 {
++	for _, p := range in.Keys {
++		if a, ok := reserved[p.Name]; ok {
++			if p.First {
+ 				acts = append(acts, a)
+ 			}
+-			continue
+-		}
+-		if !fires(held) {
+-			continue
+-		}
+-		if r, ok := keypad[n]; ok {
++		} else if r, ok := keypad[p.Name]; ok {
+ 			k, _ := dos.KeyForRune(r)
+ 			keys = append(keys, k)
+-		} else if k, ok := dos.KeyNamed(n); ok {
++		} else if k, ok := dos.KeyNamed(p.Name); ok {
+ 			keys = append(keys, k)
+ 		}
+ 	}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index 1965e525..01f09161 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -39,6 +39,7 @@ type Config struct {
+ 	Font     string // 8×16 GOLEMFNT
+ 	Party    string // 隊伍名，空字串用遊戲預設
+ 	Clock    int    // 機器時脈百分比，0 用預設
++	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
+ }
+ 
+ // PrepareSave 準備存檔目錄，回主執行檔的內容。
+@@ -76,7 +77,7 @@ type Session struct {
+ 	Live *uukrul.Live
+ 
+ 	owner   *session.Owner
+-	mix     *mixer.Mixer
++	mix     *mixer.Mixer // 無聲時是 nil
+ 	budget  uint64
+ 	samples []float32
+ 	indexed []uint8
+@@ -102,9 +103,14 @@ func Open(cfg Config) (*Session, error) {
+ 	}
+ 	// 每個主機畫格推進 1/60 秒的指令數；DefaultVGAFrameEvery 是 70 Hz 一格。
+ 	budget := machine.ScaleSteps(machine.DefaultVGAFrameEvery, cfg.Clock) * 70 / 60
+-	s := &Session{Live: uukrul.NewLive(font, catalog), budget: budget, mix: mixer.New(budget * 60)}
++	s := &Session{Live: uukrul.NewLive(font, catalog), budget: budget}
++	var watch session.StepObserver = observer{s}
++	if cfg.Sound {
++		s.mix = mixer.New(budget * 60)
++		watch = soundObserver{observer{s}}
++	}
+ 	s.owner, err = session.New(session.Config{InitialScale: host.OutputScale2, InitialLayout: layout, ClockPercent: cfg.Clock,
+-		BlockingBIOSKeys: true, Observer: observer{s}})
++		BlockingBIOSKeys: true, Observer: watch})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -153,11 +159,13 @@ func (s *Session) Tick(keys []dos.Key) (running bool, err error) {
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	s.samples = s.mix.Render(s.samples[:0], tick.MachineStepsBefore, tick.MachineStepsAfter)
++	if s.mix != nil {
++		s.samples = s.mix.Render(s.samples[:0], tick.MachineStepsBefore, tick.MachineStepsAfter)
++	}
+ 	return tick.Phase != session.PhaseStopped, nil
+ }
+ 
+-// Samples 是上一次 Tick 的聲音，下一次 Tick 之後失效。
++// Samples 是上一次 Tick 的聲音，下一次 Tick 之後失效。無聲時是空的。
+ func (s *Session) Samples() []float32 { return s.samples }
+ 
+ // Digest 是原版記憶體與畫面的雜湊，收據用。
+@@ -182,7 +190,7 @@ func (s *Session) Compose(chinese bool) []uint8 {
+ 	return out
+ }
+ 
+-// observer 把 session 的觀測事件轉給覆繪與混音器。
++// observer 把 session 的觀測事件轉給覆繪。
+ type observer struct{ s *Session }
+ 
+ func (o observer) BeforeStep(v session.StepView) error {
+@@ -196,6 +204,10 @@ func (o observer) Frame(indexed []byte, palette [256][3]uint8) {
+ 	o.s.indexed, o.s.palette = append(o.s.indexed[:0], indexed...), palette
+ 	o.s.Live.Frame(indexed, palette)
+ }
+-func (o observer) OPLWrite(w machine.OPLWrite)           { o.s.mix.OPLWrite(w) }
+-func (o observer) SpeakerSample(v machine.SpeakerSample) { o.s.mix.SpeakerSample(v) }
+-func (o observer) PITChannel2(c machine.PIT2Change)      { o.s.mix.PITChannel2(c) }
++
++// soundObserver 另外把聲音事件轉給混音器。session 看到這三個方法才會送聲音事件。
++type soundObserver struct{ observer }
++
++func (o soundObserver) OPLWrite(w machine.OPLWrite)           { o.s.mix.OPLWrite(w) }
++func (o soundObserver) SpeakerSample(v machine.SpeakerSample) { o.s.mix.SpeakerSample(v) }
++func (o soundObserver) PITChannel2(c machine.PIT2Change)      { o.s.mix.PITChannel2(c) }
+diff --git a/apps/uukrul/play/play_test.go b/apps/uukrul/play/play_test.go
+index c87be1fd..f1d9ba93 100644
+--- a/apps/uukrul/play/play_test.go
++++ b/apps/uukrul/play/play_test.go
+@@ -106,21 +106,15 @@ func TestMapKeys(t *testing.T) {
+ 		keys []dos.Key
+ 		acts []Action
+ 	}{
+-		{"字元", Input{Chars: []rune("p"), Held: map[string]int{}}, []dos.Key{key(0x19, 'p')}, nil},
+-		{"方向鍵與 Esc", Input{Held: map[string]int{"Up": 1, "Escape": 1}}, []dos.Key{key(0x01, 0x1B), key(0x48, 0)}, nil},
+-		{"保留鍵不進遊戲", Input{Held: map[string]int{"F12": 1, "F3": 1}}, nil, []Action{Toggle, Mute}},
+-		{"保留鍵按住不重複", Input{Held: map[string]int{"F12": 40}}, nil, nil},
+-		{"按住 29 格還不連發", Input{Held: map[string]int{"Up": 30}}, nil, nil},
+-		{"按住 30 格開始連發", Input{Held: map[string]int{"Up": 31}}, []dos.Key{key(0x48, 0)}, nil},
+-		{"數字鍵盤只送一次", Input{Chars: []rune("8"), Held: map[string]int{"KP8": 1}}, nil, nil},
++		{"字元", Input{Chars: []rune("p")}, []dos.Key{key(0x19, 'p')}, nil},
++		{"方向鍵與 Esc", Input{Keys: []Press{{"Up", true}, {"Escape", true}}}, []dos.Key{key(0x01, 0x1B), key(0x48, 0)}, nil},
++		{"保留鍵不進遊戲", Input{Keys: []Press{{"F12", true}, {"F3", true}}}, nil, []Action{Toggle, Mute}},
++		{"保留鍵不連發", Input{Keys: []Press{{"F12", false}}}, nil, nil},
++		{"方向鍵連發", Input{Keys: []Press{{"Up", false}}}, []dos.Key{key(0x48, 0)}, nil},
++		{"數字鍵盤只送一次", Input{Chars: []rune("8"), Keys: []Press{{"KP8", true}}}, []dos.Key{key(0x09, '8')}, nil},
++		{"NumLock 關著也送數字", Input{Keys: []Press{{"KP8", true}}}, []dos.Key{key(0x09, '8')}, nil},
+ 	} {
+ 		keys, acts := MapKeys(c.in)
+-		if c.name == "數字鍵盤只送一次" {
+-			if len(keys) != 1 {
+-				t.Errorf("%s：%v", c.name, keys)
+-			}
+-			continue
+-		}
+ 		sort.Slice(keys, func(i, j int) bool { return keys[i].Scan < keys[j].Scan })
+ 		sort.Slice(acts, func(i, j int) bool { return acts[i] < acts[j] })
+ 		if fmt.Sprint(keys) != fmt.Sprint(c.keys) || fmt.Sprint(acts) != fmt.Sprint(c.acts) {
+diff --git a/apps/uukrul/play/repeat.go b/apps/uukrul/play/repeat.go
+new file mode 100644
+index 00000000..914f6144
+--- /dev/null
++++ b/apps/uukrul/play/repeat.go
+@@ -0,0 +1,50 @@
++package play
++
++import (
++	"slices"
++	"time"
++)
++
++const (
++	repeatDelay    = 500 * time.Millisecond
++	repeatInterval = 100 * time.Millisecond
++)
++
++// Press 是這一次更新要送出的一次按鍵。First 為 false 表示按住的連發。
++type Press struct {
++	Name  string
++	First bool
++}
++
++// Repeater 依真實時間產生按鍵與連發，與畫面更新的快慢無關。
++type Repeater struct {
++	next map[string]time.Time // 按住的鍵下一次連發的時刻
++}
++
++// Fire 回這一次更新要送出的按鍵。just 是剛按下的鍵，down 是目前按住的鍵。
++//
++// 按下又放開可能落在同一次更新裡，這時只有 just 看得到，所以第一下以 just 為準。
++func (r *Repeater) Fire(now time.Time, just, down []string) []Press {
++	if r.next == nil {
++		r.next = map[string]time.Time{}
++	}
++	var out []Press
++	for _, name := range just {
++		out = append(out, Press{name, true})
++		r.next[name] = now.Add(repeatDelay)
++	}
++	for name, at := range r.next {
++		switch {
++		case !slices.Contains(down, name):
++			delete(r.next, name)
++		case !slices.Contains(just, name) && !now.Before(at):
++			out = append(out, Press{name, false})
++			// 從預定時刻往後算才不會越來越慢；停頓太久就從現在重算，只補一次。
++			if at = at.Add(repeatInterval); at.Before(now) {
++				at = now.Add(repeatInterval)
++			}
++			r.next[name] = at
++		}
++	}
++	return out
++}
+diff --git a/apps/uukrul/play/repeat_test.go b/apps/uukrul/play/repeat_test.go
+new file mode 100644
+index 00000000..febb8f71
+--- /dev/null
++++ b/apps/uukrul/play/repeat_test.go
+@@ -0,0 +1,54 @@
++package play
++
++import (
++	"testing"
++	"time"
++)
++
++func TestRepeaterCatchesShortTaps(t *testing.T) {
++	var r Repeater
++	now := time.Unix(1000, 0)
++	// 按下又放開都落在同一次更新：just 有，down 沒有。
++	got := r.Fire(now, []string{"Escape"}, nil)
++	if len(got) != 1 || got[0] != (Press{"Escape", true}) {
++		t.Errorf("短按送出 %v，預期一次 Escape", got)
++	}
++	if got := r.Fire(now.Add(time.Second), nil, nil); len(got) != 0 {
++		t.Errorf("放開之後還送出 %v", got)
++	}
++}
++
++func TestRepeaterUsesWallClock(t *testing.T) {
++	// 按住 Up 兩秒，不管更新快慢，送出的次數要差不多：第一次，加上 0.5 秒後每 0.1 秒一次。
++	for name, step := range map[string]time.Duration{"144 Hz": time.Second / 144, "60 Hz": time.Second / 60, "20 Hz": 50 * time.Millisecond} {
++		var r Repeater
++		start := time.Unix(1000, 0)
++		count, first := 0, 0
++		for i := 0; time.Duration(i)*step < 2*time.Second; i++ {
++			var just []string
++			if i == 0 {
++				just = []string{"Up"}
++			}
++			for _, p := range r.Fire(start.Add(time.Duration(i)*step), just, []string{"Up"}) {
++				count++
++				if p.First {
++					first++
++				}
++			}
++		}
++		if count < 14 || count > 17 || first != 1 {
++			t.Errorf("%s：送出 %d 次（其中 %d 次是第一下），預期約 16 次、1 次", name, count, first)
++		}
++	}
++	// 0.5 秒內不連發。
++	var r Repeater
++	start := time.Unix(1000, 0)
++	r.Fire(start, []string{"Up"}, []string{"Up"})
++	if got := r.Fire(start.Add(450*time.Millisecond), nil, []string{"Up"}); len(got) != 0 {
++		t.Errorf("0.45 秒就連發 %v", got)
++	}
++	// 更新停很久之後只補一次，不爆量。
++	if got := r.Fire(start.Add(10*time.Second), nil, []string{"Up"}); len(got) != 1 {
++		t.Errorf("停頓後一次送出 %d 次", len(got))
++	}
++}
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 9771a9fd..691d2b86 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -48,6 +48,7 @@ type game struct {
+ 	ring    *mixer.Ring
+ 	player  *audio.Player
+ 	pacer   play.Pacer
++	repeat  play.Repeater
+ 	keys    []dos.Key // 還沒送進遊戲的鍵
+ 	chinese bool
+ 	shots   string
+@@ -77,18 +78,24 @@ func (g *game) Update() error {
+ 		}
+ 		return nil
+ 	}
+-	in := play.Input{Chars: ebiten.AppendInputChars(nil), Held: map[string]int{}}
+-	for k, name := range keyNames {
+-		if d := inpututil.KeyPressDuration(k); d > 0 && (in.Held[name] == 0 || d < in.Held[name]) {
+-			in.Held[name] = d
++	now := time.Now()
++	var just, down []string
++	for _, k := range inpututil.AppendJustPressedKeys(nil) {
++		if name, ok := keyNames[k]; ok {
++			just = append(just, name)
+ 		}
+ 	}
+-	keys, acts := play.MapKeys(in)
++	for _, k := range inpututil.AppendPressedKeys(nil) {
++		if name, ok := keyNames[k]; ok {
++			down = append(down, name)
++		}
++	}
++	keys, acts := play.MapKeys(play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down)})
+ 	for _, a := range acts {
+ 		g.act(a)
+ 	}
+ 	g.keys = append(g.keys, keys...)
+-	for n := g.pacer.Ticks(time.Now()); n > 0; n-- {
++	for n := g.pacer.Ticks(now); n > 0; n-- {
+ 		if err := g.tick(g.keys); err != nil {
+ 			return err
+ 		}
+@@ -211,6 +218,7 @@ func run() error {
+ 	if err != nil {
+ 		return err
+ 	}
++	cfg.Sound = *sound && *frames == 0
+ 	s, err := play.Open(cfg)
+ 	if err != nil {
+ 		return err
+@@ -220,7 +228,7 @@ func run() error {
+ 		*shots = filepath.Join(filepath.Dir(filepath.Clean(cfg.Save)), "screenshots")
+ 	}
+ 	g := &game{s: s, chinese: true, shots: *shots, script: keys, toggles: toggles, frames: *frames, shot: *shot}
+-	if *sound && *frames == 0 {
++	if cfg.Sound {
+ 		g.ring = mixer.NewRing(200)
+ 		if g.player, err = audio.NewContext(mixer.SampleRate).NewPlayerF32(g.ring); err != nil {
+ 			return err

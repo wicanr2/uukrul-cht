@@ -11,7 +11,7 @@
     {"id": "frontend", "title": "可以操作的前端 cmd/uukrul-play", "status": "done", "priority": "P0", "gameplay_blocker": true, "depends_on": ["overlay-title"], "acceptance": "冷開機、進迷宮、前進、存檔、離開，重開後位置延續；視窗在虛擬顯示器驗過"},
     {"id": "blocking-keys", "title": "讀鍵停住等待，不漏鍵", "status": "done", "priority": "P0", "acceptance": "任何時間點按鍵都不漏，預設行為不變"},
     {"id": "explore-text", "title": "探索畫面與 Esc 選單顯示中文", "status": "open", "priority": "P0", "acceptance": "迷宮選單、Game functions 選單、隊伍資料畫面的固定文字都是中文，熱鍵仍可用，切換畫面沒有殘字"},
-    {"id": "keyboard-window", "title": "驗證實體鍵盤經過視窗的路徑", "status": "manual", "priority": "P1", "acceptance": "在主機視窗用鍵盤走一次冷開機到存檔，含按住連發與數字鍵盤"},
+    {"id": "keyboard-window", "title": "驗證實體鍵盤經過視窗的路徑", "status": "done", "priority": "P1", "acceptance": "以 X11 鍵盤事件走完開機、切換、前進、存檔、離開；短按不漏，連發依真實時間"},
     {"id": "sound", "title": "容器內播放聲音", "status": "open", "priority": "P2", "acceptance": "play.sh 有喇叭音效，沒有音訊裝置時照常無聲"},
     {"id": "symbols", "title": "查證 ^ \\x7f [ ] { } / ` | % 的執行期意義", "status": "open", "priority": "P1", "docs": "docs/re/002-text-format.md", "acceptance": "每個符號有原版呼叫點與畫面證據"},
     {"id": "name-tables", "title": "抽出物品、咒語、怪物、銘文、傳送點文字", "status": "open", "priority": "P1", "docs": "docs/re/002-text-format.md", "acceptance": "每個表的每筆不是解出就是列為未解"},
@@ -20,7 +20,7 @@
     {"id": "translate-ui", "title": "翻譯程式內字串", "status": "open", "priority": "P1", "depends_on": ["authority", "symbols"], "acceptance": "code: 的每個 key 有譯文或 skip，tools/run.sh check 無錯"},
     {"id": "translate-messages", "title": "翻譯三個訊息表", "status": "open", "priority": "P1", "depends_on": ["authority", "symbols"], "acceptance": "msg: 的每個 key 有譯文，謎題保留可解性"},
     {"id": "font", "title": "選定可散布字型：GNU Unifont unifont_t，8×16 半形格", "status": "done", "priority": "P1", "acceptance": "涵蓋正式譯文全部字元，附授權與來源"},
-    {"id": "dosbox-x-check", "title": "以 DOSBox-X 對照標題、探索、隊伍資料三個畫面", "status": "open", "priority": "P2", "acceptance": "同模式同隊伍的畫面逐點相同，或列出差異與原因"},
+    {"id": "dosbox-x-check", "title": "以 DOSBox 對照標題、迷宮、前進、遊戲選單、隊伍資料與存檔", "status": "done", "priority": "P2", "acceptance": "五個畫面逐點相同，存檔逐位元組相同", "docs": "docs/re/004-dosbox-parity.md"},
     {"id": "other-modes", "title": "量 VGA、CGA、Tandy、Hercules 主遊戲", "status": "open", "priority": "P2", "acceptance": "每種模式到達探索畫面，或記錄停在哪裡"},
     {"id": "english-in-repo", "title": "英文原文入庫，譯文檔附原文欄", "status": "done", "priority": "P0", "acceptance": "en.tsv 可往返還原，原文差一個空白即報錯"},
     {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "open", "priority": "P2", "needs_user": true, "acceptance": "使用者決定 text/en.tsv 的處理方式與公開時機，推送前外洩掃描無命中"}

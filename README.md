@@ -12,7 +12,8 @@
 
 可以開視窗遊玩，但只有標題選單是中文。
 
-- 從冷開機進迷宮、移動、存檔、離開、重開後接續，已用正常按鍵驗證。目前沒有聲音。
+- 從冷開機進迷宮、移動、存檔、離開、重開後接續，已用真正的鍵盤事件驗證。目前沒有聲音。
+- 五個畫面與存檔檔案和 DOSBox 跑原版的結果逐點、逐位元組相同。
 - 已抽出 2,298 條英文，另有 9 筆訊息未解。物品、咒語、怪物名稱尚未抽出。
 - 標題選單四項是中文，進出工具選單沒有殘字，原版記憶體與畫面不受影響。
 - 戰鬥、商店與其他顯示模式還沒驗證。
@@ -58,6 +59,7 @@ bash tools/tdd.sh verify all
 | [docs/re/001-runtime-evaluation.md](docs/re/001-runtime-evaluation.md) | 執行環境評估與文字輸出點 |
 | [docs/re/002-text-format.md](docs/re/002-text-format.md) | 字典壓縮與訊息表格式 |
 | [docs/re/003-save-and-keys.md](docs/re/003-save-and-keys.md) | 存檔欄位與讀鍵方式 |
+| [docs/re/004-dosbox-parity.md](docs/re/004-dosbox-parity.md) | 與 DOSBox 對拍的結果與重跑方法 |
 
 ## 授權
 
