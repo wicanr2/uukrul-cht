@@ -1,0 +1,97 @@
+---
+name: uukrul-cht
+description: 《The Dark Heart of Uukrul》（1989 DOS）繁體中文化的操作技能。抽取與解碼英文、翻譯 text/*.zh-TW.tsv、用 dosgolem 跑原版、在印字入口攔截並覆繪中文、以先紅後綠推進工作清單。使用者說「繼續中文化」「翻譯 Uukrul」「抽文字」「這句在哪裡印的」「畫面沒變中文」「跑原版看看」時使用。
+---
+
+# Uukrul 繁體中文化
+
+規則、邊界與已證實的事實在專案根的 `AGENTS.md`，先讀。本檔只寫怎麼做。
+
+## 選路
+
+| 要做的事 | 段落 |
+|---|---|
+| 接續工作、不知道做哪一項 | 一輪工作 |
+| 翻譯、改譯名 | 翻譯 |
+| 看原版行為、找某句在哪印 | 跑原版 |
+| 讓中文出現在畫面上 | 覆繪 |
+
+## 一輪工作
+
+1. 讀 `docs/worklist.json`，跑 `bash tools/tdd.sh status`。有未轉綠的紅燈先處理。
+   已裝 `~/my_skill` 時，可用 `bash ~/my_skill/skills/retro-remake-tdd-workflow/scripts/brief.sh next --json` 排序，它只讀檔。
+2. 選一個玩家看得到的行為。寫下輸入、可觀察結果、反例、停止條件。
+3. 會改變行為的未知還在，就先補 `docs/re/` 的證據與 `docs/spec/` 的規格，標 READY 才寫程式。
+4. 先紅後綠：
+
+```bash
+bash tools/tdd.sh red    py:test_uuktext.Expand text-decoder
+bash tools/tdd.sh green  py:test_uuktext.Expand
+bash tools/tdd.sh verify all                        # 全部已綠案例重跑一次
+bash tools/tdd.sh red    go:./internal/dos:TestLoadOverlayAcceptsRawImage raw-overlay
+```
+
+   - 新函式先放回傳空值的空殼，讓測試因斷言失敗。例外、匯入錯誤、略過都會被判無效。
+   - 期望值自己從位元組手推，不從程式輸出複製。手推錯了就訂正測試，重跑 red。
+   - 只動到同檔其他案例時，`green <case> "理由"` 會把理由寫進收據。
+5. 更新 `docs/worklist.json`，把經過寫進 `WORKLOG.md`。
+
+## 翻譯
+
+```bash
+bash tools/run.sh check     # 欄數、重複、孤兒 key、原文、控制碼，不需要原版檔案
+bash tools/run.sh extract   # 抽取程式改過才要重跑，重跑後看 text/en.tsv 的差異
+```
+
+1. 譯名先進 `text/authority.tsv`。來源順序是手冊 `DHU.TXT`、訊息表、音譯。
+2. 依畫面分檔，例如 `text/title.zh-TW.tsv`。從 `text/en.tsv` 複製 `key` 與 `source` 兩欄，頭尾空白也要保留。
+3. 不是給玩家看的字串，例如檔名與方向鍵表，標 `skip`，譯文留空。
+4. 寫完跑 `check`。
+
+文字裡的符號：
+
+| 符號 | 意思 | 處理 |
+|---|---|---|
+| `~` | 下一個字元用強調色，通常是要按的鍵 | 保留英文鍵再接中文：`~Cast` 譯成 `~C施法` |
+| `$` | 畫成 Enter 圖示 | 原樣保留 |
+| `^` `\x7f` `[` `]` `{` `}` | 強推論：執行時代入隊員名或代名詞 | 保留，數量相同，語序可調 |
+| `/` `` ` `` `|` | 假說：換行、不斷行空白、置中 | 先查證再譯，結果寫進 `docs/re/002-text-format.md` |
+
+原文常以空白開頭、小寫起句，因為前面會接上別的片段。譯文不要帶英文的字間空白。
+銘文、謎題、咒語名與需要輸入的英文名，解法依賴拼字，譯文旁保留英文。
+
+## 跑原版
+
+```bash
+bash tools/probe.sh setup && bash tools/probe.sh build     # 只需一次
+bash tools/probe.sh run hobbit -exe /orig/UUKRUL.EXE -args " -p -e hobbit" \
+    -steps 24000000 -bios-keys "     " -bios-key-every 3000000 -save-state "23900000:/out/st"
+bash tools/probe.sh run hobbit -load-state /out/st -steps 24400000 -bios-keys "e" \
+    -poke "lin:449@23900010=0D" -dump-screen-png /out/exam.png
+```
+
+第一段停在探索畫面並存檢查點，約 9 秒。第二段按 `e` 看隊伍資料，不到一秒。
+
+- 步數是絕對值，要大於檢查點的步數。
+- 按鍵用 `-bios-keys`。`-press` 走 IRQ1，這個遊戲收不到。
+- 主遊戲會把 BIOS 模式 byte 寫成 03h，截圖前要用 `-poke` 還原成 0D。
+- `-dump-at` 遇到模式 03h 會中止整輪。
+- 現成隊伍：`hobbit`、`tornado`、`warrior`、`zorros`、`maldos`，不給名稱就是 `GAME`。
+
+找某句在哪裡印：`-regs-at "1F96:039D,1F96:0445,1F96:03FB" -regs-from <步數>`。
+堆疊上有字串遠指標與返回位址。字串指標的位移加上所在單元的檔案起點，就是 `code:` key。
+單元起點表在 `UUKRUL.OVR` 檔頭。段值先以當次執行確認。
+
+## 覆繪
+
+攔截點是 `1F96:006A`，所有外層印字程序都經過它。完整位址表在 `docs/re/001-runtime-evaluation.md`。
+
+1. 進入時讀出 Pascal 字串、游標（`DS:8807`、`DS:8809`）與返回位址，只讀不寫。
+2. 以英文原文與呼叫端查譯文。查不到就不畫，留下原版英文。
+3. 用 dosgolem 的 `xlate.Layer` 蓋上中文。原版重寫同一格時由它的指紋機制移除。
+4. 驗收用同一檢查點、同一按鍵跑兩次，一次開覆繪、一次關。原版記憶體與畫面雜湊要相同，
+   差異只能落在預期的格子。離開畫面再回來，確認沒有殘字。
+
+程式放 `workplace/dosgolem/apps/uukrul/`，寫法參考 `apps/buckrogers` 的 `live_runtime.go`。
+改完更新 `patches/dosgolem/`，因為 `workplace/` 不進版控：
+`git -C workplace/dosgolem add -N . && git -C workplace/dosgolem diff > patches/dosgolem/0001-….patch`。

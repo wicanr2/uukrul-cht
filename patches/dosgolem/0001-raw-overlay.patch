@@ -1,0 +1,90 @@
+diff --git a/internal/dos/dos_test.go b/internal/dos/dos_test.go
+index c9594b10..928b0699 100644
+--- a/internal/dos/dos_test.go
++++ b/internal/dos/dos_test.go
+@@ -1403,3 +1403,42 @@ func TestHandleNumbersAreReused(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestLoadOverlayAcceptsRawImage 釘住 `AH=4Bh AL=03h` 載入沒有 MZ 檔頭的檔。
++//
++// 《The Dark Heart of Uukrul》用它載入繪圖驅動 `PLANE.LIB`，檔案開頭是
++// `E9` 跳躍表。DOS 對沒有 MZ 簽章的檔一律當成 COM 映像：整份原樣放到
++// 載入段的位移 0，不套重定位（DOSBox-X `dos_execute.cpp` 的 `iscom` 分支）。
++func TestLoadOverlayAcceptsRawImage(t *testing.T) {
++	m, d := newTest(t)
++	raw := make([]byte, 700) // 超過一次讀取的 512 bytes
++	for i := range raw {
++		raw[i] = uint8(i*7 + 3)
++	}
++	copy(raw, []byte{0xE9, 0xAA, 0xE9, 0xE0, 0xEE})
++	if err := os.WriteFile(filepath.Join(d.Root, "RAW.LIB"), raw, 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	const seg, fixup = 0x3000, 0x2500
++	pb := cpu.Addr(0x0800, 0x0010)
++	m.Write16(pb, seg)
++	m.Write16(pb+2, fixup)
++	m.Write8(cpu.Addr(seg, uint16(len(raw))), 0x5A) // 映像之後的 byte 不得改動
++	m.CPU.Seg[cpu.ES], m.CPU.R[cpu.BX] = 0x0800, 0x0010
++	m.CPU.Seg[cpu.DS], m.CPU.R[cpu.DX] = 0x0900, 0x0000
++	m.WriteBytes(cpu.Addr(0x0900, 0), append([]byte("RAW.LIB"), 0))
++	call(m, d, 0x21, 0x4B03)
++
++	if m.CPU.Flags&cpu.CF != 0 || m.CPU.R[cpu.AX] != 0 {
++		t.Fatalf("載入裸映像失敗，CF=%v AX=%04X", m.CPU.Flags&cpu.CF != 0, m.CPU.R[cpu.AX])
++	}
++	for i, want := range raw {
++		if got := m.Read8(cpu.Addr(seg, uint16(i))); got != want {
++			t.Fatalf("位移 %d 是 %02X，預期 %02X", i, got, want)
++		}
++	}
++	if got := m.Read8(cpu.Addr(seg, uint16(len(raw)))); got != 0x5A {
++		t.Errorf("映像之後的 byte 被改成 %02X", got)
++	}
++}
+diff --git a/internal/machine/loader.go b/internal/machine/loader.go
+index 4df575ee..2468a102 100644
+--- a/internal/machine/loader.go
++++ b/internal/machine/loader.go
+@@ -255,8 +255,12 @@ func (m *Machine) loadCOMAt(pspSeg uint16, data []byte) (*Program, error) {
+ //
+ // 智冠《三國演義》就是這樣把 DATA0.GRP 拉進來的——那也是為什麼那幾個
+ // `.GRP` 開頭是 `MZ`：它們是程式模組，不是資料容器。
++//
++// 沒有 MZ 簽章的檔照 DOS 的規則當成 COM 映像：整份原樣放到位移 0，
++// 不套 relocFactor。《The Dark Heart of Uukrul》的繪圖驅動 `PLANE.LIB`
++// 就是這種檔，開頭是 `E9` 跳躍表。
+ func (m *Machine) LoadOverlay(data []byte, loadSeg, relocFactor uint16) error {
+-	image, _, err := mzImage(data, relocFactor)
++	image, err := overlayImage(data, relocFactor)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -268,6 +272,24 @@ func (m *Machine) LoadOverlay(data []byte, loadSeg, relocFactor uint16) error {
+ 	return nil
+ }
+ 
++// maxRawOverlay 是裸映像的長度上限，與 DOSBox-X `dos_execute.cpp` 的
++// COM 載入上限相同。那邊超過時只讀前段，這裡改成報錯，免得安靜地少載一截。
++const maxRawOverlay = 0xFFFF - 0x100
++
++func overlayImage(data []byte, relocFactor uint16) ([]byte, error) {
++	if len(data) >= 2 && (data[0] == 'M' && data[1] == 'Z' || data[0] == 'Z' && data[1] == 'M') {
++		image, _, err := mzImage(data, relocFactor)
++		return image, err
++	}
++	if len(data) == 0 {
++		return nil, fmt.Errorf("machine: overlay 是空檔")
++	}
++	if len(data) > maxRawOverlay {
++		return nil, fmt.Errorf("machine: 裸 overlay 有 %d bytes，超過 %d", len(data), maxRawOverlay)
++	}
++	return data, nil
++}
++
+ // initPSP 在 PSPSeg 建 PSP。
+ func (m *Machine) initPSP() { m.initPSPAt(PSPSeg) }
+ 

@@ -1,0 +1,2299 @@
+key	source
+code:UUKRUL.EXE:E10	Valid options are: [-p] [-v/m/e/c/t/h] [username]
+code:UUKRUL.EXE:EB1	Error reading from file 
+code:UUKRUL.EXE:ECA	Screens.CSC
+code:UUKRUL.EXE:1363	Press any key to continue
+code:UUKRUL.EXE:140F	Aborting : IO Error 
+code:UUKRUL.EXE:147E	Drive not ready. Please insert the 
+code:UUKRUL.EXE:14A2	 Disk.
+code:UUKRUL.EXE:14A9	Disk error on Drive 
+code:UUKRUL.EXE:14BE	:
+code:UUKRUL.EXE:14C0	System Error: Returning you to DOS
+code:UUKRUL.EXE:15BB	Broderbund Software's
+code:UUKRUL.EXE:15D1	Hard Disk Install Program
+code:UUKRUL.EXE:15EB	The Dark Heart of Uukrul
+code:UUKRUL.EXE:1604	Could not allocate 64K of memory
+code:UUKRUL.EXE:1625	The original floppy must be the current drive
+code:UUKRUL.EXE:1653	:\\UUKRUL_3
+code:UUKRUL.EXE:165E	:\\UUKRUL_B
+code:UUKRUL.EXE:1669	Please insert the 
+code:UUKRUL.EXE:167C	 Disk.
+code:UUKRUL.EXE:1683	C:\\UUKRUL\\
+code:UUKRUL.EXE:168E	Please enter the destination drive and path:
+code:UUKRUL.EXE:16BB	Must specify which disk.
+code:UUKRUL.EXE:16D4	\\
+code:UUKRUL.EXE:16D6	:\\*.*
+code:UUKRUL.EXE:16DC	Copying file : 
+code:UUKRUL.EXE:16EC	:\\
+code:UUKRUL.EXE:16EF	Disk is full
+code:UUKRUL.EXE:16FC	/
+code:UUKRUL.EXE:16FE	                           
+code:UUKRUL.EXE:171A	:\\UUKRUL_S
+code:UUKRUL.EXE:1725	Aborting : DOS Error 
+code:UUKRUL.EXE:173B	The installation is complete
+code:UUKRUL.EXE:1758	Press any key to continue
+code:UUKRUL.EXE:20BF	GAME
+code:UUKRUL.EXE:20C4	Invalid party name.
+code:UUKRUL.EXE:20D8	Freshimg.Tbl
+code:UUKRUL.EXE:20E5	The game saved on this disk is faulty.
+code:UUKRUL.EXE:210C	Use another saved game or another disk.
+code:UUKRUL.EXE:22DA	Old name: 
+code:UUKRUL.EXE:22E5	New name: 
+code:UUKRUL.EXE:22F0	Sex (f/m): 
+code:UUKRUL.EXE:22FC	Male
+code:UUKRUL.EXE:2301	Female
+code:UUKRUL.EXE:2309	Male   
+code:UUKRUL.EXE:263D	| Change Name or Sex of Characters |
+code:UUKRUL.EXE:2662	.Img
+code:UUKRUL.EXE:2667	With this utility you can change the name or sex
+code:UUKRUL.EXE:2698	of characters in your party. Press the $ key to
+code:UUKRUL.EXE:26C8	leave any field unchanged.
+code:UUKRUL.EXE:26E3	| Fighter |
+code:UUKRUL.EXE:26EF	| Paladin |
+code:UUKRUL.EXE:26FB	| Priest |
+code:UUKRUL.EXE:2706	| Magician |
+code:UUKRUL.EXE:2808	| Restore Game from Backup Position |
+code:UUKRUL.EXE:282E	This utility will start your game again from the
+code:UUKRUL.EXE:285F	point where you last backed up in a Sanctuary.
+code:UUKRUL.EXE:288E	Are you sure you want to reset the game (~y/~n) ?
+code:UUKRUL.EXE:28C0	Resetting game...
+code:UUKRUL.EXE:28D2	.Gmi
+code:UUKRUL.EXE:28D7	.Img
+code:UUKRUL.EXE:2A03	| Restart Whole Game with a New Party |
+code:UUKRUL.EXE:2A2B	This utility will reset your game completely to
+code:UUKRUL.EXE:2A5B	the beginning. A preset party will be created.
+code:UUKRUL.EXE:2A8A	You can play the game with the preset party or
+code:UUKRUL.EXE:2AB9	generate a fresh party of your own. All play
+code:UUKRUL.EXE:2AE6	with your current party will be lost.
+code:UUKRUL.EXE:2B0C	Are you sure you want to restart the game (~y/~n) ?
+code:UUKRUL.EXE:2B40	Please reconfirm (~y/~n) ?
+code:UUKRUL.EXE:2B5B	Resetting game...
+code:UUKRUL.EXE:2B6D	Freshimg.Tbl
+code:UUKRUL.EXE:2B7A	.Img
+code:UUKRUL.EXE:2B7F	.Gmi
+code:UUKRUL.EXE:2D3F	|| UTILITIES ||
+code:UUKRUL.EXE:2D4F	[~1]
+code:UUKRUL.EXE:2D54	Change name or sex of characters.
+code:UUKRUL.EXE:2D76	[~2]
+code:UUKRUL.EXE:2D7B	Restore game from backup position.
+code:UUKRUL.EXE:2D9E	[~3]
+code:UUKRUL.EXE:2DA3	Restart whole game with a new party.
+code:UUKRUL.EXE:2DC8	Press ~$ to leave.
+code:UUKRUL.EXE:2F1C	Berserk)  Warrior)  Guard)    Champion) Guardian) Protector)
+code:UUKRUL.EXE:2F59	Monk)     Bishop)   Prophet)  Conjurer) Sorcerer) Enchanter)
+code:UUKRUL.EXE:30DC	Wearing: 
+code:UUKRUL.EXE:30E6	no armor
+code:UUKRUL.EXE:30EF	Shield in use: 
+code:UUKRUL.EXE:30FF	none
+code:UUKRUL.EXE:3104	Wielding: 
+code:UUKRUL.EXE:310F	no weapon
+code:UUKRUL.EXE:32B7	Male 
+code:UUKRUL.EXE:32BD	Female 
+code:UUKRUL.EXE:32C5	Fighter ( Paladin ( Priest (  Magician (
+code:UUKRUL.EXE:32EE	Strength
+code:UUKRUL.EXE:32F7	Intelligence
+code:UUKRUL.EXE:3304	Piety
+code:UUKRUL.EXE:330A	Dexterity
+code:UUKRUL.EXE:3314	Vitality
+code:UUKRUL.EXE:331D	Skill level: 
+code:UUKRUL.EXE:332B	Experience: 
+code:UUKRUL.EXE:3338	Virtue
+code:UUKRUL.EXE:333F	Psychic
+code:UUKRUL.EXE:3347	 points: 
+code:UUKRUL.EXE:3351	-Rings-
+code:UUKRUL.EXE:3359	  Ufthu DruthoGolthurFshofth
+code:UUKRUL.EXE:3376	      Fire     FrostProtection   Healing Knowledge
+code:UUKRUL.EXE:33A9	FeCuAgAuPtXt
+code:UUKRUL.EXE:33B6	Encumbrance: 
+code:UUKRUL.EXE:33C4	Maximum: 
+code:UUKRUL.EXE:33CE	Press ~$ to develop your next character.
+code:UUKRUL.EXE:33F7	Your party is ready. Press ~$ to continue.
+code:UUKRUL.EXE:3883	[~1]
+code:UUKRUL.EXE:3BDC	: Male 
+code:UUKRUL.EXE:3BE4	: Female 
+code:UUKRUL.EXE:3BEE	Fighter.
+code:UUKRUL.EXE:3BF7	Paladin.
+code:UUKRUL.EXE:3C00	Priest.
+code:UUKRUL.EXE:3C08	Magician.
+code:UUKRUL.EXE:3C12	CG.Tbl
+code:UUKRUL.EXE:3C19	Press ~$ to proceed...
+code:UUKRUL.EXE:3C30	that's all the questions for^. this is how[ will start...
+code:UUKRUL.EXE:3E43	Character #
+code:UUKRUL.EXE:3E4F	 is a 
+code:UUKRUL.EXE:3E56	First choose the name and sex of this character.
+code:UUKRUL.EXE:3E87	The name may be up to 11 letters long.
+code:UUKRUL.EXE:3EAE	Name 
+code:UUKRUL.EXE:3EB4	Sex (~f/~m) 
+code:UUKRUL.EXE:3EC1	 Male
+code:UUKRUL.EXE:3EC7	 Female
+code:UUKRUL.EXE:3ECF	Confirm name and sex (~y/~n) ?
+code:UUKRUL.EXE:426C	.Img
+code:UUKRUL.EXE:4271	.Gmi
+code:UUKRUL.EXE:4391	|| PARTY DEVELOPMENT ||
+code:UUKRUL.EXE:43A9	Freshimg.Tbl
+code:UUKRUL.EXE:43B6	Blocks.Pic
+code:UUKRUL.EXE:43C1	CGMSG.TBL
+code:UUKRUL.EXE:43CB	Press ~$ to develop your first character.
+code:UUKRUL.EXE:43F5	Fighter :
+code:UUKRUL.EXE:43FF	Paladin :
+code:UUKRUL.EXE:4409	Priest :
+code:UUKRUL.EXE:4412	Magician :
+code:UUKRUL.EXE:441D	Stream.Tbl
+code:UUKRUL.EXE:4428	 on this disk
+code:UUKRUL.EXE:4436	 with that name
+code:UUKRUL.EXE:4446	If you wish to play with multiple parties, you can
+code:UUKRUL.EXE:4479	give this party a specific name (up to 7 characters).
+code:UUKRUL.EXE:44AF	The standard name for a party is "GAME". Use this
+code:UUKRUL.EXE:44E1	if you will only be playing with one party.
+code:UUKRUL.EXE:450D	Type the new party name, or ~$ for the standard name.
+code:UUKRUL.EXE:4543	Party Name 
+code:UUKRUL.EXE:4550	GAME
+code:UUKRUL.EXE:4555	!
+code:UUKRUL.EXE:4557	.Img
+code:UUKRUL.EXE:455C	Warning: You already have a party
+code:UUKRUL.EXE:457E	.
+code:UUKRUL.EXE:4580	If you create a new party
+code:UUKRUL.EXE:459A	 all play
+code:UUKRUL.EXE:45A4	with the old party will be lost.
+code:UUKRUL.EXE:45C5	Are you sure you want to go ahead (~y/~n) ?
+code:UUKRUL.EXE:45F1	.Gmi
+code:UUKRUL.EXE:4B36	SERIF.Fnt
+code:UUKRUL.EXE:4B40	Colour.Icn
+code:UUKRUL.EXE:4B4B	All.Tbl
+code:UUKRUL.EXE:4B53	Diction.Tbl
+code:UUKRUL.EXE:4B5F	Itemname.Tbl
+code:UUKRUL.EXE:4B6C	~Play the game
+code:UUKRUL.EXE:4B7B	~Generate a party
+code:UUKRUL.EXE:4B8D	~Utilities
+code:UUKRUL.EXE:4B98	~Quit to DOS
+code:UUKRUL.EXE:4BA5	V 1.0
+code:UUKRUL.EXE:4EA5	__Install__
+code:UUKRUL.EXE:4EB1	__Turnkey__
+code:UUKRUL.EXE:4EBD	Screens.CSC
+code:UUKRUL.EXE:4EC9	Couldn't find 
+code:UUKRUL.EXE:4ED8	Out of memory.
+code:UUKRUL.EXE:4EE8	GAME    
+code:UUKRUL.EXE:4EF1	This program requires one of the following:
+code:UUKRUL.EXE:4F1D	  - VGA graphics card.
+code:UUKRUL.EXE:4F34	  - EGA graphics card.
+code:UUKRUL.EXE:4F4B	  - CGA graphics card.
+code:UUKRUL.EXE:4F62	  - MCGA graphics card.
+code:UUKRUL.EXE:4F7A	  - Hercules monochrome graphics card.
+code:UUKRUL.EXE:4FA1	  - Tandy 1000.
+code:UUKRUL.EXE:4FB1	 Pp 
+code:UUKRUL.EXE:4FB6	 Tt 
+code:UUKRUL.EXE:4FBB	File not found: 
+code:UUKRUL.EXE:4FCC	Insufficient memory.
+code:UUKRUL.EXE:4FE1	Error chaining to: 
+code:UUKRUL.EXE:4FF5	 #
+code:UUKRUL.EXE:6430	Disk error on Drive 
+code:UUKRUL.EXE:6445	:
+code:UUKRUL.EXE:6447	System Error: Returning to DOS.
+code:UUKRUL.EXE:6520	Press any key to continue.
+code:UUKRUL.EXE:6808	.
+code:UUKRUL.EXE:680A	.IMG
+code:UUKRUL.EXE:680F	.GMI
+code:UUKRUL.EXE:6928	Please insert the 
+code:UUKRUL.EXE:693B	`Disk.
+code:UUKRUL.EXE:6942	 Looking for 
+code:UUKRUL.EXE:6950	.
+code:UUKRUL.EXE:6952	:\\
+code:UUKRUL.EXE:6955	A:\\
+code:UUKRUL.EXE:6B84	 
+code:UUKRUL.EXE:6B86	_
+code:UUKRUL.EXE:75A6	/
+code:UUKRUL.EXE:7705	. 
+code:UUKRUL.EXE:7708	? 
+code:UUKRUL.EXE:770B	! 
+code:UUKRUL.EXE:770E	." 
+code:UUKRUL.EXE:7712	/ 
+code:UUKRUL.EXE:7715	\\
+code:UUKRUL.EXE:7BFC	SERIF
+code:UUKRUL.EXE:7CC6	MSG.TBL
+code:UUKRUL.EXE:7CCE	serif.fnt
+code:UUKRUL.EXE:7CD8	Couldn't load SERIF.FNT
+code:UUKRUL.LIB:4EA	X&XFXf
+code:UUKRUL.OVR:1EEB	^ defends
+code:UUKRUL.OVR:208A	~Strike opponent
+code:UUKRUL.OVR:209B	~Parry attacks
+code:UUKRUL.OVR:20AA	~Invoke  ~Call elemental
+code:UUKRUL.OVR:20C3	~Cast a spell
+code:UUKRUL.OVR:20D1	~Use an item
+code:UUKRUL.OVR:20DE	~Lay on hands
+code:UUKRUL.OVR:20EC	~Turn undead
+code:UUKRUL.OVR:20F9	~Examine 
+code:UUKRUL.OVR:2103	~$ no more attacks
+code:UUKRUL.OVR:21DE	:
+code:UUKRUL.OVR:21E0	Choose direction:
+code:UUKRUL.OVR:2CE3	FLEEING
+code:UUKRUL.OVR:34EA	~S~p to choose target
+code:UUKRUL.OVR:3500	~Cast the spell
+code:UUKRUL.OVR:3510	11248DDD
+code:UUKRUL.OVR:3783	11247<AI
+code:UUKRUL.OVR:378C	the siphon grips 
+code:UUKRUL.OVR:379E	the siphon finds no victim
+code:UUKRUL.OVR:37BA	the siphon breaks
+code:UUKRUL.OVR:40FE	1358
+code:UUKRUL.OVR:4103	149B
+code:UUKRUL.OVR:4108	359>
+code:UUKRUL.OVR:410D	1248
+code:UUKRUL.OVR:4112	2469
+code:UUKRUL.OVR:4117	^ casts a spell
+code:UUKRUL.OVR:4498	Uukrul laughs at you, then waves his hands 
+code:UUKRUL.OVR:44C4	and vanishes
+code:UUKRUL.OVR:4A21	 heals its wounds
+code:UUKRUL.OVR:4B45	 stretches the passage of time
+code:UUKRUL.OVR:4E3A	, and drains^'s energy
+code:UUKRUL.OVR:4E51	 to silence~
+code:UUKRUL.OVR:4E5E	 lowering your vitality
+code:UUKRUL.OVR:4E76	 lowering your dexterity
+code:UUKRUL.OVR:509A	 to weaken^'s hit maximum
+code:UUKRUL.OVR:50B4	 to silence}
+code:UUKRUL.OVR:50C1	 to sap^'s strength
+code:UUKRUL.OVR:50D5	 to stretch time
+code:UUKRUL.OVR:52A0	 casts a pall of silence
+code:UUKRUL.OVR:530B	, but it has no effect
+code:UUKRUL.OVR:5322	 casts a spell
+code:UUKRUL.OVR:5332	sheet of flames
+code:UUKRUL.OVR:5342	spray of acid
+code:UUKRUL.OVR:5350	cloud of gas
+code:UUKRUL.OVR:535D	 breathes a 
+code:UUKRUL.OVR:536A	drains] experience
+code:UUKRUL.OVR:537D	rots some of] food
+code:UUKRUL.OVR:5390	stuns\\ heavily
+code:UUKRUL.OVR:539F	 touches^ and 
+code:UUKRUL.OVR:53AE	poison
+code:UUKRUL.OVR:53B5	a jet of acid
+code:UUKRUL.OVR:53C3	 spits 
+code:UUKRUL.OVR:53CB	 at^
+code:UUKRUL.OVR:53D0	 steals^'s 
+code:UUKRUL.OVR:5BD0	ITEMS.Tbl
+code:UUKRUL.OVR:5BDA	10214292
+code:UUKRUL.OVR:635E	but misses
+code:UUKRUL.OVR:6369	but doesn't wound it
+code:UUKRUL.OVR:637E	kills him
+code:UUKRUL.OVR:6388	hits it critically
+code:UUKRUL.OVR:639B	kills it
+code:UUKRUL.OVR:63A4	hits for 
+code:UUKRUL.OVR:63AE	strikes for 
+code:UUKRUL.OVR:63BB	inflicts 
+code:UUKRUL.OVR:63C5	wounds it for 
+code:UUKRUL.OVR:63D4	 hit points
+code:UUKRUL.OVR:63E0	strikes it
+code:UUKRUL.OVR:63EB	, but] 
+code:UUKRUL.OVR:63F3	 
+code:UUKRUL.OVR:63F5	crumbles into a pile of rust
+code:UUKRUL.OVR:6412	breaks with the blow
+code:UUKRUL.OVR:6427	, and stuns it
+code:UUKRUL.OVR:6437	and 
+code:UUKRUL.OVR:643C	^ hits at 
+code:UUKRUL.OVR:6447	^ strikes at 
+code:UUKRUL.OVR:6455	^ attacks 
+code:UUKRUL.OVR:6460	^ lunges at 
+code:UUKRUL.OVR:646D	^ swings at 
+code:UUKRUL.OVR:647A	, 
+code:UUKRUL.OVR:6A5E	attackHstrikeyscald Hswoop b
+code:UUKRUL.OVR:6A7B	hit   zswing vburn  Hdart  b
+code:UUKRUL.OVR:6A98	bite  hclaw  frip   gthrustv
+code:UUKRUL.OVR:6AB5	stab  ~slashewcut   ztoucheH
+code:UUKRUL.OVR:6AD2	lunge rgraze Hsnap  bsting H
+code:UUKRUL.OVR:6AEF	 for 
+code:UUKRUL.OVR:6AF5	, inflicting 
+code:UUKRUL.OVR:6B03	 hit points
+code:UUKRUL.OVR:6B0F	s at^
+code:UUKRUL.OVR:6B15	wounds\\
+code:UUKRUL.OVR:6B1D	strikes\\
+code:UUKRUL.OVR:6B26	cuts\\
+code:UUKRUL.OVR:6B2D	s at^, and 
+code:UUKRUL.OVR:6B39	s^
+code:UUKRUL.OVR:6B3C	 misses\\
+code:UUKRUL.OVR:6B45	 misses
+code:UUKRUL.OVR:6B4D	[ parries the blow
+code:UUKRUL.OVR:6B60	 fails
+code:UUKRUL.OVR:6B67	touch
+code:UUKRUL.OVR:6B6D	tries to 
+code:UUKRUL.OVR:6B77	^, but
+code:UUKRUL.OVR:6B7E	s at^, but
+code:UUKRUL.OVR:731A	.[ is stunned by the blow
+code:UUKRUL.OVR:7334	.[ is poisoned
+code:UUKRUL.OVR:7343	.[ is infected with plague
+code:UUKRUL.OVR:735E	ITEMS.Tbl
+code:UUKRUL.OVR:7368	. A piece of] armor
+code:UUKRUL.OVR:737C	.] 
+code:UUKRUL.OVR:7381	 rusts and falls apart
+code:UUKRUL.OVR:7398	.^ is slain
+code:UUKRUL.OVR:73A4	 
+code:UUKRUL.OVR:7A5F	^ tries to drain 
+code:UUKRUL.OVR:7A71	but fails
+code:UUKRUL.OVR:7A7B	^ touches 
+code:UUKRUL.OVR:7A86	and it drains] experience!
+code:UUKRUL.OVR:7AA1	^ lays hands on 
+code:UUKRUL.OVR:7AB2	and drains it of 
+code:UUKRUL.OVR:7AC4	 hit points
+code:UUKRUL.OVR:7AD0	and kills it
+code:UUKRUL.OVR:7ADD	, 
+code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds
+code:UUKRUL.OVR:7F86	 strikes at the Elemental
+code:UUKRUL.OVR:80C4	the Elemental strikes at 
+code:UUKRUL.OVR:8716	7658 4123
+code:UUKRUL.OVR:8993	017263540
+code:UUKRUL.OVR:899D	071625340
+code:UUKRUL.OVR:8A49	 runs away
+code:UUKRUL.OVR:8A54	 flees
+code:UUKRUL.OVR:8F75	Move 
+code:UUKRUL.OVR:8F7B	:
+code:UUKRUL.OVR:8F7D	~S~p delay move
+code:UUKRUL.OVR:8F8D	~$ no more moves
+code:UUKRUL.OVR:8F9E	~Run from combat
+code:UUKRUL.OVR:8FAF	Run away (~y/~n) ?
+code:UUKRUL.OVR:9495	??:88
+code:UUKRUL.OVR:9765	The poison affecting^ has worn off
+code:UUKRUL.OVR:9788	^ is no longer stunned
+code:UUKRUL.OVR:979F	^ has returned to] normal strength
+code:UUKRUL.OVR:97C2	Your vitality is restored
+code:UUKRUL.OVR:97DC	The passage of time returns to normal
+code:UUKRUL.OVR:9802	You are no longer protected from magic
+code:UUKRUL.OVR:9829	The silken shroud vanishes
+code:UUKRUL.OVR:9844	The shell around~ dissipates
+code:UUKRUL.OVR:9861	The womb of safety dissolves
+code:UUKRUL.OVR:987E	} can speak again
+code:UUKRUL.OVR:9890	~ can speak again
+code:UUKRUL.OVR:9AFC	s
+code:UUKRUL.OVR:9B6C	Virtue point
+code:UUKRUL.OVR:9B79	Psychic point
+code:UUKRUL.OVR:9B87	Message delay: 
+code:UUKRUL.OVR:9B97	(~0-~9) set delay
+code:UUKRUL.OVR:9BA9	~Weapon summary
+code:UUKRUL.OVR:9BB9	~Auto-combat
+code:UUKRUL.OVR:9BC6	~E~s~c to stop
+code:UUKRUL.OVR:9BD5	:
+code:UUKRUL.OVR:9BD7	bare hands
+code:UUKRUL.OVR:9BE2	dead
+code:UUKRUL.OVR:ABBB	an 
+code:UUKRUL.OVR:ABBF	a 
+code:UUKRUL.OVR:ABC2	the 
+code:UUKRUL.OVR:AF55	MONSTERS.Tbl
+code:UUKRUL.OVR:AFBE	MONSTERS.Tbl
+code:UUKRUL.OVR:AFCB	$
+code:UUKRUL.OVR:AFCD	Stream.Tbl
+code:UUKRUL.OVR:B21C	Keyed.Tbl
+code:UUKRUL.OVR:B53D	KEYED.Tbl
+code:UUKRUL.OVR:B547	been surprised
+code:UUKRUL.OVR:B556	the initiative
+code:UUKRUL.OVR:BA31	Press ~$
+code:UUKRUL.OVR:BA75	112345789;<=>??
+code:UUKRUL.OVR:BA85	| Experience |
+code:UUKRUL.OVR:BD5F	A 
+code:UUKRUL.OVR:BD62	An 
+code:UUKRUL.OVR:BD66	Some 
+code:UUKRUL.OVR:BD6C	The 
+code:UUKRUL.OVR:BD71	:
+code:UUKRUL.OVR:BD73	(~1-~4) to take it
+code:UUKRUL.OVR:BD86	~$ to leave it
+code:UUKRUL.OVR:BD95	^ is dead
+code:UUKRUL.OVR:BD9F	^ picks it up
+code:UUKRUL.OVR:BDAD	^ is carrying too much
+code:UUKRUL.OVR:C096	| Treasure |
+code:UUKRUL.OVR:C0A3	Money: %
+code:UUKRUL.OVR:C0AC	KEYED.Tbl
+code:UUKRUL.OVR:C0B6	None...
+code:UUKRUL.OVR:C3D1	you have 
+code:UUKRUL.OVR:C71C	an 
+code:UUKRUL.OVR:C720	a 
+code:UUKRUL.OVR:CA67	the 
+code:UUKRUL.OVR:DF92	Resting...
+code:UUKRUL.OVR:DF9D	Any key to stop
+code:UUKRUL.OVR:DFAD	Virtue points: 
+code:UUKRUL.OVR:DFBD	Psychic points: 
+code:UUKRUL.OVR:DFCE	Food: 
+code:UUKRUL.OVR:E265	Amulets.Tbl
+code:UUKRUL.OVR:E271	RUNES.Fnt
+code:UUKRUL.OVR:E27B	Serif.Fnt
+code:UUKRUL.OVR:E515	 advances to level 
+code:UUKRUL.OVR:E529	is dead
+code:UUKRUL.OVR:E531	has made level 15
+code:UUKRUL.OVR:E543	needs 
+code:UUKRUL.OVR:E54A	to make level 
+code:UUKRUL.OVR:E973	~List stored items
+code:UUKRUL.OVR:E986	~Pick up items
+code:UUKRUL.OVR:E995	~$ to exit
+code:UUKRUL.OVR:E9A0	Nothing has been stored here
+code:UUKRUL.OVR:E9BD	Select item.  ~$ exits.
+code:UUKRUL.OVR:E9D5	(~1-~4) to pick it up.
+code:UUKRUL.OVR:E9EC	^ is dead
+code:UUKRUL.OVR:E9F6	^ picks it up
+code:UUKRUL.OVR:EA04	^ is carrying too much
+code:UUKRUL.OVR:EA1B	TPORTS.Tbl
+code:UUKRUL.OVR:EA26	Stored here:
+code:UUKRUL.OVR:EA33	Stored at 
+code:UUKRUL.OVR:EA3E	:
+code:UUKRUL.OVR:EA40	nothing
+code:UUKRUL.OVR:EA48	Arrow keys. ~$ exits.
+code:UUKRUL.OVR:EF96	Game functions:
+code:UUKRUL.OVR:EFA6	~Save game
+code:UUKRUL.OVR:EFB1	~Quit game
+code:UUKRUL.OVR:EFBC	~Backup game
+code:UUKRUL.OVR:EFC9	~$ to resume game
+code:UUKRUL.OVR:F091	TPorts.Tbl
+code:UUKRUL.OVR:F09C	Sanctuary 
+code:UUKRUL.OVR:F0A7	:
+code:UUKRUL.OVR:F0A9	~Cast  ~Invoke  ~Use
+code:UUKRUL.OVR:F0BE	~Rest to recuperate
+code:UUKRUL.OVR:F0D2	~Skill levels
+code:UUKRUL.OVR:F0E0	~Open cache
+code:UUKRUL.OVR:F0EC	~Examine party
+code:UUKRUL.OVR:F0FB	~Leave sanctuary
+code:UUKRUL.OVR:F10C	Leave sanctuary by:
+code:UUKRUL.OVR:F120	~Eastern exit
+code:UUKRUL.OVR:F12E	~Western exit
+code:UUKRUL.OVR:F13C	~Teleporter
+code:UUKRUL.OVR:F148	~$ don't leave
+code:UUKRUL.OVR:F157	Keyed.Tbl
+code:UUKRUL.OVR:10A1B	Use arrow keys to move cursor,  ~Map from there.
+code:UUKRUL.OVR:10A4C	~Label square,  ~Jump to label,  ~Home.  ~$ to exit.
+code:UUKRUL.OVR:10B3F	Place which label (~A-~Z) ?
+code:UUKRUL.OVR:10E46	Jump to which label (~A-~Z) ? 
+code:UUKRUL.OVR:10E65	You haven't used that label.
+code:UUKRUL.OVR:10FBB	PITS.Tbl
+code:UUKRUL.OVR:11045	You are off the map.
+code:UUKRUL.OVR:1105A	You can't label that square.
+code:UUKRUL.OVR:11077	You have not explored there yet.
+code:UUKRUL.OVR:11098	You cannot map past here.
+code:UUKRUL.OVR:114F9	You cannot map this area
+code:UUKRUL.OVR:11512	Map.Fnt
+code:UUKRUL.OVR:1151A	Reading the map...
+code:UUKRUL.OVR:11740	You have: %
+code:UUKRUL.OVR:1187C	ITEMS.Tbl
+code:UUKRUL.OVR:11887	-
+code:UUKRUL.OVR:11889	(one only)
+code:UUKRUL.OVR:11894	Select item to buy,  ~< ~> for more items.  ~$ to exit.
+code:UUKRUL.OVR:118CC	That will cost you %
+code:UUKRUL.OVR:118E1	.  Will you pay (~y/~n) ?
+code:UUKRUL.OVR:118FB	(~1-~4) to take item.  ~$ to cancel.
+code:UUKRUL.OVR:11920	^ can't wear that
+code:UUKRUL.OVR:11932	^ can't use that
+code:UUKRUL.OVR:11943	^ can't use that yet
+code:UUKRUL.OVR:11958	  Buy it 
+code:UUKRUL.OVR:11962	anyway 
+code:UUKRUL.OVR:1196A	(~y/~n) ?
+code:UUKRUL.OVR:11974	^ takes the 
+code:UUKRUL.OVR:11981	^ is carrying too much
+code:UUKRUL.OVR:11998	You can't afford that.
+code:UUKRUL.OVR:122B4	(used`up)
+code:UUKRUL.OVR:122BE	(broken)
+code:UUKRUL.OVR:122C7	 
+code:UUKRUL.OVR:122C9	*
+code:UUKRUL.OVR:124CF	Sell whose items (~1-~4) ?
+code:UUKRUL.OVR:124EB	Select item to sell,  (~1-~4) for others.  ~$ to exit.
+code:UUKRUL.OVR:12522	ITEMS.Tbl
+code:UUKRUL.OVR:1252C	Sorry, I don't buy broken stuff.
+code:UUKRUL.OVR:1254D	Sorry, that's of no use to me.
+code:UUKRUL.OVR:1256C	I'll buy that for %
+code:UUKRUL.OVR:12580	.  Will you sell (~y/~n) ?
+code:UUKRUL.OVR:12AB0	Food Rations:  (you have 
+code:UUKRUL.OVR:12ACA	none)
+code:UUKRUL.OVR:12AD0	 units)
+code:UUKRUL.OVR:12AD8	That is all you can carry.
+code:UUKRUL.OVR:12AF3	~Thurgood Inc. iron rations
+code:UUKRUL.OVR:12B0F	100 units for %79
+code:UUKRUL.OVR:12B21	~Subterranean Sports rations
+code:UUKRUL.OVR:12B3E	60 units for %49
+code:UUKRUL.OVR:12B4F	~$ to exit
+code:UUKRUL.OVR:12B5A	You can't afford those.
+code:UUKRUL.OVR:12DA8	| SILDAR'S SUPPLY SHOP |
+code:UUKRUL.OVR:12DC1	~Buy some items
+code:UUKRUL.OVR:12DD1	~Sell some items
+code:UUKRUL.OVR:12DE2	~Food rations
+code:UUKRUL.OVR:12DF0	~Examine party
+code:UUKRUL.OVR:12DFF	~$ to leave the shop
+code:UUKRUL.OVR:12FDD	TEMPLATE.Tbl
+code:UUKRUL.OVR:12FEA	All.Tbl
+code:UUKRUL.OVR:1320C	meet 
+code:UUKRUL.OVR:13212	choose 
+code:UUKRUL.OVR:1329D	Fighters
+code:UUKRUL.OVR:132A6	Paladins
+code:UUKRUL.OVR:132AF	Priests
+code:UUKRUL.OVR:132B7	Magicians
+code:UUKRUL.OVR:132C1	The Guild:
+code:UUKRUL.OVR:132CC	~$ to leave
+code:UUKRUL.OVR:132D8	 
+code:UUKRUL.OVR:132DA	| 
+code:UUKRUL.OVR:132DD	 |
+code:UUKRUL.OVR:132E0	~Choose successor
+code:UUKRUL.OVR:132F2	~$ do nothing
+code:UUKRUL.OVR:13300	~$ don't choose yet
+code:UUKRUL.OVR:13314	 takes up the possessions passed on from^,
+code:UUKRUL.OVR:1333F	 dons] Soul Amulet, and joins your party
+code:UUKRUL.OVR:13A88	, and] 
+code:UUKRUL.OVR:13A90	 has fallen
+code:UUKRUL.OVR:13B01	Vitality
+code:UUKRUL.OVR:13B0A	Strength
+code:UUKRUL.OVR:13B13	Intelligence
+code:UUKRUL.OVR:13B20	Piety
+code:UUKRUL.OVR:13B26	Dexterity
+code:UUKRUL.OVR:13B30	 experience points
+code:UUKRUL.OVR:13B43	the resurrection succeeds,^ is alive again.[ has lost 
+code:UUKRUL.OVR:13D81	The Mausoleum:
+code:UUKRUL.OVR:13D90	(~1-~4) to present a
+code:UUKRUL.OVR:13DA5	body to high priest
+code:UUKRUL.OVR:13DB9	~$ to enter Guild
+code:UUKRUL.OVR:13DCB	~$ to leave
+code:UUKRUL.OVR:13DD7	^ is not dead
+code:UUKRUL.OVR:13DE5	| 
+code:UUKRUL.OVR:13DE8	 |
+code:UUKRUL.OVR:13DEB	To attempt resurrection will cost %
+code:UUKRUL.OVR:13E0F	."
+code:UUKRUL.OVR:13E12	~Pay for resurrection
+code:UUKRUL.OVR:13E28	~Abandon the body
+code:UUKRUL.OVR:13E3A	~$ do nothing
+code:UUKRUL.OVR:13E48	Press ~$
+code:UUKRUL.OVR:13E51	You can't afford that
+code:UUKRUL.OVR:144DB	WUR QANAR WUR STILOR WUR KAS
+code:UUKRUL.OVR:144F8	ENDMSG.TBL
+code:UUKRUL.OVR:14887	 will cost you
+code:UUKRUL.OVR:14896	%
+code:UUKRUL.OVR:14898	Will you pay (~y/~n) ?
+code:UUKRUL.OVR:149BF	The Forge:
+code:UUKRUL.OVR:149CA	(~1-~4) repair weapon
+code:UUKRUL.OVR:149E0	~$ to leave
+code:UUKRUL.OVR:149EC	Select item.  ~$ exits.
+code:UUKRUL.OVR:14A04	:
+code:UUKRUL.OVR:14A06	ITEMS.Tbl
+code:UUKRUL.OVR:14A10	That
+code:UUKRUL.OVR:14A15	 to reforge.
+code:UUKRUL.OVR:14E50	The Hospice:
+code:UUKRUL.OVR:14E5D	~Cure all diseases
+code:UUKRUL.OVR:14E70	~Heal all wounds
+code:UUKRUL.OVR:14E81	~$ to leave
+code:UUKRUL.OVR:14E8D	Curing diseases...
+code:UUKRUL.OVR:14EA0	It
+code:UUKRUL.OVR:14EA3	 for treatment.
+code:UUKRUL.OVR:14EB3	Healing wounds...
+code:UUKRUL.OVR:1528A	Select item
+code:UUKRUL.OVR:15296	,  ~> for more
+code:UUKRUL.OVR:152A5	.  ~$ to exit.
+code:UUKRUL.OVR:154B1	<
+code:UUKRUL.OVR:154B3	>
+code:UUKRUL.OVR:155CD	Sagaris' study:
+code:UUKRUL.OVR:155DD	(~1-~4) to present item
+code:UUKRUL.OVR:155F5	~$ to leave
+code:UUKRUL.OVR:15601	:
+code:UUKRUL.OVR:15603	ITEMS.Tbl
+code:UUKRUL.OVR:1560D	That
+code:UUKRUL.OVR:15612	 to identify.
+code:UUKRUL.OVR:15620	The sage examines your item...
+code:UUKRUL.OVR:1563F	(~1-~4) for more items
+code:UUKRUL.OVR:15A5C	    Iron  Copper  Silver    GoldPlatinum Crystal
+code:UUKRUL.OVR:15C8D	Circle of Magicians:
+code:UUKRUL.OVR:15CA2	~Consult the archives
+code:UUKRUL.OVR:15CB8	~$ to leave
+code:UUKRUL.OVR:15CC4	      Fire     FrostProtection   Healing Knowledge
+code:UUKRUL.OVR:15CF7	~ is awarded a ring of 
+code:UUKRUL.OVR:15D10	 in the arkana of 
+code:UUKRUL.OVR:15D23	all 15
+code:UUKRUL.OVR:15D2A	the first 
+code:UUKRUL.OVR:15D35	you may read 
+code:UUKRUL.OVR:15D43	 passages from the archives
+code:UUKRUL.OVR:15D5F	Which passage do
+code:UUKRUL.OVR:15D70	you wish to read:
+code:UUKRUL.OVR:15D82	you may not read that passage
+code:UUKRUL.OVR:16094	Ufthu  Drutho GolthurFshofth
+code:UUKRUL.OVR:160B1	Shrine of 
+code:UUKRUL.OVR:160BC	:
+code:UUKRUL.OVR:160BE	} is awarded an anointed 
+code:UUKRUL.OVR:160D9	 ring from the god 
+code:UUKRUL.OVR:163F1	^ picks up the medal
+code:UUKRUL.OVR:1665F	two  threefour five 
+code:UUKRUL.OVR:16674	squares
+code:UUKRUL.OVR:1667C	diamonds
+code:UUKRUL.OVR:16685	 
+code:UUKRUL.OVR:16721	On the wall here is a painted pattern showing 
+code:UUKRUL.OVR:16750	 above 
+code:UUKRUL.OVR:167FD	`crimson`maroon n`ochre `violet 
+code:UUKRUL.OVR:1681E	a    two  threefour five six  seveneight
+code:UUKRUL.OVR:16847	There is a
+code:UUKRUL.OVR:16852	 stain on the floor here, covering 
+code:UUKRUL.OVR:16876	 small indentation
+code:UUKRUL.OVR:16889	s
+code:UUKRUL.OVR:1696B	Eight Levers:
+code:UUKRUL.OVR:16979	(~1-~8) to pull a lever
+code:UUKRUL.OVR:16991	~$ to leave
+code:UUKRUL.OVR:16C3A	one  two  threefour five 
+code:UUKRUL.OVR:16C54	You have released 
+code:UUKRUL.OVR:16C67	 of the clamps already
+code:UUKRUL.OVR:16C7E	Heart Urn:
+code:UUKRUL.OVR:16C89	~Insert a stone heart
+code:UUKRUL.OVR:16C9F	~$ to leave
+code:UUKRUL.OVR:16CAB	nobody has a stone heart
+code:UUKRUL.OVR:16CC4	^ takes the glass heart
+code:UUKRUL.OVR:16FDB	Open"
+code:UUKRUL.OVR:16FE1	Closed"
+code:UUKRUL.OVR:16FE9	It reads "Turbine Gate A: 
+code:UUKRUL.OVR:17005	Turbine Gate:
+code:UUKRUL.OVR:17013	~Turn the wheel
+code:UUKRUL.OVR:17023	~$ to leave
+code:UUKRUL.OVR:171A9	Carriage Control:
+code:UUKRUL.OVR:171BB	Speak a command:
+code:UUKRUL.OVR:171CC	~$ to leave
+code:UUKRUL.OVR:171D9	STRIYA
+code:UUKRUL.OVR:171E0	NUZILN
+code:UUKRUL.OVR:17588	a readout is built into a copper cabinet...
+code:UUKRUL.OVR:175B4	"All quadrants secure."
+code:UUKRUL.OVR:175CC	"North quadrant armed."
+code:UUKRUL.OVR:175E4	"East quadrant armed."
+code:UUKRUL.OVR:175FB	"South quadrant armed."
+code:UUKRUL.OVR:17613	"West quadrant armed."
+code:UUKRUL.OVR:17716	AVCLREY
+code:UUKRUL.OVR:1771E	Latch X
+code:UUKRUL.OVR:17726	mechanism restarted
+code:UUKRUL.OVR:1773A	1 step left
+code:UUKRUL.OVR:17746	 steps left
+code:UUKRUL.OVR:17753	1 latch left
+code:UUKRUL.OVR:17760	 latches left
+code:UUKRUL.OVR:17B93	~Cast  ~Invoke  ~Use
+code:UUKRUL.OVR:17DF5	@@
+code:UUKRUL.OVR:17F31	~Translate with NGOS
+code:UUKRUL.OVR:17F46	~$ to exit
+code:UUKRUL.OVR:17F99	INSCRIPS.Tbl
+code:UUKRUL.OVR:17FA6	RUNES.Fnt
+code:UUKRUL.OVR:17FB0	SERIF.Fnt
+code:UUKRUL.OVR:17FBA	An inscription:
+code:UUKRUL.OVR:184A1	Looking
+code:UUKRUL.OVR:186B0	Opening secret door:
+code:UUKRUL.OVR:187CF	Opening secret door:
+code:UUKRUL.OVR:187E4	Pits.Tbl
+code:UUKRUL.OVR:187ED	~Force the door open
+code:UUKRUL.OVR:18802	~Look for a device
+code:UUKRUL.OVR:18815	~Speak a word
+code:UUKRUL.OVR:18823	~$ to give up
+code:UUKRUL.OVR:18831	Speak forth:
+code:UUKRUL.OVR:1883E	Go through (~y/~n) ?
+code:UUKRUL.OVR:18C83	nobody has any incense
+code:UUKRUL.OVR:18C9A	} burns a cone of incense to supplicate 
+code:UUKRUL.OVR:18DB7	Shrine of 
+code:UUKRUL.OVR:18DC2	:
+code:UUKRUL.OVR:18DC4	An altar:
+code:UUKRUL.OVR:18DCE	the gods
+code:UUKRUL.OVR:18DD7	~Burn some incense
+code:UUKRUL.OVR:18DEA	~$ to leave
+code:UUKRUL.OVR:19078	Unlocking the grate:
+code:UUKRUL.OVR:1908D	Who will try ?
+code:UUKRUL.OVR:1909C	(~1-~4) to try keys
+code:UUKRUL.OVR:190B0	~$ to give up
+code:UUKRUL.OVR:190BE	^ is dead
+code:UUKRUL.OVR:190C8	^ isn't carrying any keys
+code:UUKRUL.OVR:190E2	^ tries] key
+code:UUKRUL.OVR:190EF	^ tries both] keys
+code:UUKRUL.OVR:19102	^ tries all] keys
+code:UUKRUL.OVR:19114	.
+code:UUKRUL.OVR:19116	fits snugly  slips easily fits securely
+code:UUKRUL.OVR:1913E	659
+code:UUKRUL.OVR:19142	the 
+code:UUKRUL.OVR:19147	 
+code:UUKRUL.OVR:19149	 into the lock,[ turns it and the lock springs open!
+code:UUKRUL.OVR:19598	NorthEast SouthWest 
+code:UUKRUL.OVR:195AD	There is a secret door in the 
+code:UUKRUL.OVR:195CC	 wall
+code:UUKRUL.OVR:195E9	96
+code:UUKRUL.OVR:195EC	`evidence of    `the outline of `the presence of 
+code:UUKRUL.OVR:1961E	9755
+code:UUKRUL.OVR:19623	 a secret door in the 
+code:UUKRUL.OVR:1963A	glows moves throbs
+code:UUKRUL.OVR:1964D	947
+code:UUKRUL.OVR:19651	detect the shapediscern the form
+code:UUKRUL.OVR:19672	69
+code:UUKRUL.OVR:19675	The 
+code:UUKRUL.OVR:1967A	 wall 
+code:UUKRUL.OVR:19681	, and you can 
+code:UUKRUL.OVR:19690	 of a secret door there
+code:UUKRUL.OVR:19975	, but there is a 
+code:UUKRUL.OVR:19987	rockcragringhook
+code:UUKRUL.OVR:19998	 here that you could tie a rope to
+code:UUKRUL.OVR:19A83	there is a   you can see a
+code:UUKRUL.OVR:19A9E	59
+code:UUKRUL.OVR:19AA1	below        down there   at the bottom
+code:UUKRUL.OVR:19AC9	495
+code:UUKRUL.OVR:19ACD	above     up there  at the top
+code:UUKRUL.OVR:19AEC	694
+code:UUKRUL.OVR:19AF0	at the far end
+code:UUKRUL.OVR:19AFF	it is pitch black 
+code:UUKRUL.OVR:19B12	you can't make out anything 
+code:UUKRUL.OVR:19B2F	 faint light 
+code:UUKRUL.OVR:19B3D	 well lit area 
+code:UUKRUL.OVR:19B4D	 passage 
+code:UUKRUL.OVR:19B57	 glint of light 
+code:UUKRUL.OVR:19B68	something moves in the shadows 
+code:UUKRUL.OVR:19B88	the shaft continues out of sight
+code:UUKRUL.OVR:19CEB	Pits.Tbl
+code:UUKRUL.OVR:19E71	^ slips and falls...
+code:UUKRUL.OVR:19FBF	Looking down...
+code:UUKRUL.OVR:19FCF	Pits.Tbl
+code:UUKRUL.OVR:19FD8	~Climb down
+code:UUKRUL.OVR:19FE4	~Jump over
+code:UUKRUL.OVR:19FEF	~Tie rope to descend
+code:UUKRUL.OVR:1A004	~$ do nothing
+code:UUKRUL.OVR:1A537	Looking up...
+code:UUKRUL.OVR:1A545	PITS.Tbl
+code:UUKRUL.OVR:1A54E	~Climb up
+code:UUKRUL.OVR:1A558	~$ do nothing
+code:UUKRUL.OVR:1A764	KEYED.Tbl
+code:UUKRUL.OVR:1A8E2	MONSTERS.Tbl
+code:UUKRUL.OVR:1AA61	INSCRIPS.Tbl
+code:UUKRUL.OVR:1AA6E	Map.Fnt
+code:UUKRUL.OVR:1AA76	Press ~$
+code:UUKRUL.OVR:1AC31	/
+code:UUKRUL.OVR:1ADAA	^ takes it
+code:UUKRUL.OVR:1B350	TRAPS.Tbl
+code:UUKRUL.OVR:1B35A	~$
+code:UUKRUL.OVR:1B35D	Do nothing.
+code:UUKRUL.OVR:1B8BE	TRAPS.Tbl
+code:UUKRUL.OVR:1BA23	Conveyance Port:
+code:UUKRUL.OVR:1BA34	~Press the tablet
+code:UUKRUL.OVR:1BA46	~$ to leave
+code:UUKRUL.OVR:1BB18	Trapdoor:
+code:UUKRUL.OVR:1BB22	~Pull the handle
+code:UUKRUL.OVR:1BB33	~$ to leave
+code:UUKRUL.OVR:1BC1E	the stars twinkle brightly
+code:UUKRUL.OVR:1BC39	the star twinkles brightly
+code:UUKRUL.OVR:1BCF0	/
+code:UUKRUL.OVR:1BCF3	A Phoenix:
+code:UUKRUL.OVR:1BCFE	A Gargoyle:
+code:UUKRUL.OVR:1BD0A	Answer the riddle:
+code:UUKRUL.OVR:1C03E	Arming Mechanism:
+code:UUKRUL.OVR:1C050	~$ to leave
+code:UUKRUL.OVR:1C05C	1231
+code:UUKRUL.OVR:1C061	3144
+code:UUKRUL.OVR:1C066	1344
+code:UUKRUL.OVR:1C06B	3325
+code:UUKRUL.OVR:1C070	NorthEast SouthWest 
+code:UUKRUL.OVR:1C085	the readout says "
+code:UUKRUL.OVR:1C098	 quadrant now armed."
+code:UUKRUL.OVR:1C261	Code Machine:
+code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied
+code:UUKRUL.OVR:1C288	VGAK
+code:UUKRUL.OVR:1C28D	DIVIDE
+code:UUKRUL.OVR:1C294	6
+code:UUKRUL.OVR:1C296	North Quadrant: 1231
+code:UUKRUL.OVR:1C2AB	XBHW
+code:UUKRUL.OVR:1C2B0	ADD
+code:UUKRUL.OVR:1C2B4	72
+code:UUKRUL.OVR:1C2B7	East Quadrant: 3144
+code:UUKRUL.OVR:1C2CB	LFPW
+code:UUKRUL.OVR:1C2D0	SUBTRACT
+code:UUKRUL.OVR:1C2D9	18
+code:UUKRUL.OVR:1C2DC	South Quadrant: 1344
+code:UUKRUL.OVR:1C2F1	BPKQ
+code:UUKRUL.OVR:1C2F6	MULTIPLY
+code:UUKRUL.OVR:1C2FF	5
+code:UUKRUL.OVR:1C301	West Quadrant: 3325
+code:UUKRUL.OVR:1C315	The display reads "
+code:UUKRUL.OVR:1C329	."
+code:UUKRUL.OVR:1C999	~Listen at door
+code:UUKRUL.OVR:1C9A9	An inscription:
+code:UUKRUL.OVR:1C9B9	A map or drawing:
+code:UUKRUL.OVR:1C9CB	A locked grate:
+code:UUKRUL.OVR:1C9DB	A hole or pit:
+code:UUKRUL.OVR:1C9EA	A roof opening:
+code:UUKRUL.OVR:1C9FA	A secret door:
+code:UUKRUL.OVR:1CA09	~Cast  ~Invoke  ~Use
+code:UUKRUL.OVR:1CA1E	~Search walls  ~Map
+code:UUKRUL.OVR:1CA32	~Read inscription
+code:UUKRUL.OVR:1CA44	~Read the map
+code:UUKRUL.OVR:1CA52	~Open the grate
+code:UUKRUL.OVR:1CA62	~Look down
+code:UUKRUL.OVR:1CA6D	~Look up
+code:UUKRUL.OVR:1CA76	~Open the door
+code:UUKRUL.OVR:1CA85	~Heading check
+code:UUKRUL.OVR:1CA94	~Examine party
+code:UUKRUL.OVR:1CAA3	SSLRROLLLO
+code:UUKRUL.OVR:1D01B	The grate isn't locked
+code:UUKRUL.OVR:1D1C6	*
+code:UUKRUL.OVR:1D232	(used`up)
+code:UUKRUL.OVR:1D23C	(broken)
+code:UUKRUL.OVR:1D245	 
+code:UUKRUL.OVR:1D4A7	Type letter of item to 
+code:UUKRUL.OVR:1D4BF	.  ~$ to exit.
+code:UUKRUL.OVR:1D58C	Items.Tbl
+code:UUKRUL.OVR:1D596	Select 
+code:UUKRUL.OVR:1D59E	,  ~Z none,  ~$ no change
+code:UUKRUL.OVR:1D5B8	No suitable 
+code:UUKRUL.OVR:1D5C5	.  Press ~$
+code:UUKRUL.OVR:1D9DD	main armor
+code:UUKRUL.OVR:1D9E8	robe
+code:UUKRUL.OVR:1D9ED	helmet
+code:UUKRUL.OVR:1D9F4	headgear
+code:UUKRUL.OVR:1D9FD	boots
+code:UUKRUL.OVR:1DA03	footwear
+code:UUKRUL.OVR:1DA0C	gloves
+code:UUKRUL.OVR:1DA13	leggings
+code:UUKRUL.OVR:1DA1C	shield
+code:UUKRUL.OVR:1DB01	The cache in this sanctuary is full.
+code:UUKRUL.OVR:1DB26	store here
+code:UUKRUL.OVR:1DC76	~Weapon
+code:UUKRUL.OVR:1DC7E	~Inspect  ~Drop  ~Give  ~Weapon  ~Armor
+code:UUKRUL.OVR:1DCA6	~Inspect  ~Drop  ~Give
+code:UUKRUL.OVR:1DCBD	.  ~$ to exit.
+code:UUKRUL.OVR:1DCCC	inspect
+code:UUKRUL.OVR:1DCD5	its powers are exhausted
+code:UUKRUL.OVR:1DCEE	it is used up
+code:UUKRUL.OVR:1DCFC	drop
+code:UUKRUL.OVR:1DD01	That would not be very wise.
+code:UUKRUL.OVR:1DD1E	Are you sure (~y/~n) ?
+code:UUKRUL.OVR:1DD35	give
+code:UUKRUL.OVR:1DD3A	Give it to whom (~1-~4) ?
+code:UUKRUL.OVR:1DD54	^ is carrying too much
+code:UUKRUL.OVR:1DD6B	^ now has the 
+code:UUKRUL.OVR:1DD7A	weapon
+code:UUKRUL.OVR:1E4F6	Berserk)  Warrior)  Guard)    Champion) Guardian) Protector)
+code:UUKRUL.OVR:1E533	Monk)     Bishop)   Prophet)  Conjurer) Sorcerer) Enchanter)
+code:UUKRUL.OVR:1E6B6	Wearing: 
+code:UUKRUL.OVR:1E6C0	no armor
+code:UUKRUL.OVR:1E6C9	Shield in use: 
+code:UUKRUL.OVR:1E6D9	none
+code:UUKRUL.OVR:1E6DE	Wielding: 
+code:UUKRUL.OVR:1E6E9	no weapon
+code:UUKRUL.OVR:1E891	Male 
+code:UUKRUL.OVR:1E897	Female 
+code:UUKRUL.OVR:1E89F	Fighter ( Paladin ( Priest (  Magician (
+code:UUKRUL.OVR:1E8C8	Strength
+code:UUKRUL.OVR:1E8D1	Intelligence
+code:UUKRUL.OVR:1E8DE	Piety
+code:UUKRUL.OVR:1E8E4	Dexterity
+code:UUKRUL.OVR:1E8EE	Vitality
+code:UUKRUL.OVR:1E8F7	Skill level: 
+code:UUKRUL.OVR:1E905	Experience: 
+code:UUKRUL.OVR:1E912	Virtue
+code:UUKRUL.OVR:1E919	Psychic
+code:UUKRUL.OVR:1E921	 points: 
+code:UUKRUL.OVR:1E92B	-Rings-
+code:UUKRUL.OVR:1E933	  Ufthu DruthoGolthurFshofth
+code:UUKRUL.OVR:1E950	      Fire     FrostProtection   Healing Knowledge
+code:UUKRUL.OVR:1E983	FeCuAgAuPtXt
+code:UUKRUL.OVR:1E990	Hit points: 
+code:UUKRUL.OVR:1E99D	Dead
+code:UUKRUL.OVR:1E9A2	Critical
+code:UUKRUL.OVR:1E9AB	Maximum: 
+code:UUKRUL.OVR:1E9B5	Encumbrance: 
+code:UUKRUL.OVR:1E9C3	~Inventory.  ~$ to exit.
+code:UUKRUL.OVR:1E9DC	~Inventory,  (~1-~4) to examine others.  ~$ to exit.
+code:UUKRUL.OVR:1EFD5	Party details:
+code:UUKRUL.OVR:1EFE4	Money: %
+code:UUKRUL.OVR:1EFED	Food: 
+code:UUKRUL.OVR:1EFF4	none
+code:UUKRUL.OVR:1EFF9	 unit
+code:UUKRUL.OVR:1EFFF	s
+code:UUKRUL.OVR:1F001	(~1-~4) for profiles
+code:UUKRUL.OVR:1F016	~$ to exit
+code:UUKRUL.OVR:1F152	Items.Tbl
+code:UUKRUL.OVR:201FB	 (~1-~4) ?
+code:UUKRUL.OVR:20281	^ is stunned
+code:UUKRUL.OVR:2028E	^ is too weak
+code:UUKRUL.OVR:2029C	^ is dead
+code:UUKRUL.OVR:20451	-
+code:UUKRUL.OVR:20453	Select item.  
+code:UUKRUL.OVR:20462	~$ exits.
+code:UUKRUL.OVR:2046C	~> more.
+code:UUKRUL.OVR:20475	:
+code:UUKRUL.OVR:20477	Items.Tbl
+code:UUKRUL.OVR:20481	~Throw it at the enemy
+code:UUKRUL.OVR:20498	~Swallow it
+code:UUKRUL.OVR:204A4	~Cast on the ground
+code:UUKRUL.OVR:204B8	~Rub it
+code:UUKRUL.OVR:204C0	~Read it aloud
+code:UUKRUL.OVR:204CF	~Wave it in the air
+code:UUKRUL.OVR:204E3	~Apply it to the skin
+code:UUKRUL.OVR:204F9	~$ do nothing
+code:UUKRUL.OVR:20507	Apply to
+code:UUKRUL.OVR:20510	Who will
+code:UUKRUL.OVR:20EA0	Call which elemental:
+code:UUKRUL.OVR:20EB6	~Air ~Earth ~Water ~Fire
+code:UUKRUL.OVR:20ECF	AEWF
+code:UUKRUL.OVR:21120	~$ do nothing
+code:UUKRUL.OVR:2112F	Spells.Tbl
+code:UUKRUL.OVR:2129F	Cast your spell:
+code:UUKRUL.OVR:212B0	Psychic points: 
+code:UUKRUL.OVR:212C1	Cast on whom
+code:UUKRUL.OVR:212CE	Recite your prayer:
+code:UUKRUL.OVR:212E2	Virtue points: 
+code:UUKRUL.OVR:212F2	Whose item
+msg:MSG.TBL:0:body	 the passage from your entrance into Eriosthe slopes downward steeply. the walls carry mosaics showing hunting scenes
+msg:MSG.TBL:1:body	 as you pass,\x7f examines the torches fixed to the walls.[ finds they are solidly constructed and cannot be removed from their fixtures
+msg:MSG.TBL:2:body	 the hall continues downward, though the mosaics on the wall have stopped. the air smells stale and dusty. there is no sound from the passage ahead
+msg:MSG.TBL:3:title	 the passage slopes upward to the place you entered
+msg:MSG.TBL:3:body	 the passage flattens out. the musty smell in the air is stronger and seems to come from ahead of you
+msg:MSG.TBL:4:body	 there are footprints in the dust here. you notice that the inscription beside you has been added quite recently and is in Mara's hand
+msg:MSG.TBL:5:body	 ahead you see a machine fixed to the wall.~ comments that it is a teleporter, used by the Ancients to move over great distances
+msg:MSG.TBL:6:body	 you have been transported to another area. the room here looks as though it was once a storeroom, though everything has now fallen into decay
+msg:MSG.TBL:7:body	 you enter an atrium with paths leading north and south. the floor is made from pyramid shaped blocks of crystal, cleverly stacked together to provide a smooth surface
+msg:MSG.TBL:8:body	 this room was a dining hall for the Ancients. several huge stone tables still stand, though everything else here has been ruined
+msg:MSG.TBL:9:body	 this room was used for the preparation of food long ago. now there is little left that has escaped the ravages of time
+msg:MSG.TBL:10:body	 this room was originally a guard room of some kind. it has been ransacked and nothing of worth has been left, save the sword you see before you
+msg:MSG.TBL:11:body	 ahead the floor has crumbled.{ says that it was probably a well for whoever kept guard in this place
+msg:MSG.TBL:12:body	 you are at the bottom of what used to be a well. there is still water here, but it is dirty and only a few fingers deep. the air smells stagnant and the walls are covered in a foul slime
+msg:MSG.TBL:14:body	 dark jets of dense, acrid gas stream from vents in the roof
+msg:MSG.TBL:15:body	 a dark liquid forms a pool under the door
+msg:MSG.TBL:16:body	 this room is some sort of meeting room. it is empty now
+msg:MSG.TBL:17:body	 some tables here suggest this room is used as a dining area
+msg:MSG.TBL:18:body	 this room contains a few pieces of heavy wooden furniture
+msg:MSG.TBL:19:body	 this hallway is free of dust and seems frequently used
+msg:MSG.TBL:20:body	 there is a thin blue gas floating in the room. it twists and coalesces. where the gas thickens there are flashes of light. the smell of ozone pervades the room
+msg:MSG.TBL:21:title	 the market place
+msg:MSG.TBL:21:body	 you are in a market place. the shops seem open
+msg:MSG.TBL:22:title	 you are entering a deserted storage area
+msg:MSG.TBL:22:body	 the passage ahead seems well used
+msg:MSG.TBL:23:body	 you are in a long hall. there is a small room directly above
+msg:MSG.TBL:24:body	 the floor sounds hollow as you walk. looking through a small window to the north you see a hall, but there is a long drop down to it
+msg:MSG.TBL:25:body	 the market place
+msg:MSG.TBL:26:body	 this is a deserted storeroom. there are some wooden crates here but they contain nothing but cobwebs
+msg:MSG.TBL:28:body	 as you enter this dimly lit room, a dark figure slips out the door ahead of you
+msg:MSG.TBL:29:body	 the dark figure laughs and disappears through the door
+msg:MSG.TBL:30:title	 this door is fashioned of bones fused together
+msg:MSG.TBL:30:body	 you hear the sound of running feet, but can't see anything
+msg:MSG.TBL:31:body	 the air here is very cold and water lies on the floor
+msg:MSG.TBL:32:body	 this room is less regular than the ones before, and quite dark
+msg:MSG.TBL:33:body	 you are in an irregularly caved out area. the floor is littered with broken rock, and the walls are wet with condensation
+msg:MSG.TBL:34:body	 as you enter, bats fly from around the door
+msg:MSG.TBL:35:body	 the air in this cavern is quite cold
+msg:MSG.TBL:36:body	 this room seems out of place. it has been smoothly finished and the floor has been made from tesselating key shaped tiles
+msg:MSG.TBL:37:body	 you hear voices behind the door.~ listens closely and says[ can hear cutthroats plotting. unfortunately,| coughs and the sound echoes through the passage. the voices stop
+msg:MSG.TBL:38:body	 the air is foul and smells of corruption
+msg:MSG.TBL:39:title	 the air smells sweet and clean, compared to the room you just left
+msg:MSG.TBL:39:body	 the walls and floor are covered with excrement and filth. the smell is very oppressive
+msg:MSG.TBL:40:body	 you feel a current of hot wind, which blows a distant door shut
+msg:MSG.TBL:41:title	 the air grows cooler as you walk south
+msg:MSG.TBL:41:body	 there is a current of warm air blowing from the north
+msg:MSG.TBL:42:body	 you are entering a disused mausoleum, the walls are gray and drab, and the air is stagnant
+msg:MSG.TBL:43:body	} senses an aura of evil about this place.[ feels uncertain about proceeding
+msg:MSG.TBL:44:body	 small tracks have been made in thick dust on the floor here, and there is an acrid smell in the air
+msg:MSG.TBL:45:body	 this area is a sepulchre. the walls are decorated with paintings of a king, and torches hang from resplendent pillars
+msg:MSG.TBL:46:body	 the door is thick with dust. it has not been opened for a very long time
+msg:MSG.TBL:47:body	 the walls here have large boxes built into recesses.{ looks into one and discovers a body. this area is a catacomb, and is very ancient
+msg:MSG.TBL:48:title	 a pile of ashes lies where once a skeleton lay
+msg:MSG.TBL:48:body	 a skeleton lies on the floor. the skull has been crushed by some weapon. as you approach, a weak voice says "Avenge me."
+msg:MSG.TBL:49:body	 as you enter you feel a terrible sense of foreboding, as if all the evil of the area was focused here.} is very uneasy about proceeding
+msg:MSG.TBL:50:title	 the circle of magicians
+msg:MSG.TBL:50:body	 you enter a huge hall. the floor and ceiling are decorated with complex patterns and the air is cool and moist. you can smell burning candles
+msg:MSG.TBL:51:body	 the passage to the north has been well worn, even though it appears to lead nowhere
+msg:MSG.TBL:52:body	 these are archives, lined with ancient works kept in locked cabinets. most are thick with dust and cobwebs and have clearly not been touched for many years. one small book lies unprotected before you
+msg:MSG.TBL:53:body	 you are in an alchemical laboratory. the benches have been cleared of equipment and chemicals. scribbled on a blackboard is the formula for turning gold into lead
+msg:MSG.TBL:54:body	 the air is heavy with the smell of hot blood
+msg:MSG.TBL:55:body	 you are in a temple. the walls are bloodstained and decorated with shields, armor and weapons
+msg:MSG.TBL:56:body	 there is a faint smell of perfume around the door
+msg:MSG.TBL:57:body	 you are in a temple. the walls are hung with fine tapestries and incense burners
+msg:MSG.TBL:58:body	} can smell the scent of drying hemp rope
+msg:MSG.TBL:59:body	 you are in a temple. the air is heavy with dust and cobwebs
+msg:MSG.TBL:60:body	\x7f can hear the distant sound of wind blowing through trees
+msg:MSG.TBL:61:body	 you are in a temple. the air carries the scent of grasslands
+msg:MSG.TBL:62:body	 you are in a huge hall. dust covers the floor, but shows recent footprints
+msg:MSG.TBL:63:title	 the hall of temples
+msg:MSG.TBL:63:body	 the air in this hall is dry and hot, carrying a melange of smells
+msg:MSG.TBL:64:title	 the strong perfumes make you reel
+msg:MSG.TBL:64:body	 the air here is heavy with perfume: you reel, disoriented
+msg:MSG.TBL:65:body	 this appears to be a sacrificial crypt. a strange font sits in the middle of the room and blood congeals in small drainage channels in the floor
+msg:MSG.TBL:66:title	creak...
+msg:MSG.TBL:66:body	 the floor creaks as you walk past
+msg:MSG.TBL:68:body	 there are marks on the floor as if something has been dragged south from here
+msg:MSG.TBL:69:body	 bloodstains and thick webbing on the floor suggest something has been dragged through this door
+msg:MSG.TBL:70:body	 the small gnome-like creature stands in the corner fuming away. "First that no-good toad calls me names and now he's stolen my nose-ring!" He stomps out the door in a tantrum, hardly noticing you
+msg:MSG.TBL:71:body	 you are in some sort of ceremonial chamber. the walls are inlaid with tiles and the area looks well used
+msg:MSG.TBL:72:body	 it smells suspiciously like Orc in this passage
+msg:MSG.TBL:73:body	 the passage opens into a small cavern. some faint sounds echo from the distance
+msg:MSG.TBL:74:body	 you catch a glimpse of the small creature scurrying down the passage
+msg:MSG.TBL:75:body	 there is a strange Orcish smell here
+msg:MSG.TBL:76:body	 the Orcish smell is very strong
+msg:MSG.TBL:77:body	 the room is strewn with rubbish and decaying food. some Orcs have had a party here
+msg:MSG.TBL:78:body	 you can smell Orc breath, very unpleasant
+msg:MSG.TBL:79:title	 you walk into the rock
+msg:MSG.TBL:79:body	 the black rock directly ahead absorbs all light
+msg:MSG.TBL:80:title	 it seems to be getting lighter
+msg:MSG.TBL:80:body	 it seems to be getting darker
+msg:MSG.TBL:81:title	 the room is filled with rubble
+msg:MSG.TBL:81:body	 the roof in this room looks unsteady and ready to collapse
+msg:MSG.TBL:82:title	 you enter the cavern
+msg:MSG.TBL:82:body	 you are entering a huge cavern. the walls have been worked into haphazard panels, but the rock is cracked and rough. your voices echo into the distance
+msg:MSG.TBL:83:body	 there is nothing in this cache: obviously you are not the first to have noticed the secret door
+msg:MSG.TBL:84:body	 the roof, floor and far wall are made of a rock so black that it sucks up all light. you feel as though you are floating above some deep pit
+msg:MSG.TBL:85:body	 your footsteps echo ominously into the distance
+msg:MSG.TBL:86:body	 there is a click from behind you
+msg:MSG.TBL:87:body	 this massive door is made of fine oak
+msg:MSG.TBL:88:body	 at the end of the passage you see a small gnome-like creature. he is cursing and swearing and generally acting very bad tempered. seeing you, he scurries out the door
+msg:MSG.TBL:90:body	 the cavern continues, stretching ahead into the distance. the vaulted ceiling rises steeply from here. this section is much dustier than the previous one
+msg:MSG.TBL:91:body	 there is a strange aura about this room, a malevolence.} says that[ seems to be able to hold it back, but that it is very strong
+msg:MSG.TBL:92:body	 what you though was gold is in fact part of the cave-dew plant. it is a lure to entice creatures of low intelligence onto the digestive hairs
+msg:MSG.TBL:93:body	 there is a musty smell coming from the corridor ahead
+msg:MSG.TBL:94:body	 all the footprints here seem to lead toward the end of the passage, none lead back
+msg:MSG.TBL:95:body	 you bend to pick up the gem, but find it attached to a thick tuber. it is a lure used by the cave-dew plant.~ wonders who would be dumb enough to fall for a trick like this
+msg:MSG.TBL:96:body	 as you enter the room, the far door slams shut
+msg:MSG.TBL:97:body	 the room is empty, but the far door has been left slightly ajar
+msg:MSG.TBL:98:body	 the cavern is immense.| gazes up to the roof.[ estimates that it is more than 60 feet high at this point
+msg:MSG.TBL:99:title	 as you touch the door, the floor crumbles sending you down a slanting chute
+msg:MSG.TBL:99:body	 the roof looks somewhat unstable, parts of it have fallen into piles of rubble on the floor
+msg:MSG.TBL:100:body	 the old sage Sagaris appears from nowhere. "You have come at last. i need the help of your holy one to pass beyond the guarding door and reach into the pool of testing. follow me." he walks north
+msg:MSG.TBL:101:body	 Sagaris urges you to proceed, saying "I cannot lead you further, as I am not of the faith. the guarding force is too strong to let me pass. i will enter when I can."
+msg:MSG.TBL:102:body	 Sagaris speaks: "Forgive my rudeness. i was going to reward you handsomely for helping me, but unfortunately I'm a bit short at the moment. i'll leave you this wand instead." he places something by the door and slips away
+msg:MSG.TBL:104:title	 the walls to the south and west are made of rough hewn rock
+msg:MSG.TBL:104:body	 the passage becomes smoother to the north
+msg:MSG.TBL:105:title	 the walls are burnt and there is blood on the floor
+msg:MSG.TBL:105:body	 there are burn marks on the walls and the floor is caked with blood. a battle of diabolic proportions must have been fought here
+msg:MSG.TBL:106:body	 you enter the room and it gives a lurch then seems to descend quickly. after a short time it comes to rest
+msg:MSG.TBL:107:body	 you enter the room and it gives a lurch then seems to rise slowly. after much groaning and creaking it comes to a stop
+msg:MSG.TBL:108:body	 you open the door and see a frail woman waiting at the end of the passage. she coughs and slips through the door
+msg:MSG.TBL:109:body	 the floor has large drops of blood on it. they are very old and lead deeper into the passage
+msg:MSG.TBL:110:body	 the door has a dark brown stain on it. it is dried blood
+msg:MSG.TBL:111:body	 scratched on the wall here you see the signature rune of Mara: she has been here, but the mark is old
+msg:MSG.TBL:112:title	 you are entering the cavern
+msg:MSG.TBL:112:body	 the cave walls are becoming smoother. you appear to be nearing the end of the cavern
+msg:MSG.TBL:113:body	 there is a diagram on the wall here: a picture of a compass that has been crossed out, and Mara's signature rune
+msg:MSG.TBL:114:body	 on the floor is more blood, making a trail leading onwards
+msg:MSG.TBL:115:body	 on the wall is a faint message: "If you who read this are of the light, think of Mara and her allies who gave their lives to fight the darkness." underneath is Mara's signature rune
+msg:MSG.TBL:116:body	 the floor of this room consists of 25 square metal plates. high above each is a metal spike in a ceramic mounting. there is a very strong smell of ozone
+msg:MSG.TBL:117:body	 on the door is the signature rune of Mara
+msg:MSG.TBL:118:body	 there are drops of dried blood spattered on the walls here
+msg:MSG.TBL:119:title	 the plain square tiles come to an end here
+msg:MSG.TBL:119:body	 in an apparently unfinished job, a few plain square tiles have been laid on the floor ahead. the area seems normal enough, but} can sense an aura that is somehow both ominous and intriguing
+msg:MSG.TBL:120:body	 a small pile of plain square tiles lies in the corner of this room.{ searches through them but finds nothing of interest
+msg:MSG.TBL:121:title	 the tiles become more sparsely laid along this passage
+msg:MSG.TBL:121:body	 the plain square tiles continue down this passage. rather more of them are laid here, but there are still many gaps
+msg:MSG.TBL:122:body	 the plain square tiles on the floor thin out along this passage and come to an end a bit further ahead
+msg:MSG.TBL:123:title	 a chilling, sinister laugh cuts the air
+msg:MSG.TBL:123:body	 the passages here are drab and gloomy, cut from hard gray rock. the air is warm and humid. you get the distinct feeling that you are being watched
+msg:MSG.TBL:126:body	 this area has many plain square tiles laid in geometric patterns. a few of the tiles here have a rhombus scratched onto them. the floors are free of dust and the air is a little cold, but quite still
+msg:MSG.TBL:127:body	 the geometric tiles continue through this room and beyond
+msg:MSG.TBL:128:body	 there are more geometric tiles here, a few have rhombuses scratched onto them, but they form no particular pattern
+msg:MSG.TBL:129:body	 in this area, the rhomboid tiles form a clear pattern. they are densely laid in lines running north-south along the floor and walls
+msg:MSG.TBL:130:body	(1) weak loud backward liar
+msg:MSG.TBL:131:body	(2) within or inside itself
+msg:MSG.TBL:132:body	(3) sounds like bread is being made, want some?
+msg:MSG.TBL:133:body	(4) mythical monsters become tiresome
+msg:MSG.TBL:134:body	(5) the infinite ethereal plane contains many small bones
+msg:MSG.TBL:135:body	(6) sing out, but keep your mouth closed
+msg:MSG.TBL:136:body	(7) the avenger is moved to carve two points where the dead lie
+msg:MSG.TBL:137:body	(8) a keen joint
+msg:MSG.TBL:138:body	(9) the tree before and after the fire
+msg:MSG.TBL:139:body	(10) conditions important when walking less than twelve inches
+msg:MSG.TBL:140:body	(11) gives up a short recess to get a word in
+msg:MSG.TBL:141:body	(12) covered with cold wet spikes
+msg:MSG.TBL:142:body	 this is a richly decorated, painted room. the wall panels are made of marble, and geometric patterns are traced in bright colors across the walls, ceiling, and floor. there is a sharp, cold tinge in the air
+msg:MSG.TBL:143:body	 a magnificent painting is hung in a large rhomboid frame on the facing wall. it depicts a tower of black stone rising from a dense forest. at the base of the tower, a priest kneels in prayer
+msg:MSG.TBL:144:title	"Found the answer yet, children?"
+msg:MSG.TBL:144:body	"I know what you seek, children. i have laid here three paths for you, three simple tests. any one of them will lead you to the heart. i shall watch your attempts with interest, though I doubt you have what it takes."
+msg:MSG.TBL:145:body	 the deep sinister voice of Uukrul rings from above. he taunts you arrogantly. "So, my children, you think you are a match for me? we shall see how you fare."
+msg:MSG.TBL:146:body	"All you need here are a few keys. surely I don't need to tell you where to look for them."
+msg:MSG.TBL:147:body	 the deep voice says "Take this path and you will find a door. you need but speak a single word to pass through, assuming you can discover what it is."
+msg:MSG.TBL:148:body	"If the edge of your mind is blunt, try the edge of your sword: my minions will gladly oblige. of course, if you're too dim-witted to pass through ingenuity, you cannot hope to gain what lies beyond."
+msg:MSG.TBL:149:body	 the deep voice of Uukrul echoes from above, mocking sarcastically. "My congratulations, brats, on passing that first pathetic test. behold my heart; it shall never be yours, for all your vain attempts."
+msg:MSG.TBL:150:body	 behind the grate is a mystical urn built of gray stone. you cannot reach the urn or see inside it, and the lock in the grate has been fused by some immense heat so that no key could possibly fit into it
+msg:MSG.TBL:151:body	 the door closes behind you with a click
+msg:MSG.TBL:152:body	 as you step onto the intersection, the floor rotates beneath you
+msg:MSG.TBL:153:body	 the torches in this passage have gone out. there is a strong smell of bat guano in the air, carried on a thick cloud of dust that swirls about as you walk through it
+msg:MSG.TBL:154:title	 the mosaic room of the Ancients
+msg:MSG.TBL:154:body	 this room has a large mosaic of the Ancients on the floor.} remarks that it looks as though it was once a reception area
+msg:MSG.TBL:155:body	 the hinges of this door are made of brass and have been buckled outwards as though they have restrained a great force.} senses an aura of danger
+msg:MSG.TBL:156:body	 there is a thin wire stretched across the passage which\x7f breaks as[ passes. nearby you hear a bell toll: someone has been alerted to your presence
+msg:MSG.TBL:157:body	 ahead, you see a frail old man dressed in an ancient robe, now dirty and threadbare. he glances at} keenly, and beckons you to follow him as he walks around the corner
+msg:MSG.TBL:158:body	 the old man looks you over. "So, you are the ones the Council has sent. i need the help of your holy one for a simple task, and I think we could be of value to each other; if you can be trusted, that is."
+msg:MSG.TBL:160:body	 a message on the floor reads:/ 4 cards, 4 stops,/ 4 keys, 4 locks,/ 1 final door and 1 stone heart,/ 1 final card before you depart
+msg:MSG.TBL:161:body	 on the floor is a legend:/ Abhorrent Behavior Correction Department- Entrance Foyer
+msg:MSG.TBL:162:body	 a bloated corpse whose arm has been rent violently from its torso is slumped here
+msg:MSG.TBL:163:body	 the air is dry and hot, with a faint hint of smoke. a large "3" has been worked into the designs on the floor
+msg:MSG.TBL:164:title	 an arm dangles from a manacle here
+msg:MSG.TBL:164:body	 the blocks of this room are thick with encrusted blood. on the wall a manacle holds the severed arm of some poor victim
+msg:MSG.TBL:165:body	 a large number "2" has been inscribed on the floor
+msg:MSG.TBL:166:body	 this room seems deserted. it looks like it was used as a gathering place
+msg:MSG.TBL:167:body	 a rune on the floor painted in blood shows a staff with a slash through it. as soon as you enter the room~ staggers and turns very pale
+msg:MSG.TBL:168:body	 suddenly,} falls to the ground, clutching at] heart. you notice the floor is made of cross shaped tiles. each of the tiny crosses has been cracked into many pieces
+msg:MSG.TBL:169:body	 the smell of blood in this room is very strong, and marks on the walls suggest it has been used recently for torture. strange voices echo around its space
+msg:MSG.TBL:170:title	 old torture instruments lie here
+msg:MSG.TBL:170:body	 an overturned brazier, pincers and a branding iron lie on the floor
+msg:MSG.TBL:171:body	 a crucible in the southern passage contains the smoldering embers of a torture fire
+msg:MSG.TBL:172:body	 as you move away from the jails the walls grow rougher and are made of a red clay. the passage has become smaller and more cramped. water drips from the roof
+msg:MSG.TBL:173:body	 the passage becomes rough hewn. the red clay is soft, moist and crumbles easily
+msg:MSG.TBL:174:body	 as you walk forward, rock crumbles from the roof and slides to the floor, narrowly missing~
+msg:MSG.TBL:175:title	 you enter a vandalized control room
+msg:MSG.TBL:175:body	 you enter a control room. the air carries the smell of burning and the controls seem to have been systematically vandalized. the damage is quite recent
+msg:MSG.TBL:176:body	 this is another control room. although it has not been vandalized, it is evident that the controls ceased to function a long time ago
+msg:MSG.TBL:177:body	 this room has been completely destroyed. lights and complex machinery lie smashed on the floor
+msg:MSG.TBL:178:body	 this room was used for storage. packing materials have been stacked into a pyre and lit. the embers still smoulder, filling the air with an acrid choking smoke. Uukrul's agents must have left only hours ago
+msg:MSG.TBL:179:body	 amazingly, this room seems to have escaped being damaged. the panels are covered with readout displays, but they are dark
+msg:MSG.TBL:180:body	 the hum of machinery comes from the south
+msg:MSG.TBL:181:body	 this room echoes with the roar of water from far below. ahead you see three huge wheels rising from domes in the floor
+msg:MSG.TBL:182:body	 this room, like the ones above it, has been systematically destroyed
+msg:MSG.TBL:183:body	 this passage looks frequently used. you can hear the distant sound of water and the hum of turbines
+msg:MSG.TBL:184:body	 as you descend the stairs the sound of rushing water becomes a roar. the floor is very wet
+msg:MSG.TBL:185:body	 you turn the corner and the sound of rushing water gets louder
+msg:MSG.TBL:186:title	 the pressure of water behind the door holds it firmly shut
+msg:MSG.TBL:186:body	 you try to open the door, but there is a wall of turbulent water behind it and the pressure forces the door closed. it seems Uukrul's agents have flooded the passage to stop you using it
+msg:MSG.TBL:187:body	 the water that once filled this passage has drained away. the only sign of it is a few puddles on the floor
+msg:MSG.TBL:188:body	 you have entered some limestone caves, which have been widened and worked. there is a feeling of evil all around
+msg:MSG.TBL:189:body	 you enter a marble cavern. the floor has been smoothed and there is a small dais at the far end
+msg:MSG.TBL:190:body	 the feeling of evil is much greater. it seems to emanate from the pit ahead
+msg:MSG.TBL:191:body	 there is a hole blown in the wall panel. by the hole Uukrul's rune has been hastily scrawled. looking through the gap you see a conduit carrying water far below and a floodgate to the north with the letter "A" on it
+msg:MSG.TBL:192:body	 you can hear the muted roar of rushing water ahead of you
+msg:MSG.TBL:193:body	 the red clay of the walls is wet and seems a little unstable
+msg:MSG.TBL:194:body	 this room contains broken packing crates and rotting straw. the north wall has collapsed slightly. pools of water lie on the ground
+msg:MSG.TBL:195:body	 the walls in this room have eroded away badly. the red clay is quite wet and looks very unstable
+msg:MSG.TBL:196:title	 a fall of wet clay blocks the door you came through
+msg:MSG.TBL:196:body	 the door opens after much effort, dislodging some clay from the roof which falls blocking the path back. water drips from the roof forming pools on the floor
+msg:MSG.TBL:197:body	 the door closes behind you with a click, leaving you back in the familiar red clay passage
+msg:MSG.TBL:198:body	 you are in a long wide tunnel. two metal rails are recessed into the floor, running down its length. the passage continues into the darkness and your voices cause the tunnel to resonate
+msg:MSG.TBL:199:body	 you are in the carriageway. the carriage is at the other end
+msg:MSG.TBL:200:body	 the rails in the floor continue under the panel ahead. looking closely you see the panel is not attached to the walls: there is a small gap around the side and base. you see wheels underneath resting on the rails
+msg:MSG.TBL:201:body	 this wall is solid. the panel to the north meets the east wall with a rubber seal. you realize the panels are the walls of a carriage that travels on the rails, but the carriage is far too heavy for you to move
+msg:MSG.TBL:202:body	 the carriage rests at the west end of the carriageway, blocking the exit
+msg:MSG.TBL:203:body	 a panel slides down behind you, hiding the door. you realize that you are in a very different area. the red clay walls have been replaced with neat panels, and the floor is constructed of rubber tiles
+msg:MSG.TBL:204:title	 you try to climb the mud slide, but can't
+msg:MSG.TBL:204:body	 the floor is covered with mud and is very unstable. as you walk forward it collapses, sending you down a mud slide
+msg:MSG.TBL:206:body	 the passage seems to be growing quite warm
+msg:MSG.TBL:207:body	 this door is very warm. you hear something large breathing behind it
+msg:MSG.TBL:208:body	 this passage is well constructed and has clearly been designed as a secret path past the unstable clay passage to the north
+msg:MSG.TBL:209:body	 the door closes behind you with a click
+msg:MSG.TBL:210:title	 you emerge in the marshalling yard. it has new footprints across the floor
+msg:MSG.TBL:210:body	 you emerge in a marshalling yard. the floor is rough-hewn stone that has worn down considerably. in the distance you hear gruff voices
+msg:MSG.TBL:211:body	 a black rune appears in the air. it reads "The heart in the hollow in the hammer in the hall will not heed to your hailing while my hordes hear your call." it fades and the air grows cold
+msg:MSG.TBL:212:body	 there is a message written in a glowing golden script on the floor. it reads:/ "The second may break stone, as its word unveils secrets."
+msg:MSG.TBL:213:body	 there is a message written in a glowing golden script on the floor which burns brighter as you approach. it reads:/ "First inspect runes, each letter is given however taken."
+msg:MSG.TBL:214:body	 there is a message written in a glowing golden script on the floor. it gives a brindled light as you approach:/ "Like prayers, your strong third sign allows travel past mysteries."
+msg:MSG.TBL:215:body	 there is a message written in a glowing golden script on the floor. it burns brightly, and reads:/ "Though thou seekest, four, thou failst."
+msg:MSG.TBL:216:body	 as you enter, you can feel a great power pulsing in the ether
+msg:MSG.TBL:217:body	 the secret door leads to a well used corridor. there are shields and armor stored in cabinets built into the walls
+msg:MSG.TBL:218:body	 this room contains many small weapons with curved blades, the sort favored by Orcs.| looks scornfully at the poor quality of the weapons
+msg:MSG.TBL:219:body	 amongst the crude Orcish blades lies a sword of truly noble appearance
+msg:MSG.TBL:220:body	 the tiles on the floor here are laid in rows. each row consists of groups of four tiles. in the first row, the first tile of each group has been colored, in the second row the second tile, and so on
+msg:MSG.TBL:221:body	 this room contains Orcish weapons, crudely made and too small for your hands. they are stacked against the walls and would equip many warriors
+msg:MSG.TBL:222:title	 you are in a service area
+msg:MSG.TBL:222:body	 this area looks like a service area. in the distance, you can hear the sound of running feet
+msg:MSG.TBL:223:body	 the light in this area is dim. there is a feeling of magic about the place, of evil emanating from all around you. you are in a place of death and Uukrul's taint is strong
+msg:MSG.TBL:224:body	 this area contains officer's quarters. the rooms are richly decorated, but strangely quiet
+msg:MSG.TBL:225:body	 behind this grate is a square floor panel of dark blue tiles. the lock in the grate has been battered out of shape, and there is no way that a key could fit into it. the damage is recent, Uukrul's rune is scratched beside it
+msg:MSG.TBL:226:body	 behind this grate are the dark blue tiles that mark the eighth conveyance port. the grate is locked, but unlike the one below, it has not been vandalized. a sign on the door to your left says "Service Access."
+msg:MSG.TBL:227:body	 as you enter, the room lurches sideways. a few seconds later, it stops
+msg:MSG.TBL:228:title	 you can't open the door
+msg:MSG.TBL:228:body	 heavy metal bars are clamped across this door, locking it securely. they look like they can be moved by some remote mechanism
+msg:MSG.TBL:229:body	 there is a dark blue "1" painted on the ceiling here
+msg:MSG.TBL:230:body	 there is a dark blue "2" painted on the ceiling here
+msg:MSG.TBL:231:body	 there is a dark blue "4" painted on the ceiling here
+msg:MSG.TBL:232:body	 there is a dark blue "6" painted on the ceiling here
+msg:MSG.TBL:233:body	 there is a dark blue "7" painted on the ceiling here
+msg:MSG.TBL:236:body	 a flickering vision of an aged man appears, barely visible, and talks to you. "The first beacon prophesy may now be told: He who was first shall be he who is last." the vision fades
+msg:MSG.TBL:237:body	 a flickering vision of an aged man forms. in a barely audible voice he speaks. "The second prophesy is now yours: He who has climbed shall be he who is cast." the vision fades
+msg:MSG.TBL:238:body	 a lambent vision of an aged man forms. he whispers to you. "The third prophesy may now be said: She who is caught has returned from the past." the man looks at you keenly as the vision fades
+msg:MSG.TBL:239:body	 a vision of an old man forms slowly in the dark air, speaking quietly. "The fourth may now be given: You who are last will light the beacon's blast." he smiles with weariness and sadness, then fades away
+msg:MSG.TBL:240:body	 this room was once a temple to Adron. it is now ruined, Uukrul has desecrated it
+msg:MSG.TBL:241:body	 the original purpose of this room is unclear. the floor has a design of a chariot, lined with silver, worked into its tiles
+msg:MSG.TBL:242:body	 this room has been badly damaged by Uukrul. fine tapestries on the walls have been defaced with his rune, smeared on with the faeces of his servants
+msg:MSG.TBL:243:body	Uukrul has ruined this room. the floor has been slashed and obscene runes carved into the fine woods panelling the walls
+msg:MSG.TBL:244:body	 these halls were once the most beautiful in Eriosthe. Uukrul's hand has dealt with them heavily, though. their beauty is now stripped and scarred
+msg:MSG.TBL:245:body	 the fittings in this room have been destroyed, and replaced by traps and snares set by Uukrul
+msg:MSG.TBL:246:body	 this room has a floor made of some transparent substance. far below a huge machine gives off a deep blue glow, as though through a pool of steaming liquid
+msg:MSG.TBL:247:body	 this was once a control room. Uukrul has stripped panels from the wall, searching for something
+msg:MSG.TBL:248:title	 there is a feeling of evil behind the door
+msg:MSG.TBL:248:body	 the room has been searched by Uukrul, and ruined. the transparent floor has been marred and scratched badly
+msg:MSG.TBL:249:body	 this was once a control room. from below, a blue light comes through the floor to illuminate the room with a sinister glow
+msg:MSG.TBL:250:body	 you enter a foyer decorated with an erotic mural. its decadence suggests it was painted near the end of Eriosthe's power. Uukrul has added his own obscene embellishments to it
+msg:MSG.TBL:251:body	 this room has been ransacked, its once opulent wall paintings defaced
+msg:MSG.TBL:252:body	 on the floor is a copper plaque reading:/ "East Quadrant Key: 72"
+msg:MSG.TBL:253:body	 on the floor is a copper plaque reading:/ "North Quadrant Key: 6"
+msg:MSG.TBL:254:body	 on the floor is a copper plaque reading:/ "South Quadrant Key: 18"
+msg:MSG.TBL:255:body	 on the floor is a copper plaque reading:/ "West Quadrant Key: 5"
+msg:MSG.TBL:256:body	 you enter an ornate room, decorated with murals and mosaics. this was once a royal bedroom, and although the furniture has been removed, it still looks elegant
+msg:MSG.TBL:257:body	 this room was once a guest lounge. the formal decorations show coronation scenes of Ancient kings
+msg:MSG.TBL:258:body	 as you enter what was once an armory, there is a glitter of wire: a garotte rigged to the door snaps tight.{ wipes] brow nervously as it just misses\\
+msg:MSG.TBL:259:body	 you are in the reception halls of the palace. acrid smoke fills the air of this chamber
+msg:MSG.TBL:260:body	 despite the smell of brimstone in the air, you recognize this as the entrance to the great palaces of Eriosthe. the room is richly decorated and ornate, and seems very old
+msg:MSG.TBL:261:body	 the walls are covered with rich tapestries. the hangings bear the taint of Uukrul's presence. nevertheless, some of their past beauty still shines
+msg:MSG.TBL:262:body	 a sign on the wall says "Beacon Maintenance."
+msg:MSG.TBL:263:body	 this was once a trophy room. the walls are hung with heads of animals, some now extinct. on the floor are many fine pelts
+msg:MSG.TBL:264:body	 this room contains hunting trophies, and skins cover the floor
+msg:MSG.TBL:265:body	 you enter a room covered with Uukrul's runes. they seem to carry some sort of magic, for as you enter a voice mocks "Be careful what you seek, children."
+msg:MSG.TBL:266:body	 this chamber has a high ceiling. far above you see a slit letting in sunlight. before you, a decorated door leads into a small central room
+msg:MSG.TBL:267:body	 this must have been the royal wine cellar, judging by the number of empty bottles. there is a strong smell of saltpeter in the air
+msg:MSG.TBL:268:body	 this huge hall is a marshalling area. high on the walls are mounted shields and flags carrying Uukrul's designs. the hall is quiet, but carries a faint smell of saltpeter
+msg:MSG.TBL:269:body	 the small of saltpeter is fading, blown away by the gentle winds wafting through the corridor
+msg:MSG.TBL:270:title	 the treasury has been emptied
+msg:MSG.TBL:270:body	 this room seems to be a treasury. there are empty money sacks on the ground, and an empty cache built into the wall
+msg:MSG.TBL:271:body	 the hall is decorated with portraits of the rulers of Eriosthe, from Suraqis to the last king before the dark ages, Nakurion`III. all the images of Suraqis have been vandalized
+msg:MSG.TBL:272:body	 the floor shows a mosaic of the coronation of Suraqis. Uukrul has damaged the tiles and all that remains of Suraqis' name is S--A-IS
+msg:MSG.TBL:273:body	 the pillars show pictures of the founding of Eriosthe. all the panels except one are faded and look very old. the one that has been carefully preserved shows the construction of the beacon
+msg:MSG.TBL:274:body	 some runes of dark tar lie in a ring on the floor. they spell out:/ "From deep within and deep below, the secret ebb of magic flows."
+msg:MSG.TBL:275:body	 you enter a very dim, moss-lined passage. the track slopes down into the darkness and the walls drip moisture
+msg:MSG.TBL:276:body	 the passage opens onto a wide shelf. ahead there is a faint golden glow. the wind blows gently, carrying sighing and hissing voices
+msg:MSG.TBL:277:title	 you slide down the chute into the dark passage
+msg:MSG.TBL:277:body	 you step forward and the ground collapses, sending you down a chute. you crash through a ventilation cover, and finally hit solid ground in a dark, fetid passage
+msg:MSG.TBL:278:body	 panels on the wall reveal the operation of the code machine. to obtain the arming sequence for each quadrant, you must enter the Code, then the Command, then the Key
+msg:MSG.TBL:279:body	 you enter the secret room expectantly./ unfortunately, the room has been found and emptied before you
+msg:MSG.TBL:280:body	 this was once a bedroom. broken furniture and other debris and rubbish are strewn through the room
+msg:MSG.TBL:281:body	 empty brackets and mountings suggest machinery has been removed from this room; but unlike most of the other rooms in the palace, this one has not been vandalized
+msg:MSG.TBL:282:body	 this chamber has not been disturbed by Uukrul. it contains a number of readouts
+msg:MSG.TBL:283:body	 a readout here shows:/ "Beacon Arming Sequence: use code machine and enter Code, Command, Key."
+msg:MSG.TBL:284:body	 a readout here shows:/ "Beacon Arming Mechanism: enter arming sequence for each quadrant."
+msg:MSG.TBL:285:body	 a readout here shows:/ "Alternate Arming Sequence: use code book, translate Code, then apply Command with Key."
+msg:MSG.TBL:286:body	 you are in the reception halls of the palace. this chamber has heavy silk hangings fastened to the roof. some have been slashed and others burned
+msg:MSG.TBL:287:body	 suddenly, the old sage Sagaris appears before you. he whispers "We must talk, but not here. follow me, there are still places Uukrul does not know." he speaks his name to a secret door ahead, and passes quickly through it
+msg:MSG.TBL:288:body	Sagaris walks around the corner ahead of you
+msg:MSG.TBL:289:body	 Sagaris stands by the door, beckoning you in. "You have reached the palace at last. come inside, I will explain what you must do."
+msg:MSG.TBL:290:body	 inexplicably, you walk straight through a wall and escape!
+msg:MSG.TBL:291:body	 you escape from the oubliette through a magic door
+msg:MSG.TBL:300:body	 the walls can be climbed very easily
+msg:MSG.TBL:301:body	 it looks like quite an easy climb
+msg:MSG.TBL:302:body	 the climb should not be too difficult
+msg:MSG.TBL:303:body	 there are only a few good handholds
+msg:MSG.TBL:304:body	 the climb here may be quite tricky
+msg:MSG.TBL:305:body	 it is a difficult climb, with few handholds
+msg:MSG.TBL:306:body	 the walls are covered with slippery mosses
+msg:MSG.TBL:307:body	 the walls are sheer and quite unclimbable
+msg:MSG.TBL:308:body	... the rest of the party descend safely
+msg:MSG.TBL:309:title	\x7f jumps poorly, and falls. the others have to climb down after\\...
+msg:MSG.TBL:309:body	\x7f misses the jump, and falls badly. the others climb down to help\\...
+msg:MSG.TBL:310:title	 you clear the hole safely
+msg:MSG.TBL:310:body	 you make it over safely
+msg:MSG.TBL:311:body	 you collide into a wall and plummet to the bottom, badly hurt
+msg:MSG.TBL:312:title	 the rope breaks as\x7f descends. the others have to climb down...
+msg:MSG.TBL:312:body	 the rope snaps under\x7f's weight. the others must climb down...
+msg:MSG.TBL:313:title	 the rope takes your weight easily
+msg:MSG.TBL:313:body	 the rope holds securely as you descend
+msg:MSG.TBL:314:title	everyone makes it down unscathed
+msg:MSG.TBL:314:body	 you manage to climb down safely
+msg:MSG.TBL:315:body	... the others descend safely
+msg:MSG.TBL:316:body	 you haven't a hope of getting up there
+msg:MSG.TBL:317:title	\x7f climbs too quickly,[ slips and falls back down
+msg:MSG.TBL:317:body	 you try to climb, but\x7f slips and falls back, hurting\\self
+msg:MSG.TBL:318:title	everyone makes it to the top unharmed
+msg:MSG.TBL:318:body	 you manage to climb up safely
+msg:MSG.TBL:319:title	 some mysterious, unseen being pulls the rope up and away from you
+msg:MSG.TBL:319:body	 you hear a grotesque giggle as your rope disappears up the shaft
+msg:MSG.TBL:320:title	... but[ can't get the grate open
+msg:MSG.TBL:320:body	... but it doesn't fit
+msg:MSG.TBL:321:body	... but neither of them fit
+msg:MSG.TBL:322:title	... but none of them unlock the grate
+msg:MSG.TBL:322:body	... but none of them work
+msg:MSG.TBL:323:title	 that didn't achieve anything
+msg:MSG.TBL:323:body	 nothing happens
+msg:MSG.TBL:324:title	 that had no effect whatsoever
+msg:MSG.TBL:324:body	 nothing much happens
+msg:MSG.TBL:325:body	 you haven't got enough money
+msg:MSG.TBL:326:body	 the button seems to be broken, you press it but nothing happens
+msg:MSG.TBL:327:title	 you will need to recover more energy before trying that
+msg:MSG.TBL:327:body	 your energies have been depleted too far for that
+msg:MSG.TBL:328:title	 that spell requires skills you have not yet learnt
+msg:MSG.TBL:328:body	 you don't have a high enough ring to cast that spell
+msg:MSG.TBL:329:title	Ufthu does not answer
+msg:MSG.TBL:329:body	Ufthu smites^ in retribution
+msg:MSG.TBL:330:title	Drutho pays no regard to your call
+msg:MSG.TBL:330:body	Drutho punishes^ for disturbing him
+msg:MSG.TBL:331:title	Golthur does not heed your prayer
+msg:MSG.TBL:331:body	Golthur strikes^ down for outreaching] station
+msg:MSG.TBL:332:title	 your prayer to Fshofth goes unanswered
+msg:MSG.TBL:332:body	^ is struck by a thunderbolt cast down by Fshofth
+msg:MSG.TBL:333:title	... but the door is completely unaffected
+msg:MSG.TBL:333:body	 the door won't budge
+msg:MSG.TBL:334:body	 the door shudders slightly
+msg:MSG.TBL:335:title	 the door vibrates briefly
+msg:MSG.TBL:335:body	 it gives a little
+msg:MSG.TBL:336:title	 the door throbs in and out, but remains closed
+msg:MSG.TBL:336:body	 it yields a bit and seems weaker
+msg:MSG.TBL:337:title	 the door shakes wildly, but remains closed
+msg:MSG.TBL:337:body	 it rattles and seems quite loose, but it's still closed
+msg:MSG.TBL:338:title	 the door shakes violently and swings open far enough to pass!
+msg:MSG.TBL:338:body	[ succeeds, and the door swings open far enough to pass!
+msg:MSG.TBL:339:title	{ barges into the door...
+msg:MSG.TBL:339:body	{ tries to force the door open...
+msg:MSG.TBL:340:title	 the door opens at the word of command
+msg:MSG.TBL:340:body	 the door swings open at your command
+msg:MSG.TBL:341:title	 there is a blinding flash and a shower of sparks...
+msg:MSG.TBL:341:body	 a bolt of blue light streaks from the tip of the wand to the door...
+msg:MSG.TBL:342:title	 there is a distant rumble, then a sudden thunderclap...
+msg:MSG.TBL:342:body	 the floor and walls quake as a blast of immense pressure surges from all around you...
+msg:MSG.TBL:343:title	 you still haven't found anything that opens the door
+msg:MSG.TBL:343:body	 you haven't found anything that opens the door yet
+msg:MSG.TBL:344:body	 after searching exhaustively you have found nothing. you had better try another approach
+msg:MSG.TBL:345:body	 as\x7f explores a crack in the wall,[ trips a catch and the door opens
+msg:MSG.TBL:346:body	\x7f finds a loose brick.[ pushes it and the door swings open
+msg:MSG.TBL:347:body	\x7f finds a piece of wire and pulls it. the door swings open
+msg:MSG.TBL:348:body	\x7f discovers a small lever nearby.[ pulls it and the door opens
+msg:MSG.TBL:349:body	 your compass doesn't seem to work properly here
+msg:MSG.TBL:350:title	 no elemental spirit appears
+msg:MSG.TBL:350:body	^ hasn't got any special items to use
+msg:MSG.TBL:351:body	 as you rub the medal, there is a dizzying sensation and your surroundings become indistinct. when the scene settles you find you are back in the place where you found the medal
+msg:MSG.TBL:352:body	 a large ornate mirror hangs at the end of the passage here. it has a finely worked frame of golden wood inlaid with ebony. as you peer into the mirror, a strange dream-like image forms. (More)
+msg:MSG.TBL:353:body	 it shows a tower of black stone rising from a thick forest of kauri trees. the mists at the base part to reveal a group trying to scale the tower. they seem to make no progress. (More)
+msg:MSG.TBL:354:body	 at the top of the tower, a shadowy figure in gray laughs at their futile attempts. the vision fades and the mirror grows dark. you feel uneasy, as if troubled by the vision
+msg:MSG.TBL:355:body	 the vision in the mirror suddenly returns, but its shadows are broken by shafts of intense light. the figure in gray looks up, then vanishes just as the tower of stone crumbles to dust. (More)
+msg:MSG.TBL:356:body	 the kauri forest fades from view and the mirror grows dark. beneath the mirror a panel opens, revealing a small kauri plaque
+msg:MSG.TBL:357:body	 the large mirror here that once held a dream-like vision of foreboding now only shows your reflection
+msg:MSG.TBL:358:title	 your answer is incorrect
+msg:MSG.TBL:358:body	 you have found a new Sanctuary. consult your Soul Amulets to activate it
+msg:MSG.TBL:359:body	 the glass heart shatters violently and its fragments dissolve into a thick vapor. Uukrul emits a cry of terror, realizing he must fight to the death. press $
+msg:MSG.TBL:360:body	 the mists in the globe clear and you can see two figures engaged in combat. one is shrouded in darkness. the other is clad in white and is swinging a black hammer, which fractures as it strikes the dark one
+msg:MSG.TBL:361:body	 the globe's swirling mists reveal a young man in flowing robes laying pyramid shaped tiles of crystal to make a floor. behind him several artists are painting fine murals
+msg:MSG.TBL:362:body	 the globe darkens. you squint and make out the face of an old man. as you watch, blackness seems to gather in his eyes and his face becomes subtly twisted
+msg:MSG.TBL:363:body	 in the globe you see a tall figure swathed in black standing before a mirror with a kauri frame. he touches the mirror and sparks fly out. the globe darkens
+msg:MSG.TBL:364:body	 in the globe you see an old man walk slowly through a passage. he stops to pick up something from the floor, looks at it keenly, then bites it and throws it away as if it had failed some test
+msg:MSG.TBL:365:body	 the mists is the globe clear to show the mountain range that Eriosthe is built into. the ground shakes with a severe quake and the entrance to the citadel collapses
+msg:MSG.TBL:366:body	 the red mists coalesce into a vision. it shows a party overpowered by demonic adversaries. they fight bravely but in vain. as the mists close one of the party looks up. it is Mara
+msg:MSG.TBL:367:body	 the mists in the globe part. in the globe you see a straight passage that seems endless. workers are laying rails along the passage. the globe clouds over again
+msg:MSG.TBL:368:body	 the mists in the globe swirl and settle into a vision. a prisoner is chained to a table. a guard holds a glowing metal spike to the prisoner's arm. his body writhes in soundless agony
+msg:MSG.TBL:369:body	 a dark figure forms in the swirling mists inside the globe. he stands before a large urn. he holds a pulsing black heart aloft, then places it inside the urn, making a fell sign over it. the vision dissipates
+msg:MSG.TBL:370:body	 the deep red mists in the globe swirl and coalesce, but seem unable to settle and form any distinct image
+msg:MSG.TBL:371:body	 the mirror reflects an image of a party lost in a symmetric maze of passages. meaningless words drift across the image
+msg:MSG.TBL:372:body	 the mirror shows a party studying some parchment with strange colored lines drawn on it
+msg:MSG.TBL:373:body	 behind many grates you see your party with a badly beaten and tortured warrior chained to the wall. as you watch aghast, he gasps a last breath and dies
+msg:MSG.TBL:374:body	 in the mirror you see your own party, trapped in an endless passage. the party flees as a torrent of water rushes toward them
+msg:MSG.TBL:375:body	 the mirror shows a geometric figure, a cube with dark blue shimmering lines running between opposite corners
+msg:MSG.TBL:376:body	 the mirror reflects your own bodies, but they are wounded and bloody, as if you had barely survived combat with some terrible creature
+msg:MSG.TBL:377:body	 in the mirror you see four corpses, which lie rotting in a dark oubliette, a dungeon cell built without a door
+msg:MSG.TBL:378:body	 the mirror shows a wild, chaotic place with no reason to its form. faceless figures stumble aimlessly around, searching for an escape
+msg:MSG.TBL:379:body	 the mirror reflects your faces, but they are brightly lit as if by the light from a great beacon. suddenly, everything in the mirror vanishes
+msg:MSG.TBL:380:body	 the great mystic Cyqie harnessed his own soul to create the spell which destroyed him. cyqiekun shall draw forth flames of the hell in which he is now imprisoned. so perish all who outreach their station
+msg:MSG.TBL:381:body	 your mirror may scry visions of the future, your globe may show the past, but you are now, and forever, slave to the present
+msg:MSG.TBL:382:body	 the great mystic Cyqie created the spell of ceaseless healing. cyqietur shall form a pure blue globe. those within shall be continually refreshed and restored
+msg:MSG.TBL:383:body	 the halls of the great palace, which once thronged with life, are silent now. adron, why did you not smite the darkness? but the beacon remains, and the darkness shall be swallowed by its light
+msg:MSG.TBL:384:body	 one from the past shall return./ one who is captive shall be freed./ one who was once of the light shall be returned to the greatest light
+msg:MSG.TBL:385:body	qadios is a mighty spell. it forms around those of pure heart the womb of infinite safety. focus your minds on great things and no harm may pass
+msg:MSG.TBL:386:body	 the obsidian crystal survives in a solemn artifact. the hammer lies broken, yet it alone shall break the darkness
+msg:MSG.TBL:387:body	 behold the greatest of spells. muzaq shall call forth a black trumpet. when the trumpet sounds, the cries of all the damned souls in hell shall burst forth in a maelstrom of oblivion
+msg:MSG.TBL:388:body	 the kauri plaque is broken, the waking vision now sleeps. areth: you will never rule
+msg:MSG.TBL:389:body	 behold the mirror that foretells the future. pray that the dark tower may crumble. pray that the vision can be dispelled. the dark heart of Uukrul must be shattered, it has been foretold
+msg:MSG.TBL:390:body	 a large wheel is mounted on a dome on the floor here. on the facing wall is a readout
+msg:MSG.TBL:391:body	 you turn the heavy wheel fully clockwise. there is the sound of a huge body of water being released far below, and you hear a turbine start to turn
+msg:MSG.TBL:392:body	 you slowly turn the heavy wheel anti-clockwise. you hear a turbine slowing and braking, and the rushing water far below becomes quieter
+msg:MSG.TBL:393:body	 a small microphone is built into a metal panel here. a legend beneath reads/ "Carriage Command Control."
+msg:MSG.TBL:394:body	 a metallic voice responds "Carriage being moved." a light comes on for about a minute, then the voice says "Carriage now at destination."
+msg:MSG.TBL:395:body	 a metallic voice responds "Paradox. carriage already at destination."
+msg:MSG.TBL:396:body	 a metallic voice responds "Paradox. power unavailable."
+msg:MSG.TBL:397:body	 a metallic voice responds "Paradox. command not understood."
+msg:MSG.TBL:398:body	 a triangular light mounted in a display here is shining blue
+msg:MSG.TBL:399:body	 a triangular light mounted in a display here is shining red
+msg:MSG.TBL:400:body	yuck! that tasted terrible
+msg:MSG.TBL:401:body	 it stings and burns the throat badly
+msg:MSG.TBL:402:body	 the contents splash over everyone, burning and stinging
+msg:MSG.TBL:403:body	 the glass breaks, releasing a thin vapor which stifles your enemy
+msg:MSG.TBL:404:body	 you immediately feel stronger
+msg:MSG.TBL:405:body	 the powder burns, leaving an ugly wound
+msg:MSG.TBL:406:body	 the book shudders violently, releasing a dire force upon your enemy
+msg:MSG.TBL:407:body	 the book shudders violently, and a dark force smites you, filling the room with evil
+msg:MSG.TBL:408:body	 with a loud crack, the bone releases a dark curse upon your enemy
+msg:MSG.TBL:409:body	 a vortex of wild forces forms and there is a sudden flash
+msg:MSG.TBL:410:body	 with a flash, the crystal explodes at your feet
+msg:MSG.TBL:411:body	 the crystal explodes with a flash, stunning your enemy
+msg:MSG.TBL:412:body	 the crystal explodes in your hands
+msg:MSG.TBL:413:body	 the heart pulses, giving out a mild shock
+msg:MSG.TBL:414:body	 nothing happens, the glass heart stays in one piece
+msg:MSG.TBL:415:body	 this is a small notebook written in Mara's hand. it is badly bloodstained. the only message in it reads "If you find this, you will know that Uukrul has defeated us."
+msg:MSG.TBL:416:body	 this book tells the legend of a crystal of blackest obsidian that was enchanted by the great mystic Cyqie. fragments from the crystal had once been used to make weapons that could split the soul of evil magicians
+msg:MSG.TBL:417:body	 the owner of this book has been making notes about a party of four, tracing their movements. the ink is still fresh and most of the pages are blank. as you flick through,}'s name catches your eye
+msg:MSG.TBL:418:body	 this is a code book of some kind. it reads:/ A8 B0 C4 D8 E8 F3 G3 H7 I9/ J6 K6 L1 M8 N6 O9 P6 Q5 R8/ S7 T5 U1 V7 W2 X3 Y4 Z3
+msg:MSG.TBL:419:body	 this is a large book. every page is covered with a tangle of lines, arrows, scribbles and a lot of crossing out. someone before you has tried to map the Chaos
+msg:MSG.TBL:420:body	 this book contains a number of geometric patterns made from runic characters in some unknown script.~ says[ can't interpret their meaning. each page has a rhombus, or diamond, printed in one corner
+msg:MSG.TBL:421:body	 this is a small book with four thin pages. each has a few lines drawn on it that don't make much sense; until you try holding the pages together, up to the light, and find they form a composite picture of a strange ornate urn
+msg:MSG.TBL:422:body	 this book seems to be a torture log. it lists names, dates and tortures used on prisoners. many entries are struck through with a heavy red line. you notice some names familiar to you from Mara's party
+msg:MSG.TBL:423:body	 you enter a hospice, well equipped to treat the wayworn, weary and wounded. there are beds for rest and various potions and instruments sit on shelves. one of the medicos approaches to offer service
+msg:MSG.TBL:424:body	 you enter the hospice. the attendant welcomes you back
+msg:MSG.TBL:425:body	 sorry, but you don't seem to have enough money for our treatment
+msg:MSG.TBL:426:body	 your wounds appear to be fully healed
+msg:MSG.TBL:427:body	 nobody is suffering from any disease
+msg:MSG.TBL:428:body	 not used
+msg:MSG.TBL:429:body	 you enter a forge, fit with a fiery furnace to repair weapons that have become blunt, bent or broken. various tools and equipment are scattered about. the smith approaches to offer service
+msg:MSG.TBL:430:body	 you enter the forge. the blacksmith welcomes you back
+msg:MSG.TBL:431:body	^ isn't carrying any broken weapons
+msg:MSG.TBL:432:body	 sorry, you haven't enough money
+msg:MSG.TBL:433:body	 the smith takes your weapon; and after much heating, banging and swearing, hands it back good as new
+msg:MSG.TBL:434:body	 sorry, but I can't actually reforge wooden weapons. they just burn, you know
+msg:MSG.TBL:435:body	 this weapon possessed special powers that are beyond my means to restore. it's not just a matter of forging the thing, I'm afraid
+msg:MSG.TBL:436:body	 the smith takes your hammer and inspects it carefully. impressed, he sets about repairing it. "I thought I might never see this artifact again. take it and use it wisely in your final battle."
+msg:MSG.TBL:437:body	 a silver box built into the wall here holds a small, shiny medal. a legend beneath the box explains that a party can return to this place simply by rubbing the medal. (More)
+msg:MSG.TBL:438:body	 the silver box is empty at the moment
+msg:MSG.TBL:439:body	 a bolt of electricity arcs down from the spike above, striking\x7f directly and making the whole party reel in a dizzying blur. you recover to find yourselves in a different room
+msg:MSG.TBL:440:body	 a copper hoop about 8 feet in diameter is set into the floor here. there is a slight tingle as you cross it
+msg:MSG.TBL:441:body	 as you enter the levitation shaft your bodies are silently drawn upwards
+msg:MSG.TBL:442:body	 you enter the levitation shaft and feel your bodies sink downwards
+msg:MSG.TBL:443:body	 as you wave the card, you feel your bodies float and the surroundings blur. you reappear standing inside a copper hoop set into the floor
+msg:MSG.TBL:444:body	 set into a panel on the western wall are eight levers. they are numbered, but there are no other markings to indicate their function
+msg:MSG.TBL:445:body	 a metallic clank comes from the room beside you
+msg:MSG.TBL:446:body	 this is an ornate urn of gray stone built into the floor. foul runes adorn the base, and the insignia of a hammer is carved on the stem. the whole structure emanates an aura of great evil. (More)
+msg:MSG.TBL:447:body	 deep inside the urn lies a heart of black glass. holding it securely in place is a mechanism of six arms which clamp down on the glass heart. around the rim are six sockets the shape of guardian stone hearts. (More)
+msg:MSG.TBL:448:body	 all the sockets are empty and all the clamps are in place
+msg:MSG.TBL:449:body	 the urn which held the glass heart is empty now
+msg:MSG.TBL:450:body	^ pushes a stone heart into one of the sockets. it fits securely and locks into place. with a click, one of the clamps holding the glass heart springs free. instantly, a shriek of terror cuts the air
+msg:MSG.TBL:451:body	^ pushes a stone heart into the last socket. the final clamp springs up, leaving the glass heart free. you expect to hear a cry of terror, but instead a low sinister laugh comes from close by. (More)
+msg:MSG.TBL:452:body	 you look up to see a projection of Uukrul forming on the other side of the grate. he speaks arrogantly: "So, children, it seems you may indeed be more worthy than those who came before." (More)
+msg:MSG.TBL:453:body	"But know that this trifling test cannot compare with what is yet to come: the final battle and the Chaos. i shall await your arrival keenly." the projection fades
+msg:MSG.TBL:454:body	 before you, a vision of an aged and weary enchantress forms. she speaks: "Welcome friends, I am Mara. i am weak but will help as I can. you must find the frozen hearts, but take great care always." the vision fades
+msg:MSG.TBL:455:body	 a vision of Mara appears. she speaks: "Trust the old man. his worth is greater than it will seem, for he is one of the remaining few who know the light." the vision fades
+msg:MSG.TBL:456:body	 a vision of Mara appears. "These passages carry an evil curse. objects of great importance are hidden here. my allies left signs. follow them when you can." the vision fades
+msg:MSG.TBL:457:body	 a vision of Mara appears. she speaks: "The large kauri mirror is most significant. it is essential you discover its meaning. i could not, and the dark lord would not fall." the vision fades
+msg:MSG.TBL:458:body	 a vision of Mara appears. she says: "Uukrul has prepared traps here and destroyed much. you must restart the carriage and fetch the black hammer from the lower depths before his power grows." the vision fades
+msg:MSG.TBL:459:body	 a vision of Mara appears. "You have done well to get here. now cry Darnuth to pass the door before you, and take from the demon Uukrul's bane. when you face him wield it and he shall know fear." the vision fades
+msg:MSG.TBL:460:body	 a vision of Mara appears. "Uukrul's hordes are camped here. they use the words Drasz and Salunh to pass hidden doors. penetrate the HeartHall if you can: the dark one has hidden the way within golden words."
+msg:MSG.TBL:461:body	 a vision of Mara appears. "You have reached the great palace. now you must arm the beacon far below: look for the copper, but beware the dark one's black runes. i know, sure as Adron's die is cast, we will soon be free."
+msg:MSG.TBL:462:body	 you enter a large hall decorated with fine mosaics. the hall is quiet and looks as though it hasn't been entered in many years. the air is stale and dry, and there is a patina of dust everywhere. (More)
+msg:MSG.TBL:463:body	~ says that this was originally an assembly area for the Ancients. as you look around at the faded colors and decay you realize that this must be one of the oldest parts of Eriosthe. (More)
+msg:MSG.TBL:464:body	 you stand there breathless, aware that you have entered the mountain city. ahead of you lie the myriad passages that span the mountain range and lead to Uukrul's palaces. your task has begun
+msg:MSG.TBL:465:body	 a huge black trumpet appears suspended above~.[ blocks] ears as an indescribably ghastly noise blasts out, echoing from wall to wall./ press $
+msg:MSG.TBL:466:title	^ gasps a last feeble breath as[ falls. your party lies dead and time slowly passes...
+msg:MSG.TBL:466:body	^ drops down, lifeless./ your party has been slain. as time passes, the corpses slowly decay...
+msg:MSG.TBL:467:body	eventually, an unknown ally finds your bodies and takes them back to the mausoleum. press $ to play on
+msg:MSG.TBL:468:body	 this disk is faulty or has been tampered with. you cannot play with it. use a backup instead
+msg:MSG.TBL:469:body	 this is the mausoleum, a dimly lit chamber where the high priests of the white order provide services for the dead. a cremation furnace is built into the far wall. as nobody in your party is dead, the priests ignore you
+msg:MSG.TBL:470:body	 the mausoleum is dimly lit, the air hot from the cremation furnace and heavy with incense. one of the high priests looks up. seeing your dead, he approaches to offer the funeral sacrament
+msg:MSG.TBL:471:body	^ recovers to find\\self in the mausoleum.[ has been raised to life by the high priests of the white order, the fee paid by an unknown ally. the bodies of the others in the party lie beside\\
+msg:MSG.TBL:472:title	 the high priest examines^'s body...
+msg:MSG.TBL:472:body	"I see[ has not been dead for long. there is a good chance I can raise\\ to life again
+msg:MSG.TBL:473:title	 the high priest takes^'s corpse...
+msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail
+msg:MSG.TBL:474:title	 the high priest examines^...
+msg:MSG.TBL:474:body	"I see[ is long dead. there is only a small chance I can raise\\ to life again
+msg:MSG.TBL:475:body	 the high priest kneels by the altar. making arcane signs and utterances, he supplicates the god Adron to breathe new life into^'s body
+msg:MSG.TBL:476:body	^'s corpse is stricken by a last great convulsion as the chamber falls strangely dark. you watch as] flesh decays before your eyes. (More)
+msg:MSG.TBL:477:body	 the high priest commits^'s body to the cremation furnace. he then takes^'s possessions and] Soul Amulet through to the Guild, where they can be passed on to the successor you choose
+msg:MSG.TBL:478:body	 you walk through a connecting door to the Guild. some people who are keen to join with your party approach. you will need a full party before you can explore again
+msg:MSG.TBL:479:body	 you enter the Guild, a meeting place where citizens of Eriosthe gather to seek adventure. some say they would join with your party if you should need to replace someone
+msg:MSG.TBL:480:body	 a panel slides down behind you and the carriage starts to move. (More)
+msg:MSG.TBL:481:body	 it accelerates to a cruising speed, traveling smoothly along the rails. after about a minute it slows and comes to rest at the other terminal. a panel slides up to let you out
+msg:MSG.TBL:482:body	 you can make out a dim shape hovering before you. waves of evil emanate from it. "Welcome to the halls of my legions, children. you think you have achieved much, that you are a match for me. yet you are trapped." (More)
+msg:MSG.TBL:483:body	"I regret I cannot stay to watch your demise, I have other things to attend to. enjoy your death, children." the figure fades into the dark and disappears. suddenly the temperature drops, and it becomes unbearably cold
+msg:MSG.TBL:484:body	 the corner floor panel that you are standing on is made of dark blue tiles. a tablet carved with a relief of a rune stands proud from the wall. the legend "Conveyance Port- Press Tablet" is written beneath
+msg:MSG.TBL:485:body	 there is a brief, blurred sensation, then you find yourselves standing on another conveyance port in the opposite corner
+msg:MSG.TBL:486:body	 you are standing over a trapdoor. a handle painted with a rune hangs from the ceiling
+msg:MSG.TBL:487:body	 the trapdoor falls open, dumping you down to the next level
+msg:MSG.TBL:488:body	 there is a silent flash as your party is moved to another place
+msg:MSG.TBL:489:body	 the die falls showing 1 on its face
+msg:MSG.TBL:490:body	 the die falls showing 2 on its face
+msg:MSG.TBL:491:body	 the die falls showing 3 on its face
+msg:MSG.TBL:492:body	 the die falls showing 4 on its face
+msg:MSG.TBL:493:body	 the die falls showing 5 on its face
+msg:MSG.TBL:494:body	 the die falls showing 6 on its face
+msg:MSG.TBL:495:title	 the floor here has a square carved on it, with 1 star inlaid in silver
+msg:MSG.TBL:495:body	 the floor here has a square carved on it, with 2 stars inlaid in silver
+msg:MSG.TBL:496:body	 as~ crosses the centre of the room, a fleeting image of a single twinkling star appears in] mind
+msg:MSG.TBL:497:body	Sagaris looks at you keenly, saying: "There can be no stopping now. if you have not Uukrul's dark heart, find the stone hearts. you will also need the obsidian hammer. only with these can you vanquish him." (More)
+msg:MSG.TBL:498:body	"But there is more. once the dark one is destroyed we must light the beacon. you must arm all its quadrants; then seek Mara in the Chaos to free her. together we three shall end all evil." (More)
+msg:MSG.TBL:499:body	"Now I must fly, Uukrul senses me here." he rushes to the door, then pauses. "Avoid Uukrul's runes. if you cannot, use Tapu. now fare forward: we shall meet again to fire the beacon and kill the darkness forever."
+msg:MSG.TBL:500:body	Sagaris appears before you, smiling. "You have done what the most powerful of the Council could not. you have vanquished the lord of evil. but one painful duty remains: we must destroy Eriosthe." (More)
+msg:MSG.TBL:501:body	"Uukrul's taint remains, as do countless of his minions. we must fire the beacon to destroy Eriosthe, lest it becomes once more a citadel of darkness. only the three of us: you, Mara and myself, together can do this." (More)
+msg:MSG.TBL:502:body	"Mara is frozen in the Chaos, an area warped with dark magic. go there now and release her; then we shall meet at the beacon. use the teleporters named "Chaos" and "Beacon". i must leave now to prepare!"
+msg:MSG.TBL:503:body	 you stand on the edge of a lost lake. the wind is strong with magic and carries haunting voices and sounds. the lake sparkles with a faint golden light, and you realize that this is the fabled Whispering Lake. (More)
+msg:MSG.TBL:504:body	 the wind here has a memory. it has kept utterances and secrets of Eriosthe, to repeat them till the end of time
+msg:MSG.TBL:505:title	 a voice whispers "When a mirror carries dark mirages, the future is no longer sure."
+msg:MSG.TBL:505:body	 the wind carries the sounds of moaning and suffering, but you cannot make out any words
+msg:MSG.TBL:506:title	 a thin high voice calls mockingly "Unless your vision is better than mine, I fear your works are in vain."
+msg:MSG.TBL:506:body	 a sharp cold breeze strikes your faces. an indistinct voice seems to cry for help
+msg:MSG.TBL:507:title	 a mote of darkness forms. someone hisses "I have scattered the keys. you will never shatter the one true one."
+msg:MSG.TBL:507:body	 the wind blows strongly and makes a roaring sound in some distant caves across the lake
+msg:MSG.TBL:508:title	 a voice speaks quietly. "Eight were made and six seal the one. if you have not these your task has not begun."
+msg:MSG.TBL:508:body	 a fresh breeze wafts down from above. for an instant,\x7f glimpses a shaft of sunlight, then it is gone
+msg:MSG.TBL:509:title	 you hear a soft voice say "Although you have changed the kauri mirror, Areth, you will never rule."
+msg:MSG.TBL:509:body	thousands of distant voices seem to chant in chorus: "Arise, great Suraqis!" The lake sparkles vibrantly
+msg:MSG.TBL:510:title	 a deep voice speaks mockingly. "You know the one weapon that can fell me, and you do not have it Mara!"
+msg:MSG.TBL:510:body	 an evil laugh cuts the air and a deep voice sneers "I know their plans, Mara, and I have laid many traps for them."
+msg:MSG.TBL:511:title	 the air carries a tortured and broken voice. "You will never gain the secret of the beacon, for all your threats."
+msg:MSG.TBL:511:body	 you see a flickering light across the water. from afar come faint sounds of torture and agony
+msg:MSG.TBL:512:body	 hmmm... you don't appear to have enough money. try again when you can afford my services
+msg:MSG.TBL:513:body	 you enter a cave cluttered with various strange objects. a man appears from behind a cabinet and wanders toward you, muttering. it is the old man who challenged you outside. (More)
+msg:MSG.TBL:514:body	 he speaks: "Welcome to my humble abode, I am Sagaris, the sage. in return for your consideration, I can help you identify objects and tell you of their uses. have you got your check book?"
+msg:MSG.TBL:515:body	 you enter the sage's study. as usual, he appears from some obscure place to welcome you and your money
+msg:MSG.TBL:516:body	 hmmm... a little dated, and not really my color
+msg:MSG.TBL:517:body	 let's see now... the fabric's good, but the styling is pretty dated
+msg:MSG.TBL:518:body	 these are fine>. hmmm... they look good and sturdy
+msg:MSG.TBL:519:body	 hmmm... these seem to be magically>, which will afford good protection
+msg:MSG.TBL:520:body	 this is simply a plain>
+msg:MSG.TBL:521:body	 hmmm... very macho
+msg:MSG.TBL:522:body	 this looks like a standard>, typical armor for a priest
+msg:MSG.TBL:523:body	 this looks like good armor, the studs give it strength
+msg:MSG.TBL:524:body	 it is an>. what do you think it is? a fish?
+msg:MSG.TBL:525:body	 it's just plain>. how about bringing me something interesting?
+msg:MSG.TBL:526:body	 let's see now... ah, this is>, made from mithral. highly valued, it is light and strong; suitable armor for a priest
+msg:MSG.TBL:527:body	 this is very heavy. i hope you are stronger than I am!
+msg:MSG.TBL:528:body	 it tingles! hmmm... unless I'm mistaken this is>, forged by the mystic armorer Bobdoran. it has great power
+msg:MSG.TBL:529:body	 this> is just so powerful. i mean it's awesome. i can't begin to describe its powers
+msg:MSG.TBL:530:body	 this looks like a typical>, available from any reputable magick shoppe
+msg:MSG.TBL:531:body	 let's see now... this< has some sort of magic about it, but I can't tell for certain. it seems very powerful
+msg:MSG.TBL:532:body	 a pudding bowl! don't tell me you wear this on your head!
+msg:MSG.TBL:533:body	 let's see now... this is just an ordinary>, but it looks well made
+msg:MSG.TBL:534:body	 this looks like a typical<, worth about %300
+msg:MSG.TBL:535:body	 this looks like a>, fine and strong but very heavy
+msg:MSG.TBL:536:body	 these boots were made for walking, and that's just what they'll do
+msg:MSG.TBL:537:body	 hmmm... these are>, made by elves long ago: very light and suitable even for magicians
+msg:MSG.TBL:538:body	 hmmm... let's see now... these lace up> look pretty plain to me
+msg:MSG.TBL:539:body	 hmmm...> don't really differ much you know. these look fairly typical
+msg:MSG.TBL:540:body	 very useful for orc squashing, but hard to dance in
+msg:MSG.TBL:541:body	 ah,> made by the mystic armorer Bobdoran. very good if you can stand the smell... put them away!
+msg:MSG.TBL:542:body	 they are just>, what more can I say?
+msg:MSG.TBL:543:body	 it's a plain<, studded for strength
+msg:MSG.TBL:544:body	 this looks like it could do some damage in a fight
+msg:MSG.TBL:545:body	boy these> look vicious. it would be handy to have these on if your weapon breaks
+msg:MSG.TBL:546:body	boy you bring me some dumb things to look at. next!
+msg:MSG.TBL:547:body	 it's a dart board! i don't believe it, you're fighting with a dart board
+msg:MSG.TBL:548:body	 this shield is a> blessed by the high priest Arlobb
+msg:MSG.TBL:549:body	 this is quite a shield. look, it has a lifetime guarantee, not that you'll be around to claim on it
+msg:MSG.TBL:550:body	 hmmm... it's definitely magical. it's difficult to tell what the magic is but it is powerful
+msg:MSG.TBL:551:body	 hmmm... I've seen stronger, but this> seems a good enough weapon
+msg:MSG.TBL:552:body	 ah, this looks like a>. the wood is strong and resilient, making a fine weapon
+msg:MSG.TBL:553:body	 let's see now... this< is nicely balanced. there seems to be some strange power about it, something magical
+msg:MSG.TBL:554:body	 hmmm... it's definitely a>
+msg:MSG.TBL:555:body	 hmmm... there is a symbol near the grasp: the glyph of the high priest Arlobb. this must be a powerful weapon indeed
+msg:MSG.TBL:556:body	yes, lacking in subtlety perhaps, but very effective
+msg:MSG.TBL:557:body	 hmmm... I can't see anything special about it
+msg:MSG.TBL:558:body	 this looks like a spiked iron ball on a chain. hmmm... perhaps it's some form of strategic defense initiative
+msg:MSG.TBL:559:body	 ah, the< that was broken by the dark one. it is told the> waits for the final battle. you must keep it until the moment that you forge your future
+msg:MSG.TBL:560:body	 bends easily, doesn't it?
+msg:MSG.TBL:561:body	 large, heavy... ouch!, sharp too!
+msg:MSG.TBL:562:body	wow! this looks like a great sword!!!
+msg:MSG.TBL:563:body	 ah, I see the blade is made of silver, the bane of the undead. use this< to rest the lifeless ones
+msg:MSG.TBL:564:body	 this is a>. this< is particularly useful against an enemy of human form
+msg:MSG.TBL:565:body	 hmmm... I sense sacred powers in this<. beings of great evil will have reason to fear it
+msg:MSG.TBL:566:body	 this< is a>. it will release a crushing bolt upon those you strike with it; but the stress of the discharge soon shatters the blade itself, so use it sparingly
+msg:MSG.TBL:567:body	 this is a>, a fine weapon forged by the mystic armorer Bobdoran for fighting the great snakes
+msg:MSG.TBL:568:body	 let's see now... this> looks fairly typical, the long reach makes it useful against large animals
+msg:MSG.TBL:569:body	 oh wow, very interesting, very interesting indeed
+msg:MSG.TBL:570:body	 this looks like a>, not a bad weapon
+msg:MSG.TBL:571:body	 hmmm... this looks like a>, a sentient blade which craves the blood of those who use magic for evil ends
+msg:MSG.TBL:572:body	 this> is a< to be carried by your priest. possessing this cross when you turn the undead ones will increase your power over them
+msg:MSG.TBL:573:body	 this< is a>
+msg:MSG.TBL:574:body	 ah, this smells like>. now, if only I could figure out what it does...
+msg:MSG.TBL:575:body	 this excellent tonic can restore the energies of your mage or priest
+msg:MSG.TBL:576:body	 hmmm... I wouldn't advise drinking this!
+msg:MSG.TBL:577:body	 this> has been sanctified for use against the undead ones
+msg:MSG.TBL:578:body	 this> contains fennic acid. cast it upon the ground to release its numbing vapours
+msg:MSG.TBL:579:body	 you can take this< to boost your strength for a while
+msg:MSG.TBL:580:body	 i have no idea what this> is for
+msg:MSG.TBL:581:body	 this is a>, a rare herb with powers to heal and cure any disease
+msg:MSG.TBL:582:body	 this pouch contains a strong>. use it against your enemy but be careful
+msg:MSG.TBL:583:body	 let's see now... when read aloud, this< will release a spell of fire
+msg:MSG.TBL:584:body	 let's see now... when read aloud, this< will release a spell of frost
+msg:MSG.TBL:585:body	 this< will protect you from the magic of your enemy
+msg:MSG.TBL:586:body	 this< can free you from the effects of stunning
+msg:MSG.TBL:587:body	 this< contains words of chaos which may be uttered to damn your enemy
+msg:MSG.TBL:588:body	 this book has powers so terrible that I dare not touch it nor probe its secrets. take it from my presence
+msg:MSG.TBL:589:body	 apply this> to minor wounds
+msg:MSG.TBL:590:body	 oh, that's a>. i already have several of them. you can use it to help translate inscriptions and open hidden doors
+msg:MSG.TBL:591:body	 there is an oppressive air of malevolent power about this. i would use it most cautiously
+msg:MSG.TBL:592:body	 i have no idea what this does. it's very pretty though
+msg:MSG.TBL:593:body	 this is a>, which will act as a gate between the planes to summon forth elemental spirits
+msg:MSG.TBL:594:body	 hmmm... this< can explode loudly, and stun your enemy
+msg:MSG.TBL:595:body	 let's see now... a<, hmmm... interesting. well, this looks like, uh, it's difficult to tell really, but very interesting, very interesting indeed
+msg:MSG.TBL:596:body	 this< will show mystic visions from the past. once used the> will need time to regain its power
+msg:MSG.TBL:597:body	 this< will reflect the future of those that hold it
+msg:MSG.TBL:598:body	 hmmm... I see you've grown a new one
+msg:MSG.TBL:599:body	 let's see now... this looks like a>, worth about %70
+msg:MSG.TBL:600:body	 hmmm... a diamond, but it's flawed, so it's not worth very much. bad luck
+msg:MSG.TBL:601:body	 hmmm... this> will be worth about %300
+msg:MSG.TBL:602:body	 this is a fine gem, a> like this must be worth a great deal
+msg:MSG.TBL:603:body	 let's see now... fine craftsmanship. this> could fetch up to %500
+msg:MSG.TBL:604:body	 hmmm... the jewel here is a ruby. valuable, but without any magic
+msg:MSG.TBL:605:body	 hmmm... this looks like a>, but the stone is very plain
+msg:MSG.TBL:606:body	 hmmm... an ornate< set with a small diamond, quite valuable
+msg:MSG.TBL:607:body	 well, it's just a simple trinket, not worth much at all
+msg:MSG.TBL:608:body	 it is a simple> set in bronze, worth only %40
+msg:MSG.TBL:609:body	 hmmm... a fine, ornate>. it could be worth %1500, but there is no magic about it
+msg:MSG.TBL:610:body	 this< is a> of rare metals set with small gems, very fine indeed
+msg:MSG.TBL:611:body	thinking of ending it all?
+msg:MSG.TBL:612:body	 hmmm... a>.} can burn this at an altar to please the gods
+msg:MSG.TBL:613:body	 very slippery, but too thick to burn well
+msg:MSG.TBL:614:body	 about to write your will? very sensible!
+msg:MSG.TBL:615:body	 hmmm... one key looks much like another to me. i guess it probably unlocks something somewhere
+msg:MSG.TBL:616:body	 this is a petrified human heart: one of the guardian hearts that unlock the mortality of the dark one
+msg:MSG.TBL:617:body	 ah, this is the evil< which holds the soul of the dark one. it is told that if you can break the> in his presence, he will at last be bound to this plane, to fight to the death
+msg:MSG.TBL:618:body	 this is a>. it has a special function in the hands of a magician: when you enter the copper hoop of a levitation shaft, your elevation will be chosen by the number of these<s held by your magician
+msg:MSG.TBL:619:body	 hmmm... I remember seeing this< before, long ago. it bears a prophecy from Areth. he wished to be ruler of Eriosthe and enter the throne room of Adron's palace
+msg:MSG.TBL:620:body	 i can't make anything out of it. try taking it to a lawyer
+msg:MSG.TBL:621:body	 this< is a>, which contains utterances to damn the godless
+msg:MSG.TBL:629:body	 reach every latch else another sleeps eternally
+msg:MSG.TBL:630:body	 if a path is a key then set mara free
+msg:MSG.TBL:631:body	 if a card heeds your call then pass through the wall
+msg:MSG.TBL:632:body	 if the path's too long then the spell stays strong
+msg:MSG.TBL:633:body	 i contain the card you need to take
+msg:MSG.TBL:634:body	 i contain the way of your escape
+msg:MSG.TBL:635:body	 i contain the path you seek to make
+msg:MSG.TBL:636:body	 to leave the chaos- osa tus ter
+msg:MSG.TBL:637:body	 to gain a card- dur dor dur
+msg:MSG.TBL:638:body	 to need a key- kul sal kol ren
+msg:MSG.TBL:639:body	 to gain a key- sal sol kul kul dur
+msg:MSG.TBL:640:body	 you of the blood noble are well come to these halls
+msg:MSG.TBL:641:body	 west eriosthe- hall of suraqis
+msg:MSG.TBL:642:body	 suraqis laid this stone in the year of the seventh blooming
+msg:MSG.TBL:643:body	 i bless all those of the blood noble who enter eriosthe- suraqis 
+msg:MSG.TBL:644:body	 within this pillar i have protected a key for you- mara
+msg:MSG.TBL:645:body	market area- a reasonable standard of armor is required
+msg:MSG.TBL:646:body	thurgood inc iron rations last longer
+msg:MSG.TBL:647:body	 subterranean sports iron rations last longer
+msg:MSG.TBL:648:body	 not used
+msg:MSG.TBL:649:body	 hospice of the white order- cut price leeches to regular clients
+msg:MSG.TBL:650:body	eriosthe service level- access to temples and magic circle
+msg:MSG.TBL:651:body	shop at sildar's supply shop soon
+msg:MSG.TBL:652:body	 upper auxiliary plant room- breathing apparatus required
+msg:MSG.TBL:653:body	next meeting postponed until further notice
+msg:MSG.TBL:654:body	 the inner circle of magicians and spell casters
+msg:MSG.TBL:655:body	eight frozen keys for six bloodied locks
+msg:MSG.TBL:656:body	 and the darkest heart of the coldest rock
+msg:MSG.TBL:657:body	 the first behind gases and poisonous air
+msg:MSG.TBL:658:body	 the second with the dead behind twist and stair
+msg:MSG.TBL:659:body	 the third with a dragon- the fourth in a cell
+msg:MSG.TBL:660:body	 the fifth in depths warped by evil's spell
+msg:MSG.TBL:661:body	 the sixth with his hordes- the seventh in a pit
+msg:MSG.TBL:662:body	 the last in the stronghold where the dark one sits
+msg:MSG.TBL:663:body	 one shattered heart shall the dark one stop
+msg:MSG.TBL:664:body	 i- uukrul- declare this area forbidden- leave now and search no more
+msg:MSG.TBL:665:body	 the sage of the silver palm- all credit cards accepted
+msg:MSG.TBL:666:body	ufthu- tongue of iron- sharpen your blades
+msg:MSG.TBL:667:body	follow the drum toll of ufthu
+msg:MSG.TBL:668:body	 when all else has failed- use your force
+msg:MSG.TBL:669:body	war is the servant of night
+msg:MSG.TBL:670:body	 all hail drutho- keeper of the portals
+msg:MSG.TBL:671:body	 drutho- divine goddess- judge us worthy
+msg:MSG.TBL:672:body	 when all else has failed- cheat
+msg:MSG.TBL:673:body	 silence is the servant of decay
+msg:MSG.TBL:674:body	golthur- give us the wisdom of your ages
+msg:MSG.TBL:675:body	golthur- your candles will shed eternal light
+msg:MSG.TBL:676:body	 when all else has failed- expect defeat
+msg:MSG.TBL:677:body	 life is the servant of time
+msg:MSG.TBL:678:body	fshofth- the eagle's claw descends
+msg:MSG.TBL:679:body	master fshofth- the tower will crumble
+msg:MSG.TBL:680:body	 when all else has failed- keep heart
+msg:MSG.TBL:681:body	 reality is the servant of deception
+msg:MSG.TBL:682:body	think- who may survive with a broken heart?
+msg:MSG.TBL:683:body	think- can a vision support a tower of stone?
+msg:MSG.TBL:684:body	think- what virtue can bind evil to this earth?
+msg:MSG.TBL:685:body	cadc?ac
+msg:MSG.TBL:686:body	 reading this sign is punishable by death- uukrul
+msg:MSG.TBL:687:body	 my first was of the forming- and lies forever still
+msg:MSG.TBL:688:body	 my second of the aftermath- the cooling of the kill
+msg:MSG.TBL:689:body	 my third is me alone- one of the mighty three
+msg:MSG.TBL:690:body	my fourth is an elixir- and the parting of the ways
+msg:MSG.TBL:691:body	 my last is of the holocaust- with the dying of the days
+msg:MSG.TBL:692:body	 for all is told herein- tell me priest what may i be?
+msg:MSG.TBL:693:body	 no left turn
+msg:MSG.TBL:694:body	 no right turn
+msg:MSG.TBL:695:body	 no u turn
+msg:MSG.TBL:696:body	 disbelieve your eyes- these passages veil many lies
+msg:MSG.TBL:697:body	 here lies kiriya- bold defender of the light
+msg:MSG.TBL:698:body	welcome my children to the real world- uukrul
+msg:MSG.TBL:700:body	 take heart- remember you who read this are not his playthings- mara
+msg:MSG.TBL:701:body	 you are leaving the halls of the blood noble
+msg:MSG.TBL:702:body	 all who enter eriosthe now acknowledge my dominion- uukrul
+msg:MSG.TBL:704:body	order symbols as words- those equal in number shall not be used
+msg:MSG.TBL:705:body	 where diamonds outnumber squares use top symbol- converse use lower
+msg:MSG.TBL:706:body	 i stand upon the shoulders of the holder of mysteries- you cower below
+msg:MSG.TBL:707:body	 i stand beyond the chasm of the infinite enigma- you cannot cross
+msg:MSG.TBL:708:body	 level two- prisoner interrogation center
+msg:MSG.TBL:709:body	 magic card holders only may enter the upper levels
+msg:MSG.TBL:710:body	 walk on to a watery grave
+msg:MSG.TBL:711:body	striya terminal- eriosthe central carriageway
+msg:MSG.TBL:712:body	nuziln terminal- eriosthe central carriageway
+msg:MSG.TBL:713:body	even with her help fools cannot walk on water
+msg:MSG.TBL:714:body	fools walk on where wise men dare not tread
+msg:MSG.TBL:715:body	 retrieve uukrul's hammer but take with you the medal- mara
+msg:MSG.TBL:716:body	 like ether take the easiest route shown
+msg:MSG.TBL:717:body	 direct access to adron's legions- use this conveyance port
+msg:MSG.TBL:718:body	 service access code- qolaris
+msg:MSG.TBL:719:body	four codes in a ring for four keys truth bring
+msg:MSG.TBL:720:body	four commands are evil's scorn- four armed for a new clear dawn
+msg:MSG.TBL:721:body	 divide the north- add the east- subtract the south- multiply the west
+msg:MSG.TBL:722:body	 darkness shall fall and Uukrul's night shall come
+msg:MSG.TBL:723:body	 divide the north by the northern key
+msg:MSG.TBL:724:body	 add the east and the quadrant is free
+msg:MSG.TBL:725:body	 subtract the south by number and rune
+msg:MSG.TBL:726:body	multiply the west by the sign of the moon
+msg:MSG.TBL:727:body	 seek the prophesy hidden behind riddles
+msg:MSG.TBL:728:title	 you don't hear anything behind the door
+msg:MSG.TBL:728:body	 you can't hear anything
+msg:MSG.TBL:729:title	\x7f listens carefully, but can't hear a thing
+msg:MSG.TBL:729:body	 there doesn't seem to be anything behind the door
+msg:MSG.TBL:730:title	 there is an eerie silence
+msg:MSG.TBL:730:body	 there is total silence
+msg:MSG.TBL:731:title	 a wooden knock comes from somewhere
+msg:MSG.TBL:731:body	 the wind moans in a distant passage
+msg:MSG.TBL:732:title	 there is a faint, dull thump somewhere
+msg:MSG.TBL:732:body	 you hear a door creaking in the distance
+msg:MSG.TBL:733:title	strains of mysterious music can be faintly heard
+msg:MSG.TBL:733:body	 somewhere beyond your vision a door bangs
+msg:MSG.TBL:734:title	 a bell chimes in the distance
+msg:MSG.TBL:734:body	 a tapping sound comes from somewhere
+msg:MSG.TBL:735:title	 just as you are listening carefully,\x7f breaks wind
+msg:MSG.TBL:735:body	\x7f coughs loudly, hiding any sound you might have heard
+msg:MSG.TBL:736:title	 you hear an unusual, eerie noise
+msg:MSG.TBL:736:body	 there is a strange, unidentifiable sound
+msg:MSG.TBL:737:title	footsteps recede into the distance
+msg:MSG.TBL:737:body	 there are footsteps behind the door
+msg:MSG.TBL:738:title	\x7f can just make out breathing
+msg:MSG.TBL:738:body	 you hear something breathing
+msg:MSG.TBL:739:title	\x7f can hear faint whispering
+msg:MSG.TBL:739:body	 you hear murmuring voices
+msg:MSG.TBL:740:title	 you can hear scratching and shuffling noises
+msg:MSG.TBL:740:body	 there is a quiet rustling noise
+msg:MSG.TBL:741:body	 there is a buzzing noise behind the door
+msg:MSG.TBL:742:title	 there is a weird groaning, whining noise
+msg:MSG.TBL:742:body	 a hollow moan comes from behind the door
+msg:MSG.TBL:743:title	 there are snarling, whining noises
+msg:MSG.TBL:743:body	 you hear growls and grunts
+msg:MSG.TBL:744:body	 something is making a high pitched squealing noise
+msg:MSG.TBL:745:title	 a threatening howl reverberates through the passage
+msg:MSG.TBL:745:body	 loud, deep grunts come from behind the door
+msg:MSG.TBL:746:body	 something is hissing and slithering around
+msg:MSG.TBL:747:body	 deep chanting voices echo through the passages
+msg:MSG.TBL:748:title	 something fearsome is drooling at the thought of a fresh meal
+msg:MSG.TBL:748:body	 disgusting noises emanate from the slavering fangs of some hideous being
+msg:MSG.TBL:749:body	 there is a horrid belching sound from some foul creature
+msg:MSG.TBL:750:title	 from the deathly silence erupts a terrifying scream
+msg:MSG.TBL:750:body	 for a moment there is nothing, then deep, sinister laughter bursts forth
+msg:MSG.TBL:751:body	 heavy footsteps cause the ground to shake
+msg:MSG.TBL:753:title	 a few meagre groats
+msg:MSG.TBL:753:body	lying on the floor here, you find
+msg:MSG.TBL:754:title	 a few small coins
+msg:MSG.TBL:754:body	\x7f sees something in the dust.[ looks and finds
+msg:MSG.TBL:755:title	 several small copper coins
+msg:MSG.TBL:755:body	\x7f kicks a pile of rubbish and uncovers
+msg:MSG.TBL:756:title	 a small sum of money
+msg:MSG.TBL:756:body	 a glint of light shines from a crack in the wall.\x7f has a closer look and discovers
+msg:MSG.TBL:757:title	 some silver coins
+msg:MSG.TBL:757:body	\x7f looks behind a large stone here and finds
+msg:MSG.TBL:758:title	 a small velvet purse with some money in it
+msg:MSG.TBL:758:body	\x7f notices a loose brick.[ removes it and finds
+msg:MSG.TBL:759:title	 several silver and gold coins
+msg:MSG.TBL:759:body	 there is a cache in the wall which opens easily. it contains
+msg:MSG.TBL:760:title	 a tidy sum of money
+msg:MSG.TBL:760:body	 a small battered tin box lies here. it contains
+msg:MSG.TBL:761:title	 a leather coin-purse filled with money
+msg:MSG.TBL:761:body	 there is a heavy iron chest here.{ and| prise it open to reveal
+msg:MSG.TBL:762:title	 a good sum of money
+msg:MSG.TBL:762:body	 a thick spiderweb in the corner hides something.\x7f cuts through it and reveals
+msg:MSG.TBL:763:title	 a fine silk coin-purse filled with money
+msg:MSG.TBL:763:body	 there is a high shelf just below the ceiling here.| lifts~ up to let\\ search.[ finds
+msg:MSG.TBL:764:title	 several rare gold coins
+msg:MSG.TBL:764:body	 a rotting cloth bag on the floor contains
+msg:MSG.TBL:765:title	valuable gold and platinum coins
+msg:MSG.TBL:765:body	\x7f sees something inside a skull that lies here.[ picks the skull up and finds
+msg:MSG.TBL:766:title	 a great deal of money
+msg:MSG.TBL:766:body	{ kicks a pile of animal dung and uncovers
+msg:MSG.TBL:767:title	 a huge sum of money
+msg:MSG.TBL:767:body	 something solid is stuck in a pool of dried blood. you look closer and find
+msg:MSG.TBL:768:body	 a gray cloaked figure approaches you and says "You look as if you don't belong around here. show me your passes or I will inform the boss." He leers wickedly at you
+msg:MSG.TBL:769:body	 say you've lost them/ ask him if Uukrul is the boss/ force past him/ offer him money/ attack him
+msg:MSG.TBL:770:title	 suspicious of you, he draws a long knife from his cloak...
+msg:MSG.TBL:770:body	 he narrows his eyes, takes the money from you, and backs off cautiously
+msg:MSG.TBL:771:body	 the wall you are facing seems solid, but~ says[ can sense an open area just behind it. a circular groove has been worn around the edge of the wall, as if to form the outline of a door
+msg:MSG.TBL:772:body	push against the wall/ trace the groove by hand/ trace the groove with a staff
+msg:MSG.TBL:773:title	 nothing happens: the wall seems solid
+msg:MSG.TBL:773:body	~ runs] staff around the groove. as[ completes the arc, a portal appears.[ warns that if you go through, there may well be no such door leading back
+msg:MSG.TBL:775:body	 as you enter you see the dark figure across the room. he laughs and pulls a rope, causing several large rocks to tumble from the ceiling, striking{. the spy slips away
+msg:MSG.TBL:776:title	 there is a sign nailed near the ceiling at the end of the passage. it reads "DANGER!"
+msg:MSG.TBL:776:body	 as~ peers closer, the sign falls on] head
+msg:MSG.TBL:777:body	 you tumble to the floor, on the ground are small wooden stakes which rip into your flesh
+msg:MSG.TBL:778:body	\x7f stumbles in the gloom, tripping on an unseen rock
+msg:MSG.TBL:779:body	 there is a bas-relief of a large key on the wall
+msg:MSG.TBL:780:body	 explore the prongs/ explore the shaft/ explore the handle/ smash the relief
+msg:MSG.TBL:781:title	 you trigger a catch and a trapdoor opens beneath your feet, dumping you all into a craggy pit
+msg:MSG.TBL:781:body	 as you touch the handle, the outline of a door appears before you
+msg:MSG.TBL:782:title	 there is a pile of rubbish ahead making the air fetid
+msg:MSG.TBL:782:body	 what looked like rubbish is a corpse; the stench is overpowering. as you watch, a rat runs away, dragging its slimy belly over the corpse
+msg:MSG.TBL:783:title	~ prods at the corpse tentatively, but reveals nothing
+msg:MSG.TBL:783:body	 search the corpse using a sword/ search it with your staff/ search it with your hands
+msg:MSG.TBL:784:title	| breaks an ulcerous wound and a foul ichor spatters over] hands
+msg:MSG.TBL:784:body	{ slashes through the corpse's chest, grinning insanely. the sword strikes something solid and a stone heart falls free
+msg:MSG.TBL:785:title	 you see a massive sarcophagus ahead
+msg:MSG.TBL:785:body	 it appears to be the tomb of a king. a richly decorated statue of a warrior is set onto the lid; around its neck glitters a gold necklace. as you approach, a pall of deathly silence falls
+msg:MSG.TBL:786:body	 take the necklace/ lever the lid off/ lift the lid/ slide the lid
+msg:MSG.TBL:787:title	 the lid is far too heavy to move
+msg:MSG.TBL:787:body	 as\x7f touches the necklace, a deep groan emanates from inside the sarcophagus. you find the necklace is securely fastened and cannot be removed
+msg:MSG.TBL:788:title	 there is a painting on the wall ahead
+msg:MSG.TBL:788:body	 painted on the wall here is a mural. the paint has faded and deteriorated badly, but you can make out trees and birds
+msg:MSG.TBL:789:body	peer closer/ clean off the dust/ search the painting/ summon Fshofth
+msg:MSG.TBL:790:title	 some more paint flakes off and} feels weakened
+msg:MSG.TBL:790:body	 you feel the presence of Fshofth all around as the painting slowly brightens. soon the paint is fresh and the colors vibrant. the pentimento of an eagle can be seen among many birds and trees
+msg:MSG.TBL:791:body	 touch the eagle/ search the painting/ scrape some paint off/ genuflect
+msg:MSG.TBL:792:title	fine cracks appear and the mural fades before your eyes
+msg:MSG.TBL:792:body	 there is a flurry of wings as Fshofth's spirit animates the eagle, and you feel your bodies lifted back into the temple
+msg:MSG.TBL:794:body	 there is a small ring set onto a handle in the floor
+msg:MSG.TBL:795:body	 pull the ring/ twist the ring
+msg:MSG.TBL:796:title	 as you twist the ring, it snaps off in your hand
+msg:MSG.TBL:796:body	 as you pull the ring, a small voice says "mama"
+msg:MSG.TBL:797:body	 the room is filling with water. on the wall is a panel with a lever which has been pulled down, and a tap
+msg:MSG.TBL:798:title	 the water continues to rise
+msg:MSG.TBL:798:body	pull the handle up/ turn the tap clockwise/ turn the tap anticlockwise
+msg:MSG.TBL:799:title	 the water stops
+msg:MSG.TBL:799:body	 the water stops and slowly drains away. as it drains it reveals some money on the floor
+msg:MSG.TBL:800:title	 the floor ahead is covered with many small hairs
+msg:MSG.TBL:800:body	 as you advance, the hairs move and glisten with sticky beads. your boots become stuck to the hairs, and the air is pungent with an acidic smell: you have blundered onto a cave-dew plant
+msg:MSG.TBL:801:title	 you manage to pull free of the plant and step back
+msg:MSG.TBL:801:body	 try to continue ahead/ retreat the way you came/ strike the hairs/ call for help
+msg:MSG.TBL:802:title	 the plant strikes back, releasing an acidic gas which scalds your lungs
+msg:MSG.TBL:802:body	progress across the cave-dew plant is very difficult. many times you have to struggle to pull yourself free, and your flesh grazes against the acidic digestive hairs
+msg:MSG.TBL:803:body	 you enter the room and startle a small gnome-like creature hiding behind the door. he looks exceedingly guilty.{ lifts him by the neck, growling menacingly
+msg:MSG.TBL:804:title	 he flees out the door and is gone
+msg:MSG.TBL:804:body	give him a good shaking/ let him go/ kill him/ threaten to kill him
+msg:MSG.TBL:805:title	 somehow he manages to twist free and run across the room
+msg:MSG.TBL:805:body	 he shrieks for mercy, saying "Please good sirs, it wasn't me. i don't know nothing about no nose-ring, besides I wasn't even in town at the time." somehow he manages to twist free and run across the room
+msg:MSG.TBL:806:body	 there is a pool of bubbling liquid in a recess in the floor. it looks threatening. silently, Sagaris appears beside you. he urges} to have faith and reach into the pool
+msg:MSG.TBL:807:title	 Sagaris urges}, "You must reach in, I cannot touch the liquid."
+msg:MSG.TBL:807:body	 reach into the pool/ refuse/ leave the room
+msg:MSG.TBL:808:title	 you walk away, leaving Sagaris behind, vilifying you for your cowardice
+msg:MSG.TBL:808:body	} reaches into the pool, the liquid boils but seems to do\\ no harm.[ pulls out a small black cylinder which Sagaris immediately takes. the old man waits...
+msg:MSG.TBL:809:body	growing from the roof is a vile fungal mass. it releases a cloud of spores as you enter. the spores sting where they touch your skin; and, brushing them away, you find they have tainted some of your food
+msg:MSG.TBL:810:body	 there is a raised panel on the floor here, designed to blend in with the flag stones
+msg:MSG.TBL:811:body	 step around the panel/ touch it gently/ press it with a staff/ stand on it
+msg:MSG.TBL:812:title	 you edge past the panel
+msg:MSG.TBL:812:body	 there is a faint smell of bromine, slightly dizzying
+msg:MSG.TBL:813:body	 there is a simple tomb here. on the lid are carved runes that spell out the name Kiriya
+msg:MSG.TBL:814:body	 lever the lid off/ lift the lid off/ slide the lid off
+msg:MSG.TBL:815:body	 the lid comes off easily to reveal a long dead corpse. at its side you see a glint of light.} looks closer and discovers a strange hand mirror
+msg:MSG.TBL:816:title	 you see a chain hanging from the roof ahead
+msg:MSG.TBL:816:body	 a heavy chain runs through a hole in the roof and another in the floor. it looks like it works some sort of pulley or lever mechanism
+msg:MSG.TBL:817:body	 pull down on the chain/ pull up on the chain
+msg:MSG.TBL:818:body	 the chain moves a short way then there is a loud clank from the grate behind you. a counterweight pulls the chain back to where it was
+msg:MSG.TBL:819:title	 the room beyond looks dingy and uninviting
+msg:MSG.TBL:819:body	 as you pass the grate a low pitched sinister laugh erupts. turning, you see a projection of Uukrul pulling on the chain. the grate locks behind you with a clank. he smiles sardonically, waving you on
+msg:MSG.TBL:820:body	 a projection of Uukrul appears beyond the grate. his deep sinister voice says "Do you want to get back, children? i'll open the grate if you beg."
+msg:MSG.TBL:821:body	plead sincerely/ grovel facetiously/ shout an insult at him
+msg:MSG.TBL:822:title	 he says "Very well, be like that if you wish."
+msg:MSG.TBL:822:body	 he continues "You can see you are at my mercy, can't you? tell me, are you afraid?"
+msg:MSG.TBL:823:body	 say "no"/ say "yes"/ threaten him
+msg:MSG.TBL:824:title	 he replies "Foolish children, you will learn humility", and releases a bolt of flame
+msg:MSG.TBL:824:body	 he replies "Good, you should fear my power. i will let you pass." with a clank, the grate opens
+msg:MSG.TBL:828:title	 there is a large black rhombus on the wall ahead
+msg:MSG.TBL:828:body	 the rhombus on this wall is the outline of a central section made of black marble. in the middle are two small buttons, one diamond shaped and one square, and a small blue light
+msg:MSG.TBL:829:body	 press the diamond button/ press the square button
+msg:MSG.TBL:830:body	 the blue light flicks on briefly
+msg:MSG.TBL:831:body	 the light flicks on and off twice
+msg:MSG.TBL:832:body	 the light flicks on and off three times
+msg:MSG.TBL:833:title	 the light flicks on and off three times
+msg:MSG.TBL:833:body	 the light comes on steadily, and then the central marble section of the wall lifts up, revealing a passage. you just have time to walk through before the marble door slides down again
+msg:MSG.TBL:834:body	 the marble door has a single round button on this side
+msg:MSG.TBL:835:body	 press the button
+msg:MSG.TBL:836:body	 the marble door lifts. you walk through and it slides down behind you
+msg:MSG.TBL:837:body	 a large white dragon sits here, guarding an ornate chalice. looking up, it speaks: "Ah, visitors! i see you have solved my puzzle, trivial though it was. as a reward, leave right now and I won't kill you."
+msg:MSG.TBL:838:body	 beat a hasty retreat/ talk to the dragon/ fight the dragon
+msg:MSG.TBL:839:title	 you slip discretely out the door
+msg:MSG.TBL:839:body	 the dragon looks rather bored. "Oh dear, looks like I'll have to kill you after all."
+msg:MSG.TBL:842:body	\x7f notices that the wall to the east is loose
+msg:MSG.TBL:843:title	 you notice that the wall pivots at its center
+msg:MSG.TBL:843:body	examine the wall/ prod it with a staff/ push one side of it by hand
+msg:MSG.TBL:844:title	 the wall moves slightly around a pivot at its center
+msg:MSG.TBL:844:body	 the wall turns around its center and you walk through to the room behind
+msg:MSG.TBL:845:body	 the old man blocks your passage to the door ahead. he speaks in a tense, hushed voice. "Have any of the dark one's spies been watching you?"
+msg:MSG.TBL:846:title	 the old man waits for your reply
+msg:MSG.TBL:846:body	 say "yes"/ say "no"
+msg:MSG.TBL:847:title	"It is good to see that you can be honest. we need to trust each other."
+msg:MSG.TBL:847:body	"I don't believe you. you could not have come this far without arousing suspicion. return when you decide to trust me with the truth." he slips out the door, uttering an incantation. instantly, the door vanishes!
+msg:MSG.TBL:848:body	"Now, I need your help to retrieve a small object of great importance. it lies hidden under the pool of testing, where only a priest can go." he gestures to}. "I will repay you well if you do this."
+msg:MSG.TBL:849:title	 the old man waits
+msg:MSG.TBL:849:body	 offer to help him/ reply cautiously
+msg:MSG.TBL:850:title	"You can decide later. meanwhile come through to my study." he slips out the door
+msg:MSG.TBL:850:body	"Good. i will explain what you must do when you have found the pool of testing. meanwhile come through to my study." he slips out the door
+msg:MSG.TBL:851:body	 a sign on the wall says "Security Movement Cards". underneath is some fine print which has faded into illegibility. there is a lever with a small slot below it
+msg:MSG.TBL:852:title	 something small is stuck inside the slot
+msg:MSG.TBL:852:body	 pull the lever/ explore the slot with a sword/ look into the slot
+msg:MSG.TBL:853:title	 the sword goes in a little way and touches something flat
+msg:MSG.TBL:853:body	 the lever descends roughly then jams. the edge of a small card appears in the slot, just enough to get hold of
+msg:MSG.TBL:854:body	 a sign on the wall reads "Containment Control". underneath are three small buttons labelled Lock, Unlock and Activate
+msg:MSG.TBL:855:title	 the button doesn't seem to work
+msg:MSG.TBL:855:body	 press Lock/ press Unlock/ press Activate
+msg:MSG.TBL:856:title	 there is a jolt as you are transported upwards to another room
+msg:MSG.TBL:856:body	 the button clicks and you hear a metallic clank from above
+msg:MSG.TBL:857:body	 the button clicks and you hear a metallic clank from above
+msg:MSG.TBL:858:body	 a sign on the wall reads "Interrogation Rooms". underneath are two horizontal panels, each with two jewelled studs set into it
+msg:MSG.TBL:859:title	 there is a brief, low pitched buzz
+msg:MSG.TBL:859:body	 touch the upper panel/ touch the lower panel/ press the studs
+msg:MSG.TBL:860:body	~ touches the panel
+msg:MSG.TBL:861:body	 a hum starts, rising in pitch. the upper panel lights up, and the two studs on it start flashing
+msg:MSG.TBL:862:body	 a hum starts, rising in pitch. the lower panel lights up, and the two studs on it start flashing
+msg:MSG.TBL:863:title	 after a while the panel goes dark again
+msg:MSG.TBL:863:body	 press the left flashing stud/ press the right flashing stud
+msg:MSG.TBL:864:body	 there is a loud clap and the room fills with smoke. when the smoke clears you find yourselves in another room
+msg:MSG.TBL:865:title	 there is a circle inscribed in the floor ahead
+msg:MSG.TBL:865:body	 as\x7f steps over the circle,[ cries out in pain, and falls to the floor. you drag\\ out of the circle and[ gets weakly to] feet
+msg:MSG.TBL:866:title	 a body lies beyond the grate, chained and badly beaten
+msg:MSG.TBL:866:body	 it is a fighter. he looks up and speaks in a broken voice: "You have come at last. Uukrul trapped us and took Mara and me. they have moved her to the Chaos." you can see he is close to death
+msg:MSG.TBL:867:title	 the chains cannot be broken
+msg:MSG.TBL:867:body	 offer to heal him/ offer him water/ try to break the chains
+msg:MSG.TBL:868:title	 he takes some and stops coughing
+msg:MSG.TBL:868:body	 he says "No, I am ready for my end."
+msg:MSG.TBL:869:body	 he continues "You must set Mara free: only she can complete Eriosthe's destruction. look for her in the Chaos, beyond his palaces." he takes}'s hand and closes it over his own
+msg:MSG.TBL:870:title	 you wait to be told more
+msg:MSG.TBL:870:body	 offer him more water/ make him more comfortable
+msg:MSG.TBL:871:title	 he shakes his head
+msg:MSG.TBL:871:body	 you notice how emaciated his broken body is
+msg:MSG.TBL:872:body	 he coughs, then speaks again "This is one of the guardian hearts. you must use it to gain the black heart, then shatter it in his presence. kill him for what he has done to us."
+msg:MSG.TBL:873:body	wait to be told more
+msg:MSG.TBL:874:body	 as you watch aghast, he is shaken by one final tremor and dies. his hand opens slowly to reveal a stone heart
+msg:MSG.TBL:875:body	 as you enter, a shape slowly forms from the darkness.} realizes you are in the presence of a supremely evil demon conjured forth by Uukrul
+msg:MSG.TBL:876:title	 the demon just laughs at you
+msg:MSG.TBL:876:body	 attack/ retreat/ try to bargain
+msg:MSG.TBL:877:title	 you slip discretely out the door
+msg:MSG.TBL:877:body	 the demon emits a sinister laugh and attacks
+msg:MSG.TBL:878:title	 a dais of pink marble extends from the wall before you
+msg:MSG.TBL:878:body	 you step on the dais and feel a jolt as you are thrown through space to a new location
+msg:MSG.TBL:879:body	 there is an intense flash of black, and the passage whirls around your heads. when it stops, you find yourselves transported to some far place
+msg:MSG.TBL:880:body	 the wall before you seems to pulsate. it looks almost fluid
+msg:MSG.TBL:881:title	~ pushes the end of] staff into the wall, and it passes right through
+msg:MSG.TBL:881:body	examine the wall/ prod the wall with a staff/ walk into the wall
+msg:MSG.TBL:882:title	 it has an indistinct surface
+msg:MSG.TBL:882:body	 the wall envelops you...
+msg:MSG.TBL:883:body	 a spell has been placed on the portal! as you walk through it carries you far away
+msg:MSG.TBL:884:title	 ahead on the floor is a dark metal slab, heavily stained
+msg:MSG.TBL:884:body	 the slab is waist high and made of iron. the stains are a mixture of rust and a dark brown crust. on the slab lies a mummified heart
+msg:MSG.TBL:885:title	 the heart rests on a key shaped platform. it looks very old
+msg:MSG.TBL:885:body	 touch the slab/ remove some crust/ examine the heart/ move the heart/ take the heart
+msg:MSG.TBL:886:title	 there is a flash and the heart transforms into a demon
+msg:MSG.TBL:886:body	 as you touch it, the heart glows eerily. before you can react a bolt of energy strikes out at}
+msg:MSG.TBL:887:title	 there is a black shadow in the wall ahead
+msg:MSG.TBL:887:body	 the south wall has a black portal that seems to lead away. it gives an intense buzzing that makes you feel nauseous
+msg:MSG.TBL:888:body	examine the portal/ go through
+msg:MSG.TBL:889:title	 the evil is overwhelming.} says it is a trap, and you shouldn't enter
+msg:MSG.TBL:889:body	 you approach the portal. it seems to deepen and draw you forward into its blackness.} says[ can sense the death of the whole party if you proceed
+msg:MSG.TBL:890:title	 the portal beckons you
+msg:MSG.TBL:890:body	continue through/ turn back
+msg:MSG.TBL:891:title	 the portal resists as you pull back. you barely manage to escape
+msg:MSG.TBL:891:body	} grows faint as you pass through the portal. you all feel evil descend
+msg:MSG.TBL:892:title	 ahead you can see a Sanctuary symbol glowing in the air
+msg:MSG.TBL:892:body	 as you step up to the symbol you feel a gentle breeze of fresh sweet air. the walls melt away to leave you facing a door
+msg:MSG.TBL:893:body	 there is an intense flash of black, and you feel yourselves jolted sharply sideways
+msg:MSG.TBL:894:body	 there is a machine built into the wall here. it has a coin slot and a hopper. a notice reads "Ropes- just %20."
+msg:MSG.TBL:895:body	put %20 in the slot
+msg:MSG.TBL:896:body	 a coil of rope falls into the hopper
+msg:MSG.TBL:897:body	 a spirit materializes in the room
+msg:MSG.TBL:898:body	 a spirit of flame forms before you
+msg:MSG.TBL:899:title	 there is a trapdoor in the corner ahead of you
+msg:MSG.TBL:899:body	 you are standing over a trapdoor like the others in the area, but this one has three levers mounted on a panel in the wall. each is marked with a rune, the third one in gold
+msg:MSG.TBL:900:title	 you pull the lever and hear a metallic clanking below you
+msg:MSG.TBL:900:body	 pull lever one/ pull lever two/ pull lever three
+msg:MSG.TBL:901:title	 the trapdoor falls open, dumping you down to the next level
+msg:MSG.TBL:901:body	 you pull the lever and hear a heavy metallic clank from the level below you
+msg:MSG.TBL:902:title	 the room is empty and silent, but a pall of doom hangs in the air
+msg:MSG.TBL:902:body	 suddenly, before you, a robed man with wizened features appears. he draws something from his robe: it is one of the stone hearts! he holds it out, seeming to offer it to you
+msg:MSG.TBL:903:body	 take the heart from him/ talk to him/ offer him money/ attack him/ draw your weapons and wait
+msg:MSG.TBL:904:title	 he laughs, gestures with his arms, and both he and the heart vanish
+msg:MSG.TBL:904:body	{ lunges at him. caught off guard, he drops the heart and it rolls away from him. he attacks
+msg:MSG.TBL:905:title	 ahead you see a black rune floating in the air
+msg:MSG.TBL:905:body	 the rune rushes toward you, exploding with a bright flash and dull thud
+msg:MSG.TBL:906:title	 ahead you see a black rune floating in the air
+msg:MSG.TBL:906:body	 the rune rushes at}.[ gives a sharp cry and falls to the ground clutching] heart. the rune vanishes leaving an evil aura
+msg:MSG.TBL:907:body	 as you enter the room there is a blinding flash. over the ringing in your ears, you can hear Uukrul's laughter
+msg:MSG.TBL:908:body	carved into the floor is the relief of a cube with a featureless black surface. two small gems, one blue and one red, are mounted beside it
+msg:MSG.TBL:909:title	 the cube is warm, and is humming quietly
+msg:MSG.TBL:909:body	 touch the cube face/ touch the blue gem/ touch the red gem
+msg:MSG.TBL:910:title	 the gem moves down with a soft click and springs up again. a brief buzz comes from outside the room
+msg:MSG.TBL:910:body	 the cube sparkles brightly for a second
+msg:MSG.TBL:911:body	 the cube now has a single silver diamond on its black surface
+msg:MSG.TBL:912:body	 the cube now has two silver diamonds on its black surface
+msg:MSG.TBL:913:body	 the cube now has three silver diamonds on its black surface
+msg:MSG.TBL:914:body	 the cube now has four silver diamonds on its black surface
+msg:MSG.TBL:915:body	 the cube now has five silver diamonds on its black surface
+msg:MSG.TBL:916:body	 the cube now has six silver diamonds on its black surface
+msg:MSG.TBL:917:title	 behind the grate you see Mara frozen on an obsidian slab
+msg:MSG.TBL:917:body	Mara lies on a black sacrificial table. she is dressed in a black robe and her hands clasp an obsidian amulet to her breast
+msg:MSG.TBL:918:title	 the robe is woven with runes
+msg:MSG.TBL:918:body	call her name/ touch her forehead/ look at the amulet/ look at her robe
+msg:MSG.TBL:919:title	 her skin is cold. she does not respond
+msg:MSG.TBL:919:body	 the amulet is deep black and of a design similar to your Soul Amulets. it seems to be the focus of the magic which holds Mara
+msg:MSG.TBL:920:body	 touch the amulet/ take the amulet
+msg:MSG.TBL:921:title	\x7f touches it. it is incredibly cold and numbs] fingers
+msg:MSG.TBL:921:body	{ pulls the amulet from Mara's grasp. as soon as it leaves her hand it shatters into a thousand shards. Mara's eyes flicker
+msg:MSG.TBL:922:title	 the runes woven into the robe have vanished
+msg:MSG.TBL:922:body	call her name/ touch her forehead/ look at her robe
+msg:MSG.TBL:923:title	 her skin is warmer, but she does not respond
+msg:MSG.TBL:923:body	 her eyes open slowly. she looks up and smiles, saying "You have come. our final task now awaits. I must warn those in the western lands. go now to the beacon, I will meet you there." she disappears
+msg:MSG.TBL:930:body	 a hideous gargoyle is fixed to a pedestal which blocks your passage. as you approach, it becomes animated with a loud crack. its fiery eyes fix on you as it speaks. (More)
+msg:MSG.TBL:931:body	 a statue of a phoenix risen from ashes stands here. its talons are dark with blood, and as you draw near its eyes snap open to glare at you. with a deep voice, it speaks. (More)
+msg:MSG.TBL:932:body	 the gargoyle crumbles to dust, leaving you free to proceed
+msg:MSG.TBL:933:body	 the phoenix bursts into flame then crumbles to ashes. as it crumbles, the wall behind vanishes
+msg:MSG.TBL:934:body	 the gargoyle roars and lifts a giant paw. as its claws rake the air, dark magic seizes you and flings you away to a forgotten oubliette
+msg:MSG.TBL:935:body	 hearing the wrong answer, the eyes of the phoenix snap shut
+msg:MSG.TBL:936:title	 i will rule/"i will rule"/
+msg:MSG.TBL:936:body	pity poor Areth, the last of the fools/ who saw his own image in the deepest of pools/ as the waking vision spoke the last light died/ as the kauri plaque broke, what did he cry?
+msg:MSG.TBL:937:title	Uukrul/
+msg:MSG.TBL:937:body	 i am one of the darkness, once of the light/ i am holding the beacon, holding the night/ and if one of the darkness has won over light/ the pure shall be slaughtered in eternal night
+msg:MSG.TBL:938:title	 hammer/
+msg:MSG.TBL:938:body	 two fates were joined when I was forged/ to face the darkness and Uukrul's horde/ and though I am broken, I am also restored/ and lo I will break him before he has gorged
+msg:MSG.TBL:939:title	 Sagaris/sage/suraqis/
+msg:MSG.TBL:939:body	three hands hold the beacon: evil will cease/ words toll in sequence: there will be peace/ i am the Patriarch, in ancient guise/ a fool's age misleads evil's eyes
+msg:MSG.TBL:940:title	}/priest/
+msg:MSG.TBL:940:body	four gods are joined in my supreme skill:/ lord, Lover, Lamp and Thief./ four keys unlocked after the kill:/ evil falls like Autumn's leaf
+msg:MSG.TBL:941:title	~/magician/
+msg:MSG.TBL:941:body	five of the Arcana are now in my hand/ five skills focused in five metal bands/ i am one from the four of the Western lands/ i am joined in your party against evil's stand
+msg:MSG.TBL:942:title	 adron/
+msg:MSG.TBL:942:body	 six faces are bound in my solitary form/ twenty-one marks show where you are borne/ six grim forms to these portals are bound/ you have but my die to move in the ground
+msg:MSG.TBL:943:body	 a dark copper cabinet decorated with crescents and circles is built here. it bears the legend "Code Machine." there is a strange keyboard, and a moon shaped display with space for three inputs
+msg:MSG.TBL:944:body	 a plaque made of dark copper bears the legend "Beacon Arming Mechanism." there is a readout, and a small keyboard for inputting arming sequences
+msg:MSG.TBL:945:body	 the readout says "All quadrants now armed. beacon ready for detonation. proceed to beacon control area."
+msg:MSG.TBL:946:body	 the readout says "Paradox: Incorrect sequence. all quadrants disarmed."
+msg:MSG.TBL:947:body	 you have entered Uukrul's prison, the Chaos. it carries an aura, a wild, unpredictable magic, as though the very laws of nature were perverted here. the air shimmers, and nothing seems quite as it should be. (More)
+msg:MSG.TBL:948:body	 it is deathly quiet. the feeling of lethargy and despair that pervades seems to come from directly ahead. you peer into the darkness trying to locate its source. (More)
+msg:MSG.TBL:949:body	 the magic seems concentrated behind a cage. you can make out a slab behind the bars, and a figure lying on the slab, motionless, frozen in a magical sleep
+msg:MSG.TBL:950:body	 a metallic voice speaks from above:/ "All latches reached. cage now open."
+msg:MSG.TBL:951:body	 you step from the teleporter into the beacon control area. the room is brightly lit, the air still and silent. ornate tiles cover the floor and walls. ahead of you Sagaris waits. (More)
+msg:MSG.TBL:952:body	 he speaks. "We cannot light the beacon without Mara's help, her knowledge is vital. she is held under a curse, with Uukrul vanquished it may now be broken. go into the Chaos and free her."
+msg:MSG.TBL:953:body	"You have freed Mara and she has gone to warn the western lands. she will meet us here soon, but before we can light the beacon, the four quadrants in the palace must be armed. do this while I guard the beacon room."
+msg:MSG.TBL:960:body	 as you pass, there is a shriek and a flurry of wings
+msg:MSG.TBL:961:body	 some rats swarm at you from a pile of rubbish
+msg:MSG.TBL:962:body	 woof woof
+msg:MSG.TBL:963:body	 with a snarl, a large wolf leaps at you
+msg:MSG.TBL:964:body	 a number of surly villagers attack
+msg:MSG.TBL:965:body	 attracted by the movement some bats fly down and attack
+msg:MSG.TBL:966:body	 two hooded figures offer sinister smiles as you enter. you recognize one of them from earlier
+msg:MSG.TBL:967:body	 incensed by your intrusion into their den, some thieves attack you
+msg:MSG.TBL:968:body	 the foul smell as you open the door is unbelievable. rats swarm through slime on the floor, baring their yellow teeth
+msg:MSG.TBL:969:body	 a guardian of the dead king comes to life, attacking you for defiling his tomb
+msg:MSG.TBL:970:body	 as you open the door you disturb a nest of scorpions
+msg:MSG.TBL:971:body	 the room is filled with bones. a giant spider comes from the corner
+msg:MSG.TBL:972:body	 two incredibly ugly creatures step out of the shadows and advance toward you
+msg:MSG.TBL:973:body	 you disturb several Orcs. they look at you and take an instant dislike to your style of dress
+msg:MSG.TBL:974:body	 several Orcs lurch drunkenly toward you, shouting insults like "Your father was a florist."
+msg:MSG.TBL:975:body	 an Orcish guard appears, saying "Oi! can't you read!"
+msg:MSG.TBL:976:body	 a robed man accosts you. a key hangs on a chain around his neck
+msg:MSG.TBL:977:body	 with a cackle the woman challenges you
+msg:MSG.TBL:980:body	 some spiders drop down from a tangled web high in the ceiling
+msg:MSG.TBL:981:body	 two unearthly apparitions appear to guard the passage
+msg:MSG.TBL:982:body	 a huge, flightless bird blocks the passage
+msg:MSG.TBL:983:body	 a strange creature comes out of a nest in the corner to guard the room
+msg:MSG.TBL:984:body	 a red lizard darts from a hole in the wall to guard the room
+msg:MSG.TBL:986:body	three foul organisms materialize in the room
+msg:MSG.TBL:987:body	four large slimy creatures appear guarding this room
+msg:MSG.TBL:988:body	 two spirits, conjured from flame, descend to put you to the test
+msg:MSG.TBL:989:body	 some monks, startled by your intrusion, hide a blood red sphere
+msg:MSG.TBL:990:body	 as you enter, armed men spring forth to block your passage
+msg:MSG.TBL:991:body	 fighters rise to meet you
+msg:MSG.TBL:992:body	 two huge figures shamble toward you
+msg:MSG.TBL:993:body	 a corpse materializes in the room
+msg:MSG.TBL:994:body	five evil robed men guard this well constructed room
+msg:MSG.TBL:995:body	 a huge figure in the wall seems to come free, advancing menacingly
+msg:MSG.TBL:996:body	 a huge red dragon looks up. "Ah, a tinned meal!" it exclaims
+msg:MSG.TBL:997:body	 the air is frozen with evil's chill
+msg:MSG.TBL:998:body	guards throw down their cards and pick up their weapons
+msg:MSG.TBL:999:body	 a mighty creature appears to challenge you
+msg:MSG.TBL:1000:body	 you disturb a high-level Orc meeting
+msg:MSG.TBL:1001:body	 the air scalds as you step inside
+msg:MSG.TBL:1002:body	 the air chills as a corporeal figure appears
+msg:MSG.TBL:1003:body	 a key hangs on the far wall, but the room is guarded by a giant
+msg:MSG.TBL:1004:body	 two brain-like slimes lie in the room
+msg:MSG.TBL:1005:body	 there is a deadly chill as two wraiths appear
+msg:MSG.TBL:1006:body	 with a crackle of magic, the pelts are drawn into a chimerical form
+msg:MSG.TBL:1007:body	 a robed figure draws the very shadows around it and attacks
+msg:MSG.TBL:1008:body	 several robed men appear to challenge you
+msg:MSG.TBL:1009:body	 an essence of total evil distills before you
+msg:MSG.TBL:1010:body	 a dragon contests your right to enter
+msg:MSG.TBL:1011:body	 from the rubble in the room, an unbearably foul stench rises
+msg:MSG.TBL:1012:body	 with a sparkle of magic, several golems come to life
+msg:MSG.TBL:1013:body	 you disturb two high ranking officers
+msg:MSG.TBL:1014:body	 there is a flash and a humorless laugh
+msg:MSG.TBL:1015:body	 there is a deafening roar
+msg:MSG.TBL:1016:body	 several insane monks rush at you
+msg:MSG.TBL:1017:body	 you enter Uukrul's throne room. the dark lord himself stands before you
+msg:MSG.TBL:1018:body	 some slimy moss falls as you pass
+msg:MSG.TBL:1024:body	 angernuth places his dagger on the table as you approach. "Take my blade and I will serve you to my death." on the dagger you notice the emblem of a dragon rampant
+msg:MSG.TBL:1025:body	 lasnu turns away. "I do not like the nature of your struggle. the dark lord is beyond our power, evil as he is. but for my share of the spoils I may consider lending you my arm."
+msg:MSG.TBL:1026:body	 aldrych gestures from the shadows. as you go to him you notice his body is lithe and agile. he stands suddenly, grasping\x7f's shoulder, saying "Take me into your party. this madman's reign must cease!"
+msg:MSG.TBL:1027:body	chelen the barbarian knocks a tankard over and slaps you on the arm, almost knocking you over. "You need a fighter? i am she! my blade is sharp and is as thirsty for blood as I am for more beer!!!" She belches loudly
+msg:MSG.TBL:1028:body	 dugh-Lazpal continues sharpening his sword as he talks. "I understand you may require a fighter. i wish to advance my skills in the service of good. let me join your struggle."
+msg:MSG.TBL:1029:body	orgus laughs wickedly as you talk to her. "So, at last you realize you need the skills of Orgus. orgus has thought on this and she is ready to fight beside you. adron speed our task."
+msg:MSG.TBL:1030:body	maacbutla is fiddling with a complex booby trap. he does not notice your advance as he tests his lethal looking weapon. you stand back in awe of the contraption, but uncertain of its practicality
+msg:MSG.TBL:1031:body	bamin rushes up to you. "Please let me join your party. i know I look young but give me a chance and I will prove myself many times over. i learn quickly: already I know which end of a sword to hold onto."
+msg:MSG.TBL:1032:body	feldrych is quiet as you approach, talking in a very controlled way. "Uukrul's reign of terror must stop. i worked with the machines in the control centre before he destroyed them all for his evil ends."
+msg:MSG.TBL:1033:body	 belparra is a small sly woman. she avoids your eyes as she speaks. "I guess you want a fighter. i could fight for you, but the price must be right. if I join your party, Uukrul is mine alone to kill."
+msg:MSG.TBL:1034:body	 asnu'ducarn catches his breath, looking deep into your eyes. "There is much evil in your future. so much blood, so much killing. it calls to me. it sings to my spirit. i want our fates to be joined."
+msg:MSG.TBL:1035:body	 domarra walks up to\x7f, admiring\\ openly. "I am so attracted to you, ah, your cause. i would follow you anywhere, against any foe. i would do anything, anything at all, to join with you."
+msg:MSG.TBL:1036:body	 dasaq rises ominously. he is large and muscular. he grabs a tankard and crushes it with one hand. he leans close, "You need my strength, and I need your support. take me to the dark one, we will smash him."
+msg:MSG.TBL:1037:body	maeve is a tall and elegant warrior. she calmly says "Let me join your party. i want to destroy these servants of evil who have oppressed us for so long. i am skilled with the sword and know these passages well."
+msg:MSG.TBL:1038:body	 bellsh is a fat man who looks at you warily. his eyes seem violent and dangerous. "Give me an axe", he wheezes, "and I will show you how things should be done around here." he wipes some sweat from his brow
+msg:MSG.TBL:1039:body	qwelha looks up. she removes her coif to reveal a beautiful face, scarred by a savage scar. "His Orcs did this to me, and worse", she hisses. "I live now only for revenge. give me the chance to make him pay."
+msg:MSG.TBL:1040:body	 haral looks old and frail. "I know you think I'm past it, youngster, but put some armor on me and I'll outstay anyone half my age!" He looks as though putting some armor on him would probably crush him
+msg:MSG.TBL:1041:body	 spalasroth sneezes as you approach, and her helmet falls to the floor. bending to get it she knocks a tankard over\x7f. apologizing, she wipes beer off\\ clumsily, then grins at\\, embarassed
+msg:MSG.TBL:1042:body	grok chews on a bone. he doesn't remove it as he speaks. "So you want me to fight. i don't like magic users." he points angrily at~. "If I fight for you,[ stays away from me."
+msg:MSG.TBL:1043:body	pargassa is a slim fighter, with fine features. she approaches, moving as in a fluid dance. "I would wish to join you, for I have heard what you seek to do, and feel it is my destiny also."
+msg:MSG.TBL:1044:body	 alris looks up from his simple meal. his voice is clear and trustworthy. "I have been waiting all my life for this fight against evil. it will be my death, but I give my soul to your hands."
+msg:MSG.TBL:1045:body	 del'fine looks young, but her eyes burn with conviction. "I sense death in your path into evil's lair, but it is a path that I would willingly choose. take me into your campaign." she looks at you expectantly
+msg:MSG.TBL:1046:body	pirus toasts you as you approach. "I would like to help you, and my current work is quite dull: a change would be good." you can see considerable skill behind his laughing eyes
+msg:MSG.TBL:1047:body	caran is a strong, heavy set woman. "Any true paladin would follow you. your quest is a great battle between good and evil. take me with you against the dark lord."
+msg:MSG.TBL:1048:body	 abjal-Dorr ignores you until you cough. he looks up and says mockingly, "You seek another paladin for Orc fodder do you? well, if you choose me you may get more than you bargained for."
+msg:MSG.TBL:1049:body	 suras touches~'s robe. she speaks in a whisper, saying "I feel as the sun must feel when the moon is eclipsed. surely you must know what I mean." you are not at all sure what she means
+msg:MSG.TBL:1050:body	vapress shakes his head. his blond hair falls in a crown around his handsome face. he looks healthy and very strong. "Let me join your party. let me fight for good", he says in a surprisingly squeaky voice
+msg:MSG.TBL:1051:body	kali looks at you cunningly, and speaks in a measured voice. "Yes, I would join you and fight Uukrul in the palaces. i have been there before. together we can control the beacon and auger a new dawn for humanity."
+msg:MSG.TBL:1052:body	 bemell says "This thing you ask of me is a holy thing. to agree without careful thought would be wrong." he is silent for some time, then says "I have weighed my heart, it is my destiny to join you."
+msg:MSG.TBL:1053:body	shanthe is silent, but places her dagger on the table, handle toward you. quietly she says "My fate is to be with you until my death. take me with you, or release me from this mortal coil."
+msg:MSG.TBL:1054:body	 ofeshdetu looks up from his book and says, "I am not sure I know what good is. i serve it, but it demands my sacrifice. it trains me, but I am ignorant. let me join you and we shall gain enlightenment."
+msg:MSG.TBL:1055:body	 lakente is cleaning her sword. she sheathes it and stands, saying "Of all paladins, I alone should join you, for I alone am worthy of the challenge your fate reveals."
+msg:MSG.TBL:1056:body	 dru'mon stands and extends a knarled hand as you greet him. his grip is powerful and his eyes riveting as he speaks to you. you are sure that this man is a strong paladin and a fearsome warrior
+msg:MSG.TBL:1057:body	 lucal shivers as she looks at you. "I realize that to follow you is to choose martyrdom; though not only death but glory shines in your future. beyond my death I cannot see, but it is my destiny to join you."
+msg:MSG.TBL:1058:body	mumyn laughs and says "All good is behind your goal, and I would wish to join your fight." his clear eyes look at you earnestly, but his movements seem filled with menace
+msg:MSG.TBL:1059:body	 tzuzankeen smiles gently as you approach. she packs her things with a single determined sweep and stands, proclaiming "The power of good calls to me to aid your task." she is small but quite muscular
+msg:MSG.TBL:1060:body	gurd coughs. his cloak is made of fine silk which ripples as he moves toward you. "Let me join you", he says forcefully. "Good must triumph and good must strike hard: damned be he who cries hold, enough!"
+msg:MSG.TBL:1061:body	remi is practicing knife throws expertly. she motions you to silence until she has finished another perfect set of throws, then looks up pleased, to say "Well, you see my skill, will you have it in your party?"
+msg:MSG.TBL:1062:body	kalid undoes his cowl and you are struck by his fine countenance. "I seek the dark one," he says, "for I am abhorred of all this evil."
+msg:MSG.TBL:1063:body	 theldenn reaches into her light armor and pulls out a lock of hair. "Six years ago Uukrul killed my brother; all that remains is this keepsake. let me join you to avenge my brother's death."
+msg:MSG.TBL:1064:body	blumar steps forward, knocking a chair over. "I hear you may require a priest to fight the dark lord. well, Uukrul is no friend of mine, and I have a score or two to settle." his gruff voice belies his smile
+msg:MSG.TBL:1065:body	shead'eth puts down her glass and speaks. "The gods obey my every beck and call. they are vassals to my skill. join me and we will make the dark lord grovel before we claim his power."
+msg:MSG.TBL:1066:body	 omed swings his mace, crashing it into the table. he says "Give me the chance to crush Uukrul. the dark lord has soiled my honor, and no man, be he Ancient or otherwise, does that. ever."
+msg:MSG.TBL:1067:body	 ari looks strong and assured. she hides her prayer book as you approach. "I will join you if you will give me your priest's prayer book." she stands and looks down on you, waiting for you to choose her
+msg:MSG.TBL:1068:body	 noqnanthur is young. he answers your call, leaping to his feet. "Noqnanthur at your service: priest and warrior, lord of elements, bane of the undead." as he bows, his cowl falls over his head. he tosses it back, embarassed
+msg:MSG.TBL:1069:body	shuzan holds out her ring and says, "If you call this a ring, you oppose its reality. if you do not call it a ring, you ignore the fact. now, what do you want to call it?" She looks at you as though you have missed something
+msg:MSG.TBL:1070:body	 darn'tal looks at you carefully. "Your task is a long one, your passage barely begun. it seems you have not grasped the enormity of your task. nonetheless if you would continue on, I would support you."
+msg:MSG.TBL:1071:body	cardrona has a face showing wisdom and experience behind her sorrowful eyes. "In this life of mine I have seen much sadness", she says in a deep voice. "I want to end the evil that grows within Eriosthe."
+msg:MSG.TBL:1072:body	eriad smiles capriciously as he approaches, saying "A priest is required, A priest shall be sought, To walk through the darkness, To evil's fort. happily I am a better priest than poet." you agree readily
+msg:MSG.TBL:1073:body	 distu-Nur steps from the shadows and pulls back her black cowl. "I am Distu-Nur", she says, "and there are few secrets the darkness can keep from my eyes." her very presence seems somehow threatening
+msg:MSG.TBL:1074:body	garf nods to you, a lone figure at a far table. you approach and talk to him. he claims to have escaped from torture in Uukrul's prisons several months ago. it seems that he is well recovered from his imprisonment
+msg:MSG.TBL:1075:body	 okraltur lifts her dark brows to reveal pale blue eyes. "I am one who does not seek vendettas with powerful lords. i would join your party to gain some skill, but I have little quarrel with the dark lord."
+msg:MSG.TBL:1076:body	 harnjur bids you to come closer and whispers, "Not many people know it, but I am the direct male descendent of Suraqis himself! i have all his powers." his voice sounds crazed and his eyes cloud as he speaks
+msg:MSG.TBL:1077:body	 latilu stands and embraces you roughly. "I knew you would come to choose me. you have seen my strengths and how the powers of the gods flow through me", she says. "I knew you would come."
+msg:MSG.TBL:1078:body	calminam cranes forward to hear what you are saying. he answers your questions, but does not seem to quite grasp their meaning. you can feel little priestly power in his presence
+msg:MSG.TBL:1079:body	 ontloa smiles grimly. "The gods are not to be trifled with", she exclaims, "yet you come here to find a priest from amongst this incompetent rabble. you are most fortunate that I happened to be here."
+msg:MSG.TBL:1080:body	majid-Varth chuckles grimly and approaches. "I hear you might be interested in the services of a priest. you will find I am the man you want. indeed there are few better, probably none."
+msg:MSG.TBL:1081:body	 lactilla looks up with an intelligent gaze. she answers your questions honestly and with candor. you feel that she would make an excellent addition to your party, though she is small and her strength does not look great
+msg:MSG.TBL:1082:body	ystedis exclaims proudly "There is no greater priest than I. no disrespect intended. let's face it, you need the best." ystedis seems surrounded by an ethereal aura of power, or maybe it's just body odor
+msg:MSG.TBL:1083:body	chiulyn looks up intently as you approach. she says nothing, but throws back her gown to reveal a muscular body. in her eyes you can sense a calmly focused purpose
+msg:MSG.TBL:1084:body	realthe stands, his gaunt body towering above you. "I am Realthe of Daris, trained in the five arkana, adept in all. i would join your party in search of the powers of the beacon, and your fight against darkness."
+msg:MSG.TBL:1085:body	nital scratches her head while reading a scroll, oblivious of your approach. "Well, I still can't make any sense of it", she mutters. then she sees you. "Oh, it's you. i am Nital: mind master, sorceror without peer."
+msg:MSG.TBL:1086:body	 itadez greets you as you approach. "It is good you have come", he says. "I have fought and killed many of the dark one's servants, and I grow hungry for his blood. i want to join you to claim him as mine!"
+msg:MSG.TBL:1087:body	 para-Ruhn talks with conviction. "Uukrul impaled my parents when they refused to join his rabble. for ten years I learned magic in the west. now I have returned to take my vengeance."
+msg:MSG.TBL:1088:body	ewin places his staff on the table, saying solemnly, "This staff will serve you if you want it." ewin looks at you, waiting patiently. his eyes bore into yours with a smoking power
+msg:MSG.TBL:1089:body	wendyll is a short plump woman dressed in deep blue. she waves her hand, and a rabbit appears. "Just joking", she laughs. "Actually I'm sure I could help you out. oh, and I'm good at crosswords too!"
+msg:MSG.TBL:1090:body	guranor drops his spell book as he approaches. it falls open and you notice that it is largely empty. he picks it up hurriedly, and introduces himself. "I know I am inexperienced, but I burn to banish evil from here!"
+msg:MSG.TBL:1091:body	redon tosses back her cowl to reveal a face ravaged by disease, but with clear, powerful eyes. "Uukrul has wasted my body", she growls, "but he did not kill me, that was his error. i will not make that mistake with him."
+msg:MSG.TBL:1092:body	 whittoc sits in the corner, and seems to be shunned by everyone. he speaks to you in a thin whining voice. "They are all jealous of my powers. i'll show them who is greatest though. just wait", he mutters to himself
+msg:MSG.TBL:1093:body	 sial draws her dagger and drives it into the table. "This blade was forged for one throat only: the dark one's name is written in moonlight runes upon its haft. let my blade be your staff."
+msg:MSG.TBL:1094:body	 andal is old and frail. he approaches slowly. his walk is painful, but his voice is deep and resonant. "My body may be weary, but my mind is as sharp as that of a young man. ah, I yearn to let the magic flow again."
+msg:MSG.TBL:1095:body	 arnathe gestures angrily at\x7f then chants cryptically, "When the first frost has formed, the buds will never see spring. the smudge-pots of good are scant protection against the cold of evil." you agree hastily
+msg:MSG.TBL:1096:body	pularte shivers as he speaks. "I was not aware that you were striking against the dark lord. i am not sure if my skills could ever stand against his in battle, but if you will have me, I am willing."
+msg:MSG.TBL:1097:body	 d'ulthwaine appears, and the air around her is rich with incense and herbs. her voice is hypnotic and powerful as she asks to join your party. you feel the strength in her words, and it is a strong power indeed
+msg:MSG.TBL:1098:body	 arthelemiss appears from the darkness and speaks in a sibilant whisper. "Take me into your party. together we shall wreak such havoc that none shall stand before us."
+msg:MSG.TBL:1099:body	 amiliaf speaks softly. "It was foretold that darkness would end at the hands of four sworn companions. i can see the present rushing into the prophecy, and I cannot stand back."
+msg:MSG.TBL:1100:body	chel-Leth is a gaunt, pitiful figure. "I have led an ascetic life for my art. i have devoted my life to good works, but Uukrul has destroyed all I stood for. now, with nothing, I seek to collect full repayment from him."
+msg:MSG.TBL:1101:body	elani opens one of her magic books and quotes aloud. "Qanak sel dasoro, Qanak sel arminarq, Wur qanak minqarn, Wur nass." she gestures wildly to the ceiling and a spark flies from her finger, dislodging a piece of masonry
+msg:MSG.TBL:1102:body	 dranuth wipes the wine from his lips. "Uukrul is powerful, granted, but is he really that evil? in a way, you have to admire him. oh, I'll come if you need me, but I hope you realize it's a forlorn task."
+msg:MSG.TBL:1103:body	jylbyrra looks up from her books of magical writings. "If you would put your trust in me, I would join the fight against darkness. none can hope to vanquish the evil one alone."
+msg:MSG.TBL:1204:body	 i, Suraqis, have here created a log of the wonders and perils of this mountain city Eriosthe. in it I have left my thoughts and reflections which may be of help to you who now read this
+msg:MSG.TBL:1205:body	 the lord Uukrul has cast a pall of darkness across our land. it shames me to think he was once of our calling. now, twisted and ruined by promises of corruption, he mocks at us; but his arrogance will be his downfall
+msg:MSG.TBL:1206:body	 Uukrul, fearing another attack by the Council, has hidden his black heart in a magical chalice, protected by six locks. each may be opened only by a petrified human heart
+msg:MSG.TBL:1207:body	 in the caverns hidden by a web of teleporters is a pool: a pool of tears. within the pool lies a small black rod. if that rod is taken to the beacon, the beacon can be lit
+msg:MSG.TBL:1208:body	 Uukrul's agents have hidden two hearts west of the caverns. i know not where they are, but have heard tell that one lies with the dead
+msg:MSG.TBL:1209:body	 the dark lord has warped the passages where he finally defeated the valiant Mara. she was forced to flee to the west and these passages, cursed and corrupted, now hide another heart
+msg:MSG.TBL:1210:body	 Uukrul commanded a dragon to guard one of the hearts, but the drake of the diamond took the dark lord's words and twisted them into a game of his own choosing
+msg:MSG.TBL:1211:body	 the mirror within the diamond carries the promise of Eriosthe's future. Uukrul has cast a dark vision upon it which portends only doom. the fair image must be awakened, though I know not how
+msg:MSG.TBL:1212:body	 the urn that hides the black heart lies behind an accursed maze of shifting walls. the heart holds the magic that lets the dark lord leave this plane: he can appear and vanish at will
+msg:MSG.TBL:1213:body	 Uukrul constructed a prison from the pyramid. only those possessing magical cards could move between its levels. the warders held and tortured many of Eriosthe's truest hearts. some who were with Mara fell here
+msg:MSG.TBL:1214:body	 there are control rooms above the great underground river. these regulate the machines of Eriosthe. if they were ever destroyed Eriosthe could be crippled
+msg:MSG.TBL:1215:body	 the carriageway which spans the mountain range is powered by the river. it is the only passage connecting east to west, and can be operated by a single spoken word
+msg:MSG.TBL:1216:body	 Uukrul and his minions now occupy the great palace of the god Adron that lies at the eastern side of Eriosthe. he has twisted its purpose to his own dark ends, and laid chaos beyond its halls
+msg:MSG.TBL:1217:body	 far below the palace is the machine that controls the beacon. the beacon draws energy from a rare and refined stone. with its blue cooling waters, it can burn undiminished for millenia, to serve Eriosthe
+msg:MSG.TBL:1218:body	 if ever the dark lord should harness the power of the beacon he will terrorize the western lands. the beacon can be destroyed by releasing all its energies at once. it must never again become evil's servant
+msg:MSG.TBL:1254:body	Mara appears beside him. she speaks, "I have come from the marketplace where I warned the villagers. everything is now in place: we may at last light the beacon and free Eriosthe of evil's threat forever." (More)
+msg:MSG.TBL:1255:body	"You have done much to vanquish evil: indeed you have triumphed where I failed. now we must ask one last task of you. you must help us light the beacon. know that doing this will also end our lives!" (More)
+msg:MSG.TBL:1256:body	she looks deeply at you. "Once lit the beacon will destroy Eriosthe in the light of a new clear dawn. no creature, good or evil will take control again. the light will end our brief passage in these bodies." (More)
+msg:MSG.TBL:1257:body	Sagaris takes a small black cylinder from his robe. you recognize it as the object you retrieved from the pool of testing. he pushes it into a slot in the roof, and the room fills with a soft blue light. (More)
+msg:MSG.TBL:1258:body	Mara smiles, but you can see her hands trembling. "I know your souls and ours will fly to join the Heroes above. to light the beacon you four must speak the last line of the prayer of lighting." (More)
+msg:MSG.TBL:1259:body	"I dare not myself complete the prayer. the final act must be yours alone." Mara closes her eyes, then turns, raises her arms and begins to chant the prayer of lighting. (More)
+msg:MSG.TBL:1260:body	umhir deln Fshofth, Du saq mishallfen/ ersan su stramanlisa du saq verhallfen/ itor ka skirian, thror qastura taras...
+msg:MSG.TBL:1261:body	 as you intone the last words of Lairian, there is a deep rumbling sound. a beam of blinding light pierces the slot in the roof. the last thing you are aware of is a peaceful smile on the faces of Mara and Sagaris. (More)
+msg:MSG.TBL:1264:body	 as if in a dream, your souls are drawn from your bodies. you are somehow aware of an immense explosion, yet you cannot feel anything. slowly your surroundings become more distinct. you realize that you are floating high into the sky. (More)
+msg:MSG.TBL:1265:body	 you look down on Eriosthe. as if in slow motion, you see the great Mountain City bathed in a brilliant light, brighter than a thousand suns. you keep ascending, and you notice the stars around you now, no longer high above. (More)
+msg:CGMSG.TBL:0:body	 this utility lets you generate a novice party of four characters to explore through the mountain citadel of Eriosthe
+msg:CGMSG.TBL:1:body	 you require a brave fighter and a loyal paladin, skilled in weaponry and close combat; a devout priest to commune with the deities; and a magician who can harness deep psychic powers
+msg:CGMSG.TBL:2:body	 to shape their personalities, you will answer questions directed at the characters themselves. picture each character in your mind, and select the answer that he or she would choose: there are no right or wrong answers
+msg:CGMSG.TBL:3:body	 now, to shape^'s personality, picture yourself as^, and answer the following questions as you imagine[ would. choose carefully, the answers you give are important
+msg:CGMSG.TBL:4:body	 now, picture^ in your mind, and answer these questions as you imagine[ would. remember to choose carefully
+msg:CGMSG.TBL:10:body	 in a dream, you find yourself in a small room with a door in each wall. set in each door is a mirror, but the reflections are dissimilar. which door would you walk through?
+msg:CGMSG.TBL:11:body	 door 1 reflects a rough, muscular warrior holding a bloodstained axe, who leers at you threateningly
+msg:CGMSG.TBL:12:body	 door 2 reflects a bold fighter with shining sword and armor, who looks around proudly
+msg:CGMSG.TBL:13:body	 door 3 reflects a lean, agile fighter with light armor and a cunning look in] eye
+msg:CGMSG.TBL:14:body	 door 4 reflects a strong, well armed warrior of heavy build, who watches you cautiously
+msg:CGMSG.TBL:20:body	 which of these would best describe your attitude to combat?
+msg:CGMSG.TBL:21:body	 there's nothing like the smell of battle: it's the ultimate thrill
+msg:CGMSG.TBL:22:body	 there is honor in victory over adversaries: great battles and conquests are the stuff legends are made of
+msg:CGMSG.TBL:23:body	 fighting is an exhilarating tactical challenge: it requires the mind as well as the body
+msg:CGMSG.TBL:24:body	 killing enemies is only a means to an end: nobody dies who doesn't need to be killed
+msg:CGMSG.TBL:30:body	 a vision appears before you: a demigod in the form of a strange beast with intense white light shining from its eye sockets. it demands of you "What is the most essential aspect of your calling?" What do you reply?
+msg:CGMSG.TBL:31:body	 the ability to call upon holy powers to defeat your foes
+msg:CGMSG.TBL:32:body	 your implicit loyalty in service to your colleagues
+msg:CGMSG.TBL:33:body	 unswerving devotion to the causes of your deities
+msg:CGMSG.TBL:34:body	 the ability to prophesy and scry visions of the future
+msg:CGMSG.TBL:40:body	 at the time of your apprenticeship, your tutor shows you four curious objects with mysterious powers. without explaining their functions, he says you may select just one. which do you choose?
+msg:CGMSG.TBL:41:body	 an amulet of brass with eight different colored stones set in it
+msg:CGMSG.TBL:42:body	 an ancient book with a gilt cover, but in which every page appears to be blank
+msg:CGMSG.TBL:43:body	 a scalloped dagger with a glowing blood red haft
+msg:CGMSG.TBL:44:body	 a small plain looking wand with a glyph shaped like an eye carved into it
+msg:CGMSG.TBL:48:body	 you push the door open, revealing a dark passage. after walking for a while you confront a nasty troll clutching a tempting sack. you are more interested in the sack than the troll. what would you be most likely to do?
+msg:CGMSG.TBL:49:body	 try to kill the troll to get the sack
+msg:CGMSG.TBL:50:body	 try to knock the troll out with a blunt weapon
+msg:CGMSG.TBL:51:body	use your cunning to put the troll off guard, then snatch the sack
+msg:CGMSG.TBL:56:body	 you manage to get the sack and open it. it contains not treasure, but a strange orange fungus. what would you do?
+msg:CGMSG.TBL:57:body	 leave the sack where it is and forget it
+msg:CGMSG.TBL:58:body	 take the sack with you for identification without touching the contents
+msg:CGMSG.TBL:59:body	experiment yourself to try and determine the nature of the fungus
+msg:CGMSG.TBL:64:body	 in your dream, you find a long deserted shrine to an unknown deity. drawings above the altar depict lightning bolts, savage beasts and bloody battles. a large ruby is imbedded at the base of the altar. would you dare to prise it out and take it?
+msg:CGMSG.TBL:65:body	yes
+msg:CGMSG.TBL:66:body	 no
+msg:CGMSG.TBL:72:body	 some mist descends and you pass out. as you begin to regain consciousness you see the walls moving closer. what would your immediate reaction be?
+msg:CGMSG.TBL:73:body	 clear your head
+msg:CGMSG.TBL:74:body	brace the walls and push them apart
+msg:CGMSG.TBL:75:body	 search for an exit
+msg:CGMSG.TBL:76:body	call out for help
+msg:CGMSG.TBL:80:body	 at a tourney, an evil looking fighter with a heavy club calls you a contemptible blackguard. what do you do?
+msg:CGMSG.TBL:81:body	challenge his honor
+msg:CGMSG.TBL:82:body	 insult him back again
+msg:CGMSG.TBL:83:body	congratulate him on his good judgement of character
+msg:CGMSG.TBL:88:body	 you have broken into an enemy fortress. it's time for the victor to enjoy the spoils. do you...
+msg:CGMSG.TBL:89:body	pillage
+msg:CGMSG.TBL:90:body	plunder
+msg:CGMSG.TBL:91:body	rape
+msg:CGMSG.TBL:92:body	burn
+msg:CGMSG.TBL:96:body	 you are exploring with two fighters. you disturb a fierce monster and a combat ensues. the fighters attack at once. what are you most likely to do initially?
+msg:CGMSG.TBL:97:body	 attack also
+msg:CGMSG.TBL:98:body	call for divine assistance
+msg:CGMSG.TBL:99:body	 retain guard in a defensive position
+msg:CGMSG.TBL:104:body	 you find a tablet with some ancient writing in an indecipherable script. would you rather...
+msg:CGMSG.TBL:105:body	give the tablet to a prophet, or...
+msg:CGMSG.TBL:106:body	 sell the tablet for a profit?
+msg:CGMSG.TBL:112:body	 you are forced to choose between your own life and the preservation of your deity's shrine from defilement by a hoard of marauding orcs. what do you do?
+msg:CGMSG.TBL:113:body	protect your skin and face eternal damnation in the afterlife
+msg:CGMSG.TBL:114:body	protect the shrine and meet the afterlife rather sooner than you had hoped
+msg:CGMSG.TBL:115:body	flip a coin
+msg:CGMSG.TBL:116:body	 become an agnostic
+msg:CGMSG.TBL:120:body	 during a difficult combat, your psychic powers become dangerously low. a fighter sustains a severe wound and is left near death. you can only manage one more spell, which will either heal the fighter or finish off the monster. which do you choose?
+msg:CGMSG.TBL:121:body	 heal the fighter, and hope someone else can slay the monster quickly
+msg:CGMSG.TBL:122:body	 kill the monster, and hope the fighter can survive the trip back to safety
+msg:CGMSG.TBL:128:body	exploring an unknown area, you come to a sheer rock face with a ledge 20 feet up. an old rope hangs down; it is not very thick and has started to rot a little. you are the lightest member of the party, would you be willing to climb up?
+msg:CGMSG.TBL:129:body	 no problem
+msg:CGMSG.TBL:130:body	 not a chance
+msg:CGMSG.TBL:131:body	 only with great reluctance
+msg:CGMSG.TBL:136:body	 you are preparing a potion for treating borborygmi. it needs that something extra. which ingredient would you add?
+msg:CGMSG.TBL:137:body	eye of worm
+msg:CGMSG.TBL:138:body	 hair of newt
+msg:CGMSG.TBL:139:body	 toe of snake
+msg:CGMSG.TBL:140:body	 tail of frog
+msg:CGMSG.TBL:144:body	 you push the door open, revealing a dark passage. after walking for a while you surprise an old bearded man who hurriedly conceals a small flask in his gown. what would you be most likely to do?
+msg:CGMSG.TBL:145:body	 kill him and take the flask
+msg:CGMSG.TBL:146:body	threaten to kill him if he doesn't give the flask to you
+msg:CGMSG.TBL:147:body	use your cunning to put him off guard, then grab the flask
+msg:CGMSG.TBL:152:body	 you manage to get the flask and examine it. it contains a foul smelling oily brown liquid. what would you do?
+msg:CGMSG.TBL:153:body	 leave the flask where it is
+msg:CGMSG.TBL:154:body	 take the flask for identification
+msg:CGMSG.TBL:155:body	 take it back with you to sell to a magician
+msg:CGMSG.TBL:156:body	experiment with the liquid yourself
+msg:CGMSG.TBL:160:body	 in your travels, you are confronted by an evil looking thug who orders you to leave town. thick set and hairy, she looks bigger and stronger than you are, but not exactly a tower of intellect. what do you do?
+msg:CGMSG.TBL:161:body	challenge her authority
+msg:CGMSG.TBL:162:body	challenge her to a duel
+msg:CGMSG.TBL:163:body	challenge her parentage
+msg:CGMSG.TBL:164:body	challenge her to a game of chess
+msg:CGMSG.TBL:168:body	 you have defeated a mighty dragon and it's time to plunder the lair. the problem is there's too much treasure to carry. would you...
+msg:CGMSG.TBL:169:body	 guard the lair until help arrives
+msg:CGMSG.TBL:170:body	 take what you can now, and return later, telling nobody
+msg:CGMSG.TBL:171:body	 leave the treasure to go and get help
+msg:CGMSG.TBL:176:body	 you find a scroll with some magical writing on it that makes no sense to you. you take it to a wise man, who offers you a good price, without telling you what the scroll is. would you rather...
+msg:CGMSG.TBL:177:body	 pay him to translate it for you, or...
+msg:CGMSG.TBL:178:body	 sell it to him?
+msg:CGMSG.TBL:184:body	 after a rather unfortunate tactical blunder, you have been captured by a godless horde and now find yourself strung to the rack. they challenge you to renounce your deity or to meet him. what do you do?
+msg:CGMSG.TBL:185:body	 whatever you can to save your skin
+msg:CGMSG.TBL:186:body	call upon your deity to rescue you
+msg:CGMSG.TBL:187:body	 uphold your faith to the end (which won't take long)
+msg:CGMSG.TBL:192:body	 while travelling, you are surprised by a thief who grabs you and holds a knife to your throat. nothing you are carrying is of great value. what would you do?
+msg:CGMSG.TBL:193:body	give him what you have, and let him get away
+msg:CGMSG.TBL:194:body	give him what you have, but pursue him to take your revenge
+msg:CGMSG.TBL:195:body	 try your cunning to trick him
+msg:CGMSG.TBL:200:body	 your party discovers a large chest. it looks valuable, but has a strange magical aura. if any of your companions touch it, they become suddenly terrified and pull away; but the fear doesn't seem to affect you. would you dare to open the chest?
+msg:CGMSG.TBL:201:body	yes
+msg:CGMSG.TBL:202:body	 no
+msg:ENDMSG.TBL:0:body	 your journey slows, and you find yourselves in a huge palace, like the one within Eriosthe, yet much more regal. nearby, you see Mara and Sagaris. they approach, and their forms are now more whole and real than their bodies ever were. (More)
+msg:ENDMSG.TBL:1:body	Sagaris raises his hand in greeting. "You four,{,|,},~, have wrought a great victory. in Eriosthe, the end has come, the beacon has been lit. we are now with the gods, immortal and everliving." (More)
+msg:ENDMSG.TBL:2:body	 he continues, "You may now know my true name: Suraqis, first of the Ancient kings. I was able to use arcane magic and the psychic will of the enchantress Mara to return from the past, to aid your party in your quest against darkness." (More)
+msg:ENDMSG.TBL:3:body	"But I could not reveal myself to you until the last moment, lest the knowledge should have passed also to Uukrul. even so, images of Suraqis tormented his dreams, and he would soon have known I was there. but that is all in the past." (More)
+msg:ENDMSG.TBL:4:body	 Mara looks at last fulfilled, her features no longer wearied. she speaks, "We are now Heroes, to be sung of in taverns and blessed in temples, but greater things lie ahead. come, let us meet Adron, he has long been awaiting your arrival." (More)
+msg:ENDMSG.TBL:5:body	Suraqis and Mara guide you through the palaces, past magnificent towering pillars towards a huge throne. in a blaze of light shining before you, you can make out the form of the great god Adron. (More)
+msg:ENDMSG.TBL:6:body	 as you approach the throne, you realize that your task is indeed complete, Uukrul has been destroyed, evil will never again dwell in Eriosthe. (More)
+msg:ENDMSG.TBL:7:body	 you gaze upward, and wonder if the rest of eternity is going to be this exciting...

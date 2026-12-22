@@ -1,0 +1,112 @@
+# 《The Dark Heart of Uukrul》DOS 版繁體中文化：專案規範
+
+## 1. 定位與邊界
+
+以 dosgolem 執行原版，在執行期攔截文字輸出，於覆繪層畫上中文。這個專案不做 remake，也不改 EXE。
+
+- 原版 EXE、overlay、資料檔、存檔、規則、比較、檔名保持原樣，原版記憶體與畫面緩衝一律不寫入。
+- 英文原文是穩定比對鍵。譯文只影響顯示，不得進入比較、查找、存檔、檔名。
+- 找不到譯文、原文不符、缺字、譯文檔損壞時，一律顯示英文。
+- 玩家輸入維持英文，例如隊伍名、咒語名與 Sanctuary 的五字母英文名（`DHU.TXT` 第 185 至 189 行）。
+  謎題譯文要保留可解性，解法依賴英文拼字時同時顯示英文。不替玩家作答。
+- 原版壓縮檔、解出的檔案與 `DHU.TXT` 手冊屬使用者本機輸入，不進 Git、Issue、發行包。
+- 抽出的英文原文放 `text/en.tsv`，供譯者對照（使用者決定，2026-12-22）。只收玩家可見文字，不收手冊。
+
+## 2. 參考來源與取用範圍
+
+| 來源 | 取用 | 不取用 |
+|---|---|---|
+| [Ultima-8-for-ZH](https://github.com/wicanr2/Ultima-8-for-ZH) 的 ADR-001、ADR-002、`localization/README.md` | 以「位置＋英文原文」識別、只在顯示時替換、一律退回英文、句型佔位、譯名權威檔、分階段報告 | ScummVM 引擎修改。本作沒有可用的引擎原始碼 |
+| `~/cht/AGENTS_DOSGOLEM_CHT.md` | 三層架構、證據閘門、驗收方法、打包 | 其中的遊戲位址與座標 |
+| `~/cht/golden_box/拯救地球/` | `apps/buckrogers`、`xlate` 的實際用法 | 其遊戲專屬程式碼 |
+| `~/my_skill/skills/retro-remake-tdd-workflow/SKILL.md` | 先紅後綠、角色分工、收據 | EOB、MM45 專用命令 |
+
+Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-source-of-truth.md` 用 UTF-8 TSV。
+
+## 3. 執行環境的選擇
+
+採用 dosgolem，DOSBox-X 只作交叉比對。評估與證據見 `docs/re/001-runtime-evaluation.md`。
+
+- dosgolem 的改動只在 `workplace/dosgolem`（本機副本，分支 `uukrul`）進行。
+  通用能力放通用層，遊戲專屬位址與攔截點只放 `apps/uukrul/`。
+- 不改 `~/cht/dosgolem` 主工作樹，不 push。要併回上游先問使用者。
+- dosgolem 沒涵蓋的 DOS 行為，依 `~/cht/DOSBox-X-MCP-Debugger/dosbox-src/` 補進去。
+
+## 4. 已證實的事實
+
+原始壓縮檔內 `drkhrtuu/`，80 個檔。
+
+| 項目 | 內容 |
+|---|---|
+| `UUKRUL.EXE` | MZ，43,584 bytes，SHA-256 `b90a2b71…14a6de` |
+| `UUKRUL.OVR` | 137,056 bytes，SHA-256 `d85db288…32e307`。開頭不是 `TPOV`。檔頭是 u32 單元起點表，共 16 筆 |
+| 啟動參數 | `-p` 略過標題選單；`-v/-m/-e/-c/-t/-h` 指定 VGA、MCGA、EGA、CGA、Tandy、Hercules；最後可接隊伍名 |
+| 顯示模式 | `-e` 為 0Dh，`-v` 為 13h，`-c` 為 04h，皆 320×200 |
+| 按鍵 | `int 16h`。`cmd/probe` 要用 `-bios-keys`，`-press` 走 IRQ1，送不到 |
+| 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
+| 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
+| 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示 |
+| 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |
+
+`^`、`\x7f`、`[`、`]`、`{`、`}`、`|` 等符號的意義還沒查證，見 worklist 的 `symbols`。
+
+## 5. 工作流程
+
+每條文字路徑走同一個狀態機，不跳關：
+
+```text
+原版證據 → DRAFT 規格 → 獨立審查 → READY → 紅燈 → 綠燈 → 同狀態驗證 → CONFORMED
+```
+
+一輪只做一個玩家看得到的行為：
+
+1. 從 `docs/worklist.json` 挑一項。順序是玩家無法繼續的、一般缺口、外觀。
+2. 寫出可重播的輸入、可觀察的結果、反例。期望值來自獨立來源，不拿待測程式的輸出回填。
+3. `bash tools/tdd.sh red <case> <work-id>`。只有斷言失敗才算紅燈。略過、零測試、語法錯誤、缺檔都不算。
+4. 做最小修正，`bash tools/tdd.sh green <case>`。紅綠之間測試檔有變動，紅燈就失效，要重跑。
+   只動到同檔其他案例時，可附理由轉綠，理由會留在收據。
+5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。
+6. 更新 worklist 與規格。教訓寫成規則，經過追加到 `WORKLOG.md`。
+
+收據在 `workplace/tdd.jsonl`，只追加不改寫。同一處失敗兩次就停止調整，先查輸入、環境與假設。
+
+作者不核准自己的變更。審查分兩個角度：規格與原版證據，以及依賴方向、可重現性、素材權利。
+沒有審查者時標「待獨立驗收」。
+
+結論標示等級：已證實、強推論、假說、未知。只有同狀態收據涵蓋的路徑才能稱為「已中文化」。
+
+## 6. 譯文
+
+- 正式來源是 `text/*.zh-TW.tsv`，欄位 `key`、`source`、`translation`、`status`、`note`。
+  `source` 要與 `text/en.tsv` 逐字相同，包含頭尾空白。`en.tsv` 由工具產生，不手改。
+- key：資料表用 `msg:<檔名>:<索引>`，程式常數用 `code:<檔名>:<檔案位移十六進位>`。
+- `text/authority.tsv` 是唯一譯名表。人名、地名、神祇、咒語、物品先入表再翻譯。
+- 控制碼與佔位符號的種類和數量要與原文一致。
+- 字型子集由正式譯文重建，不因缺字改譯。發行用可散布字型，倚天字型只在本機使用。
+
+## 7. 執行環境規則
+
+- 解壓、分析、建置、測試、執行遊戲一律在 Docker：`--rm --network none`，帶 UID/GID、記憶體、CPU、pids 與 log 上限，加外層 timeout。
+  原版唯讀掛載。容器名稱用 `uukrul-` 前綴。
+- 單次探測控制在一分鐘內。先存檢查點（`-save-state`），後續實驗從檢查點展開。
+- 互不相依的探測與測試並行跑，先看 `uptime`。這台機器與其他專案共用，同時最多三個單核容器。
+- 禁止 docker prune、rmi，禁止動別人的容器。
+- `workplace/` 是唯一的研究輸出區，不進版控。
+
+## 8. 目錄
+
+| 路徑 | 內容 |
+|---|---|
+| `.claude/skills/uukrul-cht/` | 本專案中文化 skill |
+| `tools/` | 抽取、檢查、跑原版、TDD 包裝 |
+| `patches/dosgolem/` | dosgolem 修補與基準 commit |
+| `text/` | 英文原文、譯文與譯名表 |
+| `docs/spec/`、`docs/re/` | 規格、證據 |
+| `docs/worklist.json` | 唯一工作清單 |
+| `workplace/` | 原版檔、dosgolem 副本、探針輸出、收據 |
+
+## 9. 版控與授權
+
+- 授權 RRSAL-1.0，全文在 `LICENSE`（使用者決定，2026-12-22）。程式檔開頭標 `SPDX-License-Identifier: LicenseRef-RRSAL-1.0`。
+- git 作者信箱用 `wicanr2@gmail.com`，只設 repo-local。
+- commit、push、建立 GitHub repo 或 Issue、發行，都要使用者明確要求。

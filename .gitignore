@@ -1,0 +1,5 @@
+# 原版檔案、探針輸出、dosgolem 副本、收據都在這裡
+/workplace/
+/dist-all/
+*.zip
+__pycache__/

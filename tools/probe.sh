@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-RRSAL-1.0
+# 用 dosgolem 執行原版並觀測。
+#   tools/probe.sh setup                   解壓原版、建立 dosgolem 副本並套修補
+#   tools/probe.sh build                   建 workplace/bin/probe
+#   tools/probe.sh run <名稱> <probe 參數…> 輸出在 workplace/probe/<名稱>/，容器內為 /out
+# 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+work="$root/workplace"
+upstream="${UUKRUL_DOSGOLEM:-$HOME/cht/dosgolem}"
+zip="The Dark Heart of Uukrul (1989).zip"
+box() {
+    timeout "$1" docker run --rm --init --pull=never --network none --pids-limit 256 \
+        --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp "${@:2}"
+}
+case "${1:-}" in
+setup)
+    mkdir -p "$work"/{original,bin,gocache,probe,tdd}
+    if [[ ! -d "$work/original/drkhrtuu" ]]; then
+        test -f "$root/$zip"
+        box 60 --name "uukrul-unzip-$$" --memory 512m --cpus 1 -v "$root:/in:ro" -v "$work/original:/out" \
+            python:3.12-slim python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall("/out")' "/in/$zip"
+    fi
+    if [[ ! -d "$work/dosgolem" ]]; then
+        base="$(cat "$root/patches/dosgolem/BASE")"
+        git clone -q "$upstream" "$work/dosgolem"
+        git -C "$work/dosgolem" switch -q -c uukrul "$base"
+        git -C "$work/dosgolem" config user.email wicanr2@gmail.com
+        for p in "$root"/patches/dosgolem/*.patch; do git -C "$work/dosgolem" apply "$p"; done
+    fi ;;
+build)
+    for d in "$work/dosgolem" "$work/gocache" "$work/bin" "$upstream/workplace/gomodcache"; do
+        test -d "$d" || { echo "缺少 $d，先跑 setup" >&2; exit 1; }
+    done
+    box 170 --name "uukrul-build-$$" --memory 3g --cpus 3 -v "$work/dosgolem:/src:ro" \
+        -v "$upstream/workplace/gomodcache:/gomodcache:ro" -v "$work/gocache:/gocache" -v "$work/bin:/out" \
+        -e GOCACHE=/gocache -e GOMODCACHE=/gomodcache -e GOPROXY=off -e CGO_ENABLED=0 -w /src \
+        dosgolem-go-ebiten:1.24-r1 go build -buildvcs=false -trimpath -o /out/probe ./cmd/probe ;;
+run)
+    name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }
+    shift 2
+    test -x "$work/bin/probe" && test -d "$work/original/drkhrtuu" || { echo "先跑 setup 與 build" >&2; exit 1; }
+    mkdir -p "$work/probe/$name/scratch"
+    code=0
+    box 60 --name "uukrul-probe-$name" --memory 1g --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" \
+        -v "$work/bin:/b:ro" -v "$work/probe/$name:/out" python:3.12-slim \
+        /b/probe -root /orig -scratch /out/scratch -log-calls "$@" >"$work/probe/$name/log.txt" 2>&1 || code=$?
+    grep -E '停止原因|視訊模式|^probe:' "$work/probe/$name/log.txt" || true
+    exit "$code" ;;
+*) sed -n '3,7p' "$0" >&2; exit 2 ;;
+esac
