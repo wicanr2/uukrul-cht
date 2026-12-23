@@ -2297,3 +2297,573 @@ msg:ENDMSG.TBL:4:body	 Mara looks at last fulfilled, her features no longer wear
 msg:ENDMSG.TBL:5:body	Suraqis and Mara guide you through the palaces, past magnificent towering pillars towards a huge throne. in a blaze of light shining before you, you can make out the form of the great god Adron. (More)
 msg:ENDMSG.TBL:6:body	 as you approach the throne, you realize that your task is indeed complete, Uukrul has been destroyed, evil will never again dwell in Eriosthe. (More)
 msg:ENDMSG.TBL:7:body	 you gaze upward, and wonder if the rest of eternity is going to be this exciting...
+item:0:base	gown and cloak
+item:0:desc	everyday pieces of clothing
+item:1:base	robes
+item:1:name	standard robes
+item:1:desc	the robes are made of heavy fabric
+item:2:base	robes
+item:2:name	silken robes
+item:2:desc	this feels like expensive fabric
+item:3:base	robes
+item:3:name	enchanted robes
+item:3:desc	the fabric has a strange feeling
+item:4:base	leather cloak
+item:4:desc	it is well made, but unremarkable
+item:5:base	breastplate
+item:5:desc	it is made of tough leather
+item:6:base	cuirass
+item:6:desc	it is sturdy, but quite light
+item:7:base	armor
+item:7:name	studded armor
+item:7:desc	it is made of leather with metal studs
+item:8:base	breastplate
+item:8:name	iron breastplate
+item:8:desc	it is a breastplate of heavy iron
+item:9:base	chain mail
+item:9:desc	it is strong, but quite heavy
+item:10:base	chain mail
+item:10:name	elfin chain mail
+item:10:desc	it seems exceptionally light
+item:11:base	plate mail
+item:11:desc	it is very strong but very heavy
+item:12:base	plate mail
+item:12:name	enchanted mail
+item:12:desc	it tingles slightly as you touch it
+item:13:base	cap
+item:13:desc	this looks like a very plain cap
+item:14:base	pointed hat
+item:14:name	mage's hat
+item:14:desc	it is made of stiff black velvet
+item:15:base	pointed hat
+item:15:name	crown of thought
+item:15:desc	the stars on it seem to shimmer
+item:16:base	coif
+item:16:name	leather coif
+item:16:desc	it is sturdy, but quite light
+item:17:base	helmet
+item:17:name	sallet
+item:17:desc	it is well made, but unremarkable
+item:18:base	coif
+item:18:name	mail coif
+item:18:desc	there seems nothing unusual about it
+item:19:base	full helmet
+item:19:name	armet
+item:19:desc	it is a standard full helmet
+item:20:base	full helmet
+item:20:name	great helm
+item:20:desc	it is a fine, strong helmet
+item:21:base	soft leather boots
+item:21:desc	the leather is soft and light
+item:22:base	soft leather boots
+item:22:name	elfin boots
+item:22:desc	they seem almost weightless
+item:23:base	buskins
+item:23:desc	they are plain leather buskins
+item:24:base	pair of boots
+item:24:name	hard leather boots
+item:24:desc	tough leather with a thick sole
+item:25:base	pair of boots
+item:25:name	pair of steel boots
+item:25:desc	they are heavy and strong
+item:26:base	pair of boots
+item:26:name	magic boots
+item:26:desc	they give off a strong foot odor
+item:27:base	gloves
+item:27:name	leather gloves
+item:27:desc	they are plain leather gloves
+item:28:base	gauntlet
+item:28:name	studded gauntlet
+item:28:desc	it is made of leather with metal studs
+item:29:base	gauntlet
+item:29:name	iron gauntlet
+item:29:desc	it is a sturdy, well made gauntlet
+item:30:base	gloves
+item:30:name	battle gloves
+item:30:desc	these are heavy, but look very powerful
+item:31:base	leggings
+item:31:name	standard leggings
+item:31:desc	they are plain and a bit cumbersome
+item:32:base	greaves
+item:32:desc	they are made of light metal
+item:33:base	leggings
+item:33:name	steel leggings
+item:33:desc	they are made of strong steel
+item:34:base	small shield
+item:34:desc	it is made of tough leather
+item:35:base	small shield
+item:35:name	sacred targe
+item:35:desc	this is a finely crafted small shield
+item:36:base	large shield
+item:36:desc	it is a standard large shield
+item:37:base	shield
+item:37:name	battle shield
+item:37:desc	it is a sturdy, well made shield
+item:38:base	shield
+item:38:name	warshield
+item:38:desc	the shield pulsates with a magical aura
+item:39:base	staff
+item:39:name	quarter staff
+item:39:desc	there seems nothing unusual about it
+item:40:base	staff
+item:40:name	larchwood staff
+item:40:desc	it has good feel and balance
+item:41:base	staff
+item:41:name	staff of power
+item:41:desc	the staff throbs faintly in your grasp
+item:42:base	dagger
+item:42:desc	it is a standard dagger
+item:43:base	club
+item:43:desc	this looks like a very plain club
+item:44:base	club
+item:44:name	club of holy power
+item:44:desc	there is a religious symbol carved on it
+item:45:base	short club
+item:45:name	bludgeon
+item:45:desc	this is a nasty looking weapon
+item:46:base	mace
+item:46:desc	it is a sturdy, well made mace
+item:47:base	flail
+item:47:desc	it is well made, but unremarkable
+item:48:base	morning star
+item:48:desc	a spiked iron ball on a chain
+item:49:base	hammer
+item:49:name	warhammer
+item:49:desc	it is a heavy, solid weapon
+item:50:base	hammer
+item:50:name	obsidian hammer
+item:50:desc	the shaft is inlaid with obsidian
+item:51:base	short sword
+item:51:name	short iron sword
+item:51:desc	there seems nothing unusual about it
+item:52:base	sword
+item:52:name	long sword
+item:52:desc	it looks like a normal sword
+item:53:base	sword
+item:53:name	broadsword
+item:53:desc	it has a wide, keen blade
+item:54:base	sword
+item:54:name	greatsword
+item:54:desc	this is a large and menacing sword
+item:55:base	sword
+item:55:name	silver sword
+item:55:desc	it looks like a normal sword
+item:56:base	sword
+item:56:name	scimitar
+item:56:desc	it has a broad, curved blade
+item:57:base	sword
+item:57:name	soul cleaver
+item:57:desc	it looks like a normal sword
+item:58:base	sword
+item:58:name	killer blade
+item:58:desc	tiny sparks flit around the shaft
+item:59:base	flaming sword
+item:59:name	glaive of fire
+item:59:desc	blue-green flames appear as you swing it
+item:60:base	fork
+item:60:name	trident
+item:60:desc	a long three-pronged fork
+item:61:base	lance
+item:61:desc	there seems nothing unusual about it
+item:62:base	halberd
+item:62:desc	it is a standard halberd
+item:63:base	axe
+item:63:name	hand axe
+item:63:desc	this looks like a very plain axe
+item:64:base	axe
+item:64:name	battleaxe
+item:64:desc	it is a sturdy, well made axe
+item:65:base	nasty knife
+item:65:name	kris of resting
+item:65:desc	blood drips continually from its tip
+item:66:base	religious symbol
+item:66:name	cross of ebony
+item:66:desc	it is made of heavy wood
+item:67:base	religious symbol
+item:67:name	cross of silver
+item:67:desc	it is made of silver
+item:68:base	religious symbol
+item:68:name	cross of gold
+item:68:desc	it is made of finest gold
+item:69:base	vial of potion
+item:69:name	poison antidote
+item:69:desc	it contains a brown, syrupy potion
+item:70:base	vial of potion
+item:70:name	plague antidote
+item:70:desc	it contains a milky liquid
+item:71:base	vial of potion
+item:71:name	aconite extract
+item:71:desc	it contains a thick, dark gray liquid
+item:72:base	bubbling liquid
+item:72:name	elixir of energy
+item:72:desc	it effervesces continually
+item:73:base	bubbling liquid
+item:73:name	flask of acid
+item:73:desc	it gives off acrid brown fumes
+item:74:base	holy water
+item:74:desc	a thin, clear liquid
+item:75:base	sealed glass bulb
+item:75:name	ampoule
+item:75:desc	it contains a vaporous yellow fluid
+item:76:base	ointment
+item:76:name	healing salve
+item:76:desc	a small pot of white ointment
+item:77:base	pill
+item:77:name	strength pill
+item:77:desc	it has a bitter taste
+item:78:base	pill
+item:78:name	bitter pill
+item:78:desc	it has a bitter taste
+item:79:base	strange herb
+item:79:name	sprig of athelas
+item:79:desc	it is brittle, with a sharp taste
+item:80:base	pouch of powder
+item:80:name	caustic powder
+item:80:desc	you touch the powder and it stings
+item:81:base	scroll
+item:81:name	scroll of kunlazar
+item:81:desc	there is a magical glyph on it
+item:82:base	scroll
+item:82:name	scroll of sehkakim
+item:82:desc	there is a magical glyph on it
+item:83:base	scroll
+item:83:name	scroll of silence
+item:83:desc	there is a magical glyph on it
+item:84:base	scroll
+item:84:name	scroll of luqmar
+item:84:desc	there is a magical glyph on it
+item:85:base	ancient book
+item:85:name	tome of ruination
+item:85:desc	it must command some fearsome power
+item:86:base	black bound book
+item:86:name	necronomicon
+item:86:desc	it must command some fearsome power
+item:87:base	bandage
+item:87:desc	a plain cotton bandage
+item:88:base	wand
+item:88:name	wand of potency
+item:88:desc	the wand pulsates with a magical aura
+item:89:base	broken bone
+item:89:name	bone of cursing
+item:89:desc	a dirty, broken bone
+item:90:base	medal
+item:90:name	medal of escape
+item:90:desc	it is small and shiny
+item:91:base	strange statue
+item:91:name	plane nexus
+item:91:desc	a totally awesome object, totally
+item:92:base	blue crystal
+item:92:name	fulminating crystal
+item:92:desc	a large, rough blue crystal
+item:93:base	small silver cube
+item:93:name	adron's die
+item:93:desc	there are odd symbols on its faces
+item:94:base	globe
+item:94:name	globe of blood
+item:94:desc	the globe is an opaline red color
+item:95:base	mirror
+item:95:name	scrying mirror
+item:95:desc	your reflection doesn't do you justice
+item:96:base	book
+item:96:desc	it might be worth reading
+item:97:base	card
+item:97:name	card of moving
+item:97:desc	it has a strange magical aura
+item:98:base	kauri plaque
+item:98:name	areth's plaque
+item:98:desc	it bears the script "I will rule"
+item:99:base	contractual scroll
+item:99:desc	it is a contract, full of escape clauses
+item:100:base	ancient book
+item:100:name	codex of perdition
+item:100:desc	it radiates an awesome power
+item:101:base	bone
+item:101:desc	this looks like a very plain bone
+item:102:base	skull
+item:102:desc	at least it's not yours
+item:103:base	shred of cloth
+item:103:desc	this can't possibly be of any use
+item:104:base	yellow gem
+item:104:name	garnet
+item:104:desc	it has a red tinge to it
+item:105:base	small gem
+item:105:name	flawed diamond
+item:105:desc	it catches the light and sparkles
+item:106:base	green gem
+item:106:name	small emerald
+item:106:desc	it has a deep lustre
+item:107:base	green gem
+item:107:name	large emerald
+item:107:desc	it has a deep lustre
+item:108:base	blue gem
+item:108:name	cut sapphire
+item:108:desc	it has been cut skilfully
+item:109:base	jewelled ring
+item:109:name	ruby ring
+item:109:desc	a fine ring set with a deep red jewel
+item:110:base	necklace
+item:110:name	gold necklace
+item:110:desc	a small gem on a fine gold chain
+item:111:base	pendant
+item:111:name	jewelled pendant
+item:111:desc	a jewelled pendant of precious metals
+item:112:base	silver pin
+item:112:desc	it is a small trinket of jewellery
+item:113:base	brooch
+item:113:desc	a piece of ornamental jewellery
+item:114:base	coronet
+item:114:desc	it is exquisitely crafted
+item:115:base	ornate cup
+item:115:name	chalice
+item:115:desc	it is exquisitely crafted
+item:116:base	coil of rope
+item:116:desc	it should take your weight
+item:117:base	cone of incense
+item:117:desc	a small, rich cone of incense
+item:118:base	cruse of oil
+item:118:desc	there seems nothing unusual about it
+item:119:base	stick of chalk
+item:119:desc	it looks like a normal stick of chalk
+item:120:base	parchment
+item:120:desc	there seems nothing unusual about it
+item:121:base	brass key
+item:121:desc	it looks much like any other brass key
+item:122:base	bronze key
+item:122:desc	it looks much like any other bronze key
+item:123:base	chrome key
+item:123:desc	it looks much like any other chrome key
+item:124:base	iron key
+item:124:desc	it looks much like any other iron key
+item:125:base	ornate key
+item:125:desc	it has an unusual shape and design
+item:126:base	stone heart
+item:126:desc	it looks like a petrified human heart
+item:127:base	heart of glass
+item:127:name	obsidian heart
+item:127:desc	the opaque black glass pulses faintly
+monster:0	Dog
+monster:1	Pack Dog
+monster:2	Hunting Dog
+monster:3	Rat
+monster:4	Large Rat
+monster:5	Bat
+monster:6	Cave Bat
+monster:7	Vampire Bat
+monster:8	Small Humanoid
+monster:9	Goblin
+monster:10	Half-goblin
+monster:11	Shapeless Mass
+monster:12	Amorphous Glob
+monster:13	Purple Slime
+monster:14	Skeleton
+monster:16	Giant Ant
+monster:17	Mutant Ant
+monster:18	Large Crab
+monster:19	Mutant Crab
+monster:20	Armed Man
+monster:21	Merchant
+monster:22	Brigand
+monster:23	Orc
+monster:24	Brown Orc
+monster:25	Blue Orc
+monster:26	Figure In Gray
+monster:27	Hooded Spy
+monster:28	Master Spy
+monster:29	Wolf
+monster:30	Savage Wolf
+monster:31	Shadow Wolf
+monster:32	Corpse
+monster:33	Undead Corpse
+monster:34	Zombie
+monster:41	Scorpion
+monster:43	Huge Worm
+monster:44	Sharruk
+monster:45	Mutant Worm
+monster:46	Orc
+monster:47	Red Orc
+monster:48	Orc Warrior
+monster:49	Small Demon
+monster:50	Imp
+monster:51	Minor Demon
+monster:52	Rat
+monster:53	Plague Rat
+monster:54	Were Rat
+monster:55	Rancid Mold
+monster:56	Fetid Ichor
+monster:57	Shrieking Bird
+monster:58	Blood Hawk
+monster:59	Shadow Hawk
+monster:60	Orc
+monster:61	Orc Chieftain
+monster:62	Orc Leader
+monster:78	Acid Reptile
+monster:79	Krefator
+monster:81	Wolf
+monster:82	Hell Hound
+monster:83	Spectral Hunter
+monster:84	Giant Spider
+monster:85	Shadow Spider
+monster:86	Armed Man
+monster:87	Thief
+monster:88	Assassin
+monster:89	Orc
+monster:90	Gray Orc
+monster:91	Orc Captain
+monster:92	Robed Man
+monster:93	Wizard
+monster:94	Conjurer
+monster:95	Giant Bat
+monster:96	Mutant Bat
+monster:97	Huge Bird
+monster:98	Moa
+monster:100	Armed Skeleton
+monster:101	Skeletal Phantom
+monster:102	Cave Dweller
+monster:103	Troglodite
+monster:104	Minor Golem
+monster:105	Orc
+monster:106	Black Orc
+monster:107	Centurion
+monster:111	Fire Lizard
+monster:112	Salamander
+monster:113	Phoenix Lizard
+monster:114	Giant Beetle
+monster:115	Mutant Beetle
+monster:116	Creeping Fungus
+monster:117	Magic Mushroom
+monster:119	Robed Woman
+monster:120	Hoare Witch
+monster:121	Black Witch
+monster:122	Snake
+monster:123	Viper
+monster:124	Death Adder
+monster:125	Ghastly Vision
+monster:126	Spectre
+monster:127	Ghast
+monster:128	Orc
+monster:129	Orcish Lord
+monster:130	Orcish General
+monster:131	Monk
+monster:132	Master Monk
+monster:133	Frost Spirit
+monster:160	Morszahni
+monster:161	Morszerahl
+monster:162	Red Floating Eye
+monster:163	Gortonkleer
+monster:164	Kimmendryx
+monster:165	Fuming Organism
+monster:166	Fuming Amoeba
+monster:167	Mutant Cell
+monster:168	Small Fish
+monster:169	Dire Guppy
+monster:171	Sorceror
+monster:172	Shaman
+monster:176	Gruesome Corpse
+monster:177	Hag
+monster:178	Nether Witch
+monster:179	Frost Lizard
+monster:180	Salatrix
+monster:182	Troll
+monster:183	Major Golem
+monster:184	Flame Spirit
+monster:185	Morszutu
+monster:186	Morszuleth
+monster:188	Armed Man
+monster:189	Samurai
+monster:190	Ronin
+monster:191	Groaning Spirit
+monster:192	Banshee
+monster:193	Wailing Ghost
+monster:194	Flying Snake
+monster:195	Winged Serpent
+monster:196	Couatl
+monster:197	Slimy Mass
+monster:199	Sentient Slime
+monster:201	Giant
+monster:202	Stone Giant
+monster:203	Beguiling Woman
+monster:204	Lamia
+monster:206	Dragon
+monster:207	Ice Dragon
+monster:209	Malign Being
+monster:210	Wight
+monster:211	Lich
+monster:212	Spectral Being
+monster:213	Daemon
+monster:214	Demonic Phantom
+monster:215	Dinosaur
+monster:216	Tyrannosaur
+monster:217	Necromancer
+monster:218	Arch Mage
+monster:237	Dragon
+monster:238	Fire Drake
+monster:240	Malign Shadow
+monster:241	Wraith
+monster:243	Diabolic Phantom
+monster:244	Devil
+monster:246	Mighty Creature
+monster:247	Titan
+monster:249	Umbral Presence
+monster:250	Uukrul
+monster:252	Eel
+monster:253	Electric Eel
+slice:UUKRUL.EXE:2F1C:0	Berserk)  
+slice:UUKRUL.EXE:2F1C:10	Warrior)  
+slice:UUKRUL.EXE:2F1C:20	Guard)    
+slice:UUKRUL.EXE:2F1C:30	Champion) 
+slice:UUKRUL.EXE:2F1C:40	Guardian) 
+slice:UUKRUL.EXE:2F1C:50	Protector)
+slice:UUKRUL.EXE:2F59:0	Monk)     
+slice:UUKRUL.EXE:2F59:10	Bishop)   
+slice:UUKRUL.EXE:2F59:20	Prophet)  
+slice:UUKRUL.EXE:2F59:30	Conjurer) 
+slice:UUKRUL.EXE:2F59:40	Sorcerer) 
+slice:UUKRUL.EXE:2F59:50	Enchanter)
+slice:UUKRUL.EXE:32C5:0	Fighter (
+slice:UUKRUL.EXE:32C5:10	Paladin (
+slice:UUKRUL.EXE:32C5:20	Priest (
+slice:UUKRUL.EXE:32C5:30	Magician (
+slice:UUKRUL.EXE:3359:0	  Ufthu
+slice:UUKRUL.EXE:3359:7	 Drutho
+slice:UUKRUL.EXE:3359:14	Golthur
+slice:UUKRUL.EXE:3359:21	Fshofth
+slice:UUKRUL.EXE:3376:0	      Fire
+slice:UUKRUL.EXE:3376:10	     Frost
+slice:UUKRUL.EXE:3376:20	Protection
+slice:UUKRUL.EXE:3376:30	   Healing
+slice:UUKRUL.EXE:3376:40	 Knowledge
+slice:UUKRUL.OVR:15CC4:0	      Fire
+slice:UUKRUL.OVR:15CC4:10	     Frost
+slice:UUKRUL.OVR:15CC4:20	Protection
+slice:UUKRUL.OVR:15CC4:30	   Healing
+slice:UUKRUL.OVR:15CC4:40	 Knowledge
+slice:UUKRUL.OVR:1E4F6:0	Berserk)  
+slice:UUKRUL.OVR:1E4F6:10	Warrior)  
+slice:UUKRUL.OVR:1E4F6:20	Guard)    
+slice:UUKRUL.OVR:1E4F6:30	Champion) 
+slice:UUKRUL.OVR:1E4F6:40	Guardian) 
+slice:UUKRUL.OVR:1E4F6:50	Protector)
+slice:UUKRUL.OVR:1E533:0	Monk)     
+slice:UUKRUL.OVR:1E533:10	Bishop)   
+slice:UUKRUL.OVR:1E533:20	Prophet)  
+slice:UUKRUL.OVR:1E533:30	Conjurer) 
+slice:UUKRUL.OVR:1E533:40	Sorcerer) 
+slice:UUKRUL.OVR:1E533:50	Enchanter)
+slice:UUKRUL.OVR:1E89F:0	Fighter (
+slice:UUKRUL.OVR:1E89F:10	Paladin (
+slice:UUKRUL.OVR:1E89F:20	Priest (
+slice:UUKRUL.OVR:1E89F:30	Magician (
+slice:UUKRUL.OVR:1E933:0	  Ufthu
+slice:UUKRUL.OVR:1E933:7	 Drutho
+slice:UUKRUL.OVR:1E933:14	Golthur
+slice:UUKRUL.OVR:1E933:21	Fshofth
+slice:UUKRUL.OVR:1E950:0	      Fire
+slice:UUKRUL.OVR:1E950:10	     Frost
+slice:UUKRUL.OVR:1E950:20	Protection
+slice:UUKRUL.OVR:1E950:30	   Healing
+slice:UUKRUL.OVR:1E950:40	 Knowledge
+join:sanctuary	Sanctuary *:
+join:select-armor	Select *,  ~Z none,  ~$ no change
+join:used-up	* (used`up)
+join:broken	* (broken)
+join:now-has	^ now has the *

@@ -19,7 +19,7 @@ bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
 bash tools/dosbox_oracle.sh                  # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
-bash tools/run.sh check                      # 檢查譯文
+bash tools/run.sh check                      # 檢查譯文，有原版字型時一併檢查寬度
 bash tools/run.sh font                       # 由譯文產生字型子集，改譯文後要重跑
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
@@ -39,7 +39,7 @@ tools/extract.py → text/en.tsv（key、英文，由工具產生）
   │ 以逐字相同的 source 欄綁定
   ▼
 text/*.zh-TW.tsv ← tools/uukcheck.py 檢查
-  │ 執行時以「英文原文＋呼叫位置」查表
+  │ 執行時以英文原文查表，整段訊息先還原成帶符號的原文
   ▼
 dosgolem 執行原版 → apps/uukrul：watch.go 辨識印字程序 → live.go 查譯文、排版
   │                                                      → xlate.Layer 覆繪中文

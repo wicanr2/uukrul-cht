@@ -7,12 +7,30 @@ from pathlib import Path
 from uuktext import unescape
 
 HEADER = ["key", "source", "translation", "status", "note"]
-STATUS = {"draft", "reviewed", "final", "skip"}
+EMPTY = {"skip", "blank"}  # 譯文欄必須留空；blank 是中文裡不顯示的片段（規格 006）
+STATUS = {"draft", "reviewed", "final"} | EMPTY
 CONTROLS = "~^$[]{}|%\\\x7f"
 
 
 def controls(text):
     return Counter(c for c in text if c in CONTROLS)
+
+
+PRONOUNS = "[\\]"
+
+
+def is_message(key, english):
+    """會走整段訊息的路徑：訊息表，以及帶隊員名或代名詞的程式句型。"""
+    return key.startswith("msg:") or english.startswith("~ ") or any(ch in english for ch in "^{}[]\x7f")
+
+
+def same_controls(key, english, translation):
+    """控制碼的種類與數量要相同。訊息裡的代名詞可以少，不能多。"""
+    want, got = controls(english), controls(translation)
+    if is_message(key, english) and all(got[ch] <= want[ch] for ch in PRONOUNS):
+        for ch in PRONOUNS:
+            want[ch] = got[ch] = 0
+    return +want == +got
 
 
 def check(text, source, seen=None):
@@ -39,14 +57,112 @@ def check(text, source, seen=None):
             errors.append(f"第 {n} 行 原文不符：{key}")
         elif status not in STATUS:
             errors.append(f"第 {n} 行 status 不明：{status}")
-        elif status == "skip":
+        elif status in EMPTY:
             if translation:
-                errors.append(f"第 {n} 行 skip 不應有譯文：{key}")
+                errors.append(f"第 {n} 行 {status} 不應有譯文：{key}")
+            elif status == "blank" and controls(source[key]):
+                errors.append(f"第 {n} 行 控制碼不符：{key}")
         elif not translation:
             errors.append(f"第 {n} 行 沒有譯文：{key}")
-        elif controls(source[key]) != controls(unescape(translation)):
+        elif not same_controls(key, source[key], unescape(translation)):
             errors.append(f"第 {n} 行 控制碼不符：{key}")
     return errors
+
+
+WIDTHS = {" ": 4, ".": 4, ",": 4, ":": 4, "%": 7}  # 不合字寬規則的字，由執行期量得
+CELL = 4  # 覆繪一格的寬度，原版像素
+MESSAGE_WIDTHS = (125, 275, 304)  # 右側欄、下方訊息框、物品畫面底列，執行期量得
+
+
+def names(text):
+    """把訊息裡的符號換成長度相近的字，供估計行數。英文代名詞四個字元，中文一個字。"""
+    chinese = any(ch >= "\u2e80" for ch in text)
+    for symbol in "^{|}~\x7f":
+        text = text.replace(symbol, " Gandalf ")
+    for symbol in "[\\]":
+        text = text.replace(symbol, "他" if chinese else " her")
+    return text.replace("`", " ").strip()
+
+
+def text_width(serif, text):
+    """原文印出來的寬度。每列最左的墨點是左緣記號，字寬是最右墨點減左緣加一；
+    第 8 欄的墨點凸到下一個字，不計（規格 006）。"""
+    total = 0
+    for ch in text.replace("~", ""):
+        ink = 0
+        for bits in serif[ord(ch) * 8 : ord(ch) * 8 + 8]:
+            ink |= bits & 0xFE
+        low = (ink & -ink).bit_length()
+        total += WIDTHS.get(ch, ink.bit_length() - low + 1)
+    return total
+
+
+def overflow(text, serif, wide):
+    """找出放不進原文寬度的譯文。wide(字) 回報是不是全形。"""
+    errors = []
+    for n, line in enumerate(text.split("\n")[1:], 2):
+        cells = line.split("\t")
+        if len(cells) != len(HEADER) or cells[3] in EMPTY:
+            continue
+        if cells[0].startswith(("item:", "monster:", "join:")):
+            continue  # 會嵌進別的句子或印在有固定寬度的清單，不以原文寬度為準
+        if is_message(cells[0], unescape(cells[1])):
+            english, chinese = (names(unescape(c)) for c in cells[1:3])
+            for width in MESSAGE_WIDTHS:
+                need, room = len(wrap_zh(chinese, width // CELL)), english_lines(serif, english, width)
+                if need > room:
+                    errors.append(f"第 {n} 行 行數太多：{cells[0]} 寬 {width} 時中文 {need} 行，英文 {room} 行")
+                    break
+            continue
+        room = text_width(serif, unescape(cells[1])) // CELL
+        need = sum(1 + wide(ch) for ch in unescape(cells[2]).replace("~", ""))
+        if need > room:
+            errors.append(f"第 {n} 行 放不下：{cells[0]} 要 {need} 格，只有 {room} 格")
+    return errors
+
+
+def _can_break(before, after):
+    if after in "，。、；：！？）」』…" or before in "（「『":
+        return False
+    return " " in (before, after) or before >= "\u2e80" or after >= "\u2e80"
+
+
+def wrap_zh(text, cells):
+    """中文斷行，規則與 apps/uukrul/message.go 的 wrapZh 相同。"""
+    lines = []
+    for rest in text.split("/"):
+        while True:
+            rest = rest.lstrip(" ")
+            n = used = 0
+            while n < len(rest) and used + 1 + (rest[n] >= "\u2e80") <= cells:
+                used += 1 + (rest[n] >= "\u2e80")
+                n += 1
+            if n in (len(rest), 0):
+                if n or not lines:
+                    lines.append(rest)
+                break
+            cut = n
+            while cut and not _can_break(rest[cut - 1], rest[cut]):
+                cut -= 1
+            lines.append(rest[: cut or n])
+            rest = rest[cut or n :]
+    return lines
+
+
+def english_lines(serif, text, width):
+    """原版把這段英文印成幾行：在空白處斷行，/ 強制換行。"""
+    lines = 0
+    for part in text.split("/"):
+        line = ""
+        lines += 1
+        for word in part.split(" "):
+            longer = f"{line} {word}" if line else word
+            if line and text_width(serif, longer) > width:
+                lines += 1
+                line = word
+            else:
+                line = longer
+    return lines
 
 
 def read_source(text):
@@ -58,8 +174,16 @@ def read_source(text):
 def main():
     source = read_source(Path("/text/en.tsv").read_text("utf-8"))
     seen, failed = set(), False
+    serif, unifont = Path("/orig/SERIF.FNT"), Path("/font/unifont_t-17.0.05.hex")
+    fit = serif.is_file() and unifont.is_file()
+    if fit:
+        hexes = dict(line.split(":", 1) for line in unifont.read_text("ascii").splitlines())
+        wide = lambda ch: len(hexes.get(f"{ord(ch):04X}", "")) == 64
+    else:
+        print("沒有原版字型或 Unifont，略過寬度檢查")
     for path in sorted(Path("/text").glob("*.zh-TW.tsv")):
-        for error in check(path.read_text("utf-8"), source, seen):
+        text = path.read_text("utf-8")
+        for error in check(text, source, seen) + (overflow(text, serif.read_bytes(), wide) if fit else []):
             failed = True
             print(f"{path.name} {error}")
     print(f"已收錄 {len(seen & set(source))} / {len(source)}")

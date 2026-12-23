@@ -18,11 +18,11 @@ class FontError(ValueError):
 
 def characters(files):
     """譯文檔內容用到的字，加上全部可列印 ASCII。"""
-    chars = {chr(c) for c in range(0x20, 0x7F)}
+    chars = {chr(c) for c in range(0x20, 0x7F)} | set("↵£他她的")  # 執行時才產生：圖示（規格 006）與代名詞（規格 007）
     for text in files:
         for line in text.split("\n")[1:]:
             cells = line.split("\t")
-            if len(cells) >= 4 and cells[3] != "skip":
+            if len(cells) >= 4 and cells[3] not in ("skip", "blank"):
                 chars.update(cells[2].replace("\\x7f", ""))
     return "".join(sorted(chars))
 

@@ -1,0 +1,692 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 10:33:17 +0800
+Subject: [PATCH 12/14] =?UTF-8?q?uukrul=EF=BC=9A=E5=90=8D=E7=A8=B1?=
+ =?UTF-8?q?=E8=88=87=E7=B5=84=E5=90=88=E5=8F=A5=E6=9F=A5=E8=A1=A8=EF=BC=9B?=
+ =?UTF-8?q?=E4=BF=AE=E6=AD=A3=E5=BF=AB=E9=80=9F=E6=8C=89=E9=8D=B5=E6=AE=98?=
+ =?UTF-8?q?=E5=AD=97=E3=80=81=E8=BC=B8=E5=85=A5=E6=B3=95=E5=AD=97=E5=85=83?=
+ =?UTF-8?q?=E3=80=81=E6=95=B8=E5=AD=97=E9=8D=B5=E7=9B=A4=E9=87=8D=E8=A4=87?=
+ =?UTF-8?q?=E8=88=87=E4=B8=AD=E6=96=B7=E7=9A=84=E8=A4=87=E8=A3=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go          | 48 ++++++++++++++++++
+ apps/uukrul/early_test.go       | 61 ++++++++++++++++++++++
+ apps/uukrul/gaps_test.go        | 50 ++++++++++++++++++
+ apps/uukrul/live.go             | 72 ++++++++++++++++++++++++--
+ apps/uukrul/lookup_test.go      | 60 ++++++++++++++++++++++
+ apps/uukrul/play/early_test.go  | 43 ++++++++++++++++
+ apps/uukrul/play/input.go       | 10 +++-
+ apps/uukrul/play/play.go        | 25 ++++++++-
+ apps/uukrul/play/review_test.go | 89 +++++++++++++++++++++++++++++++++
+ apps/uukrul/print.go            |  3 ++
+ cmd/uukrul-play/main.go         |  2 +-
+ 11 files changed, 453 insertions(+), 10 deletions(-)
+ create mode 100644 apps/uukrul/early_test.go
+ create mode 100644 apps/uukrul/gaps_test.go
+ create mode 100644 apps/uukrul/lookup_test.go
+ create mode 100644 apps/uukrul/play/early_test.go
+ create mode 100644 apps/uukrul/play/review_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index ab044fc0..4b8b2278 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -8,6 +8,9 @@ import (
+ // Catalog 以英文原文查譯文（規格 003 §1）。空字串代表 blank：接在中文後面時不顯示（規格 006 §2）。
+ type Catalog map[string]string
+ 
++// joinMark 加在組合句的原文前面，和一般句子分開；原版文字不會有 00。
++const joinMark = "\x00"
++
+ const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
+ 
+ // unescape 還原 TSV 的跳脫：`\\` 是反斜線，`\x7f` 是控制字元 7F。
+@@ -39,6 +42,9 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 			if f[3] == "skip" || zh == "" && !blank {
+ 				continue
+ 			}
++			if strings.HasPrefix(f[0], "join:") {
++				source = joinMark + source
++			}
+ 			if old, ok := c[source]; ok && old != zh {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+ 			}
+@@ -47,3 +53,45 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 	}
+ 	return c, nil
+ }
++
++// Find 查一段執行期文字的譯文（規格 008 §2）。
++// 全文相同優先，其次是首字改小寫（物品名在畫面上首字大寫），最後是組合句。
++func (c Catalog) Find(text string) (string, bool) {
++	if zh, ok := c.word(text); ok {
++		return zh, true
++	}
++	for source, zh := range c {
++		before, after, join := strings.Cut(strings.TrimPrefix(source, joinMark), "*")
++		if !strings.HasPrefix(source, joinMark) || !join {
++			continue
++		}
++		middle, ok := strings.CutPrefix(text, before)
++		if middle, ok = cutSuffix(middle, after, ok); !ok || middle == "" {
++			continue
++		}
++		if inner, ok := c.word(middle); ok && inner != "" {
++			middle = inner
++		}
++		return strings.Replace(zh, "*", middle, 1), true
++	}
++	return "", false
++}
++
++func cutSuffix(s, suffix string, ok bool) (string, bool) {
++	if !ok {
++		return "", false
++	}
++	return strings.CutSuffix(s, suffix)
++}
++
++func (c Catalog) word(text string) (string, bool) {
++	if zh, ok := c[text]; ok || text == "" {
++		return zh, ok
++	}
++	if first := text[0]; first >= 'A' && first <= 'Z' {
++		if zh := c[string(first|0x20)+text[1:]]; zh != "" { // blank 不適用
++			return zh, true
++		}
++	}
++	return "", false
++}
+diff --git a/apps/uukrul/early_test.go b/apps/uukrul/early_test.go
+new file mode 100644
+index 00000000..dc6b6dad
+--- /dev/null
++++ b/apps/uukrul/early_test.go
+@@ -0,0 +1,61 @@
++package uukrul
++
++import "testing"
++
++// screenCPU 另外提供印字當下的畫面。
++type screenCPU struct {
++	*fakeCPU
++	screen []uint8
++}
++
++func (s screenCPU) Indexed() []uint8 { return s.screen }
++
++// TestTextGoneBeforeFirstFrame：原版印完字，在下一次畫格之前就清掉或換成別的內容，
++// 譯文與補底都要一起丟掉（獨立審查 2026-12-23 第 1 項）。
++func TestTextGoneBeforeFirstFrame(t *testing.T) {
++	paint := func(ink ...int) []uint8 {
++		s := make([]uint8, 320*200)
++		for y := 95; y < 103; y++ {
++			for _, x := range ink {
++				s[y*320+x] = 15
++			}
++		}
++		return s
++	}
++	printed, blank, other := paint(41, 45, 52), paint(), paint(42, 47, 55)
++	beside := paint(41, 45, 52, 61) // 緊鄰右邊另外印了字，不影響這一段
++	palette := [256][3]uint8{15: {9, 9, 9}}
++	for _, c := range []struct {
++		name     string
++		seen     []uint8 // 印字當下的畫面；nil 表示 CPU 沒有提供
++		first    []uint8 // 第一次畫格的畫面
++		survives bool
++	}{
++		{"沒有變", printed, printed, true},
++		{"旁邊多了字", printed, beside, true},
++		{"清成空白", printed, blank, false},
++		{"換成別的內容", printed, other, false},
++		{"沒有提供畫面，字還在", nil, printed, true},
++		{"沒有提供畫面，清成空白", nil, blank, false},
++	} {
++		live := NewLive(testFont(), Catalog{"Door": "門"})
++		f := newPrintCall("Door", 40, 95)
++		var cpu CPU = f
++		if c.seen != nil {
++			cpu = screenCPU{f, c.seen}
++		}
++		live.BeforeStep(cpu)
++		f.leave(61)
++		live.BeforeStep(cpu)
++		for i := 0; i < 3; i++ {
++			live.Frame(c.first, palette)
++		}
++		want := 0
++		if c.survives {
++			want = 2 // 譯文與補底
++		}
++		if n := len(live.Layer.Stamps); n != want {
++			t.Errorf("%s：剩 %d 段，預期 %d", c.name, n, want)
++		}
++	}
++}
+diff --git a/apps/uukrul/gaps_test.go b/apps/uukrul/gaps_test.go
+new file mode 100644
+index 00000000..0f0aacfe
+--- /dev/null
++++ b/apps/uukrul/gaps_test.go
+@@ -0,0 +1,50 @@
++package uukrul
++
++import "testing"
++
++// 獨立審查（2026-12-23）第 6 項指出的兩個測試缺口。
++
++// TestEnglishPrintClearsOldOverlay：同一處改印沒有譯文的字，舊的中文要立刻讓開，不等指紋失效。
++func TestEnglishPrintClearsOldOverlay(t *testing.T) {
++	live := NewLive(testFont(), Catalog{"Door": "門"})
++	print := func(text string) {
++		f := newPrintCall(text, 40, 95)
++		live.BeforeStep(f)
++		f.leave(61)
++		live.BeforeStep(f)
++	}
++	print("Door")
++	screen := make([]uint8, 320*200)
++	screen[96*320+41] = 15
++	live.Frame(screen, [256][3]uint8{15: {9, 9, 9}})
++	if len(live.Layer.Stamps) == 0 {
++		t.Fatal("前提不成立：沒有顯示中文")
++	}
++	print("Gate")
++	out := make([]uint8, 640*400*4)
++	live.Layer.Draw(out, 2, nil)
++	for y := 95 * 2; y < 103*2; y++ {
++		for x := 40 * 2; x < 61*2; x++ {
++			if out[(y*640+x)*4+3] != 0 {
++				t.Fatalf("(%d,%d) 還蓋著舊的中文", x, y)
++			}
++		}
++	}
++}
++
++// TestWatcherRequiresSameStack：只有同一個堆疊框走到結尾，才算這一筆印完（規格 002 §2）。
++func TestWatcherRequiresSameStack(t *testing.T) {
++	for name, change := range map[string]func(*fakeCPU){
++		"堆疊段不同": func(f *fakeCPU) { f.ss++ },
++		"堆疊框不同": func(f *fakeCPU) { f.bp -= 2 },
++	} {
++		f := newPrintCall("Go", 40, 95)
++		var w Watcher
++		w.Step(f)
++		f.leave(60)
++		change(f)
++		if _, ok := w.Step(f); ok {
++			t.Errorf("%s 時不應結束這一筆", name)
++		}
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 72923210..badc7582 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -1,6 +1,11 @@
+ package uukrul
+ 
+-import "github.com/wicanr2/dosgolem/xlate"
++import (
++	"bytes"
++	"slices"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
+ 
+ // Live 把印字事件變成覆繪（規格 003）。
+ type Live struct {
+@@ -17,6 +22,7 @@ type Live struct {
+ 	lines   []*line
+ 	last    Print // 上一筆印字，判斷 blank 用
+ 	msg     *pendingMessage
++	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ }
+ 
+ // line 是一行覆繪：譯文本身，加上左右補底色的空白段。
+@@ -28,6 +34,9 @@ type line struct {
+ 	logic []uint8 // 每格的邏輯色
+ 	index []uint8 // 每格的畫面色號，尚未取得時為 nil
+ 	paper uint8   // 底色，由整個框決定
++
++	x1   int     // 原文的右緣；X1 可能因為中文較長而往右延伸
++	seen []uint8 // 印完字當下原文那一塊的色號，CPU 沒有提供畫面時是 nil
+ }
+ 
+ // Message 是一段訊息的紀錄。Text 是英文原文，符號保留，寫法與 text/en.tsv 相同。
+@@ -53,8 +62,10 @@ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+ func (l *Live) BeforeStep(c CPU) {
+ 	if m, ok := readMessage(c); ok {
+ 		l.msg = &pendingMessage{message: m}
+-		if zh, ok := m.fillIn(l.catalog[m.text]); ok && zh != "" {
+-			l.msg.lines = wrapZh(zh, m.width/cellW)
++		if zh, ok := l.catalog.Find(m.text); ok && zh != "" {
++			if zh, ok = m.fillIn(zh); ok {
++				l.msg.lines = wrapZh(zh, m.width/cellW)
++			}
+ 		}
+ 		if l.Record {
+ 			l.Messages = append(l.Messages, Message{Text: m.text, X: m.x, Y: m.y, Width: m.width, Chinese: len(l.msg.lines) > 0})
+@@ -65,6 +76,10 @@ func (l *Live) BeforeStep(c CPU) {
+ 	if !ok {
+ 		return
+ 	}
++	l.screen = nil
++	if s, ok := c.(screenReader); ok {
++		l.screen = s.Indexed
++	}
+ 	if l.msg != nil && l.watch.from == l.msg.from {
+ 		p.Chinese = l.showLine(p, int(c.Read16(linear(l.msg.from.ss, l.msg.from.bp-6))))
+ 	} else {
+@@ -81,7 +96,8 @@ func (l *Live) BeforeStep(c CPU) {
+ 
+ // show 把這一段換成中文，回報有沒有換成。
+ func (l *Live) show(p Print) bool {
+-	zh, found := l.catalog[p.Text]
++	zh, found := l.catalog.Find(p.Text)
++	found = found && !isRosterName(p)
+ 	if found && zh == "" {
+ 		if l.last.Chinese && p.Y == l.last.Y && p.X0 == l.last.X1 && endsInLetter(l.last.Text) {
+ 			l.add(p, nil, nil)
+@@ -147,13 +163,21 @@ func (l *Live) fits(p Print, lines []string, total int) bool {
+ 	return true
+ }
+ 
++// isRosterName 認畫面最上方的隊員名欄。玩家取的名字可能剛好是某個物品（規格 008 §4）。
++func isRosterName(p Print) bool {
++	return p.X0 == 38 && p.Y >= 6 && p.Y <= 36 && p.Y%10 == 6
++}
++
+ func endsInLetter(s string) bool {
+ 	c := s[len(s)-1] | 0x20 // Watcher 不回空字串
+ 	return c >= 'a' && c <= 'z'
+ }
+ 
+ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+-	ln := &line{Print: p, logic: colors}
++	ln := &line{Print: p, logic: colors, x1: l.watch.pending.X1}
++	if l.screen != nil {
++		ln.seen = ln.box(l.screen(), l.Layer.W)
++	}
+ 	stamp := func(x, n, width int, text []rune) *xlate.Stamp {
+ 		s := &xlate.Stamp{
+ 			Key: p.Text, X: x, Y: p.Y, Cells: n, CellW: width, CellH: glyphH,
+@@ -183,11 +207,18 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 	if len(indexed) != l.Layer.W*l.Layer.H || len(l.Layer.Stamps) == 0 {
+ 		return
+ 	}
++	kept := l.lines[:0]
+ 	for _, ln := range l.lines {
+ 		if ln.index == nil {
++			if ln.gone(indexed, l.Layer.W) {
++				l.drop(ln)
++				continue
++			}
+ 			ln.pickColors(indexed, l.Layer.W)
+ 		}
++		kept = append(kept, ln)
+ 	}
++	l.lines = kept
+ 	rgb := make([]uint8, len(indexed)*3)
+ 	for i, c := range indexed {
+ 		copy(rgb[i*3:], palette[c][:])
+@@ -214,6 +245,37 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 	l.lines = keep
+ }
+ 
++// box 取原文那一塊的色號。
++func (ln *line) box(indexed []uint8, w int) []uint8 {
++	var out []uint8
++	for y := max(ln.Y, 0); y < ln.Y+glyphH && (y+1)*w <= len(indexed); y++ {
++		out = append(out, indexed[y*w+min(max(ln.X0, 0), w):y*w+min(max(ln.x1, 0), w)]...)
++	}
++	return out
++}
++
++// gone 回報原文是不是在第一次畫格之前就被清掉或換掉了。玩家按得快時，
++// 原版會在同一個畫格內印完選單又清掉；這時才定色，譯文會壓在空白上永遠不失效。
++func (ln *line) gone(indexed []uint8, w int) bool {
++	now := ln.box(indexed, w)
++	if ln.seen != nil {
++		return !bytes.Equal(now, ln.seen)
++	}
++	for _, c := range now {
++		if c != now[0] {
++			return false
++		}
++	}
++	return true // 整塊同一色，上面沒有字
++}
++
++// drop 把一行的譯文與補底整組拿掉。
++func (l *Live) drop(ln *line) {
++	l.Layer.Stamps = slices.DeleteFunc(l.Layer.Stamps, func(s *xlate.Stamp) bool {
++		return s == ln.text || slices.Contains(ln.pads, s)
++	})
++}
++
+ // egaInk 是邏輯色在 EGA 0Dh 的色號，只列量過的（規格 003 §8）。
+ var egaInk = map[uint8]uint8{1: 14, 3: 15}
+ 
+diff --git a/apps/uukrul/lookup_test.go b/apps/uukrul/lookup_test.go
+new file mode 100644
+index 00000000..e3f51eb4
+--- /dev/null
++++ b/apps/uukrul/lookup_test.go
+@@ -0,0 +1,60 @@
++package uukrul
++
++import "testing"
++
++const lookupTSV = header +
++	"item:1:base\tleather gloves\t皮手套\tdraft\t\n" +
++	"code:A:1\theadgear\t頭部護具\tdraft\t\n" +
++	"code:A:2\ts\t\tblank\t\n" +
++	"code:A:3\tDoor\t門\tdraft\t\n" +
++	"join:select-armor\tSelect *,  ~Z none\t選擇*，~Z 不用\tdraft\t\n" +
++	"join:sanctuary\tSanctuary *:\t聖所 *：\tdraft\t\n" +
++	"join:broken\t* (broken)\t*（損壞）\tdraft\t\n"
++
++func TestCatalogFind(t *testing.T) {
++	c, err := LoadCatalog([]byte(lookupTSV))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, x := range []struct {
++		text, want string
++		ok         bool
++	}{
++		{"Door", "門", true},
++		{"door", "", false}, // 只允許首字改小寫，不反過來
++		{"Leather gloves", "皮手套", true},
++		{"LEATHER gloves", "", false},
++		{"Select headgear,  ~Z none", "選擇頭部護具，~Z 不用", true},
++		{"Select foo,  ~Z none", "選擇foo，~Z 不用", true},
++		{"Sanctuary URLASAR:", "聖所 URLASAR：", true},
++		{"Sanctuary :", "", false}, // 中間不能是空的
++		{"leather gloves (broken)", "皮手套（損壞）", true},
++		{"Select *,  ~Z none", "選擇*，~Z 不用", true},
++		{"s", "", true}, // blank
++		{"S", "", false},
++		{"", "", false},
++	} {
++		got, ok := c.Find(x.text)
++		if got != x.want || ok != x.ok {
++			t.Errorf("%q：%q ok=%v，預期 %q ok=%v", x.text, got, ok, x.want, x.ok)
++		}
++	}
++}
++
++// TestRosterNamesStayEnglish：隊員名欄不查譯文，玩家可能把隊員取名為 Door。
++func TestRosterNamesStayEnglish(t *testing.T) {
++	for _, c := range []struct {
++		x, y    uint16
++		chinese bool
++	}{{38, 6, false}, {38, 16, false}, {38, 26, false}, {38, 36, false}, {38, 46, true}, {39, 6, true}} {
++		live := NewLive(testFont(), Catalog{"Door": "門"})
++		live.Record = true
++		f := newPrintCall("Door", c.x, c.y)
++		live.BeforeStep(f)
++		f.leave(c.x + 21)
++		live.BeforeStep(f)
++		if got := live.Prints[0].Chinese; got != c.chinese {
++			t.Errorf("(%d,%d)：Chinese=%v，預期 %v", c.x, c.y, got, c.chinese)
++		}
++	}
++}
+diff --git a/apps/uukrul/play/early_test.go b/apps/uukrul/play/early_test.go
+new file mode 100644
+index 00000000..9f2823dc
+--- /dev/null
++++ b/apps/uukrul/play/early_test.go
+@@ -0,0 +1,43 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestFastKeysLeaveNoResidue：選單還沒畫完就按鍵，舊選單的中文不能留在畫面上。
++// 按鍵時間取自獨立審查的重現步驟（2026-12-23）。
++func TestFastKeysLeaveNoResidue(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	options := []string{"遊戲功能：", "S 儲存遊戲", "Q 離開遊戲", "↵ 回到遊戲"}
++	cast := []string{"施展咒語：", "剩餘靈力點數：", "↵ 取消"}
++	const boot = "60:Space,150:Space,270:Space,560:p"
++	type run struct {
++		script  string
++		frames  int
++		screens []screen
++	}
++	out := make(chan []string)
++	runs := []run{
++		{boot + ",640:Escape,800:Enter,803:Escape", 900, []screen{
++			{frame: 790, since: 668, name: "載入中按 Esc", want: options},
++			{frame: 890, since: 804, name: "回到迷宮後立刻按 Esc", want: options}}},
++		{boot + ",600:c", 800, []screen{{frame: 790, since: 669, name: "載入中按 C", want: cast, typed: "_"}}},
++	}
++	for _, r := range runs {
++		save := filepath.Join(t.TempDir(), "save")
++		go func() {
++			_, problems, err := walk("hobbit", "/text", save, r.script, r.frames, r.screens)
++			if err != nil {
++				problems = append(problems, err.Error())
++			}
++			out <- problems
++		}()
++	}
++	for range runs {
++		for _, p := range <-out {
++			t.Error(p)
++		}
++	}
++}
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+index 748bda56..7bbf8481 100644
+--- a/apps/uukrul/play/input.go
++++ b/apps/uukrul/play/input.go
+@@ -25,6 +25,7 @@ var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11":
+ type Input struct {
+ 	Chars []rune
+ 	Keys  []Press
++	Down  []string // 目前按住的具名鍵
+ }
+ 
+ // keypad 是數字鍵盤對應的字元。遊戲比對的是數字字元（移動鍵表 `78963214`），
+@@ -36,10 +37,15 @@ var keypad = map[string]rune{
+ 
+ // MapKeys 把一次更新的輸入轉成 BIOS 鍵與前端動作。
+ func MapKeys(in Input) (keys []dos.Key, acts []Action) {
+-	pad := slices.ContainsFunc(in.Keys, func(p Press) bool { return keypad[p.Name] != 0 })
++	// 按住數字鍵盤時，NumLock 開著的系統會另外重送數字字元，那一份不算。
++	pad := slices.ContainsFunc(in.Keys, func(p Press) bool { return keypad[p.Name] != 0 }) ||
++		slices.ContainsFunc(in.Down, func(name string) bool { return keypad[name] != 0 })
+ 	for _, r := range in.Chars {
++		if r > 0x7E {
++			continue // 輸入法送出的字，遊戲不收
++		}
+ 		if pad && r >= '0' && r <= '9' {
+-			continue // 同一次按鍵由下面的 KPn 送
++			continue // 由下面的 KPn 送
+ 		}
+ 		if k, ok := dos.KeyForRune(r); ok {
+ 			keys = append(keys, k)
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index 01f09161..e54ed1d2 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -42,6 +42,9 @@ type Config struct {
+ 	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
+ }
+ 
++// partialSuffix 是複製到一半的目錄的字尾。
++const partialSuffix = ".uukrul-partial"
++
+ // PrepareSave 準備存檔目錄，回主執行檔的內容。
+ //
+ // 目錄裡已有雜湊相符的主執行檔就沿用，存檔不動；否則目錄要是空的或不存在，由原版複製。
+@@ -49,8 +52,7 @@ func PrepareSave(original, save string) ([]byte, error) {
+ 	want := exeDigest()
+ 	path := filepath.Join(save, exeName)
+ 	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
+-		if _, err := bootroot.Prepare(bootroot.BootRootInput{OriginalRoot: original, SaveRoot: save,
+-			Required: []bootroot.RequiredFile{{Name: exeName, SHA256: want}}}); err != nil {
++		if err := copyOriginal(original, save, want); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -64,6 +66,25 @@ func PrepareSave(original, save string) ([]byte, error) {
+ 	return exe, nil
+ }
+ 
++// copyOriginal 先複製到旁邊的暫存目錄，全部完成才改名。中途被打斷時不會留下看似完整的存檔目錄。
++func copyOriginal(original, save string, want [32]byte) error {
++	if left, err := os.ReadDir(save); err == nil && len(left) > 0 {
++		return fmt.Errorf("play: %s 裡有別的檔案，沒有動它", save)
++	}
++	partial := save + partialSuffix
++	if err := os.RemoveAll(partial); err != nil { // 只有這支程式會用這個名稱
++		return err
++	}
++	if _, err := bootroot.Prepare(bootroot.BootRootInput{OriginalRoot: original, SaveRoot: partial,
++		Required: []bootroot.RequiredFile{{Name: exeName, SHA256: want}}}); err != nil {
++		return errors.Join(err, os.RemoveAll(partial))
++	}
++	if err := os.Remove(save); err != nil && !errors.Is(err, os.ErrNotExist) { // 空目錄
++		return err
++	}
++	return os.Rename(partial, save)
++}
++
+ func exeDigest() (sum [32]byte) {
+ 	b, err := hex.DecodeString(exeSHA256)
+ 	if err != nil || copy(sum[:], b) != len(sum) {
+diff --git a/apps/uukrul/play/review_test.go b/apps/uukrul/play/review_test.go
+new file mode 100644
+index 00000000..4472944a
+--- /dev/null
++++ b/apps/uukrul/play/review_test.go
+@@ -0,0 +1,89 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++)
++
++// 以下三項取自獨立審查（2026-12-23）第 2、3、4 項。
++
++// TestIMECharactersAreIgnored：輸入法送出的字不能變成遊戲按鍵。「著」的低位元組剛好是 W。
++func TestIMECharactersAreIgnored(t *testing.T) {
++	if keys, _ := MapKeys(Input{Chars: []rune("著允時中é")}); len(keys) != 0 {
++		t.Errorf("非 ASCII 字元送出了 %v", keys)
++	}
++	if keys, _ := MapKeys(Input{Chars: []rune("著w")}); len(keys) != 1 {
++		t.Errorf("混在一起的英文字母應該照送，得到 %v", keys)
++	}
++}
++
++// TestHeldKeypadIgnoresSystemRepeat：NumLock 開著時，作業系統另外重送數字字元，只能算一份。
++func TestHeldKeypadIgnoresSystemRepeat(t *testing.T) {
++	count := func(numlock bool) int {
++		var r Repeater
++		start, n := time.Unix(1000, 0), 0
++		next := start.Add(500 * time.Millisecond)
++		for i := 0; i < 120; i++ {
++			now := start.Add(time.Duration(i) * time.Second / 60)
++			in := Input{Down: []string{"KP8"}}
++			var just []string
++			if i == 0 {
++				just = []string{"KP8"}
++			}
++			if numlock && (i == 0 || !now.Before(next)) {
++				in.Chars = []rune("8")
++				if i > 0 {
++					next = next.Add(33 * time.Millisecond)
++				}
++			}
++			in.Keys = r.Fire(now, just, in.Down)
++			keys, _ := MapKeys(in)
++			n += len(keys)
++		}
++		return n
++	}
++	off, on := count(false), count(true)
++	if off < 14 || off > 17 || on != off {
++		t.Errorf("按住兩秒：NumLock 關送 %d 次、開送 %d 次，預期相同且約 16 次", off, on)
++	}
++	// 沒按數字鍵盤時，上排的數字照送。
++	if keys, _ := MapKeys(Input{Chars: []rune("8")}); len(keys) != 1 {
++		t.Errorf("上排數字送出 %v", keys)
++	}
++}
++
++// TestPrepareSaveSurvivesInterruptedCopy：上次複製到一半留下的東西不能被當成完整的存檔目錄。
++func TestPrepareSaveSurvivesInterruptedCopy(t *testing.T) {
++	requireOriginal(t)
++	save := filepath.Join(t.TempDir(), "save")
++	exe, err := os.ReadFile(filepath.Join(origDir, exeName))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.MkdirAll(save+partialSuffix, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(save+partialSuffix, exeName), exe, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := PrepareSave(origDir, save); err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(digests(t, save), digests(t, origDir)) {
++		t.Error("存檔目錄不完整")
++	}
++	if _, err := os.Stat(save + partialSuffix); !os.IsNotExist(err) {
++		t.Error("暫存目錄沒有收掉")
++	}
++	// 複製失敗時不留下存檔目錄。
++	empty, failed := t.TempDir(), filepath.Join(t.TempDir(), "save")
++	if _, err := PrepareSave(empty, failed); err == nil {
++		t.Error("原版目錄是空的，應該失敗")
++	}
++	if _, err := os.Stat(failed); !os.IsNotExist(err) {
++		t.Error("失敗後留下了存檔目錄")
++	}
++}
+diff --git a/apps/uukrul/print.go b/apps/uukrul/print.go
+index e8810c38..71179267 100644
+--- a/apps/uukrul/print.go
++++ b/apps/uukrul/print.go
+@@ -16,6 +16,9 @@ type CPU interface {
+ 	BP() uint16
+ }
+ 
++// screenReader 是可以讀目前畫面的 CPU。有的話，印完字當下就記住原文的樣子（規格 003 §9）。
++type screenReader interface{ Indexed() []uint8 }
++
+ // 文字單元的位移（規格 002）。UUKRUL.EXE 與 UUKRUL.LIB 各有一份，位移相同、資料位址不同。
+ const (
+ 	printEntry = 0x006A
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 691d2b86..e186e578 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -90,7 +90,7 @@ func (g *game) Update() error {
+ 			down = append(down, name)
+ 		}
+ 	}
+-	keys, acts := play.MapKeys(play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down)})
++	keys, acts := play.MapKeys(play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down), Down: down})
+ 	for _, a := range acts {
+ 		g.act(a)
+ 	}

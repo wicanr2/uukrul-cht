@@ -1,0 +1,42 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:BDAD	^ is carrying too much	^身上帶太多東西了。	draft	
+code:UUKRUL.OVR:EA04	^ is carrying too much	^身上帶太多東西了。	draft	
+code:UUKRUL.OVR:11981	^ is carrying too much	^身上帶太多東西了。	draft	
+code:UUKRUL.OVR:152A5	.  ~$ to exit.	。~$ 離開	draft	
+code:UUKRUL.OVR:1D4A7	Type letter of item to 	按物品前的英文字母，選擇要	draft	後面接 inspect、drop、give
+code:UUKRUL.OVR:1D4BF	.  ~$ to exit.	。~$ 離開	draft	
+code:UUKRUL.OVR:1D5C5	.  Press ~$	。按 ~$	draft	
+code:UUKRUL.OVR:1D9DD	main armor	護甲	draft	
+code:UUKRUL.OVR:1D9E8	robe	長袍	draft	
+code:UUKRUL.OVR:1D9ED	helmet	頭盔	draft	
+code:UUKRUL.OVR:1D9F4	headgear	頭飾	draft	
+code:UUKRUL.OVR:1D9FD	boots	靴子	draft	
+code:UUKRUL.OVR:1DA03	footwear	鞋子	draft	
+code:UUKRUL.OVR:1DA0C	gloves	手套	draft	
+code:UUKRUL.OVR:1DA13	leggings	護腿	draft	
+code:UUKRUL.OVR:1DA1C	shield	盾牌	draft	
+code:UUKRUL.OVR:1DC76	~Weapon	~W 武器	draft	
+code:UUKRUL.OVR:1DC7E	~Inspect  ~Drop  ~Give  ~Weapon  ~Armor	~I 檢視  ~D 丟棄  ~G 交給  ~W 武器  ~A 護甲	draft	
+code:UUKRUL.OVR:1DCA6	~Inspect  ~Drop  ~Give	~I 檢視  ~D 丟棄  ~G 交給	draft	
+code:UUKRUL.OVR:1DCBD	.  ~$ to exit.	。~$ 離開	draft	
+code:UUKRUL.OVR:1DCCC	inspect	檢視哪件	draft	
+code:UUKRUL.OVR:1DCD5	its powers are exhausted	它的力量已經耗盡	draft	
+code:UUKRUL.OVR:1DCEE	it is used up	已經用完了	draft	
+code:UUKRUL.OVR:1DCFC	drop	丟棄	draft	
+code:UUKRUL.OVR:1DD01	That would not be very wise.	這樣做不太明智。	draft	
+code:UUKRUL.OVR:1DD1E	Are you sure (~y/~n) ?	確定嗎 (~y/~n)？	draft	
+code:UUKRUL.OVR:1DD35	give	交出	draft	
+code:UUKRUL.OVR:1DD3A	Give it to whom (~1-~4) ?	要交給誰 (~1-~4)？	draft	
+code:UUKRUL.OVR:1DD54	^ is carrying too much	^身上帶太多東西了。	draft	
+code:UUKRUL.OVR:1DD7A	weapon	武器	draft	
+item:17:base	helmet	頭盔	draft	
+item:27:base	gloves	手套	draft	
+item:30:base	gloves	手套	draft	
+item:31:base	leggings	護腿	draft	
+item:33:base	leggings	護腿	draft	
+item:37:base	shield	盾牌	draft	
+item:38:base	shield	盾牌	draft	
+join:select-armor	Select *,  ~Z none,  ~$ no change	選擇*，~Z 都不用，~$ 不變	draft	
+join:used-up	* (used`up)	*（已用完）	draft	
+join:broken	* (broken)	*（已損壞）	draft	
+join:now-has	^ now has the *	^拿到了*。	draft	

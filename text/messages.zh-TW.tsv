@@ -1,0 +1,143 @@
+key	source	translation	status	note
+msg:MSG.TBL:0:body	 the passage from your entrance into Eriosthe slopes downward steeply. the walls carry mosaics showing hunting scenes	從入口通往埃里奧斯的通道陡峭地向下延伸，牆上的馬賽克描繪著狩獵的場景。	draft	
+msg:MSG.TBL:1:body	 as you pass,\x7f examines the torches fixed to the walls.[ finds they are solidly constructed and cannot be removed from their fixtures	經過時，\x7f檢查了固定在牆上的火把，發現做工相當牢固，沒辦法從支架上取下來。	draft	
+msg:MSG.TBL:2:body	 the hall continues downward, though the mosaics on the wall have stopped. the air smells stale and dusty. there is no sound from the passage ahead	通道繼續往下，牆上的馬賽克到這裡就沒了。空氣陳腐，滿是灰塵。前方的通道裡沒有半點聲響。	draft	
+msg:MSG.TBL:3:title	 the passage slopes upward to the place you entered	通道往上通向你們進來的地方。	draft	
+msg:MSG.TBL:3:body	 the passage flattens out. the musty smell in the air is stronger and seems to come from ahead of you	通道變得平坦。空氣中的霉味更重了，似乎是從前方傳來的。	draft	
+msg:MSG.TBL:4:body	 there are footprints in the dust here. you notice that the inscription beside you has been added quite recently and is in Mara's hand	這裡的灰塵上有腳印。你們發現身旁的銘文是最近才加上的，而且是瑪拉的筆跡。	draft	
+msg:MSG.TBL:5:body	 ahead you see a machine fixed to the wall.~ comments that it is a teleporter, used by the Ancients to move over great distances	前方牆上固定著一部機器。~說那是傳送裝置，先民用它來往遙遠的地方。	draft	
+msg:MSG.TBL:6:body	 you have been transported to another area. the room here looks as though it was once a storeroom, though everything has now fallen into decay	你們被傳送到另一個區域。這個房間看起來曾經是儲藏室，如今一切都已朽壞。	draft	
+msg:MSG.TBL:7:body	 you enter an atrium with paths leading north and south. the floor is made from pyramid shaped blocks of crystal, cleverly stacked together to provide a smooth surface	你們走進一座中庭，有路通往北方和南方。地板用金字塔形的水晶塊巧妙地拼疊而成，表面十分平整。	draft	
+msg:MSG.TBL:8:body	 this room was a dining hall for the Ancients. several huge stone tables still stand, though everything else here has been ruined	這裡曾是先民的餐廳。幾張巨大的石桌還立著，其他東西都已經毀壞。	draft	
+msg:MSG.TBL:9:body	 this room was used for the preparation of food long ago. now there is little left that has escaped the ravages of time	很久以前這裡是準備食物的地方。如今歷經歲月摧殘，幾乎什麼都沒留下。	draft	
+msg:MSG.TBL:10:body	 this room was originally a guard room of some kind. it has been ransacked and nothing of worth has been left, save the sword you see before you	這裡原本像是一間守衛室，已經被洗劫一空，沒有留下值錢的東西，只剩你們眼前的那把劍。	draft	
+msg:MSG.TBL:11:body	 ahead the floor has crumbled.{ says that it was probably a well for whoever kept guard in this place	前方的地板已經塌陷。{說這大概是以前守衛用的水井。	draft	
+msg:MSG.TBL:12:body	 you are at the bottom of what used to be a well. there is still water here, but it is dirty and only a few fingers deep. the air smells stagnant and the walls are covered in a foul slime	你們在一口舊水井的底部。這裡還有水，但是很髒，只有幾指深。空氣中有股死水的味道，牆上覆滿惡臭的黏液。	draft	
+msg:MSG.TBL:14:body	 dark jets of dense, acrid gas stream from vents in the roof	濃稠刺鼻的黑色氣體從頂上的通風口噴出來。	draft	
+msg:MSG.TBL:15:body	 a dark liquid forms a pool under the door	門底下積了一灘深色的液體。	draft	
+msg:MSG.TBL:16:body	 this room is some sort of meeting room. it is empty now	這裡像是一間會議室，現在空無一人。	draft	
+msg:MSG.TBL:17:body	 some tables here suggest this room is used as a dining area	這裡有幾張桌子，看來是用餐的地方。	draft	
+msg:MSG.TBL:18:body	 this room contains a few pieces of heavy wooden furniture	這個房間裡有幾件沉重的木製家具。	draft	
+msg:MSG.TBL:19:body	 this hallway is free of dust and seems frequently used	這條走廊沒有灰塵，似乎經常有人走動。	draft	
+msg:MSG.TBL:20:body	 there is a thin blue gas floating in the room. it twists and coalesces. where the gas thickens there are flashes of light. the smell of ozone pervades the room	房間裡飄著一層稀薄的藍色氣體，盤旋又聚攏。氣體較濃的地方閃著光，整個房間瀰漫著臭氧的味道。	draft	
+msg:MSG.TBL:21:title	 the market place	市集	draft	
+msg:MSG.TBL:21:body	 you are in a market place. the shops seem open	你們來到市集。店鋪似乎都開著。	draft	
+msg:MSG.TBL:22:title	 you are entering a deserted storage area	你們走進一間廢棄的儲藏區。	draft	
+msg:MSG.TBL:22:body	 the passage ahead seems well used	前方的通道似乎常有人走。	draft	
+msg:MSG.TBL:23:body	 you are in a long hall. there is a small room directly above	你們在一條長廊裡，正上方有一個小房間。	draft	
+msg:MSG.TBL:24:body	 the floor sounds hollow as you walk. looking through a small window to the north you see a hall, but there is a long drop down to it	走起來地板的聲音是空的。從北邊的小窗望出去，可以看到一座大廳，但是離下面很高。	draft	
+msg:MSG.TBL:25:body	 the market place	市集	draft	
+msg:MSG.TBL:26:body	 this is a deserted storeroom. there are some wooden crates here but they contain nothing but cobwebs	這是一間廢棄的儲藏室。這裡有些木箱，裡面除了蜘蛛網什麼都沒有。	draft	
+msg:MSG.TBL:28:body	 as you enter this dimly lit room, a dark figure slips out the door ahead of you	你們走進這間昏暗的房間時，一個黑影從前方的門溜了出去。	draft	
+msg:MSG.TBL:29:body	 the dark figure laughs and disappears through the door	那個黑影大笑一聲，消失在門後。	draft	
+msg:MSG.TBL:30:title	 this door is fashioned of bones fused together	這扇門是用骨頭熔接而成的。	draft	
+msg:MSG.TBL:30:body	 you hear the sound of running feet, but can't see anything	你們聽到奔跑的腳步聲，卻什麼都看不到。	draft	
+msg:MSG.TBL:31:body	 the air here is very cold and water lies on the floor	這裡的空氣非常冷，地上積著水。	draft	
+msg:MSG.TBL:32:body	 this room is less regular than the ones before, and quite dark	這個房間不像之前的那麼方正，而且相當暗。	draft	
+msg:MSG.TBL:33:body	 you are in an irregularly caved out area. the floor is littered with broken rock, and the walls are wet with condensation	你們來到一處開鑿得很不規則的地方。地上滿是碎石，牆壁凝著水珠。	draft	
+msg:MSG.TBL:34:body	 as you enter, bats fly from around the door	你們進門時，蝙蝠從門邊飛了出來。	draft	
+msg:MSG.TBL:35:body	 the air in this cavern is quite cold	這個洞穴裡的空氣相當冷。	draft	
+msg:MSG.TBL:36:body	 this room seems out of place. it has been smoothly finished and the floor has been made from tesselating key shaped tiles	這個房間看起來很突兀。牆面打磨得很平滑，地板用鑰匙形的磁磚拼成。	draft	
+msg:MSG.TBL:37:body	 you hear voices behind the door.~ listens closely and says[ can hear cutthroats plotting. unfortunately,| coughs and the sound echoes through the passage. the voices stop	你們聽到門後有說話聲。~仔細聽了聽，說裡面有歹徒正在密謀。不巧|咳了一聲，聲音在通道裡迴盪，說話聲停了。	draft	
+msg:MSG.TBL:38:body	 the air is foul and smells of corruption	空氣很臭，有腐敗的味道。	draft	
+msg:MSG.TBL:39:title	 the air smells sweet and clean, compared to the room you just left	比起剛才的房間，這裡的空氣清新乾淨。	draft	
+msg:MSG.TBL:39:body	 the walls and floor are covered with excrement and filth. the smell is very oppressive	牆上和地上滿是糞便與穢物，臭得讓人受不了。	draft	
+msg:MSG.TBL:40:body	 you feel a current of hot wind, which blows a distant door shut	你們感到一陣熱風，把遠處的一扇門吹得關上了。	draft	
+msg:MSG.TBL:41:title	 the air grows cooler as you walk south	往南走，空氣漸漸變涼。	draft	
+msg:MSG.TBL:41:body	 there is a current of warm air blowing from the north	有一股暖空氣從北方吹來。	draft	
+msg:MSG.TBL:42:body	 you are entering a disused mausoleum, the walls are gray and drab, and the air is stagnant	你們走進一座廢棄的陵墓。牆壁灰暗單調，空氣停滯不動。	draft	
+msg:MSG.TBL:43:body	} senses an aura of evil about this place.[ feels uncertain about proceeding	}感覺到這裡有股邪惡的氣息，對於該不該前進有些遲疑。	draft	
+msg:MSG.TBL:44:body	 small tracks have been made in thick dust on the floor here, and there is an acrid smell in the air	地上厚厚的灰塵裡有細小的足跡，空氣中有股刺鼻的味道。	draft	
+msg:MSG.TBL:45:body	 this area is a sepulchre. the walls are decorated with paintings of a king, and torches hang from resplendent pillars	這裡是一座墓室。牆上畫著一位國王，華麗的柱子上掛著火把。	draft	
+msg:MSG.TBL:46:body	 the door is thick with dust. it has not been opened for a very long time	門上積著厚厚的灰塵，已經很久很久沒有人打開過了。	draft	
+msg:MSG.TBL:47:body	 the walls here have large boxes built into recesses.{ looks into one and discovers a body. this area is a catacomb, and is very ancient	這裡的牆上有凹洞，嵌著大箱子。{往其中一個看，發現裡面是一具屍體。這裡是一處非常古老的地下墓窟。	draft	
+msg:MSG.TBL:48:title	 a pile of ashes lies where once a skeleton lay	原本躺著骷髏的地方，現在只剩一堆灰燼。	draft	
+msg:MSG.TBL:48:body	 a skeleton lies on the floor. the skull has been crushed by some weapon. as you approach, a weak voice says "Avenge me."	地上躺著一具骷髏，頭骨被某種武器擊碎了。你們走近時，一個微弱的聲音說：「替我報仇。」	draft	
+msg:MSG.TBL:49:body	 as you enter you feel a terrible sense of foreboding, as if all the evil of the area was focused here.} is very uneasy about proceeding	一進來，你們就有種可怕的不祥預感，彷彿這一帶的邪惡都聚集在這裡。}對繼續前進感到非常不安。	draft	
+msg:MSG.TBL:50:title	 the circle of magicians	魔法圈	draft	
+msg:MSG.TBL:50:body	 you enter a huge hall. the floor and ceiling are decorated with complex patterns and the air is cool and moist. you can smell burning candles	你們走進一座巨大的廳堂。地板和天花板裝飾著繁複的圖案，空氣涼爽潮濕，聞得到蠟燭燃燒的味道。	draft	
+msg:MSG.TBL:51:body	 the passage to the north has been well worn, even though it appears to lead nowhere	通往北方的通道看起來走不到哪裡，地面卻已經被踩得很舊了。	draft	
+msg:MSG.TBL:52:body	 these are archives, lined with ancient works kept in locked cabinets. most are thick with dust and cobwebs and have clearly not been touched for many years. one small book lies unprotected before you	這裡是檔案室，上鎖的櫃子裡收藏著古老的著作，大多積滿灰塵和蜘蛛網，顯然多年沒人碰過。你們面前有一本小書，沒有任何保護。	draft	
+msg:MSG.TBL:53:body	 you are in an alchemical laboratory. the benches have been cleared of equipment and chemicals. scribbled on a blackboard is the formula for turning gold into lead	你們在一間鍊金實驗室。工作檯上的器材和藥品都清空了，黑板上潦草地寫著把黃金變成鉛的配方。	draft	
+msg:MSG.TBL:54:body	 the air is heavy with the smell of hot blood	空氣中瀰漫著濃濃的熱血味。	draft	
+msg:MSG.TBL:55:body	 you are in a temple. the walls are bloodstained and decorated with shields, armor and weapons	你們在一座神殿裡。牆上血跡斑斑，掛著盾牌、盔甲與武器。	draft	
+msg:MSG.TBL:56:body	 there is a faint smell of perfume around the door	門邊有一股淡淡的香水味。	draft	
+msg:MSG.TBL:57:body	 you are in a temple. the walls are hung with fine tapestries and incense burners	你們在一座神殿裡。牆上掛著精美的織錦和香爐。	draft	
+msg:MSG.TBL:58:body	} can smell the scent of drying hemp rope	}聞到曬乾的麻繩味。	draft	
+msg:MSG.TBL:59:body	 you are in a temple. the air is heavy with dust and cobwebs	你們在一座神殿裡。空氣中滿是灰塵和蜘蛛網。	draft	
+msg:MSG.TBL:60:body	\x7f can hear the distant sound of wind blowing through trees	\x7f聽見遠方有風吹過樹林的聲音。	draft	
+msg:MSG.TBL:61:body	 you are in a temple. the air carries the scent of grasslands	你們在一座神殿裡。空氣中帶著草原的氣息。	draft	
+msg:MSG.TBL:62:body	 you are in a huge hall. dust covers the floor, but shows recent footprints	你們在一座巨大的廳堂裡。地上覆滿灰塵，但是有最近留下的腳印。	draft	
+msg:MSG.TBL:63:title	 the hall of temples	眾神殿堂	draft	
+msg:MSG.TBL:63:body	 the air in this hall is dry and hot, carrying a melange of smells	這座廳堂的空氣又乾又熱，混雜著各種氣味。	draft	
+msg:MSG.TBL:64:title	 the strong perfumes make you reel	濃烈的香水味讓你們頭暈目眩。	draft	
+msg:MSG.TBL:64:body	 the air here is heavy with perfume: you reel, disoriented	這裡瀰漫著濃烈的香水味，你們腳步踉蹌，分不清方向。	draft	
+msg:MSG.TBL:65:body	 this appears to be a sacrificial crypt. a strange font sits in the middle of the room and blood congeals in small drainage channels in the floor	這裡似乎是獻祭用的地穴。房間中央有一座奇怪的石盆，地上的小溝槽裡凝結著血。	draft	
+msg:MSG.TBL:66:title	creak...	嘎吱⋯⋯	draft	
+msg:MSG.TBL:66:body	 the floor creaks as you walk past	你們走過時，地板嘎吱作響。	draft	
+msg:MSG.TBL:68:body	 there are marks on the floor as if something has been dragged south from here	地上有痕跡，好像有什麼東西從這裡被往南拖走。	draft	
+msg:MSG.TBL:69:body	 bloodstains and thick webbing on the floor suggest something has been dragged through this door	地上的血跡和厚厚的蛛網顯示，有東西被拖過了這扇門。	draft	
+msg:MSG.TBL:70:body	 the small gnome-like creature stands in the corner fuming away. "First that no-good toad calls me names and now he's stolen my nose-ring!" He stomps out the door in a tantrum, hardly noticing you	那個像地精的小傢伙站在角落裡生悶氣。「先是那隻沒用的蟾蜍罵我，現在牠又偷了我的鼻環！」他氣呼呼地走出門，幾乎沒注意到你們。	draft	
+msg:MSG.TBL:71:body	 you are in some sort of ceremonial chamber. the walls are inlaid with tiles and the area looks well used	你們在某種舉行儀式的房間裡。牆上鑲著磁磚，這裡看起來常有人使用。	draft	
+msg:MSG.TBL:72:body	 it smells suspiciously like Orc in this passage	這條通道裡有股可疑的半獸人味道。	draft	
+msg:MSG.TBL:73:body	 the passage opens into a small cavern. some faint sounds echo from the distance	通道通往一個小洞穴，遠處傳來微弱的回聲。	draft	
+msg:MSG.TBL:74:body	 you catch a glimpse of the small creature scurrying down the passage	你們瞥見那個小傢伙沿著通道飛快地跑走。	draft	
+msg:MSG.TBL:75:body	 there is a strange Orcish smell here	這裡有股奇怪的半獸人味道。	draft	
+msg:MSG.TBL:76:body	 the Orcish smell is very strong	半獸人的味道非常濃。	draft	
+msg:MSG.TBL:77:body	 the room is strewn with rubbish and decaying food. some Orcs have had a party here	房間裡到處是垃圾和腐爛的食物。有半獸人在這裡開過派對。	draft	
+msg:MSG.TBL:78:body	 you can smell Orc breath, very unpleasant	你們聞得到半獸人的口臭，非常難聞。	draft	
+msg:MSG.TBL:79:title	 you walk into the rock	你們走進了岩石裡。	draft	
+msg:MSG.TBL:79:body	 the black rock directly ahead absorbs all light	正前方的黑色岩石把所有的光都吸走了。	draft	
+msg:MSG.TBL:80:title	 it seems to be getting lighter	好像越來越亮了。	draft	
+msg:MSG.TBL:80:body	 it seems to be getting darker	好像越來越暗了。	draft	
+msg:MSG.TBL:81:title	 the room is filled with rubble	房間裡堆滿了碎石。	draft	
+msg:MSG.TBL:81:body	 the roof in this room looks unsteady and ready to collapse	這個房間的屋頂看起來不太穩，隨時可能塌下來。	draft	
+msg:MSG.TBL:82:title	 you enter the cavern	你們走進洞穴。	draft	
+msg:MSG.TBL:82:body	 you are entering a huge cavern. the walls have been worked into haphazard panels, but the rock is cracked and rough. your voices echo into the distance	你們走進一個巨大的洞穴。岩壁上隨意鑿出一塊塊嵌板，但岩石又裂又粗糙。你們的聲音在遠處迴盪。	draft	
+msg:MSG.TBL:83:body	 there is nothing in this cache: obviously you are not the first to have noticed the secret door	這個儲藏處是空的。看來你們不是第一個發現這扇密門的人。	draft	
+msg:MSG.TBL:84:body	 the roof, floor and far wall are made of a rock so black that it sucks up all light. you feel as though you are floating above some deep pit	屋頂、地板和對面的牆都是漆黑的岩石，把光全都吸走了，你們覺得自己像是飄浮在無底深淵之上。	draft	
+msg:MSG.TBL:85:body	 your footsteps echo ominously into the distance	你們的腳步聲在遠處迴盪，令人不安。	draft	
+msg:MSG.TBL:86:body	 there is a click from behind you	你們身後傳來喀的一聲。	draft	
+msg:MSG.TBL:87:body	 this massive door is made of fine oak	這扇厚重的門是用上好的橡木做的。	draft	
+msg:MSG.TBL:88:body	 at the end of the passage you see a small gnome-like creature. he is cursing and swearing and generally acting very bad tempered. seeing you, he scurries out the door	通道盡頭有個像地精的小傢伙，嘴裡咒罵不停，脾氣很壞。一看到你們，他就急忙跑出門去。	draft	
+msg:MSG.TBL:90:body	 the cavern continues, stretching ahead into the distance. the vaulted ceiling rises steeply from here. this section is much dustier than the previous one	洞穴繼續延伸到遠方，拱形的頂部從這裡開始急遽升高。這一段的灰塵比前一段多得多。	draft	
+msg:MSG.TBL:91:body	 there is a strange aura about this room, a malevolence.} says that[ seems to be able to hold it back, but that it is very strong	這個房間有種奇怪的氣息，充滿惡意。}說自己似乎擋得住，但那股力量非常強。	draft	
+msg:MSG.TBL:92:body	 what you though was gold is in fact part of the cave-dew plant. it is a lure to entice creatures of low intelligence onto the digestive hairs	你們以為的黃金，其實是洞露草的一部分。那是誘餌，用來引誘低等生物踏上它的消化毛。	draft	
+msg:MSG.TBL:93:body	 there is a musty smell coming from the corridor ahead	前方的走廊傳來一股霉味。	draft	
+msg:MSG.TBL:94:body	 all the footprints here seem to lead toward the end of the passage, none lead back	這裡的腳印似乎都通往通道盡頭，沒有一個是往回走的。	draft	
+msg:MSG.TBL:95:body	 you bend to pick up the gem, but find it attached to a thick tuber. it is a lure used by the cave-dew plant.~ wonders who would be dumb enough to fall for a trick like this	你們彎腰想撿起寶石，卻發現它連著一條粗大的塊莖。那是洞露草的誘餌。~納悶誰會笨到中這種圈套。	draft	
+msg:MSG.TBL:96:body	 as you enter the room, the far door slams shut	你們一走進房間，對面的門就砰地關上。	draft	
+msg:MSG.TBL:97:body	 the room is empty, but the far door has been left slightly ajar	房間裡空無一物，但對面的門微微開著。	draft	
+msg:MSG.TBL:98:body	 the cavern is immense.| gazes up to the roof.[ estimates that it is more than 60 feet high at this point	這個洞穴大得驚人。|抬頭看向頂部，估計這裡超過六十呎高。	draft	
+msg:MSG.TBL:99:title	 as you touch the door, the floor crumbles sending you down a slanting chute	你們一碰到門，地板就碎裂，你們順著斜坡滑了下去。	draft	
+msg:MSG.TBL:99:body	 the roof looks somewhat unstable, parts of it have fallen into piles of rubble on the floor	屋頂看起來不太穩，有些地方已經塌下來，在地上堆成碎石堆。	draft	
+msg:MSG.TBL:350:body	^ hasn't got any special items to use	^沒有可以使用的特殊物品。	draft	
+msg:MSG.TBL:465:body	 a huge black trumpet appears suspended above~.[ blocks] ears as an indescribably ghastly noise blasts out, echoing from wall to wall./ press $	~的頭頂上方出現一支懸浮的巨大黑色號角。[摀住]耳朵，一陣難以形容的恐怖巨響爆發開來，在牆壁間不斷迴盪。/按 $	draft	
+msg:MSG.TBL:466:title	^ gasps a last feeble breath as[ falls. your party lies dead and time slowly passes...	^吐出最後一口微弱的氣息，倒了下去。全隊都已陣亡，時間緩緩流逝⋯⋯	draft	
+msg:MSG.TBL:466:body	^ drops down, lifeless./ your party has been slain. as time passes, the corpses slowly decay...	^倒了下去，沒了氣息。/全隊都已陣亡。隨著時間過去，屍體慢慢腐朽⋯⋯	draft	
+msg:MSG.TBL:467:body	eventually, an unknown ally finds your bodies and takes them back to the mausoleum. press $ to play on	最後，一位不知名的盟友發現了你們的遺體，把你們帶回陵墓。按 $ 繼續	draft	
+msg:MSG.TBL:468:body	 this disk is faulty or has been tampered with. you cannot play with it. use a backup instead	這張磁片損壞或遭到竄改，無法用來遊玩。請改用備份磁片	draft	
+msg:MSG.TBL:469:body	 this is the mausoleum, a dimly lit chamber where the high priests of the white order provide services for the dead. a cremation furnace is built into the far wall. as nobody in your party is dead, the priests ignore you	這裡是陵墓，一間燈光昏暗的廳室，白袍教團的大祭司在此為亡者服務。對面的牆上嵌著火葬爐。因為隊伍裡沒有人死去，祭司們沒有理會你們。	draft	
+msg:MSG.TBL:470:body	 the mausoleum is dimly lit, the air hot from the cremation furnace and heavy with incense. one of the high priests looks up. seeing your dead, he approaches to offer the funeral sacrament	陵墓裡燈光昏暗，火葬爐讓空氣灼熱，瀰漫著濃濃的焚香味。一位大祭司抬起頭，看到你們的死者，便走過來準備主持喪禮。	draft	
+msg:MSG.TBL:471:body	^ recovers to find\\self in the mausoleum.[ has been raised to life by the high priests of the white order, the fee paid by an unknown ally. the bodies of the others in the party lie beside\\	^在陵墓裡醒了過來。白袍教團的大祭司讓[復活，費用由一位不知名的盟友支付。其他隊員的遺體就躺在旁邊。	draft	
+msg:MSG.TBL:472:title	 the high priest examines^'s body...	大祭司檢查^的遺體⋯⋯	draft	
+msg:MSG.TBL:472:body	"I see[ has not been dead for long. there is a good chance I can raise\\ to life again	「看來[剛死不久。我很有機會讓\\復活。	draft	
+msg:MSG.TBL:473:title	 the high priest takes^'s corpse...	大祭司接過^的遺體⋯⋯	draft	
+msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail	「唉，[已經死了一段時間。復活很可能會失敗。	draft	
+msg:MSG.TBL:474:title	 the high priest examines^...	大祭司檢查^⋯⋯	draft	
+msg:MSG.TBL:474:body	"I see[ is long dead. there is only a small chance I can raise\\ to life again	「看來[死去已久。我只有很小的機會能讓\\復活。	draft	
+msg:MSG.TBL:475:body	 the high priest kneels by the altar. making arcane signs and utterances, he supplicates the god Adron to breathe new life into^'s body	大祭司跪在祭壇前，比出神祕的手勢，唸著禱詞，懇求阿德隆神把新的生命吹進^的身體。	draft	
+msg:MSG.TBL:476:body	^'s corpse is stricken by a last great convulsion as the chamber falls strangely dark. you watch as] flesh decays before your eyes. (More)	廳室忽然變得異常昏暗，^的遺體最後一次劇烈抽搐。你們眼睜睜看著]血肉腐爛。(More)	draft	
+msg:MSG.TBL:477:body	 the high priest commits^'s body to the cremation furnace. he then takes^'s possessions and] Soul Amulet through to the Guild, where they can be passed on to the successor you choose	大祭司把^的遺體送進火葬爐，接著把^的遺物和]魂符拿到公會，可以在那裡交給你們選出的繼任者。	draft	
+msg:MSG.TBL:478:body	 you walk through a connecting door to the Guild. some people who are keen to join with your party approach. you will need a full party before you can explore again	你們穿過相連的門來到公會。幾個很想加入隊伍的人走了過來。要湊滿四人，才能再去探險。	draft	
+msg:MSG.TBL:479:body	 you enter the Guild, a meeting place where citizens of Eriosthe gather to seek adventure. some say they would join with your party if you should need to replace someone	你們走進公會，埃里奧斯的居民在這裡聚集，尋求冒險。有人說，如果你們需要替補隊員，他們願意加入。	draft	
+msg:MSG.TBL:480:body	 a panel slides down behind you and the carriage starts to move. (More)	一塊門板在你們身後落下，載具開始移動。(More)	draft	
+msg:MSG.TBL:481:body	 it accelerates to a cruising speed, traveling smoothly along the rails. after about a minute it slows and comes to rest at the other terminal. a panel slides up to let you out	載具加速到巡航速度，沿著軌道平穩前進。大約一分鐘後，它減速停在另一端的站台。一塊門板升起，讓你們出去。	draft	
+msg:MSG.TBL:482:body	 you can make out a dim shape hovering before you. waves of evil emanate from it. "Welcome to the halls of my legions, children. you think you have achieved much, that you are a match for me. yet you are trapped." (More)	你們隱約看見面前懸浮著一個模糊的身影，散發出一陣陣邪惡的氣息。「孩子們，歡迎來到我軍團的殿堂。你們自以為成就非凡，是我的對手，可是你們已經被困住了。」(More)	draft	
+msg:MSG.TBL:483:body	"I regret I cannot stay to watch your demise, I have other things to attend to. enjoy your death, children." the figure fades into the dark and disappears. suddenly the temperature drops, and it becomes unbearably cold	「可惜我不能留下來看你們喪命，我還有別的事要處理。孩子們，好好享受死亡吧。」身影隱沒在黑暗中。溫度突然驟降，冷得讓人受不了。	draft	
+msg:MSG.TBL:484:body	 the corner floor panel that you are standing on is made of dark blue tiles. a tablet carved with a relief of a rune stands proud from the wall. the legend "Conveyance Port- Press Tablet" is written beneath	你們腳下這塊角落的地板鋪著深藍色的磁磚。牆上突出一塊刻有符文浮雕的石板，底下寫著「運輸口：按下石板」。	draft	
+msg:MSG.TBL:485:body	 there is a brief, blurred sensation, then you find yourselves standing on another conveyance port in the opposite corner	一陣短暫模糊的感覺過後，你們發現自己站在對面角落的另一個運輸口上。	draft	
+msg:MSG.TBL:486:body	 you are standing over a trapdoor. a handle painted with a rune hangs from the ceiling	你們站在一扇活板門上方。天花板垂下一支畫著符文的把手。	draft	
+msg:MSG.TBL:487:body	 the trapdoor falls open, dumping you down to the next level	活板門打開，把你們摔到下一層。	draft	
+msg:MSG.TBL:488:body	 there is a silent flash as your party is moved to another place	一道無聲的閃光過後，隊伍被移到了另一個地方。	draft	
+msg:MSG.TBL:489:body	 the die falls showing 1 on its face	骰子落下，朝上的一面是 1。	draft	

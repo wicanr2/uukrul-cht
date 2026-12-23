@@ -1,0 +1,89 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:11740	You have: %	        持有：%	draft	
+code:UUKRUL.OVR:11889	(one only)	（只有一件）	draft	
+code:UUKRUL.OVR:11894	Select item to buy,  ~< ~> for more items.  ~$ to exit.	選擇要買的物品，~< ~> 看其他物品。~$ 離開	draft	
+code:UUKRUL.OVR:118CC	That will cost you %	                這樣是 %	draft	
+code:UUKRUL.OVR:118E1	.  Will you pay (~y/~n) ?	。要付錢嗎 (~y/~n)？	draft	
+code:UUKRUL.OVR:118FB	(~1-~4) to take item.  ~$ to cancel.	(~1-~4) 由誰拿。~$ 取消	draft	
+code:UUKRUL.OVR:11920	^ can't wear that	^不能穿戴這個。	draft	
+code:UUKRUL.OVR:11932	^ can't use that	^不能使用這個。	draft	
+code:UUKRUL.OVR:11943	^ can't use that yet	^現在還不能使用這個。	draft	
+code:UUKRUL.OVR:11998	You can't afford that.	你們的錢不夠。	draft	
+code:UUKRUL.OVR:124CF	Sell whose items (~1-~4) ?	要賣誰的物品 (~1-~4)？	draft	
+code:UUKRUL.OVR:124EB	Select item to sell,  (~1-~4) for others.  ~$ to exit.	選擇要賣的物品，(~1-~4) 換人。~$ 離開	draft	
+code:UUKRUL.OVR:1252C	Sorry, I don't buy broken stuff.	抱歉，壞掉的東西我不收。	draft	
+code:UUKRUL.OVR:1254D	Sorry, that's of no use to me.	抱歉，這個我用不上。	draft	
+code:UUKRUL.OVR:1256C	I'll buy that for %	                 我出 %	draft	
+code:UUKRUL.OVR:12580	.  Will you sell (~y/~n) ?	。要賣嗎 (~y/~n)？	draft	
+code:UUKRUL.OVR:12AB0	Food Rations:  (you have 	口糧：（現有	draft	
+code:UUKRUL.OVR:12ACA	none)	無）	draft	
+code:UUKRUL.OVR:12AD0	 units)	 份）	draft	
+code:UUKRUL.OVR:12AD8	That is all you can carry.	你們只帶得了這麼多。	draft	
+code:UUKRUL.OVR:12AF3	~Thurgood Inc. iron rations	~T 瑟古德公司 鐵口糧	draft	
+code:UUKRUL.OVR:12B0F	100 units for %79	100 份 %79	draft	
+code:UUKRUL.OVR:12B21	~Subterranean Sports rations	~S 地底運動 口糧	draft	
+code:UUKRUL.OVR:12B3E	60 units for %49	60 份 %49	draft	
+code:UUKRUL.OVR:12B5A	You can't afford those.	你們的錢不夠。	draft	
+code:UUKRUL.OVR:12DA8	| SILDAR'S SUPPLY SHOP |	| 希達補給店 |	draft	
+code:UUKRUL.OVR:12DC1	~Buy some items	~B 購買物品	draft	
+code:UUKRUL.OVR:12DD1	~Sell some items	~S 出售物品	draft	
+code:UUKRUL.OVR:12DE2	~Food rations	~F 購買口糧	draft	
+code:UUKRUL.OVR:12DFF	~$ to leave the shop	~$ 離開商店	draft	
+code:UUKRUL.OVR:1329D	Fighters	戰士	draft	
+code:UUKRUL.OVR:132A6	Paladins	聖騎士	draft	
+code:UUKRUL.OVR:132AF	Priests	祭司	draft	
+code:UUKRUL.OVR:132B7	Magicians	法師	draft	
+code:UUKRUL.OVR:132C1	The Guild:	公會：	draft	
+code:UUKRUL.OVR:132CC	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:132E0	~Choose successor	~C 選擇繼任者	draft	
+code:UUKRUL.OVR:13300	~$ don't choose yet	~$ 暫不選擇	draft	
+code:UUKRUL.OVR:13D81	The Mausoleum:	陵墓：	draft	
+code:UUKRUL.OVR:13D90	(~1-~4) to present a	(~1-~4) 選擇要交給	draft	
+code:UUKRUL.OVR:13DA5	body to high priest	大祭司的遺體	draft	
+code:UUKRUL.OVR:13DB9	~$ to enter Guild	~$ 進入公會	draft	
+code:UUKRUL.OVR:13DCB	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:13DD7	^ is not dead	^還活著。	draft	
+code:UUKRUL.OVR:13E12	~Pay for resurrection	~P 付錢復活	draft	
+code:UUKRUL.OVR:13E28	~Abandon the body	~A 放棄遺體	draft	
+code:UUKRUL.OVR:13E51	You can't afford that	你們的錢不夠	draft	
+code:UUKRUL.OVR:14898	Will you pay (~y/~n) ?	要付錢嗎 (~y/~n)？	draft	
+code:UUKRUL.OVR:149BF	The Forge:	鍛造場：	draft	
+code:UUKRUL.OVR:149CA	(~1-~4) repair weapon	(~1-~4) 修理武器	draft	
+code:UUKRUL.OVR:149E0	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:14E50	The Hospice:	療養院：	draft	
+code:UUKRUL.OVR:14E5D	~Cure all diseases	~C 治療所有疾病	draft	
+code:UUKRUL.OVR:14E70	~Heal all wounds	~H 治療所有傷勢	draft	
+code:UUKRUL.OVR:14E81	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:14E8D	Curing diseases...	正在治療疾病...	draft	
+code:UUKRUL.OVR:14EB3	Healing wounds...	正在治療傷勢...	draft	
+code:UUKRUL.OVR:1528A	Select item	選擇物品	draft	
+code:UUKRUL.OVR:15296	,  ~> for more	，~> 看更多	draft	
+code:UUKRUL.OVR:155CD	Sagaris' study:	薩加里斯的書房：	draft	
+code:UUKRUL.OVR:155DD	(~1-~4) to present item	(~1-~4) 出示物品	draft	
+code:UUKRUL.OVR:155F5	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:15620	The sage examines your item...	賢者正在檢視你們的物品...	draft	
+code:UUKRUL.OVR:1563F	(~1-~4) for more items	(~1-~4) 看其他物品	draft	
+code:UUKRUL.OVR:15C8D	Circle of Magicians:	魔法圈：	draft	
+code:UUKRUL.OVR:15CA2	~Consult the archives	~C 查閱檔案	draft	
+code:UUKRUL.OVR:15CB8	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:15D5F	Which passage do	你們想讀	draft	
+code:UUKRUL.OVR:15D70	you wish to read:	哪一段：	draft	
+code:UUKRUL.OVR:15D82	you may not read that passage	你們不能讀那一段	draft	
+code:UUKRUL.OVR:1696B	Eight Levers:	八根拉桿：	draft	
+code:UUKRUL.OVR:16979	(~1-~8) to pull a lever	(~1-~8) 拉動拉桿	draft	
+code:UUKRUL.OVR:16991	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:16C7E	Heart Urn:	心臟甕：	draft	
+code:UUKRUL.OVR:16C89	~Insert a stone heart	~I 放入石頭心臟	draft	
+code:UUKRUL.OVR:16C9F	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:16CAB	nobody has a stone heart	沒有人有石頭心臟	draft	
+code:UUKRUL.OVR:16CC4	^ takes the glass heart	^拿走了玻璃心臟。	draft	
+code:UUKRUL.OVR:17005	Turbine Gate:	渦輪閘門：	draft	
+code:UUKRUL.OVR:17013	~Turn the wheel	~T 轉動輪盤	draft	
+code:UUKRUL.OVR:17023	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:171A9	Carriage Control:	載具控制：	draft	
+code:UUKRUL.OVR:171BB	Speak a command:	說出指令：	draft	
+code:UUKRUL.OVR:171CC	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:18DEA	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:1BA46	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:1BB33	~$ to leave	~$ 離開	draft	
+code:UUKRUL.OVR:1C050	~$ to leave	~$ 離開	draft	

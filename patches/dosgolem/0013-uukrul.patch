@@ -1,0 +1,332 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 10:40:31 +0800
+Subject: [PATCH 13/14] =?UTF-8?q?uukrul=EF=BC=9A=E5=8F=8D=E7=99=BD?=
+ =?UTF-8?q?=E5=88=97=E4=BF=9D=E6=8C=81=E4=B8=AD=E6=96=87=E3=80=81=E8=BE=A8?=
+ =?UTF-8?q?=E8=AD=98=E4=B8=8B=E6=96=B9=E8=A8=8A=E6=81=AF=E6=A1=86=E7=9A=84?=
+ =?UTF-8?q?=E5=85=A9=E6=AC=A1=E5=8D=B0=E5=AD=97=EF=BC=8C=E5=8A=A0=E5=80=8B?=
+ =?UTF-8?q?=E4=BA=BA=E8=B3=87=E6=96=99=E8=88=87=E8=81=96=E6=89=80=E6=B8=AC?=
+ =?UTF-8?q?=E8=A9=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/invert_test.go         | 70 ++++++++++++++++++++++++++++++
+ apps/uukrul/live.go                | 38 ++++++++++++++++
+ apps/uukrul/message.go             | 13 +++++-
+ apps/uukrul/play/character_test.go | 54 +++++++++++++++++++++++
+ apps/uukrul/play/explore_test.go   |  4 +-
+ apps/uukrul/relay_test.go          | 45 +++++++++++++++++++
+ 6 files changed, 220 insertions(+), 4 deletions(-)
+ create mode 100644 apps/uukrul/invert_test.go
+ create mode 100644 apps/uukrul/play/character_test.go
+ create mode 100644 apps/uukrul/relay_test.go
+
+diff --git a/apps/uukrul/invert_test.go b/apps/uukrul/invert_test.go
+new file mode 100644
+index 00000000..3fc87fe4
+--- /dev/null
++++ b/apps/uukrul/invert_test.go
+@@ -0,0 +1,70 @@
++package uukrul
++
++import "testing"
++
++// TestInvertedRowKeepsChinese：原版選取一列時把整塊顏色反相（色號 XOR 15），
++// 中文要留著並跟著反相；只有一部分變了就照舊失效（規格 003 §10）。
++func TestInvertedRowKeepsChinese(t *testing.T) {
++	normal := make([]uint8, 320*200)
++	for y := 95; y < 103; y++ {
++		for _, x := range []int{41, 45, 52} {
++			normal[y*320+x] = 15
++		}
++	}
++	inverted := append([]uint8(nil), normal...)
++	for y := 90; y < 108; y++ {
++		for x := 30; x < 120; x++ {
++			inverted[y*320+x] ^= 15
++		}
++	}
++	broken := append([]uint8(nil), inverted...)
++	for y := 95; y < 103; y++ {
++		for x := 40; x < 46; x++ {
++			broken[y*320+x] = 4
++		}
++	}
++	palette := [256][3]uint8{0: {1, 1, 1}, 15: {9, 9, 9}, 4: {5, 5, 5}}
++	live := NewLive(testFont(), Catalog{"Door": "門"})
++	f := newPrintCall("Door", 40, 95)
++	cpu := screenCPU{f, normal}
++	live.BeforeStep(cpu)
++	f.leave(61)
++	live.BeforeStep(cpu)
++	show := func(name string, screen []uint8, paper uint8, ink [3]uint8) {
++		t.Helper()
++		for i := 0; i < 10; i++ {
++			live.Frame(screen, palette)
++		}
++		if len(live.Layer.Stamps) != 2 {
++			t.Fatalf("%s：剩 %d 段，預期 2", name, len(live.Layer.Stamps))
++		}
++		out := make([]uint8, 640*400*4)
++		live.Layer.Draw(out, 2, nil)
++		for y := 95 * 2; y < 103*2; y++ { // 測試字模全空，整塊都該是底色
++			for x := 40 * 2; x < 61*2; x++ {
++				if o := (y*640 + x) * 4; out[o+3] == 0 || out[o] != paper {
++					t.Fatalf("%s：(%d,%d) 是 %v，預期底色 %d", name, x, y, out[o:o+4], paper)
++				}
++			}
++		}
++		if got := live.Layer.Stamps[0].CellFG[0]; got != ink {
++			t.Errorf("%s：字色 %v，預期 %v", name, got, ink)
++		}
++	}
++	white, black := palette[15], palette[0]
++	show("平常", normal, 1, white)
++	show("反白", inverted, 9, black)
++	show("取消反白", normal, 1, white)
++	show("再反白", inverted, 9, black)
++	for i := 0; i < 10; i++ {
++		live.Frame(broken, palette)
++	}
++	if n := len(live.Layer.Stamps); n != 0 {
++		// 沒被改到的格子可以留著，但被改掉的格子不能還蓋著。
++		out := make([]uint8, 640*400*4)
++		live.Layer.Draw(out, 2, nil)
++		if out[(96*2*640+42*2)*4+3] != 0 {
++			t.Error("原文被改掉的格子還蓋著中文")
++		}
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index badc7582..36796e86 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -22,6 +22,7 @@ type Live struct {
+ 	lines   []*line
+ 	last    Print // 上一筆印字，判斷 blank 用
+ 	msg     *pendingMessage
++	relay   message        // 上一段訊息，下方訊息框會把它的成品再印一次
+ 	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ }
+ 
+@@ -61,6 +62,10 @@ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+ // BeforeStep 在每道指令前呼叫。
+ func (l *Live) BeforeStep(c CPU) {
+ 	if m, ok := readMessage(c); ok {
++		if m.relays(l.relay) {
++			m.text, m.fills = l.relay.text, l.relay.fills
++		}
++		l.relay = m
+ 		l.msg = &pendingMessage{message: m}
+ 		if zh, ok := l.catalog.Find(m.text); ok && zh != "" {
+ 			if zh, ok = m.fillIn(zh); ok {
+@@ -215,6 +220,8 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 				continue
+ 			}
+ 			ln.pickColors(indexed, l.Layer.W)
++		} else if ln.inverted(indexed, l.Layer.W) {
++			ln.invert()
+ 		}
+ 		kept = append(kept, ln)
+ 	}
+@@ -269,6 +276,37 @@ func (ln *line) gone(indexed []uint8, w int) bool {
+ 	return true // 整塊同一色，上面沒有字
+ }
+ 
++// invertMask：原版選取一列時，把整塊的 EGA 色號反相。
++const invertMask = 15
++
++// inverted 回報原文那一塊是不是恰好整塊反相。
++func (ln *line) inverted(indexed []uint8, w int) bool {
++	now := ln.box(indexed, w)
++	if len(ln.seen) == 0 || len(now) != len(ln.seen) {
++		return false
++	}
++	for i, c := range now {
++		if c != ln.seen[i]^invertMask {
++			return false
++		}
++	}
++	return true
++}
++
++// invert 讓譯文跟著反相，並重新記指紋。
++func (ln *line) invert() {
++	for i := range ln.seen {
++		ln.seen[i] ^= invertMask
++	}
++	for i := range ln.index {
++		ln.index[i] ^= invertMask
++	}
++	ln.paper ^= invertMask
++	for _, s := range append(ln.pads[:len(ln.pads):len(ln.pads)], ln.text) {
++		s.State = xlate.Pending
++	}
++}
++
+ // drop 把一行的譯文與補底整組拿掉。
+ func (l *Live) drop(ln *line) {
+ 	l.Layer.Stamps = slices.DeleteFunc(l.Layer.Stamps, func(s *xlate.Stamp) bool {
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index 2b565d85..69425238 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -30,6 +30,7 @@ const maxMessage = 1024 // 原版緩衝區只有 255 bytes；超過就是讀錯
+ // message 是訊息單元正要印的一段文字（規格 007）。
+ type message struct {
+ 	text  string // 英文原文，寫法與 text/en.tsv 相同
++	shown string // 展開後的內容
+ 	fills []fill
+ 	x, y  int
+ 	width int
+@@ -97,11 +98,19 @@ func readMessage(c CPU) (message, bool) {
+ 	for symbol, at := range map[byte]int{'[': msgSubjectAt, '\\': msgObjectAt, ']': msgOwnerAt} {
+ 		choices[symbol] = []fill{{text: pascal(data(at, 0)), female: true}, {text: pascal(data(at, 5))}}
+ 	}
+-	fills, ok := matchFills(text, pascal(data(msgBufferAt, 0)), choices)
+-	return message{text: text, fills: fills, x: int(int16(arg(8))), y: int(int16(arg(6))), width: int(int16(arg(4))),
++	shown := pascal(data(msgBufferAt, 0))
++	fills, ok := matchFills(text, shown, choices)
++	return message{text: text, shown: shown, fills: fills, x: int(int16(arg(8))), y: int(int16(arg(6))), width: int(int16(arg(4))),
+ 		from: caller{c.CS(), uint16(int(ip) + msgPrintRet), c.SS(), c.BP()}}, ok
+ }
+ 
++// relays 回報 m 是不是把 earlier 展開後的成品再印一次（規格 007 §7）。
++// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點。
++func (m message) relays(earlier message) bool {
++	clean := func(s string) string { return strings.TrimSuffix(strings.TrimSpace(s), ".") }
++	return earlier.shown != "" && strings.EqualFold(clean(m.text), clean(earlier.shown))
++}
++
+ // expand 解開字典壓縮（docs/re/002），符號保留。dict 讀字典的第幾個位元組。
+ func expand(raw []byte, context uint16, dict func(uint16) uint8) (string, bool) {
+ 	var out []byte
+diff --git a/apps/uukrul/play/character_test.go b/apps/uukrul/play/character_test.go
+new file mode 100644
+index 00000000..d3a8298f
+--- /dev/null
++++ b/apps/uukrul/play/character_test.go
+@@ -0,0 +1,54 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestCharacterAndSanctuaryInChinese：個人資料、物品、檢視、聖所與劇情訊息（規格 007、008）。
++// 期望文字由人工依譯文與原版截圖寫出。
++func TestCharacterAndSanctuaryInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const boot = "60:Space,150:Space,270:Space,560:p"
++	items := func(first ...string) []string {
++		return append([]string{"長衫與斗篷", "皮斗篷", "便帽", "短靴", "小盾", "木棒", "釘頭錘", "藥膏（已用完）", "黃寶石"}, first...)
++	}
++	runs := []struct {
++		party, script string
++		frames        int
++		screens       []screen
++	}{
++		{"hobbit", boot + ",760:e,800:3,850:i,900:i,940:a,1000:Enter", 1050, []screen{
++			{frame: 840, since: 800, name: "個人資料", want: []string{"男性", "祭司（", "主教）", "技能等級：", "經驗值：", "力量", "智力",
++				"剩餘德行", "點數：", "虔誠", "- 戒指 -", "敏捷", "體力", "生命值：", "上限：", "負重：", "上限：",
++				"I 物品，(1-4) 查看其他隊員。↵ 離開"}},
++			{frame: 890, since: 850, name: "物品", typed: "ABCDEFGHI-?", want: items("I 檢視  D 丟棄  G 交給  W 武器  A 護甲", "。↵ 離開")},
++			// 選取的那一列反白，中文要留著。
++			{frame: 990, since: 850, name: "檢視物品", typed: "ABCDEFGHI-?", want: items("平常穿的衣物。")},
++			{frame: 1045, since: 850, name: "取消反白", typed: "ABCDEFGHI-?", want: items("I 檢視  D 丟棄  G 交給  W 武器  A 護甲", "。↵ 離開")},
++		}},
++		{"hobbit", boot + ",760:d,800:d,840:w,930:l,990:Enter", 1040, []screen{
++			{frame: 825, since: 565, name: "門前", want: []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍", "L 傾聽門後"}},
++			{frame: 920, since: 841, name: "聖所", want: []string{"聖所 URLASAR：", "C 施法  I 祈禱  U 使用", "R 休息恢復體力", "S 技能等級",
++				"O 打開儲物箱", "E 檢視隊伍", "L 離開聖所"}},
++			{frame: 980, since: 930, name: "離開聖所", want: []string{"離開聖所的方式：", "E 東側出口", "W 西側出口", "T 傳送裝置", "↵ 不離開"}},
++		}},
++	}
++	out := make(chan []string)
++	for _, r := range runs {
++		save := filepath.Join(t.TempDir(), "save")
++		go func() {
++			_, problems, err := walk(r.party, "/text", save, r.script, r.frames, r.screens)
++			if err != nil {
++				problems = append(problems, err.Error())
++			}
++			out <- problems
++		}()
++	}
++	for range runs {
++		for _, p := range <-out {
++			t.Error(p)
++		}
++	}
++}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index bb66f3d2..caec1ee8 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -12,8 +12,8 @@ import (
+ 	"github.com/wicanr2/dosgolem/apps/uukrul"
+ )
+ 
+-// keepEnglish 是中文畫面上本來就照印的段落：數字、隊員名、冒號、方向箭頭。
+-var keepEnglish = regexp.MustCompile(`^([0-9]+|:|[\x00-\x1f ]+|Frodo|Sam|Argorn|Gandalf|Cordawyn|Strella|Draxylon|Arlin-Bresh)$`)
++// keepEnglish 是中文畫面上本來就照印的段落：數字、隊員名、冒號、方向箭頭、神名與戒指的元素符號。
++var keepEnglish = regexp.MustCompile(`^([0-9]+|:|[\x00-\x1f ]+|Frodo|Sam|Argorn|Gandalf|Cordawyn|Strella|Draxylon|Arlin-Bresh|Adrian|Jorge|Gustavo|Litos| *(Ufthu|Drutho|Golthur|Fshofth)|Fe|Cu|Ag|Au|Pt)$`)
+ 
+ type screen struct {
+ 	frame int // 在這一格檢查；從 since 之後印的字都要是中文
+diff --git a/apps/uukrul/relay_test.go b/apps/uukrul/relay_test.go
+new file mode 100644
+index 00000000..a5569999
+--- /dev/null
++++ b/apps/uukrul/relay_test.go
+@@ -0,0 +1,45 @@
++package uukrul
++
++import "testing"
++
++// TestMessageRelay：下方訊息框的文字分兩次走訊息單元。第一次只展開、不印；第二次拿展開後的成品來印，
++// 首字已大寫、句尾補了句點、符號也不見了。要認得出是同一段（規格 007 §7）。
++func TestMessageRelay(t *testing.T) {
++	const template, expanded = "^\x81. foo", "^ bar. foo"
++	for _, c := range []struct {
++		name, second string
++		between      bool
++		want         string
++	}{
++		{"成品與原文相同", "Frodo bar. Foo.", false, "Frodo 開門"},
++		{"內容不同", "Frodo bar. Fob.", false, ""},
++		{"中間隔了別的訊息", "Frodo bar. Foo.", true, ""},
++	} {
++		live := NewLive(testFont(), Catalog{expanded: "^開門"})
++		live.Record = true
++		live.BeforeStep(newMessage(0x126E, 1, template, " Frodo bar. foo"))
++		if c.between {
++			live.BeforeStep(newMessage(0x126E, 1, "the", "the"))
++		}
++		live.BeforeStep(newMessage(0x126E, 1, c.second, c.second))
++		p := newPrintCall(c.second, 24, 150)
++		p.bp = mFrame
++		p.word(tStack, 0x0800, 0x13EB)
++		p.word(tStack, mFrame-6, 1)
++		live.BeforeStep(p)
++		p.leave(110)
++		live.BeforeStep(p)
++		got := ""
++		for _, s := range live.Layer.Stamps {
++			if s.Text != nil {
++				got += plain(s.Text)
++			}
++		}
++		if got != c.want {
++			t.Errorf("%s：%q，預期 %q", c.name, got, c.want)
++		}
++		if last := live.Messages[len(live.Messages)-1]; c.want != "" && last.Text != expanded {
++			t.Errorf("%s：紀錄的原文是 %q，預期 %q", c.name, last.Text, expanded)
++		}
++	}
++}

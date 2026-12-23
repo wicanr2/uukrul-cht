@@ -1,0 +1,487 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 07:55:25 +0800
+Subject: [PATCH 09/14] =?UTF-8?q?uukrul=EF=BC=9A=E5=88=86=E6=AE=B5?=
+ =?UTF-8?q?=E6=96=87=E5=AD=97=E7=9A=84=E7=A9=BA=E7=99=BD=E6=AE=B5=E3=80=81?=
+ =?UTF-8?q?=E5=9C=96=E7=A4=BA=E7=AC=A6=E8=99=9F=E8=88=87=E9=81=B8=E5=96=AE?=
+ =?UTF-8?q?=E7=95=AB=E9=9D=A2=E6=B8=AC=E8=A9=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go           |  12 ++-
+ apps/uukrul/line.go              |   6 ++
+ apps/uukrul/live.go              |  39 +++++---
+ apps/uukrul/play/explore_test.go | 166 +++++++++++++++++++++++++++++++
+ apps/uukrul/play/flow_test.go    |   2 +
+ apps/uukrul/print.go             |   1 +
+ apps/uukrul/segment_test.go      |  96 ++++++++++++++++++
+ cmd/uukrul-trace/main.go         |   2 +-
+ 8 files changed, 306 insertions(+), 18 deletions(-)
+ create mode 100644 apps/uukrul/play/explore_test.go
+ create mode 100644 apps/uukrul/segment_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index 846c0bc0..ab044fc0 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -5,7 +5,7 @@ import (
+ 	"strings"
+ )
+ 
+-// Catalog 以英文原文查譯文（規格 003 §1）。
++// Catalog 以英文原文查譯文（規格 003 §1）。空字串代表 blank：接在中文後面時不顯示（規格 006 §2）。
+ type Catalog map[string]string
+ 
+ const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
+@@ -14,7 +14,7 @@ const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
+ // 一次掃描，不能分兩次取代：原文可能真的有反斜線接 x7f。
+ var unescape = strings.NewReplacer(`\\`, `\`, `\x7f`, "\x7f")
+ 
+-// LoadCatalog 讀 text/*.zh-TW.tsv 的內容。status 為 skip 的列不收。
++// LoadCatalog 讀 text/*.zh-TW.tsv 的內容。status 為 skip 的列與漏填譯文的列不收。
+ // 同一句英文有兩種譯文時報錯：目前只用原文辨識，分不出該用哪一種。
+ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 	c := Catalog{}
+@@ -31,10 +31,14 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 			if len(f) != 5 {
+ 				return nil, fmt.Errorf("uukrul: 第 %d 個譯文檔第 %d 行有 %d 欄", n+1, i+2, len(f))
+ 			}
+-			if f[3] == "skip" {
++			source, zh := unescape.Replace(f[1]), unescape.Replace(f[2])
++			blank := f[3] == "blank"
++			if blank && zh != "" {
++				return nil, fmt.Errorf("uukrul: %s 是 blank，不應有譯文 %q", f[0], zh)
++			}
++			if f[3] == "skip" || zh == "" && !blank {
+ 				continue
+ 			}
+-			source, zh := unescape.Replace(f[1]), unescape.Replace(f[2])
+ 			if old, ok := c[source]; ok && old != zh {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+ 			}
+diff --git a/apps/uukrul/line.go b/apps/uukrul/line.go
+index 12b889de..0e606b4d 100644
+--- a/apps/uukrul/line.go
++++ b/apps/uukrul/line.go
+@@ -7,6 +7,9 @@ const cellW = 4 // 原版像素；2 倍畫面放一個 8×16 半形字
+ // rightHalf 加在全形字的碼點上，代表它的右半。字型把 16×16 字拆成兩個 8×16 字模。
+ const rightHalf = 0x100000
+ 
++// symbols 是原版字型借用 ASCII 位置的圖示（規格 006 §3）。
++var symbols = map[rune]rune{'$': '↵', '%': '£'}
++
+ // layout 把譯文排成 4 點寬的字格。colors 是每格的邏輯色。放不下或缺字時 ok 為 false。
+ func layout(p Print, zh string, font *xlate.Font) (cells []rune, colors []uint8, ok bool) {
+ 	color := p.Normal
+@@ -15,6 +18,9 @@ func layout(p Print, zh string, font *xlate.Font) (cells []rune, colors []uint8,
+ 			color = p.Highlight
+ 			continue
+ 		}
++		if s, ok := symbols[r]; ok {
++			r = s
++		}
+ 		if _, have := font.Glyphs[r]; !have {
+ 			return nil, nil, false
+ 		}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 62638924..2b3eb043 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -13,6 +13,7 @@ type Live struct {
+ 	catalog Catalog
+ 	watch   Watcher
+ 	lines   []*line
++	last    Print // 上一筆印字，判斷 blank 用
+ }
+ 
+ // line 是一行覆繪：譯文本身，加上左右補底色的空白段。
+@@ -37,15 +38,25 @@ func (l *Live) BeforeStep(c CPU) {
+ 	if !ok {
+ 		return
+ 	}
++	p.Chinese = l.show(p)
+ 	if l.Record {
+ 		l.Prints = append(l.Prints, p)
+ 	}
++	l.last = p
++}
++
++// show 把這一段換成中文，回報有沒有換成。
++func (l *Live) show(p Print) bool {
+ 	zh, found := l.catalog[p.Text]
+-	if found {
+-		cells, colors, fits := layout(p, zh, l.font)
+-		if fits {
++	if found && zh == "" {
++		if l.last.Chinese && p.Y == l.last.Y && p.X0 == l.last.X1 && endsInLetter(l.last.Text) {
++			l.add(p, nil, nil)
++			return true
++		}
++	} else if found {
++		if cells, colors, fits := layout(p, zh, l.font); fits {
+ 			l.add(p, cells, colors)
+-			return
++			return true
+ 		}
+ 		if l.Record {
+ 			l.Skipped = append(l.Skipped, p)
+@@ -53,6 +64,12 @@ func (l *Live) BeforeStep(c CPU) {
+ 	}
+ 	// 原版在這裡印了沒有譯文的字，舊覆繪立刻讓開。
+ 	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++	return false
++}
++
++func endsInLetter(s string) bool {
++	c := s[len(s)-1] | 0x20 // Watcher 不回空字串
++	return c >= 'a' && c <= 'z'
+ }
+ 
+ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+@@ -65,6 +82,11 @@ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+ 		l.Layer.Add(s)
+ 		return s
+ 	}
++	if len(cells) == 0 { // blank：整段填底色，自己就是錨定的那一段
++		ln.text = stamp(p.X0, 1, p.X1-p.X0, nil)
++		l.lines = append(l.lines, ln)
++		return
++	}
+ 	x := place(p, len(cells))
+ 	ln.text = stamp(x, len(cells), cellW, cells)
+ 	if x > p.X0 {
+@@ -157,12 +179,3 @@ func top(count [256]int, except int) int {
+ 	}
+ 	return best
+ }
+-
+-// Translated 回這筆印字有沒有顯示成中文。
+-func (l *Live) Translated(p Print) bool {
+-	zh, ok := l.catalog[p.Text]
+-	if ok {
+-		_, _, ok = layout(p, zh, l.font)
+-	}
+-	return ok
+-}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+new file mode 100644
+index 00000000..3f4e94de
+--- /dev/null
++++ b/apps/uukrul/play/explore_test.go
+@@ -0,0 +1,166 @@
++package play
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"regexp"
++	"sort"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// keepEnglish 是中文畫面上本來就照印的段落：數字、隊員名、冒號、方向箭頭。
++var keepEnglish = regexp.MustCompile(`^([0-9]+|:|[\x00-\x1f ]+|Frodo|Sam|Argorn|Gandalf|Cordawyn|Strella|Draxylon|Arlin-Bresh)$`)
++
++type screen struct {
++	frame int // 在這一格檢查；從 since 之後印的字都要是中文
++	since int
++	name  string
++	want  []string
++}
++
++// walk 照腳本跑一場，在各檢查點比對畫面上的中文。回最後的原版狀態雜湊。
++func walk(party, text, save, script string, frames int, screens []screen) (digest string, problems []string, err error) {
++	bad := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
++	keys, err := ParseScript(script)
++	if err != nil {
++		return "", nil, err
++	}
++	s, err := Open(Config{Original: origDir, Save: save, Text: text, Font: "/font/uukrul-zh-TW.golemfnt", Party: party})
++	if err != nil {
++		return "", nil, err
++	}
++	defer s.Close()
++	s.Live.Record = true
++	var printedAt []int
++	for frame := 1; frame <= frames; frame++ {
++		if _, err := s.Tick(keys[frame]); err != nil {
++			return "", nil, err
++		}
++		for len(printedAt) < len(s.Live.Prints) {
++			printedAt = append(printedAt, frame)
++		}
++		for _, sc := range screens {
++			if sc.frame != frame {
++				continue
++			}
++			var boxes []uukrul.Print
++			for i, p := range s.Live.Prints {
++				if printedAt[i] < sc.since {
++					continue
++				}
++				if p.Chinese {
++					boxes = append(boxes, p)
++				} else if !keepEnglish.MatchString(p.Text) {
++					bad("%s：%q 還是英文", sc.name, p.Text)
++				}
++			}
++			if got := chineseRows(s.Live); strings.Join(got, "|") != strings.Join(sc.want, "|") {
++				bad("%s：顯示 %q，預期 %q", sc.name, got, sc.want)
++			}
++			if n := outside(s, boxes); n != 0 {
++				bad("%s：譯文框外有 %d 點不同，可能是上一個畫面的殘字", sc.name, n)
++			}
++		}
++	}
++	d, err := s.Digest()
++	return fmt.Sprintf("%d %x %x", d.Steps, d.MemorySHA256, d.IndexedSHA256), problems, err
++}
++
++// chineseRows 由上而下、由左而右列出覆繪的文字。
++func chineseRows(l *uukrul.Live) (rows []string) {
++	stamps := append(l.Layer.Stamps[:0:0], l.Layer.Stamps...)
++	sort.SliceStable(stamps, func(i, j int) bool {
++		a, b := stamps[i], stamps[j]
++		return a.Y < b.Y || a.Y == b.Y && a.X < b.X
++	})
++	for _, s := range stamps {
++		var b strings.Builder
++		for _, r := range s.Text {
++			if r < 0x100000 { // 全形字的右半不算
++				b.WriteRune(r)
++			}
++		}
++		if t := strings.TrimSpace(b.String()); t != "" {
++			rows = append(rows, t)
++		}
++	}
++	return rows
++}
++
++func outside(s *Session, boxes []uukrul.Print) (n int) {
++	zh, en := s.Compose(true), s.Compose(false)
++	for i := 0; i < Width*Height; i++ {
++		if [4]uint8(zh[i*4:]) == [4]uint8(en[i*4:]) {
++			continue
++		}
++		x, y, in := i%Width/scale, i/Width/scale, false
++		for _, b := range boxes {
++			in = in || x >= b.X0 && x < b.X1 && y >= b.Y && y < b.Y+8
++		}
++		if !in {
++			n++
++		}
++	}
++	return n
++}
++
++// TestExploreMenusInChinese：迷宮、遊戲選單、隊伍資料來回切換，都是中文且沒有殘字（規格 006）。
++// 期望文字由人工依譯文與原版截圖寫出。
++func TestExploreMenusInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	menu := []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}
++	const boot = "60:Space,150:Space,270:Space,560:p"
++	script := boot + ",760:Escape,810:Enter,870:e,920:Enter,980:w"
++	screens := []screen{
++		{750, 565, "迷宮", menu},
++		{800, 760, "遊戲選單", []string{"遊戲功能：", "S 儲存遊戲", "Q 離開遊戲", "↵ 回到遊戲"}},
++		{860, 810, "回到迷宮", menu},
++		{910, 870, "隊伍資料", []string{"隊伍資料：", "金錢：   £", "食物：", "份", "(1-4) 查看個人資料", "↵ 離開"}},
++		{970, 920, "離開隊伍資料", menu},
++		{1040, 920, "前進一格", menu}, // 前進時原版只重印箭頭，選單沿用上一次印的
++	}
++	// 只有標題選單譯文的對照組，原版狀態要完全相同。
++	title := t.TempDir()
++	b, err := os.ReadFile("/text/title.zh-TW.tsv")
++	if err != nil {
++		t.Skip("沒有譯文")
++	}
++	if err := os.WriteFile(filepath.Join(title, "title.zh-TW.tsv"), b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	type result struct {
++		digest   string
++		problems []string
++		err      error
++	}
++	run := func(party, text, script string, frames int, screens []screen) chan result {
++		out, save := make(chan result, 1), filepath.Join(t.TempDir(), "save")
++		go func() {
++			d, p, err := walk(party, text, save, script, frames, screens)
++			out <- result{d, p, err}
++		}()
++		return out
++	}
++	main := run("hobbit", "/text", script, 1040, screens)
++	control := run("hobbit", title, script, 1040, nil)
++	// 壓縮檔附的 GAME 停在銘文前，選單多一種標題與選項。
++	inscription := run("", "/text", boot, 750, []screen{{750, 565, "銘文", []string{
++		"銘文：", "C 施法  I 祈禱  U 使用", "R 閱讀銘文", "H 查看方位", "E 檢視隊伍"}}})
++	m, c, i := <-main, <-control, <-inscription
++	for _, r := range []result{m, c, i} {
++		if r.err != nil {
++			t.Fatal(r.err)
++		}
++		for _, p := range r.problems {
++			t.Error(p)
++		}
++	}
++	if m.digest != c.digest {
++		t.Errorf("有無譯文時原版狀態不同：%s、%s", m.digest, c.digest)
++	}
++}
+diff --git a/apps/uukrul/play/flow_test.go b/apps/uukrul/play/flow_test.go
+index 72de6ef1..5a9c7ffe 100644
+--- a/apps/uukrul/play/flow_test.go
++++ b/apps/uukrul/play/flow_test.go
+@@ -114,6 +114,7 @@ func (p *player) save(path string) []byte {
+ 
+ func TestPlaySaveQuitAndResume(t *testing.T) {
+ 	requireOriginal(t)
++	t.Parallel()
+ 	if _, err := os.Stat("/font/uukrul-zh-TW.golemfnt"); err != nil {
+ 		t.Skip("沒有字型")
+ 	}
+@@ -163,6 +164,7 @@ func TestPlaySaveQuitAndResume(t *testing.T) {
+ // TestSoundOnlyWhenAsked：關掉聲音就不合成，而且遊戲本身的進行完全相同。
+ func TestSoundOnlyWhenAsked(t *testing.T) {
+ 	requireOriginal(t)
++	t.Parallel()
+ 	run := func(sound bool) (samples int, digest string) {
+ 		s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: "/text",
+ 			Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit", Sound: sound})
+diff --git a/apps/uukrul/print.go b/apps/uukrul/print.go
+index 64955110..1bf69c36 100644
+--- a/apps/uukrul/print.go
++++ b/apps/uukrul/print.go
+@@ -49,6 +49,7 @@ type Print struct {
+ 	Centered          bool
+ 	Center            int    // 置中時原版給的中心 x
+ 	Source            uint32 // 外層程序的來源字串線性位址；0 表示沒有
++	Chinese           bool   // 這一段有沒有顯示成中文，由 Live 填
+ }
+ 
+ // Watcher 辨識印字程序，把進入與離開配成一筆 Print（規格 002）。
+diff --git a/apps/uukrul/segment_test.go b/apps/uukrul/segment_test.go
+new file mode 100644
+index 00000000..db958e20
+--- /dev/null
++++ b/apps/uukrul/segment_test.go
+@@ -0,0 +1,96 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++)
++
++// TestBlankOnlyAfterChinese：複數的 s 只在緊接著中文時蓋掉（規格 006 §2）。
++func TestBlankOnlyAfterChinese(t *testing.T) {
++	catalog, err := LoadCatalog([]byte(header + "a\t unit\t門\tdraft\t\nb\tName:\t門\tdraft\t\nc\ts\t\tblank\t\n"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	type seg struct {
++		text   string
++		x0, x1 uint16
++		y      uint16
++	}
++	for _, c := range []struct {
++		name   string
++		before []seg
++		hidden bool
++	}{
++		{"緊接中文", []seg{{" unit", 40, 64, 84}}, true},
++		{"單獨出現", nil, false},
++		{"前一段沒有譯文", []seg{{" door", 40, 64, 84}}, false},
++		{"前一段放不下而留英文", []seg{{" unit", 60, 64, 84}}, false},
++		{"差一點不相接", []seg{{" unit", 40, 63, 84}}, false},
++		{"不同列", []seg{{" unit", 40, 64, 73}}, false},
++		{"提示後的輸入", []seg{{"Name:", 40, 64, 84}}, false},
++		{"中間隔了一段", []seg{{" unit", 40, 64, 84}, {"9", 90, 94, 84}}, false},
++	} {
++		live := NewLive(testFont(), catalog)
++		live.Record = true
++		for _, s := range append(c.before, seg{"s", 64, 69, 84}) {
++			f := newPrintCall(s.text, s.x0, s.y)
++			live.BeforeStep(f)
++			f.leave(s.x1)
++			live.BeforeStep(f)
++		}
++		indexed := make([]uint8, 320*200)
++		for y := 73; y < 92; y++ {
++			for x := 40; x < 100; x += 3 {
++				indexed[y*320+x] = 15
++			}
++		}
++		palette := [256][3]uint8{0: {1, 1, 1}, 15: {9, 9, 9}}
++		live.Frame(indexed, palette)
++		out := make([]uint8, 640*400*4)
++		live.Layer.Draw(out, 2, nil)
++		covered := 0
++		for y := 84 * 2; y < 92*2; y++ {
++			for x := 64 * 2; x < 69*2; x++ {
++				if o := (y*640 + x) * 4; out[o+3] != 0 {
++					covered++
++					if out[o] != 1 {
++						t.Errorf("%s：(%d,%d) 不是底色", c.name, x, y)
++					}
++				}
++			}
++		}
++		if want := map[bool]int{true: 160, false: 0}[c.hidden]; covered != want {
++			t.Errorf("%s：蓋住 %d 點，預期 %d", c.name, covered, want)
++		}
++		if got := live.Prints[len(live.Prints)-1].Chinese; got != c.hidden {
++			t.Errorf("%s：Chinese=%v", c.name, got)
++		}
++	}
++}
++
++func TestBlankRowMustBeEmpty(t *testing.T) {
++	if _, err := LoadCatalog([]byte(header + "c\ts\t門\tblank\t\n")); err == nil {
++		t.Error("blank 帶譯文沒有報錯")
++	}
++	c, err := LoadCatalog([]byte(header + "c\tDoor\t\tdraft\t\n"))
++	if _, found := c["Door"]; err != nil || found {
++		t.Errorf("漏填譯文的列要當成沒有譯文，得到 %q err=%v", c, err)
++	}
++}
++
++// TestLayoutSymbols：`$` 是 Enter 圖示、`%` 是英鎊，字型缺圖示時留英文。
++func TestLayoutSymbols(t *testing.T) {
++	font := testFont()
++	box := Print{X0: 0, X1: 80, Normal: 3, Highlight: 1, Tilde: true}
++	if _, _, ok := layout(box, "~$", font); ok {
++		t.Error("字型沒有 ↵ 時應該留英文")
++	}
++	font.Glyphs['↵'], font.Glyphs['£'] = make([]byte, 16), make([]byte, 16)
++	cells, colors, ok := layout(box, "~$ 門%", font)
++	if want := "↵ 門" + string(rune('門'+rightHalf)) + "£"; !ok || string(cells) != want {
++		t.Errorf("字格 %q ok=%v，預期 %q", string(cells), ok, want)
++	}
++	if !strings.HasPrefix(string(colors), "\x01\x03") {
++		t.Errorf("↵ 要用強調色，得到 %v", colors)
++	}
++}
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+index 823620ff..441b4014 100644
+--- a/cmd/uukrul-trace/main.go
++++ b/cmd/uukrul-trace/main.go
+@@ -70,7 +70,7 @@ func run(cfg play.Config, script, shots string, frames int, out string) error {
+ 		for ; seen < len(s.Live.Prints); seen++ {
+ 			p := s.Live.Prints[seen]
+ 			mark := "英"
+-			if s.Live.Translated(p) {
++			if p.Chinese {
+ 				mark = "中"
+ 			}
+ 			fmt.Printf("%d\t%s\t%d-%d,%d\t%q\n", frame, mark, p.X0, p.X1, p.Y, p.Text)

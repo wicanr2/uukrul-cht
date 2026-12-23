@@ -51,6 +51,26 @@ def test_digest(case):
     return h.hexdigest()
 
 
+PRODUCT = {
+    "go": (WORK / "dosgolem", ("apps/uukrul", "session", "xlate", "internal"), ".go"),
+    "py": (Path("/tools"), (".",), ".py"),
+}
+_product = {}
+
+
+def product_digest(case):
+    """案例所測的程式的雜湊（不含測試檔）。改過程式之後，舊收據就不能證明現在這一版。"""
+    kind = case.split(":", 1)[0]
+    if kind not in _product:
+        base, dirs, suffix = PRODUCT[kind]
+        h = hashlib.sha256()
+        for p in sorted(p for d in dirs for p in (base / d).rglob("*" + suffix)):
+            if not p.name.endswith("_test.go") and p.parent.name not in ("tests", "testdata"):
+                h.update(str(p.relative_to(base)).encode() + b"\0" + p.read_bytes())
+        _product[kind] = h.hexdigest()
+    return _product[kind]
+
+
 def history():
     if not LOG.exists():
         return []
@@ -62,6 +82,7 @@ def latest(rows):
 
 
 def append(**row):
+    row["product"] = product_digest(row["case"])
     row["at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     with LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -72,14 +93,22 @@ def suite(case, rows):
     return ([] if case == "all" else [case]) + [c for c, r in latest(rows).items() if c != case and r["phase"] != "red"]
 
 
-def verify(case, rows):
+def blocked(cases, last, digest, reason):
+    """回報不能直接重跑的原因，可以重跑時回空字串。"""
+    red = [c for c in cases if c not in last or last[c]["phase"] == "red"]
+    if red:
+        return "要先綠：" + "、".join(red)
+    stale = [c for c in cases if last[c]["tests"] != digest(c)]
+    if stale and not reason:
+        return "測試檔在上次收據之後變更過，斷言沒變時附上理由重跑：" + "、".join(stale)
+    return ""
+
+
+def verify(case, rows, reason=""):
     """整套只跑一次。case 為 all 時，每個案例各記一筆。"""
     cases, last = suite(case, rows), latest(rows)
-    for c in cases:
-        if c not in last or last[c]["phase"] == "red":
-            sys.exit(f"要先綠：{c}")
-        if last[c]["tests"] != test_digest(c):
-            sys.exit(f"測試檔在上次收據之後變更過：{c}")
+    if why := blocked(cases, last, test_digest, reason):
+        sys.exit(why)
     bad = []
     for i, group in enumerate(batches(cases)):
         text = (WORK / f"tdd/verify-{i}.txt").read_text("utf-8", "replace")
@@ -87,8 +116,12 @@ def verify(case, rows):
     if bad or not cases:
         sys.exit("未通過：" + "、".join(bad))
     for c in cases if case == "all" else [case]:
-        append(phase="verify", case=c, work=last[c]["work"], tests=last[c]["tests"],
-               reran=[x for x in cases if x != c])
+        now, old = test_digest(c), last[c]["tests"]
+        extra = {"retest": reason, "old_tests": old} if now != old else {}
+        append(phase="verify", case=c, work=last[c]["work"], tests=now, reran=[x for x in cases if x != c], **extra)
+
+
+MAX_BATCH = 12
 
 
 def batches(cases):
@@ -96,7 +129,11 @@ def batches(cases):
     groups = {}
     for c in cases:
         groups.setdefault(c.rsplit(":", 1)[0] if c.startswith("go:") else "py", []).append(c)
-    return list(groups.values())
+    out = []
+    for g in groups.values():
+        parts = 2 if len(g) > MAX_BATCH and g[0].startswith("go:") else 1  # 太大的套件拆兩批並行
+        out += [g[i::parts] for i in range(parts)]
+    return sorted(out, key=len, reverse=True)
 
 
 def self_test():
@@ -114,11 +151,17 @@ def self_test():
     assert outcome("go:./p:TestA", two) == "invalid" and outcome("go:./p:TestC", two, True) == "invalid"
     assert batches(["go:./p:A", "py:m", "go:./q:C", "go:./p:B", "py:n"]) == [
         ["go:./p:A", "go:./p:B"], ["py:m", "py:n"], ["go:./q:C"]]
+    many = [f"go:./p:T{i}" for i in range(13)]
+    assert sorted(sum(batches(many), [])) == sorted(many) and [len(b) for b in batches(many)] == [7, 6]
     assert outcome("go:./p:TestA", "--- FAIL: TestA (0.0s)\nEXIT:1\n") == "fail"
     assert outcome("go:./p:TestA", "--- PASS: TestA (0.0s)\nEXIT:0\n") == "pass"
     assert outcome("go:./p:TestA", "--- SKIP: TestA (0.0s)\nEXIT:0\n") == "invalid"
     assert outcome("go:./p:TestA", "ok p 0.1s [no tests to run]\nEXIT:0\n") == "invalid"
     assert outcome("go:./p:TestA", "[build failed]\nEXIT:1\n") == "invalid"
+    assert product_digest("py:m") == product_digest("py:n") and len(product_digest("go:./p:A")) == 64
+    last = {"a": {"phase": "green", "tests": "1"}, "b": {"phase": "red", "tests": "1"}}
+    assert blocked(["a"], last, lambda c: "1", "") == "" and "b" in blocked(["a", "b"], last, lambda c: "1", "理由")
+    assert "a" in blocked(["a"], last, lambda c: "2", "") and blocked(["a"], last, lambda c: "2", "理由") == ""
     print("判定自測通過")
 
 
@@ -130,13 +173,17 @@ def main():
     if phase == "status":
         for c, r in latest(rows).items():
             stale = "" if test_digest(c) == r["tests"] else " 測試檔已變更"
+            if r.get("product") != product_digest(c):
+                stale += " 程式已變更"
             print(r["phase"], c, r["work"] + stale)
         return
     case = args[0]
     if phase == "suite":
+        if why := blocked(suite(case, rows), latest(rows), test_digest, "".join(args[1:])):
+            sys.exit(why)  # 跑之前先擋，不要跑完才發現
         return print("\n".join(" ".join(g) for g in batches(suite(case, rows))))
     if phase == "verify":
-        return verify(case, rows)
+        return verify(case, rows, "".join(args[1:]))
     last = latest(rows).get(case)
     digest = test_digest(case)
     if phase == "red":

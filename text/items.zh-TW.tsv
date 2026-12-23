@@ -1,0 +1,338 @@
+key	source	translation	status	note
+item:0:base	gown and cloak	長衫與斗篷	draft	
+item:0:desc	everyday pieces of clothing	平常穿的衣物。	draft	
+item:1:base	robes	長袍	draft	
+item:1:name	standard robes	普通長袍	draft	
+item:1:desc	the robes are made of heavy fabric	長袍用厚重的布料製成。	draft	
+item:2:base	robes	長袍	draft	
+item:2:name	silken robes	絲質長袍	draft	
+item:2:desc	this feels like expensive fabric	摸起來像是昂貴的布料。	draft	
+item:3:base	robes	長袍	draft	
+item:3:name	enchanted robes	附魔長袍	draft	
+item:3:desc	the fabric has a strange feeling	布料摸起來有種奇異的感覺。	draft	
+item:4:base	leather cloak	皮斗篷	draft	
+item:4:desc	it is well made, but unremarkable	做工不錯，但沒什麼特別。	draft	
+item:5:base	breastplate	胸甲	draft	
+item:5:desc	it is made of tough leather	用堅韌的皮革製成。	draft	
+item:6:base	cuirass	半身甲	draft	
+item:6:desc	it is sturdy, but quite light	很堅固，卻相當輕。	draft	
+item:7:base	armor	護甲	draft	
+item:7:name	studded armor	釘皮甲	draft	
+item:7:desc	it is made of leather with metal studs	用皮革製成，上面釘著金屬鉚釘。	draft	
+item:8:base	breastplate	胸甲	draft	
+item:8:name	iron breastplate	鐵胸甲	draft	
+item:8:desc	it is a breastplate of heavy iron	一件沉重的鐵製胸甲。	draft	
+item:9:base	chain mail	鎖子甲	draft	
+item:9:desc	it is strong, but quite heavy	很堅固，但相當重。	draft	
+item:10:base	chain mail	鎖子甲	draft	
+item:10:name	elfin chain mail	精靈鎖子甲	draft	
+item:10:desc	it seems exceptionally light	輕得出奇。	draft	
+item:11:base	plate mail	板甲	draft	
+item:11:desc	it is very strong but very heavy	非常堅固，但也非常重。	draft	
+item:12:base	plate mail	板甲	draft	
+item:12:name	enchanted mail	附魔鎧甲	draft	
+item:12:desc	it tingles slightly as you touch it	碰到時有輕微的刺麻感。	draft	
+item:13:base	cap	便帽	draft	
+item:13:desc	this looks like a very plain cap	看起來是頂很普通的便帽。	draft	
+item:14:base	pointed hat	尖帽	draft	
+item:14:name	mage's hat	法師帽	draft	
+item:14:desc	it is made of stiff black velvet	用硬挺的黑天鵝絨製成。	draft	
+item:15:base	pointed hat	尖帽	draft	
+item:15:name	crown of thought	思緒之冠	draft	
+item:15:desc	the stars on it seem to shimmer	上面的星星似乎閃閃發亮。	draft	
+item:16:base	coif	頭巾	draft	
+item:16:name	leather coif	皮頭巾	draft	
+item:16:desc	it is sturdy, but quite light	很堅固，卻相當輕。	draft	
+item:17:name	sallet	輕盔	draft	
+item:17:desc	it is well made, but unremarkable	做工不錯，但沒什麼特別。	draft	
+item:18:base	coif	頭巾	draft	
+item:18:name	mail coif	鎖甲頭巾	draft	
+item:18:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:19:base	full helmet	全罩盔	draft	
+item:19:name	armet	密閉盔	draft	
+item:19:desc	it is a standard full helmet	一頂普通的全罩盔。	draft	
+item:20:base	full helmet	全罩盔	draft	
+item:20:name	great helm	巨盔	draft	
+item:20:desc	it is a fine, strong helmet	一頂精良堅固的頭盔。	draft	
+item:21:base	soft leather boots	軟皮靴	draft	
+item:21:desc	the leather is soft and light	皮革又軟又輕。	draft	
+item:22:base	soft leather boots	軟皮靴	draft	
+item:22:name	elfin boots	精靈靴	draft	
+item:22:desc	they seem almost weightless	幾乎感覺不到重量。	draft	
+item:23:base	buskins	短靴	draft	
+item:23:desc	they are plain leather buskins	一雙普通的皮短靴。	draft	
+item:24:base	pair of boots	一雙靴子	draft	
+item:24:name	hard leather boots	硬皮靴	draft	
+item:24:desc	tough leather with a thick sole	堅韌的皮革，配上厚鞋底。	draft	
+item:25:base	pair of boots	一雙靴子	draft	
+item:25:name	pair of steel boots	一雙鋼靴	draft	
+item:25:desc	they are heavy and strong	又重又堅固。	draft	
+item:26:base	pair of boots	一雙靴子	draft	
+item:26:name	magic boots	魔法靴	draft	
+item:26:desc	they give off a strong foot odor	散發著濃濃的腳臭。	draft	
+item:27:name	leather gloves	皮手套	draft	
+item:27:desc	they are plain leather gloves	一雙普通的皮手套。	draft	
+item:28:base	gauntlet	護手	draft	
+item:28:name	studded gauntlet	鉚釘護手	draft	
+item:28:desc	it is made of leather with metal studs	用皮革製成，上面釘著金屬鉚釘。	draft	
+item:29:base	gauntlet	護手	draft	
+item:29:name	iron gauntlet	鐵護手	draft	
+item:29:desc	it is a sturdy, well made gauntlet	一只堅固、做工精良的護手。	draft	
+item:30:name	battle gloves	戰鬥手套	draft	
+item:30:desc	these are heavy, but look very powerful	很重，但看起來威力強大。	draft	
+item:31:name	standard leggings	普通護腿	draft	
+item:31:desc	they are plain and a bit cumbersome	樣式普通，穿起來有點笨重。	draft	
+item:32:base	greaves	脛甲	draft	
+item:32:desc	they are made of light metal	用輕金屬製成。	draft	
+item:33:name	steel leggings	鋼護腿	draft	
+item:33:desc	they are made of strong steel	用堅固的鋼材製成。	draft	
+item:34:base	small shield	小盾	draft	
+item:34:desc	it is made of tough leather	用堅韌的皮革製成。	draft	
+item:35:base	small shield	小盾	draft	
+item:35:name	sacred targe	聖圓盾	draft	
+item:35:desc	this is a finely crafted small shield	一面做工精緻的小盾。	draft	
+item:36:base	large shield	大盾	draft	
+item:36:desc	it is a standard large shield	一面普通的大盾。	draft	
+item:37:name	battle shield	戰鬥盾	draft	
+item:37:desc	it is a sturdy, well made shield	一面堅固、做工精良的盾牌。	draft	
+item:38:name	warshield	戰盾	draft	
+item:38:desc	the shield pulsates with a magical aura	盾牌上有魔法靈光在脈動。	draft	
+item:39:base	staff	木杖	draft	
+item:39:name	quarter staff	長棍	draft	
+item:39:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:40:base	staff	木杖	draft	
+item:40:name	larchwood staff	落葉松木杖	draft	
+item:40:desc	it has good feel and balance	手感與平衡都很好。	draft	
+item:41:base	staff	木杖	draft	
+item:41:name	staff of power	力量之杖	draft	
+item:41:desc	the staff throbs faintly in your grasp	木杖在你手中微微搏動。	draft	
+item:42:base	dagger	匕首	draft	
+item:42:desc	it is a standard dagger	一把普通的匕首。	draft	
+item:43:base	club	木棒	draft	
+item:43:desc	this looks like a very plain club	看起來是根很普通的木棒。	draft	
+item:44:base	club	木棒	draft	
+item:44:name	club of holy power	神聖之棒	draft	
+item:44:desc	there is a religious symbol carved on it	上面刻著宗教符號。	draft	
+item:45:base	short club	短棒	draft	
+item:45:name	bludgeon	大頭棒	draft	
+item:45:desc	this is a nasty looking weapon	看起來很兇狠的武器。	draft	
+item:46:base	mace	釘頭錘	draft	
+item:46:desc	it is a sturdy, well made mace	一把堅固、做工精良的釘頭錘。	draft	
+item:47:base	flail	連枷	draft	
+item:47:desc	it is well made, but unremarkable	做工不錯，但沒什麼特別。	draft	
+item:48:base	morning star	流星錘	draft	
+item:48:desc	a spiked iron ball on a chain	鐵鍊上掛著一顆帶刺的鐵球。	draft	
+item:49:base	hammer	鎚子	draft	
+item:49:name	warhammer	戰鎚	draft	
+item:49:desc	it is a heavy, solid weapon	沉重紮實的武器。	draft	
+item:50:base	hammer	鎚子	draft	
+item:50:name	obsidian hammer	黑曜石鎚	draft	
+item:50:desc	the shaft is inlaid with obsidian	握柄鑲著黑曜石。	draft	
+item:51:base	short sword	短劍	draft	
+item:51:name	short iron sword	鐵短劍	draft	
+item:51:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:52:base	sword	劍	draft	
+item:52:name	long sword	長劍	draft	
+item:52:desc	it looks like a normal sword	看起來是把普通的劍。	draft	
+item:53:base	sword	劍	draft	
+item:53:name	broadsword	闊劍	draft	
+item:53:desc	it has a wide, keen blade	劍刃寬而銳利。	draft	
+item:54:base	sword	劍	draft	
+item:54:name	greatsword	巨劍	draft	
+item:54:desc	this is a large and menacing sword	一把巨大而駭人的劍。	draft	
+item:55:base	sword	劍	draft	
+item:55:name	silver sword	銀劍	draft	
+item:55:desc	it looks like a normal sword	看起來是把普通的劍。	draft	
+item:56:base	sword	劍	draft	
+item:56:name	scimitar	彎刀	draft	
+item:56:desc	it has a broad, curved blade	刀刃寬而彎曲。	draft	
+item:57:base	sword	劍	draft	
+item:57:name	soul cleaver	裂魂刀	draft	
+item:57:desc	it looks like a normal sword	看起來是把普通的劍。	draft	
+item:58:base	sword	劍	draft	
+item:58:name	killer blade	殺手之刃	draft	
+item:58:desc	tiny sparks flit around the shaft	握柄四周有細小的火花飛舞。	draft	
+item:59:base	flaming sword	烈焰劍	draft	
+item:59:name	glaive of fire	烈火闊刀	draft	
+item:59:desc	blue-green flames appear as you swing it	揮動時會冒出藍綠色的火焰。	draft	
+item:60:base	fork	叉子	draft	
+item:60:name	trident	三叉戟	draft	
+item:60:desc	a long three-pronged fork	一支長長的三齒叉。	draft	
+item:61:base	lance	長槍	draft	
+item:61:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:62:base	halberd	戟	draft	
+item:62:desc	it is a standard halberd	一支普通的戟。	draft	
+item:63:base	axe	斧頭	draft	
+item:63:name	hand axe	手斧	draft	
+item:63:desc	this looks like a very plain axe	看起來是把很普通的斧頭。	draft	
+item:64:base	axe	斧頭	draft	
+item:64:name	battleaxe	戰斧	draft	
+item:64:desc	it is a sturdy, well made axe	一把堅固、做工精良的斧頭。	draft	
+item:65:base	nasty knife	兇刀	draft	
+item:65:name	kris of resting	安息短劍	draft	
+item:65:desc	blood drips continually from its tip	刀尖不停滴著血。	draft	
+item:66:base	religious symbol	宗教聖徽	draft	
+item:66:name	cross of ebony	黑檀十字架	draft	
+item:66:desc	it is made of heavy wood	用沉重的木頭製成。	draft	
+item:67:base	religious symbol	宗教聖徽	draft	
+item:67:name	cross of silver	銀十字架	draft	
+item:67:desc	it is made of silver	用銀製成。	draft	
+item:68:base	religious symbol	宗教聖徽	draft	
+item:68:name	cross of gold	金十字架	draft	
+item:68:desc	it is made of finest gold	用最純的黃金製成。	draft	
+item:69:base	vial of potion	一小瓶藥水	draft	
+item:69:name	poison antidote	解毒劑	draft	
+item:69:desc	it contains a brown, syrupy potion	裡面是褐色的濃稠藥水。	draft	
+item:70:base	vial of potion	一小瓶藥水	draft	
+item:70:name	plague antidote	瘟疫解藥	draft	
+item:70:desc	it contains a milky liquid	裡面是乳白色的液體。	draft	
+item:71:base	vial of potion	一小瓶藥水	draft	
+item:71:name	aconite extract	烏頭萃取液	draft	
+item:71:desc	it contains a thick, dark gray liquid	裡面是濃稠的深灰色液體。	draft	
+item:72:base	bubbling liquid	冒泡的液體	draft	
+item:72:name	elixir of energy	活力靈藥	draft	
+item:72:desc	it effervesces continually	不停冒著氣泡。	draft	
+item:73:base	bubbling liquid	冒泡的液體	draft	
+item:73:name	flask of acid	一瓶強酸	draft	
+item:73:desc	it gives off acrid brown fumes	冒出刺鼻的褐色煙霧。	draft	
+item:74:base	holy water	聖水	draft	
+item:74:desc	a thin, clear liquid	稀薄清澈的液體。	draft	
+item:75:base	sealed glass bulb	密封玻璃球	draft	
+item:75:name	ampoule	安瓿	draft	
+item:75:desc	it contains a vaporous yellow fluid	裡面是會揮發的黃色液體。	draft	
+item:76:base	ointment	藥膏	draft	
+item:76:name	healing salve	治療藥膏	draft	
+item:76:desc	a small pot of white ointment	一小罐白色藥膏。	draft	
+item:77:base	pill	藥丸	draft	
+item:77:name	strength pill	力量藥丸	draft	
+item:77:desc	it has a bitter taste	味道很苦。	draft	
+item:78:base	pill	藥丸	draft	
+item:78:name	bitter pill	苦藥丸	draft	
+item:78:desc	it has a bitter taste	味道很苦。	draft	
+item:79:base	strange herb	奇異的藥草	draft	
+item:79:name	sprig of athelas	一枝阿夕拉斯	draft	
+item:79:desc	it is brittle, with a sharp taste	很脆，味道刺激。	draft	
+item:80:base	pouch of powder	一袋粉末	draft	
+item:80:name	caustic powder	腐蝕粉	draft	
+item:80:desc	you touch the powder and it stings	你碰了粉末，感到一陣刺痛。	draft	
+item:81:base	scroll	卷軸	draft	
+item:81:name	scroll of kunlazar	KUNLAZAR 卷軸	draft	咒語名，玩家要輸入英文
+item:81:desc	there is a magical glyph on it	上面有一個魔法符文。	draft	
+item:82:base	scroll	卷軸	draft	
+item:82:name	scroll of sehkakim	SEHKAKIM 卷軸	draft	咒語名
+item:82:desc	there is a magical glyph on it	上面有一個魔法符文。	draft	
+item:83:base	scroll	卷軸	draft	
+item:83:name	scroll of silence	沉默卷軸	draft	
+item:83:desc	there is a magical glyph on it	上面有一個魔法符文。	draft	
+item:84:base	scroll	卷軸	draft	
+item:84:name	scroll of luqmar	LUQMAR 卷軸	draft	咒語名
+item:84:desc	there is a magical glyph on it	上面有一個魔法符文。	draft	
+item:85:base	ancient book	古書	draft	
+item:85:name	tome of ruination	毀滅之書	draft	
+item:85:desc	it must command some fearsome power	它必定蘊含著可怕的力量。	draft	
+item:86:base	black bound book	黑皮書	draft	
+item:86:name	necronomicon	死靈之書	draft	
+item:86:desc	it must command some fearsome power	它必定蘊含著可怕的力量。	draft	
+item:87:base	bandage	繃帶	draft	
+item:87:desc	a plain cotton bandage	普通的棉布繃帶。	draft	
+item:88:base	wand	魔杖	draft	
+item:88:name	wand of potency	威能魔杖	draft	
+item:88:desc	the wand pulsates with a magical aura	魔杖上有魔法靈光在脈動。	draft	
+item:89:base	broken bone	斷骨	draft	
+item:89:name	bone of cursing	詛咒之骨	draft	
+item:89:desc	a dirty, broken bone	一根骯髒的斷骨。	draft	
+item:90:base	medal	勳章	draft	
+item:90:name	medal of escape	脫逃勳章	draft	
+item:90:desc	it is small and shiny	小而閃亮。	draft	
+item:91:base	strange statue	奇怪的雕像	draft	
+item:91:name	plane nexus	位面樞紐	draft	
+item:91:desc	a totally awesome object, totally	真的超厲害的東西，真的。	draft	
+item:92:base	blue crystal	藍水晶	draft	
+item:92:name	fulminating crystal	爆裂水晶	draft	
+item:92:desc	a large, rough blue crystal	一塊粗糙的大藍水晶。	draft	
+item:93:base	small silver cube	小銀方塊	draft	
+item:93:name	adron's die	阿德隆的骰子	draft	
+item:93:desc	there are odd symbols on its faces	各面都刻著奇怪的符號。	draft	
+item:94:base	globe	圓球	draft	
+item:94:name	globe of blood	血之球	draft	
+item:94:desc	the globe is an opaline red color	圓球呈蛋白石般的紅色。	draft	
+item:95:base	mirror	鏡子	draft	
+item:95:name	scrying mirror	占卜鏡	draft	
+item:95:desc	your reflection doesn't do you justice	鏡中的你沒有本人好看。	draft	
+item:96:base	book	書	draft	
+item:96:desc	it might be worth reading	也許值得一讀。	draft	
+item:97:base	card	卡片	draft	
+item:97:name	card of moving	移動卡片	draft	
+item:97:desc	it has a strange magical aura	帶有奇異的魔法靈光。	draft	
+item:98:base	kauri plaque	貝殼杉木牌	draft	
+item:98:name	areth's plaque	阿瑞斯的木牌	draft	
+item:98:desc	it bears the script "I will rule"	上面寫著「我將統治」(I will rule)。	draft	文字可能與謎題有關，保留英文
+item:99:base	contractual scroll	契約卷軸	draft	
+item:99:desc	it is a contract, full of escape clauses	一份契約，滿是免責條款。	draft	
+item:100:base	ancient book	古書	draft	
+item:100:name	codex of perdition	沉淪法典	draft	
+item:100:desc	it radiates an awesome power	散發著駭人的力量。	draft	
+item:101:base	bone	骨頭	draft	
+item:101:desc	this looks like a very plain bone	看起來是根很普通的骨頭。	draft	
+item:102:base	skull	頭骨	draft	
+item:102:desc	at least it's not yours	至少不是你的。	draft	
+item:103:base	shred of cloth	碎布	draft	
+item:103:desc	this can't possibly be of any use	這不可能有什麼用處。	draft	
+item:104:base	yellow gem	黃寶石	draft	
+item:104:name	garnet	石榴石	draft	
+item:104:desc	it has a red tinge to it	透著淡淡的紅色。	draft	
+item:105:base	small gem	小寶石	draft	
+item:105:name	flawed diamond	有瑕疵的鑽石	draft	
+item:105:desc	it catches the light and sparkles	映著光閃閃發亮。	draft	
+item:106:base	green gem	綠寶石	draft	
+item:106:name	small emerald	小翡翠	draft	
+item:106:desc	it has a deep lustre	光澤深邃。	draft	
+item:107:base	green gem	綠寶石	draft	
+item:107:name	large emerald	大翡翠	draft	
+item:107:desc	it has a deep lustre	光澤深邃。	draft	
+item:108:base	blue gem	藍寶石	draft	
+item:108:name	cut sapphire	切磨藍寶石	draft	
+item:108:desc	it has been cut skilfully	切工精湛。	draft	
+item:109:base	jewelled ring	寶石戒指	draft	
+item:109:name	ruby ring	紅寶石戒指	draft	
+item:109:desc	a fine ring set with a deep red jewel	精緻的戒指，鑲著深紅色的寶石。	draft	
+item:110:base	necklace	項鍊	draft	
+item:110:name	gold necklace	金項鍊	draft	
+item:110:desc	a small gem on a fine gold chain	細金鍊上掛著一顆小寶石。	draft	
+item:111:base	pendant	墜飾	draft	
+item:111:name	jewelled pendant	寶石墜飾	draft	
+item:111:desc	a jewelled pendant of precious metals	貴金屬製成的寶石墜飾。	draft	
+item:112:base	silver pin	銀別針	draft	
+item:112:desc	it is a small trinket of jewellery	一件小首飾。	draft	
+item:113:base	brooch	胸針	draft	
+item:113:desc	a piece of ornamental jewellery	一件裝飾用的珠寶。	draft	
+item:114:base	coronet	小冠冕	draft	
+item:114:desc	it is exquisitely crafted	做工極為精美。	draft	
+item:115:base	ornate cup	華麗的杯子	draft	
+item:115:name	chalice	聖杯	draft	
+item:115:desc	it is exquisitely crafted	做工極為精美。	draft	
+item:116:base	coil of rope	一捆繩子	draft	
+item:116:desc	it should take your weight	應該承受得住你的重量。	draft	
+item:117:base	cone of incense	錐形線香	draft	
+item:117:desc	a small, rich cone of incense	一小塊香味濃郁的錐形線香。	draft	
+item:118:base	cruse of oil	一罐油	draft	
+item:118:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:119:base	stick of chalk	粉筆	draft	
+item:119:desc	it looks like a normal stick of chalk	看起來是支普通的粉筆。	draft	
+item:120:base	parchment	羊皮紙	draft	
+item:120:desc	there seems nothing unusual about it	看不出有什麼特別的地方。	draft	
+item:121:base	brass key	黃銅鑰匙	draft	
+item:121:desc	it looks much like any other brass key	看起來和別的黃銅鑰匙沒兩樣。	draft	
+item:122:base	bronze key	青銅鑰匙	draft	
+item:122:desc	it looks much like any other bronze key	看起來和別的青銅鑰匙沒兩樣。	draft	
+item:123:base	chrome key	鉻鑰匙	draft	
+item:123:desc	it looks much like any other chrome key	看起來和別的鉻鑰匙沒兩樣。	draft	
+item:124:base	iron key	鐵鑰匙	draft	
+item:124:desc	it looks much like any other iron key	看起來和別的鐵鑰匙沒兩樣。	draft	
+item:125:base	ornate key	華麗的鑰匙	draft	
+item:125:desc	it has an unusual shape and design	形狀和設計都很特別。	draft	
+item:126:base	stone heart	石頭心臟	draft	
+item:126:desc	it looks like a petrified human heart	看起來像石化的人類心臟。	draft	
+item:127:base	heart of glass	玻璃心臟	draft	
+item:127:name	obsidian heart	黑曜石心臟	draft	
+item:127:desc	the opaque black glass pulses faintly	不透明的黑色玻璃微微搏動。	draft	

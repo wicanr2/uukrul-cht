@@ -1,0 +1,106 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:30DC	Wearing: 	穿戴：	draft	
+code:UUKRUL.EXE:30E6	no armor	沒有護甲	draft	
+code:UUKRUL.EXE:30EF	Shield in use: 	使用中的盾牌：	draft	
+code:UUKRUL.EXE:3104	Wielding: 	手持武器：	draft	
+code:UUKRUL.EXE:310F	no weapon	沒有武器	draft	
+code:UUKRUL.EXE:32B7	Male 	  男性	draft	
+code:UUKRUL.EXE:32BD	Female 	     女性	draft	
+code:UUKRUL.EXE:32EE	Strength	力量	draft	
+code:UUKRUL.EXE:32F7	Intelligence	智力	draft	
+code:UUKRUL.EXE:3304	Piety	虔誠	draft	
+code:UUKRUL.EXE:330A	Dexterity	敏捷	draft	
+code:UUKRUL.EXE:3314	Vitality	體力	draft	
+code:UUKRUL.EXE:331D	Skill level: 	     技能等級：	draft	
+code:UUKRUL.EXE:332B	Experience: 	       經驗值：	draft	
+code:UUKRUL.EXE:3338	Virtue	剩餘德行	draft	
+code:UUKRUL.EXE:333F	Psychic	剩餘靈力	draft	
+code:UUKRUL.EXE:3347	 points: 	點數：	draft	
+code:UUKRUL.EXE:3351	-Rings-	- 戒指 -	draft	
+code:UUKRUL.EXE:33B6	Encumbrance: 	            負重：	draft	
+code:UUKRUL.EXE:33C4	Maximum: 	      上限：	draft	
+code:UUKRUL.OVR:13B01	Vitality	體力	draft	
+code:UUKRUL.OVR:13B0A	Strength	力量	draft	
+code:UUKRUL.OVR:13B13	Intelligence	智力	draft	
+code:UUKRUL.OVR:13B20	Piety	虔誠	draft	
+code:UUKRUL.OVR:13B26	Dexterity	敏捷	draft	
+code:UUKRUL.OVR:1E6B6	Wearing: 	穿戴：	draft	
+code:UUKRUL.OVR:1E6C0	no armor	沒有護甲	draft	
+code:UUKRUL.OVR:1E6C9	Shield in use: 	使用中的盾牌：	draft	
+code:UUKRUL.OVR:1E6DE	Wielding: 	手持武器：	draft	
+code:UUKRUL.OVR:1E6E9	no weapon	沒有武器	draft	
+code:UUKRUL.OVR:1E891	Male 	  男性	draft	
+code:UUKRUL.OVR:1E897	Female 	     女性	draft	
+code:UUKRUL.OVR:1E8C8	Strength	力量	draft	
+code:UUKRUL.OVR:1E8D1	Intelligence	智力	draft	
+code:UUKRUL.OVR:1E8DE	Piety	虔誠	draft	
+code:UUKRUL.OVR:1E8E4	Dexterity	敏捷	draft	
+code:UUKRUL.OVR:1E8EE	Vitality	體力	draft	
+code:UUKRUL.OVR:1E8F7	Skill level: 	     技能等級：	draft	
+code:UUKRUL.OVR:1E905	Experience: 	       經驗值：	draft	
+code:UUKRUL.OVR:1E912	Virtue	剩餘德行	draft	
+code:UUKRUL.OVR:1E919	Psychic	剩餘靈力	draft	
+code:UUKRUL.OVR:1E921	 points: 	點數：	draft	
+code:UUKRUL.OVR:1E92B	-Rings-	- 戒指 -	draft	
+code:UUKRUL.OVR:1E990	Hit points: 	      生命值：	draft	
+code:UUKRUL.OVR:1E99D	Dead	死亡	draft	
+code:UUKRUL.OVR:1E9A2	Critical	瀕死	draft	
+code:UUKRUL.OVR:1E9AB	Maximum: 	      上限：	draft	
+code:UUKRUL.OVR:1E9B5	Encumbrance: 	            負重：	draft	
+code:UUKRUL.OVR:1E9C3	~Inventory.  ~$ to exit.	~I 物品。~$ 離開	draft	
+code:UUKRUL.OVR:1E9DC	~Inventory,  (~1-~4) to examine others.  ~$ to exit.	~I 物品，(~1-~4) 查看其他隊員。~$ 離開	draft	
+slice:UUKRUL.EXE:2F1C:0	Berserk)  	狂戰士）	draft	
+slice:UUKRUL.EXE:2F1C:10	Warrior)  	武士）	draft	
+slice:UUKRUL.EXE:2F1C:20	Guard)    	衛士）	draft	
+slice:UUKRUL.EXE:2F1C:30	Champion) 	勇者）	draft	
+slice:UUKRUL.EXE:2F1C:40	Guardian) 	守護者）	draft	
+slice:UUKRUL.EXE:2F1C:50	Protector)	護衛者）	draft	
+slice:UUKRUL.EXE:2F59:0	Monk)     	修士）	draft	
+slice:UUKRUL.EXE:2F59:10	Bishop)   	主教）	draft	
+slice:UUKRUL.EXE:2F59:20	Prophet)  	先知）	draft	
+slice:UUKRUL.EXE:2F59:30	Conjurer) 	術士）	draft	
+slice:UUKRUL.EXE:2F59:40	Sorcerer) 	巫師）	draft	
+slice:UUKRUL.EXE:2F59:50	Enchanter)	附魔師）	draft	
+slice:UUKRUL.EXE:32C5:0	Fighter (	     戰士（	draft	
+slice:UUKRUL.EXE:32C5:10	Paladin (	   聖騎士（	draft	
+slice:UUKRUL.EXE:32C5:20	Priest (	   祭司（	draft	
+slice:UUKRUL.EXE:32C5:30	Magician (	      法師（	draft	
+slice:UUKRUL.EXE:3359:0	  Ufthu		skip	神名，玩家在手冊與禱文裡會看到英文
+slice:UUKRUL.EXE:3359:7	 Drutho		skip	神名
+slice:UUKRUL.EXE:3359:14	Golthur		skip	神名
+slice:UUKRUL.EXE:3359:21	Fshofth		skip	神名
+slice:UUKRUL.EXE:3376:0	      Fire	       火焰	draft	
+slice:UUKRUL.EXE:3376:10	     Frost	       寒霜	draft	
+slice:UUKRUL.EXE:3376:20	Protection	        防護	draft	
+slice:UUKRUL.EXE:3376:30	   Healing	        治療	draft	
+slice:UUKRUL.EXE:3376:40	 Knowledge	         知識	draft	
+slice:UUKRUL.OVR:15CC4:0	      Fire	       火焰	draft	
+slice:UUKRUL.OVR:15CC4:10	     Frost	       寒霜	draft	
+slice:UUKRUL.OVR:15CC4:20	Protection	        防護	draft	
+slice:UUKRUL.OVR:15CC4:30	   Healing	        治療	draft	
+slice:UUKRUL.OVR:15CC4:40	 Knowledge	         知識	draft	
+slice:UUKRUL.OVR:1E4F6:0	Berserk)  	狂戰士）	draft	
+slice:UUKRUL.OVR:1E4F6:10	Warrior)  	武士）	draft	
+slice:UUKRUL.OVR:1E4F6:20	Guard)    	衛士）	draft	
+slice:UUKRUL.OVR:1E4F6:30	Champion) 	勇者）	draft	
+slice:UUKRUL.OVR:1E4F6:40	Guardian) 	守護者）	draft	
+slice:UUKRUL.OVR:1E4F6:50	Protector)	護衛者）	draft	
+slice:UUKRUL.OVR:1E533:0	Monk)     	修士）	draft	
+slice:UUKRUL.OVR:1E533:10	Bishop)   	主教）	draft	
+slice:UUKRUL.OVR:1E533:20	Prophet)  	先知）	draft	
+slice:UUKRUL.OVR:1E533:30	Conjurer) 	術士）	draft	
+slice:UUKRUL.OVR:1E533:40	Sorcerer) 	巫師）	draft	
+slice:UUKRUL.OVR:1E533:50	Enchanter)	附魔師）	draft	
+slice:UUKRUL.OVR:1E89F:0	Fighter (	     戰士（	draft	
+slice:UUKRUL.OVR:1E89F:10	Paladin (	   聖騎士（	draft	
+slice:UUKRUL.OVR:1E89F:20	Priest (	   祭司（	draft	
+slice:UUKRUL.OVR:1E89F:30	Magician (	      法師（	draft	
+slice:UUKRUL.OVR:1E933:0	  Ufthu		skip	神名，玩家在手冊與禱文裡會看到英文
+slice:UUKRUL.OVR:1E933:7	 Drutho		skip	神名
+slice:UUKRUL.OVR:1E933:14	Golthur		skip	神名
+slice:UUKRUL.OVR:1E933:21	Fshofth		skip	神名
+slice:UUKRUL.OVR:1E950:0	      Fire	       火焰	draft	
+slice:UUKRUL.OVR:1E950:10	     Frost	       寒霜	draft	
+slice:UUKRUL.OVR:1E950:20	Protection	        防護	draft	
+slice:UUKRUL.OVR:1E950:30	   Healing	        治療	draft	
+slice:UUKRUL.OVR:1E950:40	 Knowledge	         知識	draft	

@@ -1,0 +1,939 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 10:14:43 +0800
+Subject: [PATCH 10/14] =?UTF-8?q?uukrul=EF=BC=9A=E6=95=B4=E6=AE=B5?=
+ =?UTF-8?q?=E8=A8=8A=E6=81=AF=E9=82=84=E5=8E=9F=E5=8E=9F=E6=96=87=E3=80=81?=
+ =?UTF-8?q?=E4=BB=A3=E5=85=A5=E9=9A=8A=E5=93=A1=E5=90=8D=E4=B8=A6=E4=BE=9D?=
+ =?UTF-8?q?=E4=B8=AD=E6=96=87=E6=96=B7=E8=A1=8C=EF=BC=9Btrace=20=E5=8F=AF?=
+ =?UTF-8?q?=E5=88=97=E5=91=BC=E5=8F=AB=E9=8F=88=E8=88=87=E5=AD=98=E8=A8=98?=
+ =?UTF-8?q?=E6=86=B6=E9=AB=94?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/live.go              |  90 +++++++++-
+ apps/uukrul/message.go           | 290 +++++++++++++++++++++++++++++++
+ apps/uukrul/message_test.go      | 209 ++++++++++++++++++++++
+ apps/uukrul/play/explore_test.go |  40 +++--
+ apps/uukrul/play/prompts_test.go |  35 ++++
+ apps/uukrul/print.go             |   1 +
+ apps/uukrul/watch.go             |   7 +-
+ cmd/uukrul-trace/main.go         |  57 +++++-
+ 8 files changed, 705 insertions(+), 24 deletions(-)
+ create mode 100644 apps/uukrul/message.go
+ create mode 100644 apps/uukrul/message_test.go
+ create mode 100644 apps/uukrul/play/prompts_test.go
+
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 2b3eb043..72923210 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -4,16 +4,19 @@ import "github.com/wicanr2/dosgolem/xlate"
+ 
+ // Live 把印字事件變成覆繪（規格 003）。
+ type Live struct {
+-	Layer   *xlate.Layer
+-	Prints  []Print // 印字事件，Record 開著才記
+-	Skipped []Print // 有譯文但放不下或缺字而留英文的，Record 開著才記
+-	Record  bool    // 供收據與盤點使用；平常關著，長時間遊玩才不會一直累積
++	Layer    *xlate.Layer
++	Prints   []Print          // 印字事件，Record 開著才記
++	Skipped  []Print          // 有譯文但放不下或缺字而留英文的，Record 開著才記
++	Record   bool             // 供收據與盤點使用；平常關著，長時間遊玩才不會一直累積
++	Messages []Message        // 整段訊息，Record 開著才記
++	OnPrint  func(CPU, Print) // 查證用：每筆印字結束時呼叫，印字程序的堆疊框還在。可為 nil
+ 
+ 	font    *xlate.Font
+ 	catalog Catalog
+ 	watch   Watcher
+ 	lines   []*line
+ 	last    Print // 上一筆印字，判斷 blank 用
++	msg     *pendingMessage
+ }
+ 
+ // line 是一行覆繪：譯文本身，加上左右補底色的空白段。
+@@ -27,6 +30,20 @@ type line struct {
+ 	paper uint8   // 底色，由整個框決定
+ }
+ 
++// Message 是一段訊息的紀錄。Text 是英文原文，符號保留，寫法與 text/en.tsv 相同。
++type Message struct {
++	Text        string
++	X, Y, Width int
++	Chinese     bool
++}
++
++// pendingMessage 是原版正在逐行印出的一段訊息（規格 007）。
++type pendingMessage struct {
++	message
++	lines []string // 中文，已斷行；空的表示留英文
++	next  int      // 下一行是第幾行
++}
++
+ // NewLive 建立覆繪。font 是 8×16 GOLEMFNT，全形字拆成左右兩半。
+ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+ 	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog}
+@@ -34,11 +51,28 @@ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+ 
+ // BeforeStep 在每道指令前呼叫。
+ func (l *Live) BeforeStep(c CPU) {
++	if m, ok := readMessage(c); ok {
++		l.msg = &pendingMessage{message: m}
++		if zh, ok := m.fillIn(l.catalog[m.text]); ok && zh != "" {
++			l.msg.lines = wrapZh(zh, m.width/cellW)
++		}
++		if l.Record {
++			l.Messages = append(l.Messages, Message{Text: m.text, X: m.x, Y: m.y, Width: m.width, Chinese: len(l.msg.lines) > 0})
++		}
++		return
++	}
+ 	p, ok := l.watch.Step(c)
+ 	if !ok {
+ 		return
+ 	}
+-	p.Chinese = l.show(p)
++	if l.msg != nil && l.watch.from == l.msg.from {
++		p.Chinese = l.showLine(p, int(c.Read16(linear(l.msg.from.ss, l.msg.from.bp-6))))
++	} else {
++		p.Chinese = l.show(p)
++	}
++	if l.OnPrint != nil {
++		l.OnPrint(c, p)
++	}
+ 	if l.Record {
+ 		l.Prints = append(l.Prints, p)
+ 	}
+@@ -67,6 +101,52 @@ func (l *Live) show(p Print) bool {
+ 	return false
+ }
+ 
++// showLine 把訊息的一行英文換成同一行的中文。total 是英文總行數。
++func (l *Live) showLine(p Print, total int) bool {
++	m := l.msg
++	n := m.next
++	m.next++
++	if n == 0 && len(m.lines) > 0 && !l.fits(p, m.lines, total) {
++		m.lines = nil
++		if l.Record {
++			l.Skipped = append(l.Skipped, p)
++			l.Messages[len(l.Messages)-1].Chinese = false
++		}
++	}
++	if len(m.lines) == 0 {
++		l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++		return false
++	}
++	if n >= len(m.lines) {
++		l.add(p, nil, nil)
++		return true
++	}
++	p, cells, colors, _ := l.messageLine(p, m.lines[n])
++	l.add(p, cells, colors)
++	return true
++}
++
++// messageLine 排一行中文；右緣可以超出英文，不超出原版給的寬度（斷行時已保證）。
++func (l *Live) messageLine(p Print, text string) (Print, []rune, []uint8, bool) {
++	right := p.X1
++	p.Tilde, p.X1 = false, p.X0+l.msg.width
++	cells, colors, ok := layout(p, text, l.font)
++	p.X1 = max(right, p.X0+len(cells)*cellW)
++	return p, cells, colors, ok
++}
++
++func (l *Live) fits(p Print, lines []string, total int) bool {
++	if len(lines) > total {
++		return false
++	}
++	for _, text := range lines {
++		if _, _, _, ok := l.messageLine(p, text); !ok {
++			return false
++		}
++	}
++	return true
++}
++
+ func endsInLetter(s string) bool {
+ 	c := s[len(s)-1] | 0x20 // Watcher 不回空字串
+ 	return c >= 'a' && c <= 'z'
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+new file mode 100644
+index 00000000..2b565d85
+--- /dev/null
++++ b/apps/uukrul/message.go
+@@ -0,0 +1,290 @@
++package uukrul
++
++import (
++	"sort"
++	"strings"
++)
++
++// 訊息單元剛展開完文字的位移（規格 007）。UUKRUL.LIB 與 UUKRUL.EXE 各有一份相同的程式，只差起點。
++const (
++	msgReadyLIB = 0x126E
++	msgReadyEXE = 0x1238
++)
++
++// msgSig 從該位移往前 4 bytes 起；-1 是位址或遠呼叫的目標，兩份程式不同。
++var msgSig = [...]int16{0x55, 0xE8, 0xBF, 0xFA, 0xBF, -1, -1, 0x1E, 0x57, 0x9A, -1, -1, -1, -1, 0xB8, 0x01, 0x00, 0x50, 0x55, 0xE8}
++
++// 其他位置與該位移的距離：前六個是指令裡的資料位址，最後一個是逐行印字的返回位址。
++const (
++	msgBufferAt  = 1
++	msgDictAt    = 0x0D82 - msgReadyLIB
++	msgNamesAt   = 0x0CB8 - msgReadyLIB
++	msgSubjectAt = 0x0E04 - msgReadyLIB
++	msgObjectAt  = 0x0E21 - msgReadyLIB
++	msgOwnerAt   = 0x0E3E - msgReadyLIB
++	msgPrintRet  = 0x13EB - msgReadyLIB
++)
++
++const maxMessage = 1024 // 原版緩衝區只有 255 bytes；超過就是讀錯地方
++
++// message 是訊息單元正要印的一段文字（規格 007）。
++type message struct {
++	text  string // 英文原文，寫法與 text/en.tsv 相同
++	fills []fill
++	x, y  int
++	width int
++	from  caller // 逐行印字時的呼叫端
++}
++
++// fill 是一個符號代入的內容。代名詞的 text 是英文，female 表示性別。
++type fill struct {
++	symbol byte
++	text   string
++	female bool
++}
++
++// caller 辨識是誰呼叫印字程序。
++type caller struct{ seg, off, ss, bp uint16 }
++
++// readMessage 在訊息單元展開完文字時，還原英文原文與代入的內容。
++func readMessage(c CPU) (message, bool) {
++	ip := c.IP()
++	if ip != msgReadyLIB && ip != msgReadyEXE {
++		return message{}, false
++	}
++	code := func(delta int) uint32 { return linear(c.CS(), uint16(int(ip)+delta)) }
++	for i, b := range msgSig {
++		if b >= 0 && c.Read8(code(i-4)) != uint8(b) {
++			return message{}, false
++		}
++	}
++	data := func(operand int, off uint16) uint32 { return linear(c.DS(), c.Read16(code(operand))+off) }
++	arg := func(off uint16) uint16 { return c.Read16(linear(c.SS(), c.BP()+off)) }
++
++	raw := make([]byte, 0, 256)
++	for i := uint16(1); len(raw) < maxMessage; i++ {
++		b := c.Read8(linear(arg(0xE), arg(0xC)+i))
++		if b == 0 {
++			break
++		}
++		raw = append(raw, b)
++	}
++	text, ok := expand(raw, arg(0xA), func(off uint16) uint8 { return c.Read8(data(msgDictAt, off)) })
++	if !ok {
++		return message{}, false
++	}
++	pascal := func(at uint32) string {
++		b := make([]byte, c.Read8(at))
++		for i := range b {
++			b[i] = c.Read8(at + 1 + uint32(i))
++		}
++		return string(b)
++	}
++	var names []fill
++	for i := uint16(0); i < 4; i++ {
++		var b []byte
++		for at := data(msgNamesAt, i*16); len(b) < 16; at++ {
++			if v := c.Read8(at); v <= 0x7F {
++				b = append(b, v)
++			} else {
++				break
++			}
++		}
++		names = append(names, fill{text: string(b)})
++	}
++	sort.SliceStable(names, func(i, j int) bool { return len(names[i].text) > len(names[j].text) })
++	choices := map[byte][]fill{'^': names, '{': names, '|': names, '}': names, '~': names, 0x7F: names}
++	for symbol, at := range map[byte]int{'[': msgSubjectAt, '\\': msgObjectAt, ']': msgOwnerAt} {
++		choices[symbol] = []fill{{text: pascal(data(at, 0)), female: true}, {text: pascal(data(at, 5))}}
++	}
++	fills, ok := matchFills(text, pascal(data(msgBufferAt, 0)), choices)
++	return message{text: text, fills: fills, x: int(int16(arg(8))), y: int(int16(arg(6))), width: int(int16(arg(4))),
++		from: caller{c.CS(), uint16(int(ip) + msgPrintRet), c.SS(), c.BP()}}, ok
++}
++
++// expand 解開字典壓縮（docs/re/002），符號保留。dict 讀字典的第幾個位元組。
++func expand(raw []byte, context uint16, dict func(uint16) uint8) (string, bool) {
++	var out []byte
++	for _, b := range raw {
++		switch {
++		case b < 0x20:
++			at := 0x180 + 2*uint16(b)
++			out = append(out, dict(at), dict(at+1))
++		case b < 0x80:
++			out = append(out, b)
++		default:
++			at, first := uint16(0), uint8(0x80)
++			switch {
++			case b >= 0xCB:
++				at, first = 0xC0+0x140*context, 0xCB
++			case b >= 0xA5:
++				at, first = 0xA0, 0xA5
++			}
++			for end := at + 0x180; ; at++ { // 每個詞的第一個位元組 bit 7 是 1
++				if at >= end {
++					return "", false
++				}
++				if dict(at) < 0x7F {
++					continue
++				}
++				if first == b {
++					break
++				}
++				first++
++			}
++			out = append(out, dict(at)&0x7F)
++			for at++; dict(at) <= 0x7F && len(out) < maxMessage; at++ {
++				out = append(out, dict(at))
++			}
++		}
++	}
++	return string(out), len(out) > 0
++}
++
++// matchFills 拿原文逐字對照展開結果，找出每個符號代入了什麼。名字前面帶一個空白。
++func matchFills(text, expanded string, choices map[byte][]fill) ([]fill, bool) {
++	for i := 0; i < len(text); i++ {
++		list, symbol := choices[text[i]]
++		if !symbol {
++			if i >= len(expanded) || expanded[i] != text[i] {
++				return nil, false
++			}
++			continue
++		}
++		for _, f := range list {
++			shown := f.text
++			if text[i] != '[' && text[i] != '\\' && text[i] != ']' {
++				shown = " " + shown
++			}
++			if rest, ok := strings.CutPrefix(expanded[min(i, len(expanded)):], shown); ok {
++				if more, ok := matchFills(text[i+1:], rest, choices); ok {
++					f.symbol = text[i]
++					return append([]fill{f}, more...), true
++				}
++			}
++		}
++		return nil, false
++	}
++	return nil, len(expanded) == len(text)
++}
++
++// fillIn 把譯文裡的符號換成名字與代名詞（規格 007 §3）。
++func (m message) fillIn(zh string) (string, bool) {
++	bySymbol := map[rune][]fill{}
++	pronouns, females := 0, 0
++	for _, f := range m.fills {
++		bySymbol[rune(f.symbol)] = append(bySymbol[rune(f.symbol)], f)
++		if isPronoun(rune(f.symbol)) {
++			pronouns++
++			if f.female {
++				females++
++			}
++		}
++	}
++	mixed := females != 0 && females != pronouns
++	used := map[rune]int{}
++	var out []rune
++	gap := false // 剛放了名字，接中文字時要空半格
++	for _, r := range zh {
++		fills := bySymbol[r]
++		switch {
++		case isPronoun(r):
++			n := used[r]
++			used[r]++
++			if pronouns == 0 || mixed && n >= len(fills) {
++				return "", false
++			}
++			female := females > 0
++			if mixed {
++				female = fills[n].female
++			}
++			out = append(out, map[bool]rune{true: '她', false: '他'}[female])
++			if r == ']' {
++				out = append(out, '的')
++			}
++			gap = false
++		case strings.ContainsRune("^{|}~\x7f", r):
++			if used[r] >= len(fills) {
++				return "", false
++			}
++			if len(out) > 0 && isHan(out[len(out)-1]) {
++				out = append(out, ' ')
++			}
++			out = append(out, []rune(fills[used[r]].text)...)
++			used[r]++
++			gap = true
++		default:
++			if r == '`' {
++				r = ' '
++			}
++			if gap && isHan(r) {
++				out = append(out, ' ')
++			}
++			out, gap = append(out, r), false
++		}
++	}
++	for symbol, fills := range bySymbol {
++		if n := used[symbol]; n != len(fills) && (!isPronoun(symbol) || mixed) {
++			return "", false // 名字不能漏；代名詞分不出性別時也不能漏
++		}
++	}
++	return string(out), true
++}
++
++func isPronoun(r rune) bool { return r == '[' || r == '\\' || r == ']' }
++
++func isHan(r rune) bool { return r >= 0x3400 && r <= 0x9FFF }
++
++const (
++	notAtStart = "，。、；：！？）」』…"
++	notAtEnd   = "（「『"
++)
++
++// cellsOf 是一個字佔的格數。
++func cellsOf(r rune) int {
++	if r >= 0x2E80 {
++		return 2
++	}
++	return 1
++}
++
++// wrapZh 依格數斷行：英文單字不拆，標點不落在行首，上引號不落在行末，`/` 強制換行。
++func wrapZh(text string, cells int) []string {
++	var lines []string
++	for _, part := range strings.Split(text, "/") {
++		rest := []rune(part)
++		for {
++			for len(rest) > 0 && rest[0] == ' ' {
++				rest = rest[1:]
++			}
++			n, used := 0, 0
++			for n < len(rest) && used+cellsOf(rest[n]) <= cells {
++				used += cellsOf(rest[n])
++				n++
++			}
++			if n == len(rest) || n == 0 {
++				if n > 0 || len(lines) == 0 {
++					lines = append(lines, strings.TrimRight(string(rest), " "))
++				}
++				break
++			}
++			cut := n
++			for cut > 0 && !canBreak(rest[cut-1], rest[cut]) {
++				cut--
++			}
++			if cut == 0 {
++				cut = n // 一個字就比整行長，只好拆開
++			}
++			lines = append(lines, strings.TrimRight(string(rest[:cut]), " "))
++			rest = rest[cut:]
++		}
++	}
++	return lines
++}
++
++func canBreak(before, after rune) bool {
++	if strings.ContainsRune(notAtStart, after) || strings.ContainsRune(notAtEnd, before) {
++		return false
++	}
++	return before == ' ' || after == ' ' || cellsOf(before) == 2 || cellsOf(after) == 2
++}
+diff --git a/apps/uukrul/message_test.go b/apps/uukrul/message_test.go
+new file mode 100644
+index 00000000..5ce40c0d
+--- /dev/null
++++ b/apps/uukrul/message_test.go
+@@ -0,0 +1,209 @@
++package uukrul
++
++import (
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 資料段內的位址，取自 UUKRUL.LIB 執行期的指令運算元（規格 007）。
++const (
++	mBuffer, mDict, mNames, mSubject, mObject, mOwner = 0x9B97, 0x8DB7, 0x9CAF, 0x02E6, 0x02F0, 0x02FA
++	mFrame                                            = 0x0C00
++)
++
++// newMessage 排出訊息單元剛展開完文字的狀態。raw 是壓縮文字，expanded 是展開後的緩衝區。
++// ip 是 LIB 的 126E 或 EXE 的 1238，兩份程式的相對距離相同。
++func newMessage(ip uint16, context uint16, raw, expanded string) *fakeCPU {
++	f := newPrintCall("", 0, 0)
++	f.cs, f.ip, f.bp, f.sp = tCode, ip, mFrame, mFrame-0x17C
++	f.put(tCode, ip-4, 0x55, 0xE8, 0xBF, 0xFA, 0xBF, 0x97, 0x9B, 0x1E, 0x57, 0x9A, 0x74, 0x08, 0x61, 0x20, 0xB8, 0x01, 0x00, 0x50, 0x55, 0xE8)
++	for lib, v := range map[uint16]uint16{0x0D82: mDict, 0x0CB8: mNames, 0x0E04: mSubject, 0x0E21: mObject, 0x0E3E: mOwner, 0x0FBB: mDict + 0xC0} {
++		f.word(tCode, ip-0x126E+lib, v)
++	}
++	f.word(tStack, mFrame+0xC, 0x0100)
++	f.word(tStack, mFrame+0xE, tText)
++	f.word(tStack, mFrame+0xA, context)
++	f.word(tStack, mFrame+8, 178)
++	f.word(tStack, mFrame+6, 55)
++	f.word(tStack, mFrame+4, 104)
++	f.put(tText, 0x101, []uint8(raw+"\x00")...)
++	f.put(tData, mBuffer, uint8(len(expanded)))
++	f.put(tData, mBuffer+1, []uint8(expanded)...)
++	// 自製字典：共用詞 80h=" foo"、81h=" bar"，情境 1 的 CBh=" door"，雙字母 05h="th"。
++	f.put(tData, mDict, 0xA0, 'f', 'o', 'o', 0xA0, 'b', 'a', 'r', 0xFF)
++	f.put(tData, mDict+0x180+10, 't', 'h')
++	f.put(tData, mDict+0x200, 0xA0, 'd', 'o', 'o', 'r', 0xFF)
++	for i, name := range []string{"Frodo", "Sam", "Sammy", "Gilda"} {
++		f.put(tData, mNames+uint16(i)*16, append([]uint8(name), 0xFF)...)
++	}
++	for at, pair := range map[uint16][2]string{mSubject: {" she", " he"}, mObject: {" her", " him"}, mOwner: {" her", " his"}} {
++		for i, s := range pair {
++			f.put(tData, at+uint16(i)*5, append([]uint8{uint8(len(s))}, s...)...)
++		}
++	}
++	return f
++}
++
++func TestReadMessage(t *testing.T) {
++	name := func(s byte, n string) fill { return fill{symbol: s, text: n} }
++	for _, c := range []struct {
++		title, raw, expanded, text string
++		fills                      []fill
++	}{
++		{"字典與雙字母", "\x05e\x80\xCB,", "the foo door,", "the foo door,", nil},
++		{"目前隊員", "^\x81", " Frodo bar", "^ bar", []fill{name('^', "Frodo")}},
++		{"名字互為前綴", "\x7f my~", " Sammy my Gilda", "\x7f my~", []fill{name(0x7F, "Sammy"), name('~', "Gilda")}},
++		{"前綴接著同樣的字", "{my", " Sammy", "{my", []fill{name('{', "Sam")}},
++		{"代名詞", "}[ at] \\", " Gilda she at her  her", "}[ at] \\", []fill{name('}', "Gilda"),
++			{'[', " she", true}, {']', " her", true}, {'\\', " her", true}}},
++		{"男性", "[]", " he his", "[]", []fill{{'[', " he", false}, {']', " his", false}}},
++	} {
++		for _, ip := range []uint16{0x126E, 0x1238} {
++			m, ok := readMessage(newMessage(ip, 1, c.raw, c.expanded))
++			if !ok || m.text != c.text || !reflect.DeepEqual(m.fills, c.fills) {
++				t.Errorf("%s（%X）：%q %+v ok=%v，預期 %q %+v", c.title, ip, m.text, m.fills, ok, c.text, c.fills)
++			}
++			if want := (caller{tCode, ip - 0x126E + 0x13EB, tStack, mFrame}); ok && (m.from != want || m.x != 178 || m.y != 55 || m.width != 104) {
++				t.Errorf("%s（%X）：位置 %+v", c.title, ip, m)
++			}
++		}
++	}
++	if _, ok := readMessage(newMessage(0x126E, 1, "^\x81", " Bilbo bar")); ok {
++		t.Error("展開結果對不上時應該放棄")
++	}
++	f := newMessage(0x126E, 1, "\x81", " bar")
++	f.put(tCode, 0x126E+3, 0x1F)
++	if _, ok := readMessage(f); ok {
++		t.Error("特徵差一個位元組時應該放棄")
++	}
++	f = newMessage(0x126E, 1, "\x81", " bar")
++	f.ip = 0x126F
++	if _, ok := readMessage(f); ok {
++		t.Error("別的位址不該處理")
++	}
++}
++
++func TestFillIn(t *testing.T) {
++	frodo, gilda := fill{symbol: '^', text: "Frodo"}, fill{symbol: 0x7F, text: "Gilda"}
++	he, she := fill{symbol: '[', text: " he"}, fill{symbol: '[', text: " she", female: true}
++	his := fill{symbol: ']', text: " his"}
++	for _, c := range []struct {
++		title string
++		fills []fill
++		zh    string
++		want  string
++		ok    bool
++	}{
++		{"句首名字", []fill{frodo}, "^沒有物品。", "Frodo 沒有物品。", true},
++		{"句中名字", []fill{gilda}, "這時\x7f說話。", "這時 Gilda 說話。", true},
++		{"標點旁不空格", []fill{gilda}, "「\x7f，小心」", "「Gilda，小心」", true},
++		{"順序調換", []fill{frodo, gilda}, "\x7f看著^", "Gilda 看著 Frodo", true},
++		{"代名詞", []fill{gilda, she, {symbol: ']', text: " her", female: true}}, "\x7f說[丟了]劍", "Gilda 說她丟了她的劍", true},
++		{"省略代名詞", []fill{frodo, he, his}, "^丟了]劍", "Frodo 丟了他的劍", true},
++		{"省略後分不出性別", []fill{frodo, he, she}, "^看[", "", false},
++		{"漏了名字", []fill{frodo}, "沒有物品。", "", false},
++		{"多了名字", []fill{frodo}, "^^", "", false},
++		{"不斷行空白", nil, "甲`乙", "甲 乙", true},
++	} {
++		got, ok := message{fills: c.fills}.fillIn(c.zh)
++		if ok != c.ok || ok && got != c.want {
++			t.Errorf("%s：%q ok=%v，預期 %q ok=%v", c.title, got, ok, c.want, c.ok)
++		}
++	}
++}
++
++func TestWrapZh(t *testing.T) {
++	for _, c := range []struct {
++		title, text string
++		cells       int
++		want        string
++	}{
++		{"剛好一行", "甲乙丙", 6, "甲乙丙"},
++		{"逐字斷行", "甲乙丙丁", 6, "甲乙丙|丁"},
++		{"奇數格不放半個字", "甲乙丙丁", 7, "甲乙丙|丁"},
++		{"句號不在行首", "甲乙丙。丁", 6, "甲乙|丙。丁"},
++		{"上引號不在行末", "甲乙「丙」", 6, "甲乙|「丙」"},
++		{"英文不拆", "甲乙 Gandalf 丙", 9, "甲乙|Gandalf|丙"},
++		{"強制換行", "甲/乙丙", 6, "甲|乙丙"},
++		{"單字比整行長", "Gandalf", 4, "Gand|alf"},
++	} {
++		if got := strings.Join(wrapZh(c.text, c.cells), "|"); got != c.want {
++			t.Errorf("%s：%q，預期 %q", c.title, got, c.want)
++		}
++	}
++}
++
++// TestMessageOverlay 走完「展開、逐行印字」，看中文蓋在哪幾行。
++func TestMessageOverlay(t *testing.T) {
++	const english = " the foo bar"
++	font := testFont()
++	lines := []struct {
++		text string
++		x1   uint16
++		y    uint16
++	}{{"The foo", 220, 55}, {"bar", 200, 65}, {"baz.", 206, 75}}
++	run := func(zh string, mutate func(*fakeCPU)) (*Live, string) {
++		live := NewLive(font, Catalog{english: zh})
++		live.Record = true
++		f := newMessage(0x126E, 1, english, english)
++		live.BeforeStep(f)
++		for _, l := range lines {
++			p := newPrintCall(l.text, 178, l.y)
++			p.bp = mFrame
++			p.word(tStack, 0x0800, 0x13EB)
++			p.word(tStack, mFrame-6, uint16(len(lines)))
++			if mutate != nil {
++				mutate(p)
++			}
++			live.BeforeStep(p)
++			p.leave(l.x1)
++			live.BeforeStep(p)
++		}
++		var got []string
++		for _, s := range live.Layer.Stamps {
++			if s.Text != nil {
++				got = append(got, plain(s.Text))
++			}
++		}
++		return live, strings.Join(got, "|")
++	}
++	// 寬 104 點是 26 格。「開始門」重複 5 次共 30 格，兩行；第三行英文填底色。
++	live, got := run(strings.Repeat("開始門", 5), nil)
++	if want := strings.Repeat("開始門", 4) + "開|始門"; got != want {
++		t.Errorf("中文 %q，預期 %q", got, want)
++	}
++	var third *xlate.Stamp
++	for _, s := range live.Layer.Stamps {
++		if s.Y == 75 {
++			third = s
++		}
++	}
++	if third == nil || third.Text != nil || third.X != 178 || third.Cells*third.CellW != 28 {
++		t.Errorf("第三行英文沒有整段填底色：%+v", third)
++	}
++	// 第一行中文 26 格是 104 點，比英文寬；第二行中文比英文窄，只蓋到英文的右緣。
++	right := map[int]int{}
++	for _, s := range live.Layer.Stamps {
++		right[s.Y] = max(right[s.Y], s.X+s.Cells*s.CellW)
++	}
++	if right[55] != 282 || right[65] != 200 {
++		t.Errorf("各行右緣 %v，預期 55:282、65:200", right)
++	}
++	for i, p := range live.Prints {
++		if !p.Chinese {
++			t.Errorf("第 %d 行沒有標成中文", i)
++		}
++	}
++	if _, got := run(strings.Repeat("開始門", 14), nil); got != "" {
++		t.Errorf("四行中文放進三行英文，應該留英文，得到 %q", got)
++	}
++	if _, got := run("開始", func(p *fakeCPU) { p.word(tStack, 0x0800, 0x1111) }); got != "" {
++		t.Errorf("別處呼叫的印字不該套用，得到 %q", got)
++	}
++	if _, got := run("缺", nil); got != "" {
++		t.Errorf("缺字應該留英文，得到 %q", got)
++	}
++}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index 3f4e94de..bb66f3d2 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -20,6 +20,8 @@ type screen struct {
+ 	since int
+ 	name  string
+ 	want  []string
++	typed string // 玩家輸入的字，照印英文
++	art   bool   // 有以字型畫的地圖，不是文字
+ }
+ 
+ // walk 照腳本跑一場，在各檢查點比對畫面上的中文。回最後的原版狀態雜湊。
+@@ -36,6 +38,7 @@ func walk(party, text, save, script string, frames int, screens []screen) (diges
+ 	defer s.Close()
+ 	s.Live.Record = true
+ 	var printedAt []int
++	widths, frameOf, told := map[int]int{}, map[int]int{}, 0 // 各段訊息的左緣對應的寬度與出現的畫格
+ 	for frame := 1; frame <= frames; frame++ {
+ 		if _, err := s.Tick(keys[frame]); err != nil {
+ 			return "", nil, err
+@@ -43,17 +46,32 @@ func walk(party, text, save, script string, frames int, screens []screen) (diges
+ 		for len(printedAt) < len(s.Live.Prints) {
+ 			printedAt = append(printedAt, frame)
+ 		}
++		for ; told < len(s.Live.Messages); told++ {
++			if m := s.Live.Messages[told]; m.Chinese {
++				widths[m.X], frameOf[m.X] = m.Width, frame
++			}
++		}
+ 		for _, sc := range screens {
+ 			if sc.frame != frame {
+ 				continue
+ 			}
+ 			var boxes []uukrul.Print
++			for x, at := range frameOf {
++				if at < sc.since-1 {
++					delete(widths, x)
++				}
++			}
+ 			for i, p := range s.Live.Prints {
+ 				if printedAt[i] < sc.since {
+ 					continue
+ 				}
+ 				if p.Chinese {
++					if w := widths[p.X0]; w > 0 { // 訊息的中文可以比英文寬（規格 007 §5）
++						p.X1 = max(p.X1, p.X0+w)
++					}
+ 					boxes = append(boxes, p)
++				} else if len(p.Text) == 1 && strings.Contains(sc.typed, p.Text) || sc.art && p.Text[0] < ' ' {
++					continue
+ 				} else if !keepEnglish.MatchString(p.Text) {
+ 					bad("%s：%q 還是英文", sc.name, p.Text)
+ 				}
+@@ -115,14 +133,16 @@ func TestExploreMenusInChinese(t *testing.T) {
+ 	t.Parallel()
+ 	menu := []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}
+ 	const boot = "60:Space,150:Space,270:Space,560:p"
+-	script := boot + ",760:Escape,810:Enter,870:e,920:Enter,980:w"
++	script := boot + ",760:Escape,810:Enter,870:e,920:Enter,980:w,1050:u,1090:1,1140:Enter"
+ 	screens := []screen{
+-		{750, 565, "迷宮", menu},
+-		{800, 760, "遊戲選單", []string{"遊戲功能：", "S 儲存遊戲", "Q 離開遊戲", "↵ 回到遊戲"}},
+-		{860, 810, "回到迷宮", menu},
+-		{910, 870, "隊伍資料", []string{"隊伍資料：", "金錢：   £", "食物：", "份", "(1-4) 查看個人資料", "↵ 離開"}},
+-		{970, 920, "離開隊伍資料", menu},
+-		{1040, 920, "前進一格", menu}, // 前進時原版只重印箭頭，選單沿用上一次印的
++		{frame: 750, since: 565, name: "迷宮", want: menu},
++		{frame: 800, since: 760, name: "遊戲選單", want: []string{"遊戲功能：", "S 儲存遊戲", "Q 離開遊戲", "↵ 回到遊戲"}},
++		{frame: 860, since: 810, name: "回到迷宮", want: menu},
++		{frame: 910, since: 870, name: "隊伍資料", want: []string{"隊伍資料：", "金錢：   £", "食物：", "份", "(1-4) 查看個人資料", "↵ 離開"}},
++		{frame: 970, since: 920, name: "離開隊伍資料", want: menu},
++		{frame: 1040, since: 920, name: "前進一格", want: menu},                          // 前進時原版只重印箭頭，選單沿用上一次印的
++		{frame: 1130, since: 1090, name: "訊息", want: []string{"Frodo 沒有可以使用的特殊物品。"}}, // 規格 007，英文是兩行
++		{frame: 1190, since: 1140, name: "訊息之後", want: menu},
+ 	}
+ 	// 只有標題選單譯文的對照組，原版狀態要完全相同。
+ 	title := t.TempDir()
+@@ -146,10 +166,10 @@ func TestExploreMenusInChinese(t *testing.T) {
+ 		}()
+ 		return out
+ 	}
+-	main := run("hobbit", "/text", script, 1040, screens)
+-	control := run("hobbit", title, script, 1040, nil)
++	main := run("hobbit", "/text", script, 1190, screens)
++	control := run("hobbit", title, script, 1190, nil)
+ 	// 壓縮檔附的 GAME 停在銘文前，選單多一種標題與選項。
+-	inscription := run("", "/text", boot, 750, []screen{{750, 565, "銘文", []string{
++	inscription := run("", "/text", boot, 750, []screen{{frame: 750, since: 565, name: "銘文", want: []string{
+ 		"銘文：", "C 施法  I 祈禱  U 使用", "R 閱讀銘文", "H 查看方位", "E 檢視隊伍"}}})
+ 	m, c, i := <-main, <-control, <-inscription
+ 	for _, r := range []result{m, c, i} {
+diff --git a/apps/uukrul/play/prompts_test.go b/apps/uukrul/play/prompts_test.go
+new file mode 100644
+index 00000000..5a21f345
+--- /dev/null
++++ b/apps/uukrul/play/prompts_test.go
+@@ -0,0 +1,35 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestActionPromptsInChinese：迷宮選單按下去的提示是中文，玩家輸入的英文照常顯示（docs/spec/006）。
++// typed 是檢查時畫面上由玩家打出來的字，含游標底線。
++func TestActionPromptsInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p," +
++		"760:c,800:s,870:Enter,930:Enter,990:i,1040:Enter,1100:u,1150:Enter,1210:m,1300:l,1340:s,1380:j,1420:b"
++	points := func(kind, title string) []string { return []string{title, "剩餘" + kind + "點數：", "↵ 取消"} }
++	mapKeys := []string{"方向鍵移動游標，M 以游標處為中心重畫地圖。", "L 標記此格，J 跳到標記，H 回到隊伍。↵ 離開"}
++	screens := []screen{
++		{frame: 850, since: 760, name: "施法", want: points("靈力", "施展咒語："), typed: "s_"},
++		{frame: 980, since: 930, name: "取消施法", want: []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}},
++		{frame: 1030, since: 990, name: "祈禱", want: points("德行", "誦念禱文："), typed: "_"},
++		{frame: 1140, since: 1100, name: "使用", want: []string{"誰的物品", "(1-4)？"}},
++		{frame: 1290, since: 1212, name: "地圖", want: mapKeys, art: true},
++		{frame: 1330, since: 1300, name: "標記", want: []string{"要放哪個標記 (A-Z)？"}},
++		{frame: 1370, since: 1340, name: "標記之後", want: mapKeys, typed: "s"},
++		{frame: 1410, since: 1380, name: "跳到標記", want: []string{"跳到哪個標記 (A-Z)？"}},
++		{frame: 1450, since: 1420, name: "沒用過的標記", want: []string{"還沒用過這個標記。"}, typed: "b"},
++	}
++	_, problems, err := walk("hobbit", "/text", filepath.Join(t.TempDir(), "save"), script, 1450, screens)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/print.go b/apps/uukrul/print.go
+index 1bf69c36..e8810c38 100644
+--- a/apps/uukrul/print.go
++++ b/apps/uukrul/print.go
+@@ -59,6 +59,7 @@ type Watcher struct {
+ 	ss, bp  uint16
+ 	font    uint16
+ 	pending Print
++	from    caller // 這一筆是誰呼叫的
+ }
+ 
+ func linear(seg, off uint16) uint32 { return uint32(seg)<<4 + uint32(off) }
+diff --git a/apps/uukrul/watch.go b/apps/uukrul/watch.go
+index 92e2d73a..75caa3df 100644
+--- a/apps/uukrul/watch.go
++++ b/apps/uukrul/watch.go
+@@ -2,7 +2,9 @@ package uukrul
+ 
+ // Wants 回報攔截點是否關心這個 IP。逐指令迴圈先問這一句，
+ // 省下把 CPU 狀態包成介面的配置（量到約兩成的時間）。
+-func Wants(ip uint16) bool { return ip == printEntry || ip == printExit }
++func Wants(ip uint16) bool {
++	return ip == printEntry || ip == printExit || ip == msgReadyLIB || ip == msgReadyEXE
++}
+ 
+ // Step 在每道指令前呼叫。印字程序結束時回那一筆 Print（規格 002）。
+ //
+@@ -54,7 +56,8 @@ func (w *Watcher) enter(c CPU) {
+ 		Highlight: c.Read8(at(offHighlight)),
+ 		Tilde:     c.Read8(at(offTilde)) != 0,
+ 	}
+-	w.wrapper(c, c.Read16(linear(ss, sp+2)), c.Read16(linear(ss, sp)))
++	w.from = caller{c.Read16(linear(ss, sp+2)), c.Read16(linear(ss, sp)), ss, c.BP()}
++	w.wrapper(c, w.from.seg, w.from.off)
+ }
+ 
+ // centerCode 是置中程序把字寬除以 2 的指令，位在它呼叫印字程序的返回位址前 1Fh bytes。
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+index 441b4014..1b2ff96a 100644
+--- a/cmd/uukrul-trace/main.go
++++ b/cmd/uukrul-trace/main.go
+@@ -16,6 +16,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
++	"github.com/wicanr2/dosgolem/apps/uukrul"
+ 	"github.com/wicanr2/dosgolem/apps/uukrul/play"
+ 	"github.com/wicanr2/dosgolem/internal/dos"
+ )
+@@ -32,14 +33,35 @@ func main() {
+ 	shots := flag.String("shots", "", "畫格:名稱[,…]，各存中文與原版 PNG")
+ 	frames := flag.Int("frames", 0, "跑幾個主機畫格（60 格＝1 秒）")
+ 	out := flag.String("out", ".", "輸出目錄")
++	callers := flag.Bool("callers", false, "每筆印字附上呼叫鏈：各層堆疊框的返回位址（遠呼叫是 段:位移，近呼叫只看位移）")
++	dumpOn := flag.String("dump-on", "", "第一次印到含有這段文字的字串時，把 640 KB 記憶體存成 mem.bin")
+ 	flag.Parse()
+-	if err := run(cfg, *script, *shots, *frames, *out); err != nil {
++	if err := run(cfg, *script, *shots, *frames, *out, *callers, *dumpOn); err != nil {
+ 		fmt.Fprintln(os.Stderr, "uukrul-trace：", err)
+ 		os.Exit(1)
+ 	}
+ }
+ 
+-func run(cfg play.Config, script, shots string, frames int, out string) error {
++var zhMark = map[bool]string{true: "中", false: "英"}
++
++// chain 沿 BP 走堆疊框，由內而外列出返回位址與資料段。
++func chain(c uukrul.CPU) string {
++	var b strings.Builder
++	ss, bp := uint32(c.SS())<<4, c.BP()
++	fmt.Fprintf(&b, "ss=%04X ds=%04X", c.SS(), c.DS())
++	for i := 0; i < 8 && bp != 0; i++ {
++		word := func(off uint16) uint16 { return c.Read16(ss + uint32(bp+off)) }
++		fmt.Fprintf(&b, " [%04X]%04X:%04X", bp, word(4), word(2))
++		next := word(0)
++		if next <= bp {
++			break
++		}
++		bp = next
++	}
++	return b.String()
++}
++
++func run(cfg play.Config, script, shots string, frames int, out string, callers bool, dumpOn string) error {
+ 	keys, err := play.ParseScript(script)
+ 	if err != nil {
+ 		return err
+@@ -59,7 +81,21 @@ func run(cfg play.Config, script, shots string, frames int, out string) error {
+ 	}
+ 	defer s.Close()
+ 	s.Live.Record = true
+-	seen := 0
++	var chains []string // 與 Prints 一一對應
++	var dumpErr error
++	s.Live.OnPrint = func(c uukrul.CPU, p uukrul.Print) {
++		if callers {
++			chains = append(chains, "\t"+chain(c))
++		}
++		if dumpOn != "" && strings.Contains(p.Text, dumpOn) {
++			mem := make([]byte, 0xA0000)
++			for i := range mem {
++				mem[i] = c.Read8(uint32(i))
++			}
++			dumpErr, dumpOn = os.WriteFile(filepath.Join(out, "mem.bin"), mem, 0o644), ""
++		}
++	}
++	seen, told := 0, 0
+ 	for frame := 1; frame <= frames; frame++ {
+ 		var send []dos.Key
+ 		send = append(send, keys[frame]...)
+@@ -67,13 +103,20 @@ func run(cfg play.Config, script, shots string, frames int, out string) error {
+ 		if err != nil {
+ 			return err
+ 		}
++		if dumpErr != nil {
++			return dumpErr
++		}
++		for ; told < len(s.Live.Messages); told++ {
++			m := s.Live.Messages[told]
++			fmt.Printf("%d\t訊息%s\t%d,%d 寬 %d\t%q\n", frame, zhMark[m.Chinese], m.X, m.Y, m.Width, m.Text)
++		}
+ 		for ; seen < len(s.Live.Prints); seen++ {
+ 			p := s.Live.Prints[seen]
+-			mark := "英"
+-			if p.Chinese {
+-				mark = "中"
++			from := ""
++			if callers {
++				from = chains[seen]
+ 			}
+-			fmt.Printf("%d\t%s\t%d-%d,%d\t%q\n", frame, mark, p.X0, p.X1, p.Y, p.Text)
++			fmt.Printf("%d\t%s\t%d-%d,%d\t%q%s\n", frame, zhMark[p.Chinese], p.X0, p.X1, p.Y, p.Text, from)
+ 		}
+ 		if name, ok := names[frame]; ok {
+ 			for suffix, chinese := range map[string]bool{"": true, "-original": false} {

@@ -9,6 +9,7 @@
 """
 
 import re
+import struct
 
 PAIRS = 0x182
 COMMON_END = 0x180
@@ -132,3 +133,41 @@ def messages(data, dictionary, table_size):
         except TextError:
             unresolved.append(i)
     return rows, unresolved
+
+
+ITEM_WORDS = ("the ", "with ", "has ", "of ", "it ", "is ", "it is a", "there ", "are ")
+ITEM_TEXT = 0x300  # 指標表之後；指標減 B000h 再加這個值
+MONSTER_NAMES = 0x550
+
+
+def _marked(data, start):
+    """從 start 起，每段第一個字元 bit 7 為 1。回傳各段原文。"""
+    out = []
+    for b in data[start:]:
+        if b >= 0x80:
+            out.append([b & 0x7F])
+        elif out:
+            out[-1].append(b)
+    return [bytes(x) for x in out]
+
+
+def items(data):
+    """ITEMNAME.TBL：{編號: (未鑑定名, 鑑定後名, 描述)}，格式見 docs/spec/008。"""
+    pointers = struct.unpack_from("<384H", data, 0)
+
+    def text(pointer, base):
+        raw = _marked(data, pointer - 0xB000 + ITEM_TEXT)[0]
+        words = {i + 1: w for i, w in enumerate(ITEM_WORDS)} | {0x7F: base + " "}
+        return "".join(words.get(b) or chr(b) for b in raw).rstrip(" ")
+
+    out = {}
+    for i in range(128):
+        base = text(pointers[i], "")
+        out[i] = (base, text(pointers[128 + i], base), text(pointers[256 + i], base))
+    return out
+
+
+def monsters(data):
+    """MONSTERS.TBL 的名稱：{編號: 名稱}。00 與 $ 是空位。"""
+    names = (raw.decode("latin1") for raw in _marked(data, MONSTER_NAMES))
+    return {i: n for i, n in enumerate(names) if n.isprintable() and n != "$"}

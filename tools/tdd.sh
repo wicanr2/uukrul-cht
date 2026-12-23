@@ -5,7 +5,7 @@
 #   tools/tdd.sh red    <case> <work-id>
 #   tools/tdd.sh green  <case> [測試檔變更理由]
 #   tools/tdd.sh guard  <case> <work-id> <突變說明>  # 為既有行為補測試：先以突變確認會失敗
-#   tools/tdd.sh verify <case|all>  # 連同其他已綠案例重跑一次，同套件合成一批，三批並行
+#   tools/tdd.sh verify <case|all> [測試檔變更理由]  # 連同其他已綠案例重跑一次，同套件合成一批，三批並行
 #   tools/tdd.sh status | self-test
 #
 # case：py:<模組[.類別[.方法]]>  對 tools/tests/
@@ -59,15 +59,16 @@ red | green | guard)
 verify)
     [[ $# -ge 2 ]] || { echo "缺 case" >&2; exit 2; }
     rm -f "$work"/tdd/verify-*.txt
-    mapfile -t groups < <(judge suite "$2")
+    list="$(judge suite "$2" "${3:-}")"
+    mapfile -t groups <<<"$list"
     i=0
     for g in "${groups[@]}"; do
         read -ra group <<<"$g"
+        while (($(jobs -rp | wc -l) >= 3)); do wait -n || true; done # 有空位就補，同時最多三批
         run_case "$work/tdd/verify-$i.txt" "${group[@]}" &
         i=$((i + 1))
-        if ((i % 3 == 0)); then wait; fi
     done
     wait
-    judge verify "$2" ;;
+    judge verify "$2" "${3:-}" ;;
 *) echo "未知階段 $phase" >&2; exit 2 ;;
 esac

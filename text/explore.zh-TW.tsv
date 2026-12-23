@@ -1,0 +1,31 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:1C999	~Listen at door	~L 傾聽門後	draft	
+code:UUKRUL.OVR:1C9A9	An inscription:	銘文：	draft	
+code:UUKRUL.OVR:1C9B9	A map or drawing:	地圖或圖畫：	draft	
+code:UUKRUL.OVR:1C9CB	A locked grate:	上鎖的柵欄：	draft	
+code:UUKRUL.OVR:1C9DB	A hole or pit:	坑洞：	draft	
+code:UUKRUL.OVR:1C9EA	A roof opening:	頂上的開口：	draft	
+code:UUKRUL.OVR:1C9FA	A secret door:	密門：	draft	
+code:UUKRUL.OVR:1CA09	~Cast  ~Invoke  ~Use	~C 施法  ~I 祈禱  ~U 使用	draft	Cast 是法師咒語，Invoke 是祭司祈禱
+code:UUKRUL.OVR:1CA1E	~Search walls  ~Map	~S 搜尋牆壁  ~M 地圖	draft	
+code:UUKRUL.OVR:1CA32	~Read inscription	~R 閱讀銘文	draft	
+code:UUKRUL.OVR:1CA44	~Read the map	~R 查看地圖	draft	
+code:UUKRUL.OVR:1CA52	~Open the grate	~O 打開柵欄	draft	
+code:UUKRUL.OVR:1CA62	~Look down	~L 往下看	draft	
+code:UUKRUL.OVR:1CA6D	~Look up	~L 往上看	draft	
+code:UUKRUL.OVR:1CA76	~Open the door	~O 打開門	draft	
+code:UUKRUL.OVR:1CA85	~Heading check	~H 查看方位	draft	
+code:UUKRUL.OVR:1CA94	~Examine party	~E 檢視隊伍	draft	
+code:UUKRUL.OVR:EF96	Game functions:	遊戲功能：	draft	
+code:UUKRUL.OVR:EFA6	~Save game	~S 儲存遊戲	draft	
+code:UUKRUL.OVR:EFB1	~Quit game	~Q 離開遊戲	draft	
+code:UUKRUL.OVR:EFBC	~Backup game	~B 備份遊戲	draft	
+code:UUKRUL.OVR:EFC9	~$ to resume game	~$ 回到遊戲	draft	
+code:UUKRUL.OVR:1EFD5	Party details:	隊伍資料：	draft	
+code:UUKRUL.OVR:1EFE4	Money: %	金錢：   %	draft	% 是英鎊符號，後面直接接數字，所以靠右
+code:UUKRUL.OVR:1EFED	Food: 	食物：	draft	後面接數字或 none
+code:UUKRUL.OVR:1EFF4	none	無	draft	
+code:UUKRUL.OVR:1EFF9	 unit	 份	draft	前面接數字
+code:UUKRUL.OVR:1EFFF	s		blank	unit 的複數
+code:UUKRUL.OVR:1F001	(~1-~4) for profiles	(~1-~4) 查看個人資料	draft	
+code:UUKRUL.OVR:1F016	~$ to exit	~$ 離開	draft	

@@ -8,7 +8,9 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 case "${1:-}" in
 extract) script=extract.py mode=rw orig=$root/workplace/original/drkhrtuu ;;
-check) script=uukcheck.py mode=ro orig=$root/tools ;; # 檢查不需要原版檔案
+check) # 沒有原版檔案也能檢查，只是略過寬度
+    script=uukcheck.py mode=ro orig=$root/workplace/original/drkhrtuu
+    test -d "$orig" || orig=$root/tools ;;
 font) script=font.py mode=ro orig=$root/tools ;;    # 需要 workplace/font/unifont_t-17.0.05.hex
 *) sed -n '3,6p' "$0" >&2; exit 2 ;;
 esac

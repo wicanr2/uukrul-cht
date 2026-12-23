@@ -1,0 +1,27 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:10A1B	Use arrow keys to move cursor,  ~Map from there.	方向鍵移動游標，~M 以游標處為中心重畫地圖。	draft	
+code:UUKRUL.OVR:10A4C	~Label square,  ~Jump to label,  ~Home.  ~$ to exit.	~L 標記此格，~J 跳到標記，~H 回到隊伍。~$ 離開	draft	
+code:UUKRUL.OVR:10B3F	Place which label (~A-~Z) ?	要放哪個標記 (~A-~Z)？	draft	
+code:UUKRUL.OVR:10E46	Jump to which label (~A-~Z) ? 	跳到哪個標記 (~A-~Z)？	draft	
+code:UUKRUL.OVR:10E65	You haven't used that label.	還沒用過這個標記。	draft	
+code:UUKRUL.OVR:11045	You are off the map.	已經超出地圖。	draft	
+code:UUKRUL.OVR:1105A	You can't label that square.	這一格不能標記。	draft	
+code:UUKRUL.OVR:11077	You have not explored there yet.	那裡還沒探索過。	draft	
+code:UUKRUL.OVR:11098	You cannot map past here.	地圖不能再往外畫。	draft	
+code:UUKRUL.OVR:114F9	You cannot map this area	這個區域無法繪製地圖	draft	
+code:UUKRUL.OVR:1151A	Reading the map...	正在查看地圖...	draft	
+code:UUKRUL.OVR:132F2	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:13E3A	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:1A004	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:1A558	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:201FB	 (~1-~4) ?	 (~1-~4)？	draft	接在 Whose item、Cast on whom 等後面
+code:UUKRUL.OVR:204F9	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:20EA0	Call which elemental:	召喚哪種元素：	draft	
+code:UUKRUL.OVR:20EB6	~Air ~Earth ~Water ~Fire	~A 風 ~E 土 ~W 水 ~F 火	draft	
+code:UUKRUL.OVR:21120	~$ do nothing	~$ 取消	draft	
+code:UUKRUL.OVR:2129F	Cast your spell:	施展咒語：	draft	
+code:UUKRUL.OVR:212B0	Psychic points: 	剩餘靈力點數：	draft	
+code:UUKRUL.OVR:212C1	Cast on whom	對誰施法	draft	
+code:UUKRUL.OVR:212CE	Recite your prayer:	誦念禱文：	draft	
+code:UUKRUL.OVR:212E2	Virtue points: 	剩餘德行點數：	draft	
+code:UUKRUL.OVR:212F2	Whose item	誰的物品	draft	

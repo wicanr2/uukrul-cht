@@ -1,0 +1,705 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 11:32:44 +0800
+Subject: [PATCH 14/14] =?UTF-8?q?uukrul=EF=BC=9A=E9=9A=8A=E5=93=A1?=
+ =?UTF-8?q?=E5=90=8D=E8=88=87=E8=BC=B8=E5=85=A5=E7=9A=84=E5=AD=97=E4=B8=8D?=
+ =?UTF-8?q?=E7=BF=BB=E3=80=81=E7=89=A9=E5=93=81=E5=90=8D=E5=8F=AA=E5=9C=A8?=
+ =?UTF-8?q?=E7=89=A9=E5=93=81=E6=AC=84=E4=BD=8D=E6=9F=A5=EF=BC=8C=E8=AE=80?=
+ =?UTF-8?q?=E4=B8=8D=E5=87=BA=E7=9A=84=E8=A8=8A=E6=81=AF=E7=95=99=E8=8B=B1?=
+ =?UTF-8?q?=E6=96=87?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go           |  68 ++++++++------
+ apps/uukrul/live.go              |  78 +++++++++++++----
+ apps/uukrul/lookup_test.go       |  12 ++-
+ apps/uukrul/message.go           |  66 ++++++++------
+ apps/uukrul/play/gender_test.go  |  25 ++++++
+ apps/uukrul/play/play.go         |   1 +
+ apps/uukrul/play/review2_test.go |  62 +++++++++++++
+ apps/uukrul/print.go             |   7 ++
+ apps/uukrul/review2_test.go      | 146 +++++++++++++++++++++++++++++++
+ apps/uukrul/watch.go             |   6 ++
+ 10 files changed, 402 insertions(+), 69 deletions(-)
+ create mode 100644 apps/uukrul/play/gender_test.go
+ create mode 100644 apps/uukrul/play/review2_test.go
+ create mode 100644 apps/uukrul/review2_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index 4b8b2278..df89e224 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -11,6 +11,9 @@ type Catalog map[string]string
+ // joinMark 加在組合句的原文前面，和一般句子分開；原版文字不會有 00。
+ const joinMark = "\x00"
+ 
++// itemMark 加在物品名的原文前面，和一般句子分開。
++const itemMark = "\x01"
++
+ const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
+ 
+ // unescape 還原 TSV 的跳脫：`\\` 是反斜線，`\x7f` 是控制字元 7F。
+@@ -42,8 +45,11 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 			if f[3] == "skip" || zh == "" && !blank {
+ 				continue
+ 			}
+-			if strings.HasPrefix(f[0], "join:") {
++			switch kind, _, _ := strings.Cut(f[0], ":"); kind {
++			case "join":
+ 				source = joinMark + source
++			case "item":
++				source = itemMark + source
+ 			}
+ 			if old, ok := c[source]; ok && old != zh {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+@@ -54,44 +60,56 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 	return c, nil
+ }
+ 
+-// Find 查一段執行期文字的譯文（規格 008 §2）。
+-// 全文相同優先，其次是首字改小寫（物品名在畫面上首字大寫），最後是組合句。
+-func (c Catalog) Find(text string) (string, bool) {
+-	if zh, ok := c.word(text); ok {
++// Find 查一段執行期文字的譯文（規格 008 §2）。物品名不算：畫面上同名的文字可能是玩家輸入的。
++func (c Catalog) Find(text string) (string, bool) { return c.find(text, false) }
++
++// FindMessage 查整段訊息或裝備欄的譯文，物品名也算。
++func (c Catalog) FindMessage(text string) (string, bool) { return c.find(text, true) }
++
++// find 的順序：全文相同、物品名、組合句。
++func (c Catalog) find(text string, items bool) (string, bool) {
++	if zh, ok := c[text]; ok && text != "" {
++		return zh, true
++	}
++	if zh, ok := c.item(text); ok && items {
+ 		return zh, true
+ 	}
+-	for source, zh := range c {
+-		before, after, join := strings.Cut(strings.TrimPrefix(source, joinMark), "*")
+-		if !strings.HasPrefix(source, joinMark) || !join {
++	// 好幾條組合句都符合時，用固定文字最長的那一條；一樣長就依原文排序，結果才固定。
++	best, middle := "", ""
++	for source := range c {
++		pattern, join := strings.CutPrefix(source, joinMark)
++		if !join || len(pattern) < len(best) || len(pattern) == len(best) && pattern >= best {
+ 			continue
+ 		}
+-		middle, ok := strings.CutPrefix(text, before)
+-		if middle, ok = cutSuffix(middle, after, ok); !ok || middle == "" {
++		before, after, _ := strings.Cut(pattern, "*")
++		rest, ok := strings.CutPrefix(text, before)
++		if !ok {
+ 			continue
+ 		}
+-		if inner, ok := c.word(middle); ok && inner != "" {
+-			middle = inner
++		if rest, ok = strings.CutSuffix(rest, after); ok && rest != "" {
++			best, middle = pattern, rest
+ 		}
+-		return strings.Replace(zh, "*", middle, 1), true
+ 	}
+-	return "", false
+-}
+-
+-func cutSuffix(s, suffix string, ok bool) (string, bool) {
+-	if !ok {
++	if best == "" {
+ 		return "", false
+ 	}
+-	return strings.CutSuffix(s, suffix)
++	if inner, ok := c.find(middle, items); ok && inner != "" {
++		middle = inner
++	}
++	return strings.Replace(c[joinMark+best], "*", middle, 1), true
+ }
+ 
+-func (c Catalog) word(text string) (string, bool) {
+-	if zh, ok := c[text]; ok || text == "" {
+-		return zh, ok
++// item 查物品名。清單裡是小寫，單獨印在畫面上時首字大寫。
++func (c Catalog) item(text string) (string, bool) {
++	if text == "" {
++		return "", false
++	}
++	if zh, ok := c[itemMark+text]; ok {
++		return zh, true
+ 	}
+ 	if first := text[0]; first >= 'A' && first <= 'Z' {
+-		if zh := c[string(first|0x20)+text[1:]]; zh != "" { // blank 不適用
+-			return zh, true
+-		}
++		zh, ok := c[itemMark+string(first|0x20)+text[1:]]
++		return zh, ok
+ 	}
+ 	return "", false
+ }
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 36796e86..bbf31b68 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -3,6 +3,7 @@ package uukrul
+ import (
+ 	"bytes"
+ 	"slices"
++	"strings"
+ 
+ 	"github.com/wicanr2/dosgolem/xlate"
+ )
+@@ -22,6 +23,7 @@ type Live struct {
+ 	lines   []*line
+ 	last    Print // 上一筆印字，判斷 blank 用
+ 	msg     *pendingMessage
++	typed   typing         // 玩家正在逐字輸入的字
+ 	relay   message        // 上一段訊息，下方訊息框會把它的成品再印一次
+ 	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ }
+@@ -61,20 +63,8 @@ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+ 
+ // BeforeStep 在每道指令前呼叫。
+ func (l *Live) BeforeStep(c CPU) {
+-	if m, ok := readMessage(c); ok {
+-		if m.relays(l.relay) {
+-			m.text, m.fills = l.relay.text, l.relay.fills
+-		}
+-		l.relay = m
+-		l.msg = &pendingMessage{message: m}
+-		if zh, ok := l.catalog.Find(m.text); ok && zh != "" {
+-			if zh, ok = m.fillIn(zh); ok {
+-				l.msg.lines = wrapZh(zh, m.width/cellW)
+-			}
+-		}
+-		if l.Record {
+-			l.Messages = append(l.Messages, Message{Text: m.text, X: m.x, Y: m.y, Width: m.width, Chinese: len(l.msg.lines) > 0})
+-		}
++	if atMessage(c) {
++		l.startMessage(c)
+ 		return
+ 	}
+ 	p, ok := l.watch.Step(c)
+@@ -99,10 +89,38 @@ func (l *Live) BeforeStep(c CPU) {
+ 	l.last = p
+ }
+ 
++// startMessage 記下接下來要逐行印出的訊息。讀不出來時清掉上一段，免得把它的中文套上去。
++func (l *Live) startMessage(c CPU) {
++	l.msg = nil
++	m, ok := readMessage(c)
++	if !ok {
++		l.relay = message{}
++		return
++	}
++	if m.relays(l.relay) {
++		m.text, m.fills = l.relay.text, l.relay.fills
++	}
++	l.relay = m
++	l.msg = &pendingMessage{message: m}
++	if zh, ok := l.catalog.FindMessage(m.text); ok && zh != "" {
++		if zh, ok = m.fillIn(zh); ok {
++			l.msg.lines = wrapZh(zh, m.width/cellW)
++		}
++	}
++	if l.Record {
++		l.Messages = append(l.Messages, Message{Text: m.text, X: m.x, Y: m.y, Width: m.width, Chinese: len(l.msg.lines) > 0})
++	}
++}
++
+ // show 把這一段換成中文，回報有沒有換成。
+ func (l *Live) show(p Print) bool {
+-	zh, found := l.catalog.Find(p.Text)
+-	found = found && !isRosterName(p)
++	echo := l.typed.echo(p) // 每一筆都要餵，不能放進下面的短路判斷
++	find := l.catalog.Find
++	if p.X0 == equipmentX {
++		find = l.catalog.FindMessage
++	}
++	zh, found := find(p.Text)
++	found = found && !isRosterName(p) && !l.watch.isName && !echo
+ 	if found && zh == "" {
+ 		if l.last.Chinese && p.Y == l.last.Y && p.X0 == l.last.X1 && endsInLetter(l.last.Text) {
+ 			l.add(p, nil, nil)
+@@ -127,6 +145,7 @@ func (l *Live) showLine(p Print, total int) bool {
+ 	m := l.msg
+ 	n := m.next
+ 	m.next++
++	total -= strings.Count(m.shown, "//") // 連續換行的空行不會印字
+ 	if n == 0 && len(m.lines) > 0 && !l.fits(p, m.lines, total) {
+ 		m.lines = nil
+ 		if l.Record {
+@@ -168,6 +187,33 @@ func (l *Live) fits(p Print, lines []string, total int) bool {
+ 	return true
+ }
+ 
++// typing 記玩家逐字輸入的內容。遊戲每收一個字就印那個字，再印底線當游標；
++// 按 Enter 後把整串重印一次，首字可能改成大寫（規格 008 §5）。
++type typing struct {
++	x, y, next int
++	text       string
++}
++
++// echo 餵入一筆印字，回報它是不是剛打完的字整串重印。
++func (t *typing) echo(p Print) bool {
++	if p.Text == "_" {
++		return false
++	}
++	if len(p.Text) == 1 {
++		if p.Y != t.y || p.X0 != t.next {
++			*t = typing{x: p.X0, y: p.Y}
++		}
++		t.text, t.next = t.text+p.Text, p.X1
++		return false
++	}
++	same := p.X0 == t.x && p.Y == t.y && len(t.text) > 1 && strings.EqualFold(p.Text, t.text)
++	*t = typing{}
++	return same
++}
++
++// equipmentX 是個人資料畫面上裝備名的左緣。
++const equipmentX = 196
++
+ // isRosterName 認畫面最上方的隊員名欄。玩家取的名字可能剛好是某個物品（規格 008 §4）。
+ func isRosterName(p Print) bool {
+ 	return p.X0 == 38 && p.Y >= 6 && p.Y <= 36 && p.Y%10 == 6
+diff --git a/apps/uukrul/lookup_test.go b/apps/uukrul/lookup_test.go
+index e3f51eb4..c4464b16 100644
+--- a/apps/uukrul/lookup_test.go
++++ b/apps/uukrul/lookup_test.go
+@@ -21,14 +21,14 @@ func TestCatalogFind(t *testing.T) {
+ 		ok         bool
+ 	}{
+ 		{"Door", "門", true},
+-		{"door", "", false}, // 只允許首字改小寫，不反過來
+-		{"Leather gloves", "皮手套", true},
++		{"door", "", false},           // 只允許首字改小寫，不反過來
++		{"Leather gloves", "", false}, // 物品名只有 FindMessage 才查
+ 		{"LEATHER gloves", "", false},
+ 		{"Select headgear,  ~Z none", "選擇頭部護具，~Z 不用", true},
+ 		{"Select foo,  ~Z none", "選擇foo，~Z 不用", true},
+ 		{"Sanctuary URLASAR:", "聖所 URLASAR：", true},
+ 		{"Sanctuary :", "", false}, // 中間不能是空的
+-		{"leather gloves (broken)", "皮手套（損壞）", true},
++		{"leather gloves (broken)", "leather gloves（損壞）", true},
+ 		{"Select *,  ~Z none", "選擇*，~Z 不用", true},
+ 		{"s", "", true}, // blank
+ 		{"S", "", false},
+@@ -39,6 +39,12 @@ func TestCatalogFind(t *testing.T) {
+ 			t.Errorf("%q：%q ok=%v，預期 %q ok=%v", x.text, got, ok, x.want, x.ok)
+ 		}
+ 	}
++	for text, want := range map[string]string{"Leather gloves": "皮手套", "leather gloves": "皮手套", "LEATHER gloves": "",
++		"leather gloves (broken)": "皮手套（損壞）", "Door": "門"} {
++		if got, _ := c.FindMessage(text); got != want {
++			t.Errorf("FindMessage(%q)：%q，預期 %q", text, got, want)
++		}
++	}
+ }
+ 
+ // TestRosterNamesStayEnglish：隊員名欄不查譯文，玩家可能把隊員取名為 Door。
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index 69425238..6a0b7a39 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -49,16 +49,11 @@ type caller struct{ seg, off, ss, bp uint16 }
+ 
+ // readMessage 在訊息單元展開完文字時，還原英文原文與代入的內容。
+ func readMessage(c CPU) (message, bool) {
+-	ip := c.IP()
+-	if ip != msgReadyLIB && ip != msgReadyEXE {
++	if !atMessage(c) {
+ 		return message{}, false
+ 	}
++	ip := c.IP()
+ 	code := func(delta int) uint32 { return linear(c.CS(), uint16(int(ip)+delta)) }
+-	for i, b := range msgSig {
+-		if b >= 0 && c.Read8(code(i-4)) != uint8(b) {
+-			return message{}, false
+-		}
+-	}
+ 	data := func(operand int, off uint16) uint32 { return linear(c.DS(), c.Read16(code(operand))+off) }
+ 	arg := func(off uint16) uint16 { return c.Read16(linear(c.SS(), c.BP()+off)) }
+ 
+@@ -74,31 +69,16 @@ func readMessage(c CPU) (message, bool) {
+ 	if !ok {
+ 		return message{}, false
+ 	}
+-	pascal := func(at uint32) string {
+-		b := make([]byte, c.Read8(at))
+-		for i := range b {
+-			b[i] = c.Read8(at + 1 + uint32(i))
+-		}
+-		return string(b)
+-	}
+ 	var names []fill
+ 	for i := uint16(0); i < 4; i++ {
+-		var b []byte
+-		for at := data(msgNamesAt, i*16); len(b) < 16; at++ {
+-			if v := c.Read8(at); v <= 0x7F {
+-				b = append(b, v)
+-			} else {
+-				break
+-			}
+-		}
+-		names = append(names, fill{text: string(b)})
++		names = append(names, fill{text: nameAt(c, data(msgNamesAt, i*16))})
+ 	}
+ 	sort.SliceStable(names, func(i, j int) bool { return len(names[i].text) > len(names[j].text) })
+ 	choices := map[byte][]fill{'^': names, '{': names, '|': names, '}': names, '~': names, 0x7F: names}
+ 	for symbol, at := range map[byte]int{'[': msgSubjectAt, '\\': msgObjectAt, ']': msgOwnerAt} {
+-		choices[symbol] = []fill{{text: pascal(data(at, 0)), female: true}, {text: pascal(data(at, 5))}}
++		choices[symbol] = []fill{{text: pascalAt(c, data(at, 0)), female: true}, {text: pascalAt(c, data(at, 5))}}
+ 	}
+-	shown := pascal(data(msgBufferAt, 0))
++	shown := pascalAt(c, data(msgBufferAt, 0))
+ 	fills, ok := matchFills(text, shown, choices)
+ 	return message{text: text, shown: shown, fills: fills, x: int(int16(arg(8))), y: int(int16(arg(6))), width: int(int16(arg(4))),
+ 		from: caller{c.CS(), uint16(int(ip) + msgPrintRet), c.SS(), c.BP()}}, ok
+@@ -111,6 +91,42 @@ func (m message) relays(earlier message) bool {
+ 	return earlier.shown != "" && strings.EqualFold(clean(m.text), clean(earlier.shown))
+ }
+ 
++// pascalAt 讀一個 Pascal 字串：長度位元組加內容。
++func pascalAt(c CPU, at uint32) string {
++	b := make([]byte, c.Read8(at))
++	for i := range b {
++		b[i] = c.Read8(at + 1 + uint32(i))
++	}
++	return string(b)
++}
++
++// nameAt 讀名字表的一格，以大於 7Fh 的位元組結尾。
++func nameAt(c CPU, at uint32) string {
++	var b []byte
++	for ; len(b) < 16; at++ {
++		v := c.Read8(at)
++		if v > 0x7F {
++			break
++		}
++		b = append(b, v)
++	}
++	return string(b)
++}
++
++// atMessage 回報是不是停在訊息單元剛展開完文字的地方。
++func atMessage(c CPU) bool {
++	ip := c.IP()
++	if ip != msgReadyLIB && ip != msgReadyEXE {
++		return false
++	}
++	for i, b := range msgSig {
++		if b >= 0 && c.Read8(linear(c.CS(), uint16(int(ip)+i-4))) != uint8(b) {
++			return false
++		}
++	}
++	return true
++}
++
+ // expand 解開字典壓縮（docs/re/002），符號保留。dict 讀字典的第幾個位元組。
+ func expand(raw []byte, context uint16, dict func(uint16) uint8) (string, bool) {
+ 	var out []byte
+diff --git a/apps/uukrul/play/gender_test.go b/apps/uukrul/play/gender_test.go
+new file mode 100644
+index 00000000..29f72908
+--- /dev/null
++++ b/apps/uukrul/play/gender_test.go
+@@ -0,0 +1,25 @@
++package play
++
++import (
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// TestFemaleMemberPronoun：在工具程式把 Litos 改成女性，走到陵墓，訊息要用「她」（第二輪獨立審查 B-1）。
++func TestFemaleMemberPronoun(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,620:u,700:1,780:Enter,840:Enter,900:Enter,960:Enter,1020:Enter,1080:Enter," +
++		"1140:Enter,1200:f,1230:Enter,1310:Enter,1360:p,1600:w,1636:w,1672:w,1708:w"
++	want := []string{"陵墓：", "(1-4) 選擇要交給", "大祭司的遺體", "↵ 離開",
++		"Litos 在陵墓裡醒了過來。白袍教團的大祭司讓她復活，費用由一位不知名的", "盟友支付。其他隊員的遺體就躺在旁邊。"}
++	_, problems, err := walk("warrior", "/text", filepath.Join(t.TempDir(), "save"), script, 1850,
++		[]screen{{frame: 1850, since: 1740, name: "女性隊員復活", want: want}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(problems) > 0 {
++		t.Error(strings.Join(problems, "\n"))
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index e54ed1d2..ce95cb7a 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -49,6 +49,7 @@ const partialSuffix = ".uukrul-partial"
+ //
+ // 目錄裡已有雜湊相符的主執行檔就沿用，存檔不動；否則目錄要是空的或不存在，由原版複製。
+ func PrepareSave(original, save string) ([]byte, error) {
++	save = filepath.Clean(save) // 結尾的斜線會讓暫存目錄跑到存檔目錄裡面
+ 	want := exeDigest()
+ 	path := filepath.Join(save, exeName)
+ 	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
+diff --git a/apps/uukrul/play/review2_test.go b/apps/uukrul/play/review2_test.go
+new file mode 100644
+index 00000000..6c30fbe5
+--- /dev/null
++++ b/apps/uukrul/play/review2_test.go
+@@ -0,0 +1,62 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestPrepareSaveAcceptsTrailingSlash：存檔路徑結尾有斜線也要能用（第二輪獨立審查 B-3）。
++func TestPrepareSaveAcceptsTrailingSlash(t *testing.T) {
++	requireOriginal(t)
++	for _, exists := range []bool{false, true} {
++		save := filepath.Join(t.TempDir(), "save")
++		if exists {
++			if err := os.Mkdir(save, 0o755); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if _, err := PrepareSave(origDir, save+"/"); err != nil {
++			t.Errorf("目錄已存在=%v：%v", exists, err)
++			continue
++		}
++		if a, b := len(digests(t, save)), len(digests(t, origDir)); a != b {
++			t.Errorf("目錄已存在=%v：%d 個檔，原版 %d 個", exists, a, b)
++		}
++	}
++}
++
++// TestRenamedMembersStayEnglish：玩家把隊員取名為 Piety、lance，改名畫面要照印英文（第二輪獨立審查 B-2）。
++func TestRenamedMembersStayEnglish(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: "/text",
++		Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	s.Live.Record = true
++	keys, err := ParseScript("60:Space,150:Space,270:Space,620:u,700:1,780:P,800:i,820:e,840:t,860:y,900:Enter,960:Enter," +
++		"1020:l,1040:a,1060:n,1080:c,1100:e,1130:Enter")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for frame := 1; frame <= 1180; frame++ {
++		if _, err := s.Tick(keys[frame]); err != nil {
++			t.Fatal(err)
++		}
++	}
++	seen := map[string]int{}
++	for _, p := range s.Live.Prints {
++		if p.Text == "Piety" || p.Text == "Lance" { // 遊戲把首字改成大寫
++			seen[p.Text]++
++			if p.Chinese {
++				t.Errorf("隊員名 %q 印在 (%d,%d) 時變成中文", p.Text, p.X0, p.Y)
++			}
++		}
++	}
++	if seen["Piety"] == 0 || seen["Lance"] == 0 {
++		t.Fatalf("沒有走到改名後的畫面：%v", seen)
++	}
++}
+diff --git a/apps/uukrul/print.go b/apps/uukrul/print.go
+index 71179267..9d3aac45 100644
+--- a/apps/uukrul/print.go
++++ b/apps/uukrul/print.go
+@@ -35,6 +35,12 @@ const (
+ 	offTilde     = 0x97
+ )
+ 
++// memberRecords 是四位隊員紀錄的起點，以字型編號的位址分辨是哪一份程式。
++// 每筆 60h bytes，開頭是名字的 Pascal 字串（規格 008 §4）。
++var memberRecords = map[uint16]uint16{0x8817: 0x33A2, 0x6E6B: 0x2A42}
++
++const memberSize = 0x60
++
+ // printSig 是印字程序開頭；-1 是資料位址，兩份程式不同。
+ var printSig = [...]int16{
+ 	0x55, 0x89, 0xE5, 0x81, 0xEC, 0x0E, 0x01, 0x83, 0x3E, -1, -1, 0x00, 0x7F, 0x03, 0xE9, 0x98, 0x01,
+@@ -63,6 +69,7 @@ type Watcher struct {
+ 	font    uint16
+ 	pending Print
+ 	from    caller // 這一筆是誰呼叫的
++	isName  bool   // 與目前某位隊員同名
+ }
+ 
+ func linear(seg, off uint16) uint32 { return uint32(seg)<<4 + uint32(off) }
+diff --git a/apps/uukrul/review2_test.go b/apps/uukrul/review2_test.go
+new file mode 100644
+index 00000000..dcdde180
+--- /dev/null
++++ b/apps/uukrul/review2_test.go
+@@ -0,0 +1,146 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 以下取自第二輪獨立審查（2026-12-23）B-2、B-4、B-5、B-6。
++
++const itemTSV = header +
++	"item:1:base\tlance\t門\tdraft\t\n" +
++	"item:2:base\tointment\t門開\tdraft\t\n" +
++	"code:A:1\tPiety\t開始\tdraft\t\n" +
++	"join:used-up\t* (used`up)\t*始\tdraft\t\n" +
++	"join:now-has\t^ now has the *\t^開*\tdraft\t\n"
++
++func printed(live *Live, f *fakeCPU, x1 uint16) bool {
++	live.Record = true
++	live.BeforeStep(f)
++	f.leave(x1)
++	live.BeforeStep(f)
++	return live.Prints[len(live.Prints)-1].Chinese
++}
++
++func itemCatalog(t *testing.T) Catalog {
++	t.Helper()
++	c, err := LoadCatalog([]byte(itemTSV))
++	if err != nil {
++		t.Fatal(err)
++	}
++	return c
++}
++
++// TestPartyNamesStayEnglish：和目前任何一位隊員同名的文字不翻，不論印在哪裡。
++func TestPartyNamesStayEnglish(t *testing.T) {
++	for _, c := range []struct {
++		name    string
++		chinese bool
++	}{{"Piety", false}, {"Pie", true}, {"Pietyx", true}, {"", true}} {
++		f := newPrintCall("Piety", 143, 122)
++		for i, n := range []string{"Sam", "Gilda", c.name, "Frodo"} {
++			f.put(tData, 0x2A42+uint16(i)*0x60, append([]uint8{uint8(len(n))}, n...)...) // UUKRUL.EXE 的隊員紀錄
++		}
++		if got := printed(NewLive(testFont(), itemCatalog(t)), f, 172); got != c.chinese {
++			t.Errorf("隊員叫 %q 時，Piety 顯示中文=%v，預期 %v", c.name, got, c.chinese)
++		}
++	}
++}
++
++// TestTypedEchoStaysEnglish：玩家逐字打進去的字，按 Enter 後整串重印時不翻。遊戲會把首字改成大寫。
++func TestTypedEchoStaysEnglish(t *testing.T) {
++	live := NewLive(testFont(), itemCatalog(t))
++	x := uint16(143)
++	for _, r := range "piety" {
++		printed(live, newPrintCall(string(r), x, 122), x+5)
++		printed(live, newPrintCall("_", x+5, 122), x+11)
++		x += 5
++	}
++	if printed(live, newPrintCall("Piety", 143, 122), 172) {
++		t.Error("剛打進去的字被翻成中文")
++	}
++	if !printed(live, newPrintCall("Piety", 56, 62), 81) {
++		t.Error("別處的 Piety 是屬性名稱，應該照翻")
++	}
++	if !printed(live, newPrintCall("Piety", 143, 122), 172) {
++		t.Error("輸入只算一次，之後同一位置的固定文字應該照翻")
++	}
++}
++
++// TestItemsOnlyInItemFields：物品名只在個人資料的裝備欄與訊息裡查，別處的同名文字可能是玩家輸入的。
++func TestItemsOnlyInItemFields(t *testing.T) {
++	for _, c := range []struct {
++		text    string
++		x       uint16
++		chinese bool
++	}{{"Lance", 196, true}, {"lance", 196, true}, {"Lance", 143, false}, {"lance", 24, false}} {
++		if got := printed(NewLive(testFont(), itemCatalog(t)), newPrintCall(c.text, c.x, 150), c.x+30); got != c.chinese {
++			t.Errorf("%q 印在 x=%d：中文=%v，預期 %v", c.text, c.x, got, c.chinese)
++		}
++	}
++	if zh, ok := itemCatalog(t).FindMessage("lance"); !ok || zh != "門" {
++		t.Errorf("訊息裡的物品名：%q ok=%v", zh, ok)
++	}
++}
++
++// TestOverlappingJoins：兩條組合句都符合時，結果固定，而且裡外都翻。
++func TestOverlappingJoins(t *testing.T) {
++	for i := 0; i < 200; i++ {
++		zh, ok := itemCatalog(t).FindMessage("^ now has the ointment (used`up)")
++		if !ok || zh != "^開門開始" {
++			t.Fatalf("第 %d 次：%q ok=%v", i, zh, ok)
++		}
++	}
++}
++
++func messageLine(live *Live, text string, y uint16, total uint16) {
++	p := newPrintCall(text, 178, y)
++	p.bp = mFrame
++	p.word(tStack, 0x0800, 0x13EB)
++	p.word(tStack, mFrame-6, total)
++	live.BeforeStep(p)
++	p.leave(178 + uint16(len(text))*5)
++	live.BeforeStep(p)
++}
++
++// TestUnreadableMessageStaysEnglish：這一段讀不出來時留英文，不能沿用上一段的中文。
++func TestUnreadableMessageStaysEnglish(t *testing.T) {
++	live := NewLive(testFont(), Catalog{"the": "門"})
++	live.Record = true
++	live.BeforeStep(newMessage(0x126E, 1, "the", "the"))
++	messageLine(live, "The.", 55, 1)
++	live.BeforeStep(newMessage(0x126E, 1, "^\x81", " Bilbo bar")) // 隊裡沒有 Bilbo
++	messageLine(live, "Bilbo bar.", 75, 1)
++	if live.Prints[1].Chinese {
++		t.Error("讀不出來的訊息標成了中文")
++	}
++	for _, s := range live.Layer.Stamps {
++		if s.Y == 75 {
++			t.Error("讀不出來的訊息被蓋住了")
++		}
++	}
++}
++
++// TestBlankEnglishLinesDoNotCount：原文連續換行時空行不會印字，不能算進可用的行數。
++func TestBlankEnglishLinesDoNotCount(t *testing.T) {
++	for _, c := range []struct {
++		zh   string
++		want int
++	}{{"開/始", 2}, {"開/始/門", 0}} {
++		live := NewLive(testFont(), Catalog{"foo//bar": c.zh})
++		live.BeforeStep(newMessage(0x126E, 1, "foo//bar", "foo//bar"))
++		messageLine(live, "Foo", 55, 3)
++		messageLine(live, "Bar.", 75, 3)
++		n := 0
++		for _, s := range live.Layer.Stamps {
++			if s.State != xlate.Printing && strings.TrimSpace(plain(s.Text)) != "" {
++				n++
++			}
++		}
++		if n != c.want {
++			t.Errorf("%q：顯示 %d 行中文，預期 %d", c.zh, n, c.want)
++		}
++	}
++}
+diff --git a/apps/uukrul/watch.go b/apps/uukrul/watch.go
+index 75caa3df..4f6c941c 100644
+--- a/apps/uukrul/watch.go
++++ b/apps/uukrul/watch.go
+@@ -56,6 +56,12 @@ func (w *Watcher) enter(c CPU) {
+ 		Highlight: c.Read8(at(offHighlight)),
+ 		Tilde:     c.Read8(at(offTilde)) != 0,
+ 	}
++	w.isName = false
++	if records, ok := memberRecords[font]; ok {
++		for i := uint16(0); i < 4 && !w.isName; i++ {
++			w.isName = pascalAt(c, linear(c.DS(), records+i*memberSize)) == w.pending.Text
++		}
++	}
+ 	w.from = caller{c.Read16(linear(ss, sp+2)), c.Read16(linear(ss, sp)), ss, c.BP()}
+ 	w.wrapper(c, w.from.seg, w.from.off)
+ }

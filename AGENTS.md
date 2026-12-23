@@ -46,10 +46,11 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | 按鍵 | `int 16h`，讀完一個就清空緩衝區。`cmd/probe` 要用 `-bios-keys`，`-press` 走 IRQ1，送不到。前端要開 `BlockingBIOSKeys`，否則會漏鍵 |
 | 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
-| 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示 |
+| 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示，`%` 是英鎊符號 |
 | 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |
+| 訊息單元 | 印整段訊息都經過同一支程序，展開字典、代入隊員名與代名詞後才斷行，見 `docs/spec/007` |
 
-`^`、`\x7f`、`[`、`]`、`{`、`}`、`|` 等符號的意義還沒查證，見 worklist 的 `symbols`。
+`~` 在直接印的字串裡是強調記號，在訊息裡是第 4 位隊員的名字。其他符號見 `docs/re/002`。
 
 ## 5. 工作流程
 
@@ -66,11 +67,12 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 3. `bash tools/tdd.sh red <case> <work-id>`。只有斷言失敗才算紅燈。略過、零測試、語法錯誤、缺檔都不算。
 4. 做最小修正，`bash tools/tdd.sh green <case>`。紅綠之間測試檔有變動，紅燈就失效，要重跑。
    只動到同檔其他案例時，可附理由轉綠，理由會留在收據。
-   為既有行為補測試時用 `guard`，先以突變確認測試會失敗。
-5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。
+   為既有行為補測試時用 `guard`。突變要真的跑過、看到失敗，再把那次的結果寫進說明。
+   流程測試要包含快速連按，不能只用間隔很長的按鍵。
+5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。同套件新增測試檔、舊案例斷言沒變時，在後面附上理由，會一次重跑並記錄。
 6. 更新 worklist 與規格。教訓寫成規則，經過追加到 `WORKLOG.md`。
 
-收據在 `workplace/tdd.jsonl`，只追加不改寫。同一處失敗兩次就停止調整，先查輸入、環境與假設。
+收據在 `workplace/tdd.jsonl`，只追加不改寫，並記下測試檔與程式的雜湊。程式改過之後 `status` 會標示過期。同一處失敗兩次就停止調整，先查輸入、環境與假設。
 
 作者不核准自己的變更。審查分兩個角度：規格與原版證據，以及依賴方向、可重現性、素材權利。
 沒有審查者時標「待獨立驗收」。
@@ -84,6 +86,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - key：資料表用 `msg:<檔名>:<索引>`，程式常數用 `code:<檔名>:<檔案位移十六進位>`。
 - `text/authority.tsv` 是唯一譯名表。人名、地名、神祇、咒語、物品先入表再翻譯。
 - 控制碼與佔位符號的種類和數量要與原文一致。
+- 中文不需要的片段（例如複數的 `s`）標 `blank`，不是給玩家看的字串標 `skip`，兩者譯文都留空（`docs/spec/006`）。
 - 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 由正式譯文重建子集，不因缺字改譯。
   hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。
 
@@ -113,4 +116,5 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 
 - 授權 RRSAL-1.0，全文在 `LICENSE`（使用者決定，2026-12-22）。程式檔開頭標 `SPDX-License-Identifier: LicenseRef-RRSAL-1.0`。
 - git 作者信箱用 `wicanr2@gmail.com`，只設 repo-local。
-- commit、push、建立 GitHub repo 或 Issue、發行，都要使用者明確要求。
+- 每輪驗證與外洩掃描都通過後，可直接 commit 並 push 到私有的 `wicanr2/uukrul-cht`（使用者同意，2026-12-23）。
+- 轉為公開、建立其他 repo 或 Issue、發行、推送到別的 repo，仍要使用者明確要求。
