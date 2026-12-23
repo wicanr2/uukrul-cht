@@ -130,7 +130,8 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 
 - 授權 RRSAL-1.0，全文在 `LICENSE`（使用者決定，2026-12-22）。程式檔開頭標 `SPDX-License-Identifier: LicenseRef-RRSAL-1.0`。
 - git 作者信箱用 `wicanr2@gmail.com`，只設 repo-local。
-- 每輪驗證與外洩掃描都通過後，可直接 commit 並 push 到私有的 `wicanr2/uukrul-cht`（使用者同意，2026-12-23）。
+- repo 在 2026-12-24 轉為公開，推送就等於公開發表。先前「可直接推送」的同意是針對私有 repo，不沿用，推送前先問使用者。
+  推送前全部測試要通過，並掃過整個 Git 歷史，不能有原版檔案、金鑰與個資。
 - 公開這個 repo 是使用者決定（2026-12-23），`text/en.tsv` 與譯文檔裡的英文原文一併公開，依據是 `LICENSE` 第 2 條 (c)。
 - 含原版的完整版與推廣影片只留本機 `dist-all/`，不進 Git，不上傳。
 - 建立 Release、其他 repo 或 Issue、推送到別的 repo，仍要使用者明確要求。

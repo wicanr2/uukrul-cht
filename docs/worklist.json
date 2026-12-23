@@ -43,7 +43,7 @@
     {"id": "dosbox-x-check", "title": "以 DOSBox 對照標題、迷宮、前進、遊戲選單、隊伍資料與存檔", "status": "done", "priority": "P2", "acceptance": "五個畫面逐點相同，存檔逐位元組相同", "docs": "docs/re/004-dosbox-parity.md"},
     {"id": "other-modes", "title": "量 VGA、CGA、Tandy、Hercules 主遊戲", "status": "dropped", "priority": "P2", "acceptance": "前端固定用 EGA（-e），不需要其他模式"},
     {"id": "english-in-repo", "title": "英文原文入庫，譯文檔附原文欄", "status": "done", "priority": "P0", "acceptance": "en.tsv 可往返還原，原文差一個空白即報錯"},
-    {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "open", "priority": "P1", "acceptance": "使用者已同意（2026-12-23）。先寫好 README、完整歷史的外洩掃描通過，再轉公開並以未登入身分核對"},
+    {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "done", "priority": "P1", "acceptance": "使用者同意後於 2026-12-24 公開。公開前掃過整個歷史的 570 個物件，公開後以未登入身分核對首頁、README 與全部截圖"},
     {"id": "level-table", "title": "訂正關卡編號與檔名的對照，重走受影響的關卡", "status": "done", "priority": "P0", "acceptance": "20 關逐一比對記憶體與檔案；第 2、14、15 關重走，英文訊息 0 則，README 的數字更新"},
     {"id": "ending", "title": "改存檔旗標跳到結局，看完整段", "status": "done", "priority": "P1", "acceptance": "烽火臺三種旗標狀態、點火儀式、結局八則訊息到程式結束都是中文"},
     {"id": "readme-story", "title": "README 加上故事背景與中文化簡介", "status": "done", "priority": "P1", "acceptance": "故事依手冊改寫並註明出處，不劇透；簡介說明做了什麼"},
