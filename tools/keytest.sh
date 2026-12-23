@@ -18,7 +18,7 @@ if [[ "${1:-}" != inside ]]; then
     rm -rf "$work/$out" && mkdir -p "$work/$out"
     printf 'player:x:%s:%s::/tmp:/bin/bash\n' "$(id -u)" "$(id -g)" >"$work/$out/passwd" # dbus 要查得到使用者
     test -f "$work/$out/passwd"
-    exec timeout 115 docker run --rm --init --pull=never --name "uukrul-$out-$$" --network none --memory 2g --cpus 4 \
+    exec timeout 240 docker run --rm --init --pull=never --name "uukrul-$out-$$" --network none --memory 2g --cpus 4 \
         --pids-limit 256 --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp \
         -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$root/text:/text:ro" -v "$work/font:/font:ro" \
         -v "$root/tools:/tools:ro" -v "$work/$out:/out" -v "$work/$out/passwd:/etc/passwd:ro" "${lang[@]}" --entrypoint bash \
@@ -27,7 +27,8 @@ fi
 
 # 以下在容器內。
 export DISPLAY=:9
-Xvfb :9 -screen 0 1300x850x24 >/dev/null 2>&1 &
+mkdir -p /tmp/fb
+Xvfb :9 -screen 0 1300x850x24 -fbdir /tmp/fb >/dev/null 2>&1 &
 sleep 1
 if [[ "${2:-}" == ime ]]; then # 開輸入法，切到拼音
     export XMODIFIERS=@im=ibus XDG_RUNTIME_DIR=/tmp/run
@@ -45,20 +46,40 @@ save=/out/save/HOBBIT.IMG
 for _ in $(seq 60); do win="$(xdotool search --name Uukrul 2>/dev/null | head -1 || true)"; [[ -n "$win" ]] && break; sleep 0.3; done
 xdotool windowfocus "$win"
 fail() { echo "失敗：$1" >&2; import -window root /out/fail.png; exit 1; }
-sum() { import -window "$win" -crop 1280x800+0+0 rgba:- | sha256sum | cut -c1-16; }
+sum() { cksum </tmp/fb/Xvfb_screen0; } # 直接讀畫面記憶體；用截圖工具取樣，機器忙時一次要將近一秒
 shot() { import -window "$win" "/out/$1.png"; }
-# press <鍵> <說明>：按一次，等畫面改變並穩定。
-press() {
-    local before now last=""
+# changes <鍵> <取樣次數>：按一次，等畫面改變，而且連續四次取樣都相同。一直沒變就回 1。
+# 機器忙時，載入中的空白畫面會停一陣子，所以不能一變就算數。
+changes() {
+    local before now last="" same=0
     before="$(sum)"
     xdotool key "$1"
-    for _ in $(seq 50); do
+    for _ in $(seq "$2"); do
         sleep 0.25
         now="$(sum)"
-        if [[ "$now" != "$before" && "$now" == "$last" ]]; then return 0; fi
+        if [[ "$now" == "$last" ]]; then same=$((same + 1)); else same=0; fi
+        if [[ "$now" != "$before" ]] && ((same >= 3)); then return 0; fi
         last="$now"
     done
-    fail "按 $1 之後畫面沒有變（$2）"
+    return 1
+}
+# settle：等畫面連續兩秒不變，整頁都畫完。
+settle() {
+    local now last="" same=0
+    for _ in $(seq 80); do
+        now="$(sum)"
+        if [[ "$now" == "$last" ]]; then same=$((same + 1)); else same=0; fi
+        ((same >= 8)) && return 0
+        last="$now"
+        sleep 0.25
+    done
+    fail "畫面一直在變"
+}
+press() { changes "$1" 60 || fail "按 $1 之後畫面沒有變（$2）"; }
+# 片頭會自己往下跑，要按幾次空白鍵不一定。標題選單不理空白鍵，按了沒有反應就是到了。
+title() {
+    for _ in 1 2 3 4 5 6; do changes space 20 || return 0; done
+    fail "一直沒有到標題選單"
 }
 engine() { # 切輸入法。ibus engine 成功時也可能回 1，所以看結果
     ibus engine "$1" 2>/dev/null || true
@@ -68,9 +89,7 @@ engine() { # 切輸入法。ibus engine 成功時也可能回 1，所以看結�
 at() { od -An -tu1 -j"$1" -N1 "$save" | tr -d ' '; }
 
 sleep 3
-press space "第一頁"
-press space "第二頁"
-press space "標題選單"; shot 1-title
+title; shot 1-title
 if [[ "${2:-}" == ime ]]; then
     press u "工具程式"
     press 1 "改名畫面"; sleep 1
@@ -78,14 +97,19 @@ if [[ "${2:-}" == ime ]]; then
     sleep 1
     xdotool type --delay 150 fuluoduo; sleep 1; xdotool key space # 選第一個候選詞
     sleep 3; shot 2-typed
+    # 組字到一半的 BackSpace 與 Escape 是給輸入法的，已經打好的字不能受影響
+    xdotool type --delay 150 fu; sleep 0.5; xdotool key --delay 200 BackSpace BackSpace; sleep 1
+    xdotool type --delay 150 li; sleep 0.5; xdotool key Escape; sleep 2; shot 2-composed
     xdotool key Return
     for _ in $(seq 40); do [[ -s /out/save/uukrul-names.tsv ]] && break; sleep 0.25; done
     grep -qP '^Fuluoduo\t\p{Han}{3}$' /out/save/uukrul-names.tsv || fail "對照檔的內容是 $(cat /out/save/uukrul-names.tsv 2>&1)"
     engine xkb:us::eng # 之後的按鍵不經過拼音
-    for _ in 1 2 3 4 5 6 7 8; do sleep 1; xdotool key Return; done
-    sleep 1; press p "開始遊戲"; sleep 3; shot 3-roster
+    for _ in $(seq 16); do changes Return 20 || break; done # 其他隊員不改，一路按到標題選單，那裡不理 Enter
+    press p "開始遊戲"; settle; maze="$(sum)"
+    press e "隊伍資料"; press Return "回到迷宮"; settle; shot 3-roster
+    [[ "$(sum)" == "$maze" ]] || fail "按 e、Enter 沒有回到原來的畫面，可能沒走到迷宮"
     [[ "$(dd if="$save" bs=1 skip=129 count=8 2>/dev/null)" == Fuluoduo ]] || fail "存檔裡的名字不是 Fuluoduo"
-    echo "中文名試玩通過：以拼音輸入法打出 $(cut -f2 /out/save/uukrul-names.tsv)，對照檔與存檔正確"
+    echo "中文名試玩通過：以拼音輸入法打出 $(cut -f2 /out/save/uukrul-names.tsv)，進迷宮，對照檔與存檔正確"
     exit
 fi
 press F12 "切到原版"; shot 2-english

@@ -40,6 +40,5 @@
 
 ## 未驗
 
-下列 13 句的譯文寬度通過檢查，但還沒有走到會印出它們的地點：
-`~Listen at door`、`A map or drawing:`、`A locked grate:`、`A hole or pit:`、`A roof opening:`、`A secret door:`、
-`~Read the map`、`~Open the grate`、`~Look down`、`~Look up`、`~Open the door`、`~Backup game`、食物的 `none`。
+`~Backup game` 的譯文寬度通過檢查，但還沒有走到會印出它的情況。
+其餘地點的標題與選項，由 `tools/probe.sh survey` 走訪各關時看過；食物的 `none` 以食物設為 0 的存檔看過，都是中文。

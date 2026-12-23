@@ -1,0 +1,2229 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 17:36:48 +0800
+Subject: [PATCH 21/21] =?UTF-8?q?uukrul=EF=BC=9A=E4=B8=AD=E6=96=87?=
+ =?UTF-8?q?=E8=BC=B8=E5=85=A5=E6=94=B9=E7=94=B1=20editor=20=E6=8E=A5?=
+ =?UTF-8?q?=E7=AE=A1=EF=BC=8C=E9=8A=98=E6=96=87=E7=85=A7=E8=A7=A3=E8=AE=80?=
+ =?UTF-8?q?=E7=A8=8B=E5=BA=A6=E9=9C=B2=E5=87=BA=E4=B8=AD=E6=96=87?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/field.go             |  57 +++++-
+ apps/uukrul/field_test.go        |  40 +++-
+ apps/uukrul/inscription.go       | 204 +++++++++++++++++++
+ apps/uukrul/inscription_test.go  | 111 ++++++++++-
+ apps/uukrul/label.go             |  11 +-
+ apps/uukrul/label_test.go        |  36 ++++
+ apps/uukrul/live.go              | 125 ++++++------
+ apps/uukrul/places_test.go       |  12 +-
+ apps/uukrul/play/editor.go       | 303 ++++++++++++++++++++++++++++
+ apps/uukrul/play/editor_test.go  | 287 +++++++++++++++++++++++++++
+ apps/uukrul/play/explore_test.go |   6 +-
+ apps/uukrul/play/input.go        |  37 +++-
+ apps/uukrul/play/labels_test.go  |  23 +++
+ apps/uukrul/play/naming.go       | 329 +++++++++++++++----------------
+ apps/uukrul/play/naming_test.go  |  76 ++++++-
+ apps/uukrul/play/play.go         |  10 +-
+ cmd/uukrul-play/main.go          |  29 ++-
+ cmd/uukrul-survey/main.go        |  11 +-
+ 18 files changed, 1409 insertions(+), 298 deletions(-)
+ create mode 100644 apps/uukrul/inscription.go
+ create mode 100644 apps/uukrul/play/editor.go
+ create mode 100644 apps/uukrul/play/editor_test.go
+
+diff --git a/apps/uukrul/field.go b/apps/uukrul/field.go
+index 2b329b39..9d22dae5 100644
+--- a/apps/uukrul/field.go
++++ b/apps/uukrul/field.go
+@@ -5,12 +5,14 @@ type Field struct {
+ 	Open bool
+ 	Name bool   // 隊員的名字欄
+ 	Text string // 欄位裡已經印出來的字
++	ID   int    // 第幾個輸入欄，換一欄就不同
+ 	Echo int    // 游標重畫了幾次；遊戲每處理完一個鍵就重畫一次，收不下的字也是
+ 
+-	x, y  int
+-	ends  []int // 每個字的右緣
+-	nameY int   // 最近一次名字提示在哪一列
+-	since int   // 名字提示之後又印了幾筆
++	x, y   int
++	ends   []int // 每個字的右緣
++	cursor Print // 最近一次畫的游標
++	nameY  int   // 最近一次名字提示在哪一列
++	since  int   // 名字提示之後又印了幾筆
+ }
+ 
+ // namePrompts 是名字欄左邊的提示：改名畫面與建立隊伍。
+@@ -31,8 +33,8 @@ func (f *Field) next() int {
+ }
+ 
+ // update 餵入一筆印字。遊戲每收一個字，就在游標處印那個字，再於後面印 `_` 當游標；
+-// Backspace 只印 `_`，位置往左退。
+-func (f *Field) update(p Print) {
++// Backspace 只印 `_`，位置往左退。回報這一筆是不是欄位自己的回顯。
++func (f *Field) update(p Print) (echo bool) {
+ 	f.since++
+ 	switch {
+ 	case namePrompts[p.Text]:
+@@ -43,14 +45,49 @@ func (f *Field) update(p Print) {
+ 				f.ends, f.Text = f.ends[:len(f.ends)-1], f.Text[:len(f.Text)-1]
+ 			}
+ 			if f.next() == p.X0 {
+-				f.Echo++
+-				return
++				f.Echo, f.cursor = f.Echo+1, p
++				return true
+ 			}
+ 		}
+-		*f = Field{Open: true, Name: p.Y == f.nameY && f.since <= promptReach, x: p.X0, y: p.Y, nameY: f.nameY, since: f.since}
++		*f = Field{Open: true, Name: p.Y == f.nameY && f.since <= promptReach, ID: f.ID + 1, x: p.X0, y: p.Y, cursor: p, nameY: f.nameY, since: f.since}
+ 	case f.Open && len(p.Text) == 1 && p.Y == f.y && p.X0 == f.next():
+ 		f.Text, f.ends = f.Text+p.Text, append(f.ends, p.X1)
++		return true
+ 	default:
+-		*f = Field{nameY: f.nameY, since: f.since}
++		*f = Field{ID: f.ID, nameY: f.nameY, since: f.since}
+ 	}
++	return false
++}
++
++// SetDraft 設定輸入欄要蓋上的中文：玩家用輸入法打的字，遊戲裡是英文代號。空字串是照原版顯示。
++func (l *Live) SetDraft(zh string) {
++	if zh != l.draft {
++		l.draft, l.screen = zh, nil // 前端在回呼之外設定，這時不能讀原版的畫面
++		l.drawDraft()
++	}
++}
++
++// drawDraft 把中文蓋在輸入欄上。每次回顯都重畫，才會和打的字一致。
++func (l *Live) drawDraft() {
++	if l.drafted != nil {
++		l.remove(l.drafted)
++		l.drafted = nil
++	}
++	f := &l.field
++	if !f.Open || l.draft == "" {
++		return
++	}
++	p := f.cursor
++	p.Text, p.X0, p.Tilde, p.Centered = f.Text, f.x, false, false
++	right := f.next()
++	if f.Text == "" {
++		right = f.cursor.X1 // 還沒有字，只有游標
++	}
++	p.X1 = l.Layer.W
++	cells, colors, ok := layout(p, l.draft, l.font)
++	if !ok {
++		return
++	}
++	p.X1 = max(right, p.X0+len(cells)*cellW)
++	l.drafted = l.put(p, right, cells, colors)
+ }
+diff --git a/apps/uukrul/field_test.go b/apps/uukrul/field_test.go
+index 63d73274..b8808bbd 100644
+--- a/apps/uukrul/field_test.go
++++ b/apps/uukrul/field_test.go
+@@ -73,16 +73,40 @@ func TestAliasInMessage(t *testing.T) {
+ 	}
+ }
+ 
+-// TestTypedAliasShowsChinese：代號打完的當下，欄位裡就顯示中文名。
++// TestTypedAliasShowsChinese：欄位裡蓋上玩家打的中文，退格之後跟著變，不留殘字；欄位關掉就拿掉。
+ func TestTypedAliasShowsChinese(t *testing.T) {
+ 	live := NewLive(testFont(), Catalog{})
+-	live.Names = map[string]string{"Ka": "開"}
+-	printAll(live, 122, "New name: ", 88, 143, "_", 143, 149, "K", 143, 149, "_", 149, 155)
+-	if got := stampText(live); got != "" {
+-		t.Errorf("還沒打完就顯示 %q", got)
++	live.Names = map[string]string{"Ka": "門"} // 別人的代號：正在打的字不受影響
++	check := func(when, want string) {
++		t.Helper()
++		if got := stampText(live); got != want {
++			t.Errorf("%s：顯示 %q，預期 %q", when, got, want)
++		}
+ 	}
+-	printAll(live, 122, "a", 149, 155, "_", 155, 161)
+-	if got := stampText(live); got != "開" {
+-		t.Errorf("顯示 %q", got)
++	printAll(live, 122, "New name: ", 88, 143, "_", 143, 149, "K", 143, 149, "_", 149, 155, "a", 149, 155, "_", 155, 161)
++	check("玩家打的是英文", "")
++	live.SetDraft("開始門")
++	check("打了三個字", "開始門")
++	x0, _, _, _ := live.Layer.Stamps[0].Rect()
++	if x0 != 143 {
++		t.Errorf("畫在 x=%d", x0)
++	}
++	printAll(live, 122, "i", 155, 158, "_", 158, 164)
++	check("代號多一個字母", "開始門")
++	live.SetDraft("開始")
++	printAll(live, 122, "_", 155, 161)
++	check("退一格", "開始")
++	live.SetDraft("開")
++	printAll(live, 122, "_", 149, 155)
++	check("再退一格", "開")
++	live.SetDraft("")
++	check("刪光", "")
++	live.SetDraft("開")
++	printAll(live, 122, "Ka", 143, 155) // 按下 Enter，整個名字重印
++	check("名字印出來之後照對照表", "門")
++	printAll(live, 134, "_", 143, 149)
++	check("下一欄", "門")
++	if live.draft != "" {
++		t.Error("換了一欄，前一欄的字還在")
+ 	}
+ }
+diff --git a/apps/uukrul/inscription.go b/apps/uukrul/inscription.go
+new file mode 100644
+index 00000000..81646248
+--- /dev/null
++++ b/apps/uukrul/inscription.go
+@@ -0,0 +1,204 @@
++package uukrul
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 牆上的銘文（規格 013）。原版逐行印：`@@` 夾住一行，`@` 是空白，解讀過的字母是大寫，
++// 還沒解讀的是符文碼。解讀是逐字母的，常常只解出一部分。
++
++// 中文放在右欄 `~$ to exit` 底下的空白處。
++const noteX, noteY, noteLines, noteCells = 178, 112, 3, 26
++
++// noteGrace：英文那一塊空白了這麼多格，才拿掉中文。解讀時有一條光帶掃過每一行，
++// 掃過之後原版不再印字，直接改畫面，所以不能要求和印完時相同。
++const noteGrace = 10
++
++// inscription 是正在看的銘文。
++type inscription struct {
++	source  string        // 英文原文，查譯文用
++	letters string        // 展開後的字母，小寫
++	known   []bool        // 各字母解讀了沒有
++	runes   map[byte]byte // 字母對應的符文碼；幾個字母可以共用一個碼
++	at      map[int]int   // 印過的行（y）從第幾個字母開始
++	next    int           // 下一行從第幾個字母開始
++}
++
++func newInscription(m message) *inscription {
++	n := &inscription{source: m.text, runes: map[byte]byte{}, at: map[int]int{}}
++	n.letters = strings.Map(func(r rune) rune {
++		if r |= 0x20; r >= 'a' && r <= 'z' {
++			return r
++		}
++		return -1
++	}, m.shown)
++	n.known = make([]bool, len(n.letters))
++	return n
++}
++
++// engraved 拆開一行銘文，每個字母或符文一格：字母是小寫，符文是它的碼。不是銘文時回 nil。
++func engraved(text string) (marks []byte) {
++	body, ok := strings.CutPrefix(text, "@@")
++	if ok {
++		body, ok = strings.CutSuffix(body, "@@")
++	}
++	if !ok {
++		return nil
++	}
++	for i := range len(body) {
++		if c := body[i]; c < ' ' {
++			marks = append(marks, c)
++		} else if c >= 'A' && c <= 'Z' {
++			marks = append(marks, c|0x20)
++		}
++	}
++	return marks
++}
++
++// read 記下一行解讀到哪裡，回報它是不是這則銘文的一行。
++func (n *inscription) read(y int, marks []byte) bool {
++	from, printed := n.at[y]
++	if !printed {
++		from = n.next
++	}
++	if from+len(marks) > len(n.letters) {
++		return false
++	}
++	letters := n.letters[from : from+len(marks)]
++	for i, c := range marks {
++		if c >= 'a' && c != letters[i] {
++			return false
++		}
++		if old, ok := n.runes[letters[i]]; c < 'a' && ok && old != c {
++			return false // 同一個字母一定是同一個符文
++		}
++	}
++	for i, c := range marks {
++		if n.known[from+i] = c >= 'a'; c < 'a' {
++			n.runes[letters[i]] = c
++		}
++	}
++	if !printed {
++		n.at[y], n.next = from, from+len(marks)
++	}
++	return true
++}
++
++// reveal 依解讀的程度露出中文。譯文的每個字對應英文的一小段，那一段解出一半才顯示，否則是問號。
++func (n *inscription) reveal(zh string) string {
++	hidden := func(r rune) bool {
++		return r >= 0x4E00 && r <= 0x9FFF || r >= '0' && r <= '9' || r|0x20 >= 'a' && r|0x20 <= 'z'
++	}
++	text, total, at := []rune(zh), 0, 0
++	for _, r := range text {
++		if hidden(r) {
++			total++
++		}
++	}
++	for i, r := range text {
++		if !hidden(r) {
++			continue
++		}
++		from := at * len(n.known) / total
++		at++
++		part := n.known[from:max(at*len(n.known)/total, from+1)]
++		clear := 0
++		for _, ok := range part {
++			if ok {
++				clear++
++			}
++		}
++		if 2*clear < len(part) {
++			if text[i] = '？'; r < 0x80 {
++				text[i] = '?'
++			}
++		}
++	}
++	return string(text)
++}
++
++// engrave 處理銘文的一行，回報這一筆是不是銘文。英文與符文照原樣留著。
++func (l *Live) engrave(p Print) bool {
++	marks := engraved(p.Text)
++	if marks == nil {
++		return false
++	}
++	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++	if l.fresh { // 剛展開的訊息可能就是這則銘文
++		if n := newInscription(l.relay); n.read(p.Y, marks) {
++			l.stone, l.fresh = n, false
++			l.note(p)
++			return true
++		}
++	}
++	if l.stone != nil && l.stone.read(p.Y, marks) {
++		l.note(p)
++	}
++	return true
++}
++
++// note 在右欄寫上目前讀得出來的中文。p 是剛印的那一行，它從畫面上消失，中文就跟著拿掉。
++func (l *Live) note(p Print) {
++	l.dropNotes(func(*line) bool { return true })
++	if !slices.Contains(l.stone.known, true) {
++		return
++	}
++	zh, ok := l.catalog.FindMessage(l.stone.source)
++	if !ok || zh == "" {
++		return
++	}
++	rows := wrapZh(l.stone.reveal(zh), noteCells)
++	if len(rows) > noteLines {
++		return
++	}
++	at := p
++	at.X0, at.X1, at.Tilde = noteX, noteX+noteCells*cellW, false
++	for _, row := range rows {
++		if _, _, fits := layout(at, row, l.font); !fits {
++			return
++		}
++	}
++	for i, row := range rows {
++		cells, colors, _ := layout(at, row, l.font)
++		ln := &line{Print: p, logic: colors, x1: p.X1, note: true}
++		ln.text = &xlate.Stamp{Key: p.Text, Owner: "note", X: noteX, Y: noteY + 10*i, Cells: len(cells), CellW: cellW, CellH: glyphH,
++			Font: l.font, GlyphScale: 1, Text: cells, State: xlate.Pending}
++		l.Layer.Add(ln.text)
++		l.lines = append(l.lines, ln)
++	}
++}
++
++// dropNotes 拿掉符合條件的銘文中文。
++func (l *Live) dropNotes(match func(*line) bool) {
++	for _, ln := range slices.Clone(l.lines) {
++		if ln.note && match(ln) {
++			l.remove(ln)
++		}
++	}
++}
++
++// pickNoteColors 決定銘文中文的顏色。底色看中文自己那一塊：英文正在解讀時，光帶裡的字是反白的。
++func (ln *line) pickNoteColors(indexed []uint8, w int) {
++	var here, there [256]int
++	x0, y0, x1, y1 := ln.text.Rect()
++	for y := y0; y < y1; y++ {
++		for _, c := range indexed[y*w+x0 : y*w+x1] {
++			here[c]++
++		}
++	}
++	for _, c := range ln.box(indexed, w) {
++		there[c]++
++	}
++	ln.paper = uint8(top(here, -1))
++	ink := uint8(top(there, int(ln.paper)))
++	if there[ink] == 0 {
++		ink = egaInk[3] // 剛好被擦掉，用一般的字色
++	}
++	ln.index = make([]uint8, len(ln.logic))
++	for i := range ln.index {
++		ln.index[i] = ink
++	}
++}
+diff --git a/apps/uukrul/inscription_test.go b/apps/uukrul/inscription_test.go
+index 22ad1d59..17de95c4 100644
+--- a/apps/uukrul/inscription_test.go
++++ b/apps/uukrul/inscription_test.go
+@@ -4,7 +4,7 @@ import "testing"
+ 
+ // 規格 013：解讀過的銘文，中文顯示在右欄空白處，英文留著。
+ 
+-func inscription(t *testing.T, line string) (*Live, []uint8) {
++func showInscription(t *testing.T, line string) (*Live, []uint8) {
+ 	t.Helper()
+ 	live := NewLive(testFont(), Catalog{" foo bar": "開門開門開門開門開門開門開門始"}) // 30 格，要兩行
+ 	live.BeforeStep(newMessage(0x126E, 1, " foo bar", " foo bar"))
+@@ -20,7 +20,7 @@ func inscription(t *testing.T, line string) (*Live, []uint8) {
+ }
+ 
+ func TestInscriptionNote(t *testing.T) {
+-	live, screen := inscription(t, "@@FOO@BAR@@")
++	live, screen := showInscription(t, "@@FOO@BAR@@")
+ 	var got []string
+ 	for _, s := range live.Layer.Stamps {
+ 		if s.X != 178 {
+@@ -37,8 +37,10 @@ func TestInscriptionNote(t *testing.T) {
+ 	if len(live.Layer.Stamps) != 2 {
+ 		t.Fatal("英文還在，中文不該消失")
+ 	}
+-	screen[156*320+90] = 0 // 英文被清掉
+-	live.Frame(screen, pal)
++	clear(screen) // 英文被清掉
++	for i := 0; i <= noteGrace; i++ {
++		live.Frame(screen, pal)
++	}
+ 	if len(live.Layer.Stamps) != 0 {
+ 		t.Error("英文消失後中文還在")
+ 	}
+@@ -46,8 +48,107 @@ func TestInscriptionNote(t *testing.T) {
+ 
+ func TestUndecodedInscriptionStaysRunic(t *testing.T) {
+ 	for _, line := range []string{"@@\r\x00\x0f@\x00@@", "FOO BAR", "@@@@"} {
+-		if live, _ := inscription(t, line); len(live.Layer.Stamps) != 0 {
++		if live, _ := showInscription(t, line); len(live.Layer.Stamps) != 0 {
+ 			t.Errorf("%q 顯示了中文", line)
+ 		}
+ 	}
+ }
++
++// engraving 印一行銘文，並在畫面上留下看得出不同的像素。
++func engraving(live *Live, screen []uint8, line string, y int, ink uint8) {
++	f := newPrintCall(line, 100, uint16(y))
++	c := screenCPU{f, screen}
++	live.BeforeStep(c)
++	for x := 100; x < 140; x++ {
++		screen[(y+2)*320+x] = ink
++	}
++	f.leave(140)
++	live.BeforeStep(c)
++}
++
++// TestInscriptionRevealsWithDecoding：解讀是逐字母的，中文照解出的程度露出（規格 013）。
++// 同一行會分四次畫，中間隔幾個畫格，中文不能因此消失。
++func TestInscriptionRevealsWithDecoding(t *testing.T) {
++	pal := [256][3]uint8{9: {9, 9, 9}, 15: {255, 255, 255}}
++	live := NewLive(testFont(), Catalog{" foo bar": "開門，始開門始。"}) // 六個字，每個對應一個字母
++	for _, r := range "，。？" {
++		live.font.Glyphs[r], live.font.Glyphs[r+rightHalf] = make([]byte, 16), make([]byte, 16)
++	}
++	screen := make([]uint8, 320*200)
++	live.BeforeStep(newMessage(0x126E, 1, " foo bar", " foo bar"))
++	engraving(live, screen, "@@\x05\x02\x02@@", 154, 15) // f=5、o=2、b=7、a=2、r=1，o 與 a 共用一個符文
++	engraving(live, screen, "@@\x07\x02\x01@@", 168, 15)
++	live.Frame(screen, pal)
++	if got := stampText(live); got != "" {
++		t.Fatalf("只有符文，不該有中文：%q", got)
++	}
++	live.BeforeStep(newMessage(0x126E, 1, "door", "door")) // 解讀的咒語可能另外展開訊息
++	frames := func(n int) {
++		for range n {
++			live.Frame(screen, pal)
++		}
++	}
++	for pass := uint8(1); pass <= 4; pass++ {
++		screen[157*320+100] = pass // 還在畫，內容和上一次印完時不同
++		frames(3)
++		if got := stampText(live); pass > 1 && got != "開門，？？？？。" {
++			t.Fatalf("第 %d 次重畫到一半，中文閃掉了：%q", pass, got)
++		}
++		engraving(live, screen, "@@FO\x02@@", 154, pass)
++		frames(1)
++		if got := stampText(live); got != "開門，？？？？。" {
++			t.Fatalf("第 %d 次畫第一行：%q", pass, got)
++		}
++	}
++	frames(20)
++	for pass := uint8(1); pass <= 4; pass++ {
++		engraving(live, screen, "@@BA\x01@@", 168, pass)
++		frames(3)
++	}
++	frames(20)
++	if got := stampText(live); got != "開門，？開門？。" {
++		t.Errorf("解出一部分：%q", got)
++	}
++	engraving(live, screen, "@@FOO@@", 154, 15)
++	for y := 168; y < 176; y++ { // 光帶裡是白底黑字
++		for x := 100; x < 140; x++ {
++			screen[y*320+x] = 15
++		}
++	}
++	engraving(live, screen, "@@BAR@@", 168, 0)
++	frames(20)
++	if got := stampText(live); got != "開門，始開門始。" {
++		t.Errorf("全部解出：%q", got)
++	}
++	for _, s := range live.Layer.Stamps {
++		if s.BG != pal[0] || len(s.CellFG) == 0 || s.CellFG[0] != pal[15] {
++			t.Errorf("底 %v 字 %v，要是黑底白字", s.BG, s.CellFG)
++		}
++	}
++	for x := 100; x < 140; x++ { // 光帶掃過之後，原版不印字，直接改畫面
++		screen[170*320+x], screen[171*320+x] = 0, 15
++	}
++	frames(noteGrace * 3)
++	if got := stampText(live); got != "開門，始開門始。" {
++		t.Errorf("光帶掃過之後：%q", got)
++	}
++	engraving(live, screen, "@@BAR@@", 168, 9)
++	printed(live, newPrintCall("Door", 90, 170), 120) // 同一個地方改印別的字
++	if got := stampText(live); got != "" {
++		t.Errorf("銘文被蓋掉後還有 %q", got)
++	}
++	engraving(live, screen, "@@BAR@@", 168, 9)
++	for y := 168; y < 176; y++ {
++		clear(screen[y*320+100 : y*320+140])
++	}
++	frames(noteGrace + 1)
++	if got := stampText(live); got != "" {
++		t.Errorf("離開後還有 %q", got)
++	}
++	// 展開的訊息和銘文對不上時，不顯示中文。
++	live.BeforeStep(newMessage(0x126E, 1, " foo bar", " foo bar"))
++	engraving(live, screen, "@@BAZ@@", 154, 15)
++	if got := stampText(live); got != "" {
++		t.Errorf("別的銘文配到 %q", got)
++	}
++}
+diff --git a/apps/uukrul/label.go b/apps/uukrul/label.go
+index b06a2cde..ef31af2a 100644
+--- a/apps/uukrul/label.go
++++ b/apps/uukrul/label.go
+@@ -1,6 +1,10 @@
+ package uukrul
+ 
+-import "github.com/wicanr2/dosgolem/xlate"
++import (
++	"slices"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
+ 
+ // 畫成圖的標籤（規格 014）：隊員狀態、戰鬥階段等字不經過印字程序，改由畫面上的圖形認。
+ 
+@@ -148,9 +152,8 @@ func (l *Live) dropLabels(pick func(int) bool) {
+ 		if !pick(i) {
+ 			continue
+ 		}
+-		for _, s := range old.stamps {
+-			l.Layer.Clear(s.Rect())
+-		}
++		// 只拿掉自己的。同一塊可能剛印上別的中文。
++		l.Layer.Stamps = slices.DeleteFunc(l.Layer.Stamps, func(s *xlate.Stamp) bool { return slices.Contains(old.stamps, s) })
+ 		delete(l.labels, i)
+ 	}
+ }
+diff --git a/apps/uukrul/label_test.go b/apps/uukrul/label_test.go
+index dc54d268..2c73185f 100644
+--- a/apps/uukrul/label_test.go
++++ b/apps/uukrul/label_test.go
+@@ -82,3 +82,39 @@ func TestLabelFollowsPicture(t *testing.T) {
+ 		t.Error("沒有譯文卻蓋了東西")
+ 	}
+ }
++
++// TestLabelLeavesOthersAlone：標籤消失的同一格，原地印上別的中文，不能把它挖掉。
++func TestLabelLeavesOthersAlone(t *testing.T) {
++	screen, palette := make([]uint8, 320*200), [256][3]uint8{12: {255, 0, 0}, 15: {255, 255, 255}}
++	at := spot{20, 123, 28, 7} // 食物
++	paintLabel(screen, at, "#.##...", 0, 15)
++	live := NewLive(testFont(), Catalog{"Door": "門"})
++	live.Labels = map[string]string{"FOOD": "開始"}
++	live.shapes = map[uint64]string{shape(screen, 320, at): "FOOD"}
++	live.Frame(screen, palette)
++	if got := stampText(live); got != "開始" {
++		t.Fatalf("標籤 %q", got)
++	}
++	for i := range screen {
++		screen[i] = 0
++	}
++	f := newPrintCall("Door", 20, 122)
++	c := screenCPU{f, screen}
++	live.BeforeStep(c)
++	for x := 20; x < 40; x++ {
++		screen[125*320+x] = 15
++	}
++	f.leave(40)
++	live.BeforeStep(c)
++	live.Frame(screen, palette)
++	for _, s := range live.Layer.Stamps {
++		for i, hole := range s.Transparent {
++			if hole {
++				t.Errorf("%q 的第 %d 格被挖掉", plain(s.Text), i)
++			}
++		}
++	}
++	if got := stampText(live); got != "門" {
++		t.Errorf("顯示 %q", got)
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index af846def..c00d309c 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -22,7 +22,9 @@ type Live struct {
+ 	OnPrint  func(CPU, Print) // 查證用：每筆印字結束時呼叫，印字程序的堆疊框還在。可為 nil
+ 
+ 	// Names 是英文代號對應的中文隊員名（規格 012）。
+-	Names map[string]string
++	Names   map[string]string
++	draft   string // 輸入欄要蓋上的中文
++	drafted *line  // 目前蓋著的那一段
+ 
+ 	font    *xlate.Font
+ 	catalog Catalog
+@@ -33,6 +35,8 @@ type Live struct {
+ 	msg     *pendingMessage
+ 	typed   typing         // 玩家正在逐字輸入的字
+ 	relay   message        // 上一段訊息，下方訊息框會把它的成品再印一次
++	fresh   bool           // relay 之後還沒印過銘文
++	stone   *inscription   // 正在看的銘文（規格 013）
+ 	title   itemTitle      // 剛印的選定物品名，等著接冒號
+ 	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ }
+@@ -47,9 +51,10 @@ type line struct {
+ 	index []uint8 // 每格的畫面色號，尚未取得時為 nil
+ 	paper uint8   // 底色，由整個框決定
+ 
+-	note bool    // 中文在別處，原文留著；原文一變就拿掉（規格 013）
+-	x1   int     // 原文的右緣；X1 可能因為中文較長而往右延伸
+-	seen []uint8 // 印完字當下原文那一塊的色號，CPU 沒有提供畫面時是 nil
++	note   bool    // 中文在別處，原文留著；原文變了就拿掉（規格 013）
++	misses int     // 原文那一塊連續空白了幾格
++	x1     int     // 原文的右緣；X1 可能因為中文較長而往右延伸
++	seen   []uint8 // 印完字當下原文那一塊的色號，CPU 沒有提供畫面時是 nil
+ }
+ 
+ // Message 是一段訊息的紀錄。Text 是英文原文，符號保留，寫法與 text/en.tsv 相同。
+@@ -108,7 +113,7 @@ func (l *Live) startMessage(c CPU) {
+ 		return
+ 	}
+ 	m, _ = m.relays(l.relay)
+-	l.relay = m
++	l.relay, l.fresh = m, true
+ 	l.msg = &pendingMessage{message: m}
+ 	m.fills = slices.Clone(m.fills)
+ 	for i, f := range m.fills {
+@@ -133,17 +138,22 @@ func (l *Live) startMessage(c CPU) {
+ 
+ // show 把這一段換成中文，回報有沒有換成。
+ func (l *Live) show(p Print) bool {
+-	l.field.update(p)
+-	if decoded(p.Text) {
+-		l.noteInscription(p)
+-		return false
++	id := l.field.ID
++	echoed := l.field.update(p)
++	if l.field.ID != id || !l.field.Open {
++		l.SetDraft("")
+ 	}
+-	if zh, ok := l.Names[l.field.Text]; ok && l.field.Name && len(p.Text) == 1 && p.Text != "_" {
++	if echoed && l.draft != "" {
+ 		l.typed.echo(p)
+-		p.Text, p.X0 = l.field.Text, l.field.x // 代號打完了，整欄換成中文
+-		return l.showTitle(itemTitle{p, zh})
++		l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++		l.drawDraft()
++		return true
++	}
++	if l.engrave(p) {
++		return false
+ 	}
+-	echo := l.typed.echo(p) // 每一筆都要餵，不能放進下面的短路判斷
++	l.dropNotes(func(ln *line) bool { return p.X0 < ln.x1 && ln.X0 < p.X1 && p.Y < ln.Y+glyphH && ln.Y < p.Y+glyphH }) // 銘文被別的字蓋掉了
++	echo := l.typed.echo(p)                                                                                            // 每一筆都要餵，不能放進下面的短路判斷
+ 	if p.Text == ":" && l.title.zh != "" && p.Y == l.title.Y && p.X0 == l.title.X1 {
+ 		title := l.title
+ 		title.X1, l.title = p.X1, itemTitle{}
+@@ -187,53 +197,6 @@ func (l *Live) show(p Print) bool {
+ 	return false
+ }
+ 
+-// 銘文的中文放在右欄 `~$ to exit` 底下的空白處（規格 013）。
+-const noteX, noteY, noteLines, noteCells = 178, 112, 3, 26
+-
+-// decoded 認已經解讀的銘文行：前後是 `@@`，中間有字母，沒有符文碼。
+-func decoded(text string) bool {
+-	body, ok := strings.CutPrefix(text, "@@")
+-	if !ok {
+-		return false
+-	}
+-	body, ok = strings.CutSuffix(body, "@@")
+-	letter := func(r rune) bool { return r >= 'A' && r <= 'Z' }
+-	return ok && strings.ContainsFunc(body, letter) && !strings.ContainsFunc(body, func(r rune) bool { return r < ' ' })
+-}
+-
+-// noteInscription 在英文旁邊顯示中文。p 是英文的第一行，也是中文去留的依據。
+-func (l *Live) noteInscription(p Print) {
+-	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
+-	source := l.relay.text
+-	l.relay = message{} // 同一則銘文的其他行不重複顯示
+-	zh, ok := l.catalog.FindMessage(source)
+-	if !ok || zh == "" {
+-		return
+-	}
+-	rows := wrapZh(zh, noteCells)
+-	if len(rows) > noteLines {
+-		return
+-	}
+-	at := p
+-	at.X0, at.X1, at.Tilde = noteX, noteX+noteCells*cellW, false
+-	for _, row := range rows {
+-		if _, _, fits := layout(at, row, l.font); !fits {
+-			return
+-		}
+-	}
+-	for i, row := range rows {
+-		cells, colors, _ := layout(at, row, l.font)
+-		ln := &line{Print: p, logic: colors, x1: p.X1, note: true}
+-		if l.screen != nil {
+-			ln.seen = ln.box(l.screen(), l.Layer.W)
+-		}
+-		ln.text = &xlate.Stamp{Key: p.Text, Owner: "note", X: noteX, Y: noteY + 10*i, Cells: len(cells), CellW: cellW, CellH: glyphH,
+-			Font: l.font, GlyphScale: 1, Text: cells, State: xlate.Pending}
+-		l.Layer.Add(ln.text)
+-		l.lines = append(l.lines, ln)
+-	}
+-}
+-
+ // showLine 把訊息的一行英文換成同一行的中文。total 是英文總行數。
+ func (l *Live) showLine(p Print, total int) bool {
+ 	m := l.msg
+@@ -360,7 +323,12 @@ func endsInLetter(s string) bool {
+ }
+ 
+ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+-	ln := &line{Print: p, logic: colors, x1: l.watch.pending.X1}
++	l.put(p, l.watch.pending.X1, cells, colors)
++}
++
++// put 蓋上一段。x1 是原文的右緣。
++func (l *Live) put(p Print, x1 int, cells []rune, colors []uint8) *line {
++	ln := &line{Print: p, logic: colors, x1: x1}
+ 	if l.screen != nil {
+ 		ln.seen = ln.box(l.screen(), l.Layer.W)
+ 	}
+@@ -375,7 +343,7 @@ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+ 	if len(cells) == 0 { // blank：整段填底色，自己就是錨定的那一段
+ 		ln.text = stamp(p.X0, 1, p.X1-p.X0, nil)
+ 		l.lines = append(l.lines, ln)
+-		return
++		return ln
+ 	}
+ 	x := place(p, len(cells))
+ 	ln.text = stamp(x, len(cells), cellW, cells)
+@@ -386,6 +354,7 @@ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+ 		ln.pads = append(ln.pads, stamp(end, 1, p.X1-end, nil))
+ 	}
+ 	l.lines = append(l.lines, ln)
++	return ln
+ }
+ 
+ // Frame 在每個畫格呼叫；palette 要與 indexed 配對（machine.FramePalette）。
+@@ -399,8 +368,18 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 	}
+ 	kept := l.lines[:0]
+ 	for _, ln := range l.lines {
+-		if ln.note && ln.seen != nil && ln.gone(indexed, l.Layer.W) {
+-			l.drop(ln)
++		if ln.note {
++			if ln.misses++; !uniform(ln.box(indexed, l.Layer.W)) {
++				ln.misses = 0
++			}
++			if ln.misses > noteGrace {
++				l.drop(ln)
++				continue
++			}
++			if ln.index == nil {
++				ln.pickNoteColors(indexed, l.Layer.W)
++			}
++			kept = append(kept, ln)
+ 			continue
+ 		}
+ 		if ln.index == nil {
+@@ -458,12 +437,12 @@ func (ln *line) gone(indexed []uint8, w int) bool {
+ 	if ln.seen != nil {
+ 		return !bytes.Equal(now, ln.seen)
+ 	}
+-	for _, c := range now {
+-		if c != now[0] {
+-			return false
+-		}
+-	}
+-	return true // 整塊同一色，上面沒有字
++	return uniform(now)
++}
++
++// uniform 回報是不是整塊同一色，也就是上面沒有字。
++func uniform(box []uint8) bool {
++	return !slices.ContainsFunc(box, func(c uint8) bool { return c != box[0] })
+ }
+ 
+ // invertMask：原版選取一列時，把整塊的 EGA 色號反相。
+@@ -497,6 +476,12 @@ func (ln *line) invert() {
+ 	}
+ }
+ 
++// remove 拿掉一行，不再追蹤。
++func (l *Live) remove(ln *line) {
++	l.drop(ln)
++	l.lines = slices.DeleteFunc(l.lines, func(x *line) bool { return x == ln })
++}
++
+ // drop 把一行的譯文與補底整組拿掉。
+ func (l *Live) drop(ln *line) {
+ 	l.Layer.Stamps = slices.DeleteFunc(l.Layer.Stamps, func(s *xlate.Stamp) bool {
+diff --git a/apps/uukrul/places_test.go b/apps/uukrul/places_test.go
+index 008c197f..559ad50c 100644
+--- a/apps/uukrul/places_test.go
++++ b/apps/uukrul/places_test.go
+@@ -28,12 +28,20 @@ func placesLive(t *testing.T) *Live {
+ 	return NewLive(f, c)
+ }
+ 
++// stampText 列出畫面上看得到的中文。被挖掉的格子寫成 ▢，不能當成還在。
+ func stampText(live *Live) string {
+ 	var rows []string
+ 	for _, s := range live.Layer.Stamps {
+-		if s.Text != nil {
+-			rows = append(rows, plain(s.Text))
++		if s.Text == nil {
++			continue
+ 		}
++		cells := append([]rune(nil), s.Text...)
++		for i := range cells {
++			if i < len(s.Transparent) && s.Transparent[i] {
++				cells[i] = '▢'
++			}
++		}
++		rows = append(rows, plain(cells))
+ 	}
+ 	return strings.Join(rows, "|")
+ }
+diff --git a/apps/uukrul/play/editor.go b/apps/uukrul/play/editor.go
+new file mode 100644
+index 00000000..7e15099c
+--- /dev/null
++++ b/apps/uukrul/play/editor.go
+@@ -0,0 +1,303 @@
++package play
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++const (
++	maxHan   = 5  // 一個名字最多幾個漢字
++	maxAlias = 11 // 遊戲的名字欄最多幾個字元
++	giveUp   = 20 // 送出一個鍵之後，這麼多格游標都沒重畫就當成遊戲不收
++	patience = 10 // 按了鍵之後，這麼多次更新都沒有字元，就是在組字
++)
++
++// editor 接管輸入欄裡的打字（規格 012）。玩家打的字留在 buf，遊戲裡放的是對應的英文。
++// 遊戲讀完一個鍵就清空緩衝區，所以一次只送一個，等游標重畫了，再看欄位離目標還差什麼。
++type editor struct {
++	names *nameBook
++	words map[string]string // 名字以外的欄位可以用中文打的詞
++	warn  func(error)
++
++	active bool
++	id     int    // 正在打哪一欄
++	name   bool   // 隊員的名字欄
++	buf    []rune // 玩家打的字
++	want   string // 欄位裡應該有的英文
++	limit  int    // 代號最多幾個字母；遊戲嫌太寬時會縮短
++	clear  bool   // 玩家按了 Esc，要先清空欄位
++	enter  bool   // 玩家按了 Enter，送完才送
++
++	sent   string // 剛送出的鍵
++	expect string // 那個鍵收下之後，欄位應該是什麼
++	wait   bool   // 送出一個鍵，等游標重畫
++	echo   int    // 送出時游標重畫過幾次
++	stale  int    // 等了幾格
++
++	composing int     // 按了幾個會出字的鍵，字還沒出來；輸入法正在組字
++	waited    int     // 這樣過了幾次更新
++	held      []Press // 還分不出是不是在組字，先扣著的鍵
++}
++
++func isHan(r rune) bool { return r >= 0x4E00 && r <= 0x9FFF }
++
++func hasHan(text []rune) bool { return slices.ContainsFunc(text, isHan) }
++
++// sendable 回報遊戲讀得到這個字。
++func sendable(r rune) bool {
++	_, ok := dos.KeyForRune(r)
++	return ok && r >= ' ' && r <= '~'
++}
++
++// reset 放棄這一欄。組字的狀態是輸入法的，不跟著清掉。
++func (e *editor) reset() {
++	*e = editor{names: e.names, words: e.words, warn: e.warn, composing: e.composing, waited: e.waited, held: e.held}
++}
++
++// open 確認還在同一欄，回報欄位是不是開著。
++func (e *editor) open(f uukrul.Field) bool {
++	if e.active && (!f.Open || f.ID != e.id) {
++		e.reset()
++	}
++	return f.Open
++}
++
++// edit 接手輸入欄裡的打字，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
++func (e *editor) edit(in Input, f uukrul.Field) Input {
++	typed := in.typed()
++	in.Keys = e.sift(typed, in.Struck, in.Keys)
++	if !e.open(f) {
++		return in // MapKeys 會略過中文
++	}
++	typed = append(typed, in.padDigits()...)
++	if !e.active && len(typed) == 0 && f.Text == "" {
++		return in // 空的欄位，按鍵由遊戲處理
++	}
++	rest := in
++	rest.Chars, rest.Keys = nil, nil
++	back, enter, escape := 0, false, false
++	for _, p := range in.Keys {
++		switch p.Name {
++		case "Backspace":
++			back++
++		case "Enter":
++			enter = enter || p.First
++		case "Escape":
++			escape = escape || p.First
++		default:
++			if reserved[p.Name] != 0 {
++				rest.Keys = append(rest.Keys, p)
++			}
++		}
++	}
++	if e.enter {
++		return rest // 這一欄還在送，之後打的字不能混進來
++	}
++	if !e.active {
++		e.active, e.id, e.name = true, f.ID, f.Name
++		e.buf, e.want = []rune(f.Text), f.Text
++	}
++	if escape {
++		if len(e.buf) == 0 && f.Text == "" && !e.wait {
++			e.reset()
++			rest.Keys = append(rest.Keys, Press{Name: "Escape", First: true}) // 空的欄位，由遊戲處理
++			return rest
++		}
++		e.buf, e.clear = nil, true
++	}
++	if len(typed) > 0 || back > 0 || escape {
++		for _, r := range typed {
++			if (isHan(r) || sendable(r)) && e.fits(r) {
++				e.buf = append(e.buf, r)
++			}
++		}
++		e.buf = e.buf[:max(len(e.buf)-back, 0)]
++		e.limit = maxAlias
++		e.translate()
++	}
++	e.enter = enter && !(hasHan(e.buf) && e.want == "") // 詞還沒打完，不能送出空的答案
++	return rest
++}
++
++// sift 拿掉給輸入法的鍵。組字時按的鍵，視窗程式庫照樣回報，只是沒有字元。
++// 經過輸入法直接打英文時，字元也會晚一點到，所以剛按下的那一陣子先扣著鍵，字到了再放行。
++func (e *editor) sift(typed []rune, struck int, keys []Press) (pass []Press) {
++	if len(typed) > 0 {
++		if !hasHan(typed) {
++			pass = e.held
++		}
++		e.composing, e.waited, e.held = max(0, struck-len(typed)), 0, nil
++	} else if e.composing += struck; e.composing > 0 {
++		e.waited++
++	}
++	if e.composing == 0 {
++		return append(pass, keys...)
++	}
++	keys = append(e.held, keys...)
++	e.held = nil
++	for _, p := range keys {
++		switch {
++		case reserved[p.Name] != 0 || e.composing == 0:
++			pass = append(pass, p)
++		case e.waited <= patience:
++			e.held = append(e.held, p)
++		case p.Name == "Backspace":
++			e.composing--
++		case p.Name == "Enter" || p.Name == "Escape":
++			e.composing = 0
++		}
++	}
++	if e.composing == 0 {
++		e.waited = 0
++	}
++	return pass
++}
++
++// fits 回報名字還放不放得下這個字。
++func (e *editor) fits(r rune) bool {
++	han := 0
++	for _, c := range e.buf {
++		if isHan(c) {
++			han++
++		}
++	}
++	return !e.name || len(e.buf) < maxAlias && (!isHan(r) || han < maxHan)
++}
++
++// translate 由玩家打的字決定欄位裡要放什麼英文。
++func (e *editor) translate() {
++	if !e.name {
++		e.buf = e.trimUnknown(e.buf)
++	}
++	text := string(e.buf)
++	switch {
++	case !hasHan(e.buf):
++		e.want = text
++	case e.name:
++		e.want = aliasFor(text, e.limit, e.names.known, e.names.reserved)
++		if e.want == "" { // 一格都不剩，最後一個字放不下
++			e.buf = e.buf[:len(e.buf)-1]
++			e.limit = maxAlias
++			e.translate()
++		}
++	default:
++		e.want = e.word(text) // 詞打到一半是空字串，先不送
++	}
++}
++
++// word 查名字以外的欄位可以用中文打的詞，隊員的中文名也算。
++func (e *editor) word(text string) string {
++	if en := e.words[text]; en != "" {
++		return en
++	}
++	return e.names.aliasOf(text)
++}
++
++// trimUnknown 丟掉湊不成任何收錄詞的中文，免得看不見的字卡住後面打的。英文留著。
++func (e *editor) trimUnknown(buf []rune) []rune {
++	for i := 0; i < len(buf) && isHan(buf[i]); i++ {
++		if start := string(buf[i:]); e.begins(start) {
++			return buf[i:]
++		}
++	}
++	return slices.DeleteFunc(slices.Clone(buf), isHan)
++}
++
++// begins 回報有沒有收錄的詞以 start 開頭。
++func (e *editor) begins(start string) bool {
++	for word := range e.words {
++		if strings.HasPrefix(word, start) {
++			return true
++		}
++	}
++	for _, name := range e.names.known {
++		if strings.HasPrefix(name, start) {
++			return true
++		}
++	}
++	return false
++}
++
++// draft 是欄位上要蓋的中文；空字串是照原版顯示。
++func (e *editor) draft() string {
++	if e.active && hasHan(e.buf) && (e.name || e.want == "") {
++		return string(e.buf)
++	}
++	return ""
++}
++
++// next 決定這一格要送哪個鍵。一律以畫面上的欄位為準，看它離目標還差什麼。
++func (e *editor) next(f uukrul.Field) (key dos.Key, ok bool) {
++	if !e.open(f) || !e.active {
++		return dos.Key{}, false
++	}
++	if e.wait {
++		if f.Echo == e.echo && e.stale < giveUp {
++			e.stale++
++			return dos.Key{}, false
++		}
++		e.wait = false
++		if !strings.EqualFold(f.Text, e.expect) {
++			e.refused(f.Text)
++		}
++	}
++	at := len(f.Text)
++	if e.clear && at == 0 {
++		e.clear = false
++	}
++	switch {
++	case e.clear:
++		e.clear = false
++		e.sent, e.expect = "Escape", ""
++	case strings.EqualFold(f.Text, e.want):
++		if !e.enter {
++			return dos.Key{}, false
++		}
++		e.enter = false
++		e.commit()
++		e.sent, e.expect = "Enter", f.Text
++	case at < len(e.want) && strings.EqualFold(f.Text, e.want[:at]):
++		e.sent, e.expect = e.want[at:at+1], f.Text+e.want[at:at+1]
++	default:
++		e.sent, e.expect = "Backspace", f.Text[:at-1]
++	}
++	e.wait, e.echo, e.stale = true, f.Echo, 0
++	if len(e.sent) == 1 {
++		return dos.KeyForRune(rune(e.sent[0]))
++	}
++	return dos.KeyNamed(e.sent)
++}
++
++// refused 處理遊戲沒有收下的鍵。text 是欄位現在的內容。
++func (e *editor) refused(text string) {
++	switch {
++	case e.sent == "Escape" || e.sent == "Enter": // 沒清掉的話，接著會逐字刪
++	case e.sent == "Backspace", hasHan(e.buf) && !e.name:
++		e.buf, e.want, e.enter = []rune(text), text, false
++	case hasHan(e.buf): // 代號太長或太寬，換短一點的
++		e.limit = len(text)
++		e.translate()
++	case len(text) < len(e.buf): // 只丟掉不收的那一個字
++		e.buf = slices.Delete(e.buf, len(text), len(text)+1)
++		e.translate()
++	}
++}
++
++// commit 在送出 Enter 之前，把名字記進對照檔。
++func (e *editor) commit() {
++	if !e.name {
++		return
++	}
++	var err error
++	if hasHan(e.buf) {
++		err = e.names.keep(e.want, string(e.buf))
++	} else {
++		err = e.names.english(e.want)
++	}
++	if err != nil {
++		e.warn(err)
++	}
++}
+diff --git a/apps/uukrul/play/editor_test.go b/apps/uukrul/play/editor_test.go
+new file mode 100644
+index 00000000..2ea38753
+--- /dev/null
++++ b/apps/uukrul/play/editor_test.go
+@@ -0,0 +1,287 @@
++package play
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/internal/dos"
++)
++
++// console 模擬原版的輸入欄：讀到一個鍵就處理，收下的字印出來並重畫游標（規格 012 的證據）。
++type console struct {
++	f       uukrul.Field
++	max     int    // 欄位最多幾個字
++	width   int    // 名字欄另外限制寬度，這裡以 m、w 算兩格，其他一格；0 是不限
++	ignore  string // 不收也不重畫的字，例如性別欄的其他字母
++	entered []string
++	keys    int
++}
++
++func field(name bool) *console {
++	return &console{f: uukrul.Field{Open: true, Name: name, ID: 1}, max: 11}
++}
++
++func widthOf(s string) (w int) {
++	for _, r := range strings.ToLower(s) {
++		w++
++		if r == 'm' || r == 'w' {
++			w++
++		}
++	}
++	return w
++}
++
++func (c *console) press(k dos.Key) {
++	c.keys++
++	switch {
++	case k.ASCII == 8:
++		if n := len(c.f.Text); n > 0 {
++			c.f.Text = c.f.Text[:n-1]
++		}
++	case k.ASCII == 27 && c.f.Text != "":
++		c.f.Text = ""
++	case k.ASCII == 13 || k.ASCII == 27:
++		c.entered = append(c.entered, c.f.Text)
++		c.f = uukrul.Field{ID: c.f.ID} // 關掉，下一欄還沒開
++		return
++	case strings.ContainsRune(c.ignore, rune(k.ASCII)):
++		return
++	default:
++		if next := c.f.Text + string(rune(k.ASCII)); len(next) <= c.max && (c.width == 0 || widthOf(next) <= c.width) {
++			c.f.Text = next
++		}
++	}
++	c.f.Echo++
++}
++
++func newEditor(t *testing.T) *editor {
++	t.Helper()
++	return &editor{names: &nameBook{path: filepath.Join(t.TempDir(), namesFile), known: map[string]string{}, reserved: map[string]bool{}},
++		words: map[string]string{"混沌": "chaos", "瑪拉": "mara"}, warn: func(err error) { t.Error(err) }}
++}
++
++// play 逐格送進輸入，之後再空跑一陣子讓字送完。回報 editor 沒有接手的鍵。
++func (c *console) play(e *editor, in ...Input) (rest []Press) {
++	for i := 0; i < len(in)+120; i++ {
++		var now Input
++		if i < len(in) {
++			now = in[i]
++		}
++		rest = append(rest, e.edit(now, c.f).Keys...)
++		if i%3 != 0 { // 遊戲要幾格才讀下一個鍵
++			continue
++		}
++		if k, ok := e.next(c.f); ok {
++			c.press(k)
++		}
++	}
++	return rest
++}
++
++func key(name string) Input { return Input{Keys: []Press{{Name: name, First: true}}} }
++
++func (c *console) check(t *testing.T, e *editor, when, text, draft string) {
++	t.Helper()
++	if c.f.Text != text || e.draft() != draft {
++		t.Errorf("%s：欄位 %q 顯示 %q，預期 %q、%q", when, c.f.Text, e.draft(), text, draft)
++	}
++}
++
++func TestEditorShowsWhatWasTyped(t *testing.T) {
++	e, c := newEditor(t), field(true)
++	c.play(e, chars("弗羅多"))
++	c.check(t, e, "打完", "Fuluoduo", "弗羅多")
++	c.play(e, key("Backspace"))
++	c.check(t, e, "退一格", "Fuluo", "弗羅")
++	c.play(e, key("Backspace"), key("Backspace"))
++	c.check(t, e, "刪光", "", "")
++	c.play(e, chars("慕容長"), chars("風"))
++	c.check(t, e, "代號截斷", "Murongzhang", "慕容長風")
++	c.play(e, key("Enter"))
++	if len(c.entered) != 1 || c.entered[0] != "Murongzhang" || e.names.known["Murongzhang"] != "慕容長風" || len(e.names.known) != 1 {
++		t.Errorf("送出 %q，對照 %v", c.entered, e.names.known)
++	}
++}
++
++func TestEditorEscape(t *testing.T) {
++	e, c := newEditor(t), field(true)
++	c.play(e, chars("弗羅多"), Input{}, Input{}, key("Escape"), chars("李"))
++	c.check(t, e, "Esc 之後再打", "Li", "李")
++	c.play(e, key("Escape"))
++	c.check(t, e, "Esc 清空", "", "")
++	if rest := c.play(e, key("Escape")); len(rest) != 1 || len(c.entered) != 0 {
++		t.Errorf("空欄位的 Esc 要照常交給遊戲：%v", rest)
++	}
++}
++
++// TestEditorComposing：輸入法組字時，按鍵事件仍會送到視窗，但沒有字元。那些鍵是給輸入法的。
++func TestEditorComposing(t *testing.T) {
++	struck := func(n int) Input { return Input{Struck: n} }
++	e, c := newEditor(t), field(true)
++	c.play(e, struck(1), struck(1), Input{Struck: 1, Chars: []rune("弗羅")}) // 選字的那一鍵
++	c.play(e, struck(1), struck(1), key("Backspace"), key("Backspace"))
++	c.check(t, e, "退掉組到一半的字", "Fuluo", "弗羅")
++	c.play(e, key("Backspace"))
++	c.check(t, e, "組字結束後再退", "Fu", "弗")
++	c.play(e, struck(1), struck(1), key("Enter"), chars("羅"))
++	c.check(t, e, "用 Enter 送出組字", "Fuluo", "弗羅")
++	c.play(e, struck(1), key("Escape"))
++	c.check(t, e, "用 Esc 取消組字", "Fuluo", "弗羅")
++	c.play(e, struck(1), key("KP2"), chars("多"))
++	c.check(t, e, "用數字鍵盤選字", "Fuluoduo", "弗羅多")
++	c.play(e, key("Enter"))
++	if len(c.entered) != 1 {
++		t.Errorf("送出 %q", c.entered)
++	}
++	// 沒有輸入法時，字元和按鍵同一次更新到；經過輸入法直接打英文，字元晚一次到。
++	for _, in := range [][]Input{{{Struck: 1, Chars: []rune("a")}, {Struck: 1, Chars: []rune("b")}, key("Backspace")},
++		{struck(1), chars("a"), struck(1), chars("b"), key("Backspace")}} {
++		e, c := newEditor(t), field(false)
++		c.play(e, in...)
++		c.check(t, e, "直接打英文", "a", "")
++	}
++}
++
++// TestEditorLateCharacters：畫面更新慢時，好幾個鍵落在同一次更新，經過輸入法的字元又晚一次才到。
++// 這不是在組字，Enter 與 Backspace 要排在那些字後面。
++func TestEditorLateCharacters(t *testing.T) {
++	e, c := newEditor(t), field(true)
++	c.play(e, Input{Struck: 4, Keys: []Press{{Name: "Enter", First: true}}}, chars("fred"))
++	if len(c.entered) != 1 || c.entered[0] != "fred" {
++		t.Errorf("送出 %q，預期 fred", c.entered)
++	}
++	e, c = newEditor(t), field(true)
++	c.play(e, Input{Struck: 2, Keys: []Press{{Name: "Backspace", First: true}}}, Input{}, chars("ab"))
++	c.check(t, e, "退格", "a", "")
++	// 組字組了一陣子才按的鍵，馬上認得是給輸入法的；組完之後的照常處理。
++	e, c = newEditor(t), field(true)
++	c.play(e, chars("李"), Input{Struck: 1})
++	c.play(e, key("Backspace"), key("Backspace"))
++	c.check(t, e, "組字的一退、欄位的一退", "", "")
++}
++
++func TestEditorKeypadDigitsOnce(t *testing.T) {
++	e, c := newEditor(t), field(false)
++	c.max = 4
++	var in []Input
++	for _, d := range "1231" { // NumLock 開著時，同一鍵另外送一次數字字元
++		in = append(in, Input{Chars: []rune{d}, Keys: []Press{{Name: "KP" + string(d), First: true}}, Down: []string{"KP" + string(d)}}, Input{})
++	}
++	c.play(e, in...)
++	c.check(t, e, "數字鍵盤", "1231", "")
++}
++
++func TestEditorOtherFields(t *testing.T) {
++	e, c := newEditor(t), field(false)
++	c.play(e, chars("nuz"), chars("你"))
++	c.check(t, e, "誤打的中文不影響英文", "nuz", "")
++	c.play(e, key("Escape"), chars("混"))
++	c.check(t, e, "收錄的詞打到一半", "", "混")
++	c.play(e, key("Enter"))
++	if len(c.entered) != 0 {
++		t.Error("詞還沒打完，Enter 不能送出空的答案")
++	}
++	c.play(e, chars("沌"))
++	c.check(t, e, "收錄的詞", "chaos", "")
++	c.play(e, key("Escape"), chars("弗羅多"))
++	c.check(t, e, "沒收錄的詞", "", "")
++	e.names.known["Fuluoduo"] = "弗羅多" // 謎語可以回答隊員的名字
++	c.play(e, chars("弗羅多"))
++	c.check(t, e, "隊員的名字", "Fuluoduo", "")
++}
++
++func TestEditorEnglishStaysEnglish(t *testing.T) {
++	e, c := newEditor(t), field(true)
++	c.play(e, chars("李"), key("Backspace"), chars("Lisa"))
++	c.check(t, e, "刪光中文改打英文", "Lisa", "")
++	c.play(e, key("Enter"))
++	if len(e.names.known) != 0 {
++		t.Errorf("對照檔多了 %v", e.names.known)
++	}
++	e.names.known["Li"] = "李" // 已經有一位隊員叫李
++	c.f = uukrul.Field{Open: true, Name: true, ID: 2}
++	c.play(e, chars("li"))
++	c.check(t, e, "與別人的代號同字", "li", "")
++	c.play(e, key("Enter"))
++	if e.names.known["Li"] != "" {
++		t.Error("玩家指名要英文的 Li，不該再顯示成李")
++	}
++}
++
++func TestEditorRefusedKeys(t *testing.T) {
++	e, c := newEditor(t), field(false)
++	c.max, c.ignore = 1, "xyz"
++	c.play(e, chars("x"), chars("f"))
++	c.check(t, e, "性別欄先按錯鍵", "f", "")
++	e, c = newEditor(t), field(false)
++	c.play(e, chars("a!\x01b"))
++	if c.f.Text != "a!b" && c.f.Text != "ab" {
++		t.Errorf("夾著送不出去的字：%q", c.f.Text)
++	}
++	e, c = newEditor(t), field(true)
++	c.width = 12 // 名字欄還有寬度的限制：M2 a1 w2 u1 m2 a1 n1 w2 剛好 12，再加 u 就超過
++	c.play(e, chars("馬武曼吳馬"))
++	c.check(t, e, "代號太寬", "Mawumanw", "馬武曼吳馬")
++	c.play(e, key("Enter"), chars("m"))
++	if len(c.entered) != 1 || e.names.known["Mawumanw"] != "馬武曼吳馬" {
++		t.Errorf("送出 %q，對照 %v", c.entered, e.names.known)
++	}
++}
++
++func TestAliasAvoidsGameWords(t *testing.T) {
++	reserved := map[string]bool{"Male": true, "Huma": true}
++	for name, bad := range map[string]string{"馬樂": "Male", "胡馬": "Huma"} {
++		if got := aliasFor(name, maxAlias, nil, reserved); got == bad || !strings.HasPrefix(got, bad) {
++			t.Errorf("%s 的代號 %q 和遊戲的字相同", name, got)
++		}
++	}
++	if got := aliasFor("弗羅多", 5, map[string]string{"Fuluo": "弗羅"}, nil); got != "Fulua" {
++		t.Errorf("只有 5 格又撞名：%q", got)
++	}
++	if got := aliasFor("李", 1, nil, nil); got != "" {
++		t.Errorf("一格放不下代號，卻得到 %q", got)
++	}
++}
++
++func TestNamesFile(t *testing.T) {
++	path := filepath.Join(t.TempDir(), namesFile)
++	if err := os.WriteFile(path, []byte("\ufeffLi\t李\r\n# 我的註解\r\nFuluoduo\t弗羅多\r\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	b, err := loadNameBook(path, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if b.known["Li"] != "李" || b.known["Fuluoduo"] != "弗羅多" || len(b.known) != 2 {
++		t.Errorf("Windows 編輯過的檔：%q", b.known)
++	}
++	if err := b.keep("Ee", "鄂"); err != nil {
++		t.Fatal(err)
++	}
++	got, _ := os.ReadFile(path)
++	if want := "# 我的註解\nEe\t鄂\nFuluoduo\t弗羅多\nLi\t李\n"; string(got) != want {
++		t.Errorf("寫回去是 %q，預期 %q", got, want)
++	}
++	// 寫不出去時，遊戲照常進行，只提出警告。
++	e, c := newEditor(t), field(true)
++	e.names.path = filepath.Join(path, "這裡不是目錄", namesFile)
++	var warned error
++	e.warn = func(err error) { warned = errors.Join(warned, err) }
++	c.play(e, chars("李"), key("Enter"))
++	if warned == nil || len(c.entered) != 1 || e.names.known["Li"] != "李" {
++		t.Errorf("警告 %v，送出 %q，對照 %v", warned, c.entered, e.names.known)
++	}
++}
++
++func TestReservedWords(t *testing.T) {
++	r := reservedWords([]byte("key\tsource\ttranslation\tstatus\tnote\na\t~Male  the Dark-heart\t\tskip\t\n"), []string{"Huma", "Sturm Brigh"})
++	for _, w := range []string{"Male", "The", "Dark", "Heart", "Huma"} {
++		if !r[w] {
++			t.Errorf("%q 沒有保留", w)
++		}
++	}
++}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index aa8ac495..b1ca15d7 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -124,8 +124,10 @@ func rowsOf(l *uukrul.Live, labels bool) (rows []string) {
+ 			continue
+ 		}
+ 		var b strings.Builder
+-		for _, r := range s.Text {
+-			if r < 0x100000 { // 全形字的右半不算
++		for i, r := range s.Text {
++			if i < len(s.Transparent) && s.Transparent[i] {
++				b.WriteRune('▢') // 被挖掉的格子，露出的是原版的英文
++			} else if r < 0x100000 { // 全形字的右半不算
+ 				b.WriteRune(r)
+ 			}
+ 		}
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+index 7bbf8481..0a51359b 100644
+--- a/apps/uukrul/play/input.go
++++ b/apps/uukrul/play/input.go
+@@ -26,6 +26,8 @@ type Input struct {
+ 	Chars []rune
+ 	Keys  []Press
+ 	Down  []string // 目前按住的具名鍵
++	// Struck 是這次更新按下幾個會出字的鍵。按了卻沒有字元，表示輸入法正在組字。
++	Struck int
+ }
+ 
+ // keypad 是數字鍵盤對應的字元。遊戲比對的是數字字元（移動鍵表 `78963214`），
+@@ -35,18 +37,39 @@ var keypad = map[string]rune{
+ 	"KP5": '5', "KP6": '6', "KP7": '7', "KP8": '8', "KP9": '9',
+ }
+ 
+-// MapKeys 把一次更新的輸入轉成 BIOS 鍵與前端動作。
+-func MapKeys(in Input) (keys []dos.Key, acts []Action) {
+-	// 按住數字鍵盤時，NumLock 開著的系統會另外重送數字字元，那一份不算。
+-	pad := slices.ContainsFunc(in.Keys, func(p Press) bool { return keypad[p.Name] != 0 }) ||
++// padDown 回報數字鍵盤有沒有按著。這時 NumLock 開著的系統會另外送一次數字字元，那一份不算。
++func (in Input) padDown() bool {
++	return slices.ContainsFunc(in.Keys, func(p Press) bool { return keypad[p.Name] != 0 }) ||
+ 		slices.ContainsFunc(in.Down, func(name string) bool { return keypad[name] != 0 })
++}
++
++// typed 是這次更新的字元，不含數字鍵盤重送的那一份。
++func (in Input) typed() (out []rune) {
++	pad := in.padDown()
+ 	for _, r := range in.Chars {
++		if !pad || r < '0' || r > '9' {
++			out = append(out, r)
++		}
++	}
++	return out
++}
++
++// padDigits 是數字鍵盤打的數字。
++func (in Input) padDigits() (out []rune) {
++	for _, p := range in.Keys {
++		if r, ok := keypad[p.Name]; ok {
++			out = append(out, r)
++		}
++	}
++	return out
++}
++
++// MapKeys 把一次更新的輸入轉成 BIOS 鍵與前端動作。
++func MapKeys(in Input) (keys []dos.Key, acts []Action) {
++	for _, r := range in.typed() {
+ 		if r > 0x7E {
+ 			continue // 輸入法送出的字，遊戲不收
+ 		}
+-		if pad && r >= '0' && r <= '9' {
+-			continue // 由下面的 KPn 送
+-		}
+ 		if k, ok := dos.KeyForRune(r); ok {
+ 			keys = append(keys, k)
+ 		}
+diff --git a/apps/uukrul/play/labels_test.go b/apps/uukrul/play/labels_test.go
+index 3a8d7f12..af37cf82 100644
+--- a/apps/uukrul/play/labels_test.go
++++ b/apps/uukrul/play/labels_test.go
+@@ -85,3 +85,26 @@ func TestInscriptionInChinese(t *testing.T) {
+ 		t.Error(p)
+ 	}
+ }
++
++// TestDecodedInscriptionInChinese：符文銘文用咒語解讀，常常只解出一部分字母，中文照比例露出（規格 013）。
++// 原版這一次解出 `NE___EETING _OST_ON__ U_TI_ FURT_E__ OT_CE`（_ 是仍為符文的字母），期望文字由此手推。
++func TestDecodedInscriptionInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	save := filepath.Join(t.TempDir(), "save")
++	place(t, save, "hobbit", 1, 23, 7, 1)
++	lines := []string{"@@\r\x00\x0f\v@\b\x00\x00\v\x04\r\n@@", "@@\a\x02\x06\v\a\x02\r\x00\v@\x00\r\v\x04\x03@@", "@@\x05\x00\x01\v\x0f\x00\x01@\r\x02\v\x04\x06\x00@@",
++		"@@NE\x0f\v@\bEETING@@", "@@\aOST\aON\x00\v@U\rTI\x03@@", "@@FURT\x0fE\x01@\rOT\x04CE@@"}
++	read := []string{"銘文：", "C 施法  I 祈禱  U 使用", "T 用 NGOS 翻譯", "↵ 離開"}
++	_, problems, err := walk("hobbit", "/text", save, "60:Space,150:Space,270:Space,560:p,790:w,884:r,994:t,1244:Enter", 1300, []screen{
++		{frame: 990, since: 565, name: "符文", names: lines, want: read},
++		{frame: 1200, since: 565, name: "解讀之後", names: lines, want: append(read[:4:4], "下？會議延期，？間另行？", "知。")},
++		{frame: 1295, since: 1246, name: "離開後", want: []string{"銘文：", "C 施法  I 祈禱  U 使用", "R 閱讀銘文", "H 查看方位", "E 檢視隊伍"}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/play/naming.go b/apps/uukrul/play/naming.go
+index 22fb42a7..6b86daa8 100644
+--- a/apps/uukrul/play/naming.go
++++ b/apps/uukrul/play/naming.go
+@@ -3,6 +3,7 @@ package play
+ import (
+ 	_ "embed"
+ 	"errors"
++	"fmt"
+ 	"io/fs"
+ 	"maps"
+ 	"os"
+@@ -11,19 +12,11 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"sync"
+-
+-	"github.com/wicanr2/dosgolem/internal/dos"
+ )
+ 
+ // namesFile 在存檔目錄裡，每列是英文代號與中文名（規格 012 §3）。
+ const namesFile = "uukrul-names.tsv"
+ 
+-const (
+-	maxHan   = 5  // 一個名字最多幾個漢字
+-	maxAlias = 11 // 遊戲的名字欄最多幾個字元
+-	giveUp   = 60 // 送出一個鍵之後，這麼多格游標都沒重畫就放棄
+-)
+-
+ //go:embed pinyin.txt
+ var pinyinText string
+ 
+@@ -41,15 +34,16 @@ var pinyin = sync.OnceValue(func() map[rune]string {
+ 	return out
+ })
+ 
+-func isHan(r rune) bool { return r >= 0x4E00 && r <= 0x9FFF }
+-
+ func isLetter(r rune) bool { return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' }
+ 
+-// aliasFor 替中文名取一個英文代號，不和 used 裡代表別人的代號重複。
+-// 每個漢字至少兩個字母，代號的寬度才放得下中文。
+-func aliasFor(name string, used map[string]string) string {
++// titled 是名字存進遊戲的寫法：第一個字母大寫。
++func titled(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
++
++// aliasFor 替中文名取一個英文代號，最多 limit 個字母。不和 used 裡代表別人的代號重複，也避開 reserved。
++// 每個漢字至少兩個字母，代號的寬度才放得下中文。放不下時回空字串。
++func aliasFor(name string, limit int, used map[string]string, reserved map[string]bool) string {
+ 	for _, alias := range slices.Sorted(maps.Keys(used)) {
+-		if used[alias] == name {
++		if used[alias] == name && len(alias) <= limit {
+ 			return alias
+ 		}
+ 	}
+@@ -66,19 +60,22 @@ func aliasFor(name string, used map[string]string) string {
+ 		}
+ 		b.WriteString(s)
+ 	}
+-	base := b.String()
+-	base = strings.ToUpper(base[:1]) + base[1:min(len(base), maxAlias)]
+-	for alias, tail := base, []byte(nil); ; {
+-		if _, taken := used[alias]; !taken {
++	base := titled(b.String())
++	for tail := []byte(nil); ; tail = nextTail(tail) {
++		keep := min(len(base), limit-len(tail))
++		if keep < 1 || keep+len(tail) < 2 { // 代號至少兩個字母，才不會和單一字母混淆
++			return ""
++		}
++		alias := base[:keep] + string(tail)
++		if _, taken := used[alias]; !taken && !reserved[alias] {
+ 			return alias
+ 		}
+-		tail = nextTail(tail)
+-		alias = base[:min(len(base), maxAlias-len(tail))] + string(tail)
+ 	}
+ }
+ 
+ // nextTail 依序產生 a、b、…、z、aa、ab…。
+ func nextTail(tail []byte) []byte {
++	tail = slices.Clone(tail)
+ 	for i := len(tail) - 1; i >= 0; i-- {
+ 		if tail[i] < 'z' {
+ 			tail[i]++
+@@ -89,183 +86,111 @@ func nextTail(tail []byte) []byte {
+ 	return append([]byte{'a'}, tail...)
+ }
+ 
+-// naming 是玩家正在打的一欄。遊戲讀完一個鍵就清空緩衝區，所以一次只送一個，
+-// 等游標重畫了再送下一個。英文也走這裡，打得快才不會漏字。
+-type naming struct {
+-	active bool
+-	name   bool   // 隊員的名字欄
+-	buf    []rune // 玩家打的字
+-	want   string // 欄位裡應該有的英文
+-	sent   string // 已經送進遊戲的英文
+-	enter  bool   // 玩家按了 Enter，送完才送
+-	wait   bool   // 送出一個鍵，等游標重畫
+-	echo   int    // 送出時游標重畫過幾次
+-	stale  int    // 等了幾格
++// nameBook 是中文隊員名與英文代號的對照。
++type nameBook struct {
++	path     string
++	known    map[string]string // 英文代號對中文名；與 Live.Names 是同一份
++	extra    []string          // 對照檔裡不認得的列，寫回去時照樣保留
++	reserved map[string]bool   // 遊戲自己會印的字與英文隊員名，不拿來當代號
+ }
+ 
+-// Edit 接管輸入欄裡的打字，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
+-func (s *Session) Edit(in Input) Input {
+-	n, f := &s.naming, s.Live.Field()
+-	if !f.Open {
+-		s.drop()
+-		return in // MapKeys 會略過中文
+-	}
+-	typed := slices.Clone(in.Chars)
+-	rest, back := in, 0
+-	rest.Chars, rest.Keys = nil, nil
+-	for _, p := range in.Keys {
+-		switch r, digit := keypad[p.Name]; {
+-		case digit:
+-			typed = append(typed, r)
+-		case p.Name == "Backspace":
+-			back++
+-		case p.Name == "Enter" && (n.active || len(typed) > 0):
+-			n.enter = n.enter || p.First
+-		default:
+-			rest.Keys = append(rest.Keys, p)
+-		}
+-	}
+-	if !n.active {
+-		if len(typed) == 0 && back == 0 {
+-			n.enter = false
+-			return rest
+-		}
+-		*n = naming{active: true, name: f.Name, buf: []rune(f.Text), want: f.Text, sent: f.Text, enter: n.enter}
++var aliasShape = regexp.MustCompile(`^[A-Z][a-z]{1,10}$`)
++
++// loadNameBook 讀對照檔。檔案不存在時是空的。
++func loadNameBook(path string, reserved map[string]bool) (*nameBook, error) {
++	b := &nameBook{path: path, known: map[string]string{}, reserved: reserved}
++	lines, err := readLines(path)
++	if err != nil {
++		return nil, err
+ 	}
+-	for _, r := range typed {
+-		if (isHan(r) || r >= ' ' && r <= '~') && n.fits(r) {
+-			n.buf = append(n.buf, r)
++	for _, line := range lines {
++		if c := strings.Split(line, "\t"); len(c) == 2 && aliasShape.MatchString(c[0]) && c[1] != "" {
++			b.known[c[0]] = c[1]
++		} else if line != "" {
++			b.extra = append(b.extra, line)
+ 		}
+ 	}
+-	n.buf = n.buf[:max(len(n.buf)-back, 0)]
+-	s.translate()
+-	return rest
++	return b, nil
+ }
+ 
+-// fits 回報名字還放不放得下這個字。
+-func (n *naming) fits(r rune) bool {
+-	han := 0
+-	for _, c := range n.buf {
+-		if isHan(c) {
+-			han++
++// aliasOf 查中文名的代號，沒有時回空字串。
++func (b *nameBook) aliasOf(name string) string {
++	for _, alias := range slices.Sorted(maps.Keys(b.known)) {
++		if b.known[alias] == name {
++			return alias
+ 		}
+ 	}
+-	return !n.name || len(n.buf) < maxAlias && (!isHan(r) || han < maxHan)
++	return ""
+ }
+ 
+-// translate 由玩家打的字決定要送進遊戲的英文。
+-func (s *Session) translate() {
+-	n := &s.naming
+-	if !n.name {
+-		n.buf = s.trimUnknown(n.buf)
+-	}
+-	text := string(n.buf)
+-	if !slices.ContainsFunc(n.buf, isHan) {
+-		n.want = text
+-		return
+-	}
+-	if !n.name {
+-		n.want = s.words[text] // 沒收錄的詞是空字串，什麼都不送
+-		return
+-	}
+-	if s.saved[n.want] == "" {
+-		delete(s.Live.Names, n.want) // 前一次打到一半的代號
++// keep 記下一個名字並寫進對照檔。寫不出去時仍然記得，只是關掉遊戲就忘了。
++func (b *nameBook) keep(alias, name string) error {
++	if alias == "" || b.known[alias] == name {
++		return nil
+ 	}
+-	n.want = aliasFor(text, s.Live.Names)
+-	s.Live.Names[n.want] = text
++	b.known[alias] = name
++	return b.write()
+ }
+ 
+-// trimUnknown 從前面丟掉湊不成任何收錄詞的中文，免得看不見的字卡住後面打的。
+-func (s *Session) trimUnknown(buf []rune) []rune {
+-	for ; slices.ContainsFunc(buf, isHan); buf = buf[1:] {
+-		for word := range s.words {
+-			if strings.HasPrefix(word, string(buf)) {
+-				return buf
+-			}
+-		}
++// english 記下玩家指名要用的英文名字，之後不拿來當代號，也不再換成中文。
++func (b *nameBook) english(name string) error {
++	if name == "" {
++		return nil
+ 	}
+-	return buf
+-}
+-
+-// drop 放棄打到一半的字。
+-func (s *Session) drop() {
+-	if n := &s.naming; n.active && n.name && s.saved[n.want] == "" {
+-		delete(s.Live.Names, n.want)
++	name = titled(name)
++	if b.reserved == nil {
++		b.reserved = map[string]bool{}
++	}
++	b.reserved[name] = true
++	if b.known[name] == "" {
++		return nil
+ 	}
+-	s.naming = naming{}
++	delete(b.known, name)
++	return b.write()
+ }
+ 
+-// feed 決定這一格要送哪些鍵。keys 是照常處理的鍵。
+-func (s *Session) feed(keys []dos.Key) ([]dos.Key, error) {
+-	n, f := &s.naming, s.Live.Field()
+-	if !n.active {
+-		return keys, nil
++func (b *nameBook) write() error {
++	var text strings.Builder
++	for _, line := range b.extra {
++		text.WriteString(line + "\n")
+ 	}
+-	if !f.Open || n.stale > giveUp {
+-		s.drop()
+-		return keys, nil
++	for _, alias := range slices.Sorted(maps.Keys(b.known)) {
++		text.WriteString(alias + "\t" + b.known[alias] + "\n")
+ 	}
+-	if n.wait {
+-		if f.Echo == n.echo {
+-			n.stale++
+-			return keys, nil
+-		}
+-		n.wait, n.stale = false, 0
+-		if len(f.Text) < len(n.sent) { // 欄位滿了，遊戲沒有收
+-			n.buf, n.want, n.sent = []rune(f.Text), f.Text, f.Text
+-		}
++	err := os.WriteFile(b.path+".partial", []byte(text.String()), 0o644)
++	if err == nil {
++		err = os.Rename(b.path+".partial", b.path)
+ 	}
+-	name := "Backspace"
+-	switch {
+-	case n.sent == n.want:
+-		if !n.enter {
+-			return keys, nil
+-		}
+-		if err := s.keepName(); err != nil {
+-			return nil, err
+-		}
+-		s.naming, name = naming{}, "Enter"
+-	case strings.HasPrefix(n.want, n.sent):
+-		next := n.want[len(n.sent)]
+-		n.sent, n.wait, n.echo = n.sent+string(next), true, f.Echo
+-		key, _ := dos.KeyForRune(rune(next))
+-		return append(keys, key), nil
+-	default:
+-		n.sent, n.wait, n.echo = n.sent[:len(n.sent)-1], true, f.Echo
++	if err != nil {
++		return fmt.Errorf("中文名沒有存進對照檔，下次開啟會顯示英文代號：%w", err)
+ 	}
+-	key, _ := dos.KeyNamed(name)
+-	return append(keys, key), nil
++	return nil
+ }
+ 
+-// keepName 把這個名字寫進對照檔。
+-func (s *Session) keepName() error {
+-	n := &s.naming
+-	zh := s.Live.Names[n.want]
+-	if !n.name || zh == "" || s.saved[n.want] == zh {
+-		return nil
++// readLines 讀文字檔的各行，不計檔頭的 BOM 與行尾的 CR。檔案不存在時是空的。
++func readLines(path string) ([]string, error) {
++	b, err := os.ReadFile(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
+ 	}
+-	s.saved[n.want] = zh
+-	var b strings.Builder
+-	for _, alias := range slices.Sorted(maps.Keys(s.saved)) {
+-		b.WriteString(alias + "\t" + s.saved[alias] + "\n")
++	if err != nil {
++		return nil, err
+ 	}
+-	path := filepath.Join(s.save, namesFile)
+-	if err := os.WriteFile(path+".partial", []byte(b.String()), 0o644); err != nil {
+-		return err
++	lines := strings.Split(strings.TrimPrefix(string(b), "\ufeff"), "\n")
++	for i := range lines {
++		lines[i] = strings.TrimSuffix(lines[i], "\r")
+ 	}
+-	return os.Rename(path+".partial", path)
++	return lines, nil
+ }
+ 
+-var aliasShape = regexp.MustCompile(`^[A-Z][a-z]{1,10}$`)
+-
+-// loadPairs 讀兩欄的對照檔。檔案不存在時是空的，格式不對的列略過。
++// loadPairs 讀至少兩欄的對照表，格式不對的列略過。
+ func loadPairs(path string, valid func(a, b string) bool) (map[string]string, error) {
+-	out := map[string]string{}
+-	b, err := os.ReadFile(path)
+-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++	lines, err := readLines(path)
++	if err != nil {
+ 		return nil, err
+ 	}
+-	for _, line := range strings.Split(string(b), "\n") {
++	out := map[string]string{}
++	for _, line := range lines {
+ 		if c := strings.Split(line, "\t"); len(c) >= 2 && valid(c[0], c[1]) {
+ 			out[c[0]] = c[1]
+ 		}
+@@ -273,13 +198,73 @@ func loadPairs(path string, valid func(a, b string) bool) (map[string]string, er
+ 	return out, nil
+ }
+ 
+-// loadNames 讀隊員名與可以用中文輸入的詞。
+-func (s *Session) loadNames(save, text string) (err error) {
+-	s.save = save
+-	if s.saved, err = loadPairs(filepath.Join(save, namesFile), func(alias, zh string) bool { return aliasShape.MatchString(alias) && zh != "" }); err != nil {
++var englishWord = regexp.MustCompile(`[A-Za-z]{2,11}`)
++
++// reservedWords 收集譯文檔裡的英文單字與現有隊員的英文名，寫法與代號相同。
++func reservedWords(tsv []byte, names []string) map[string]bool {
++	out := map[string]bool{}
++	for _, line := range strings.Split(string(tsv), "\n") {
++		if c := strings.Split(line, "\t"); len(c) >= 2 {
++			names = append(names, englishWord.FindAllString(c[1], -1)...)
++		}
++	}
++	for _, name := range names {
++		if name != "" {
++			out[titled(strings.ToLower(name))] = true
++		}
++	}
++	return out
++}
++
++// memberNames 讀存檔目錄裡各隊伍的隊員名。
++func memberNames(save string) (out []string) {
++	const first, size, members = 0x80, 0x60, 4
++	paths, _ := filepath.Glob(filepath.Join(save, "*.[IG]M[GI]"))
++	for _, path := range paths {
++		b, err := os.ReadFile(path)
++		if err != nil || len(b) < first+size*members {
++			continue
++		}
++		for i := range members {
++			at := first + size*i
++			if n := int(b[at]); n > 0 && n <= maxAlias {
++				out = append(out, string(b[at+1:at+1+n]))
++			}
++		}
++	}
++	return out
++}
++
++// loadNames 讀隊員名與可以用中文輸入的詞，接好 editor。
++func (s *Session) loadNames(save, text string) error {
++	var sources []byte
++	paths, err := filepath.Glob(filepath.Join(text, "*.zh-*.tsv"))
++	if err != nil {
++		return err
++	}
++	for _, path := range paths {
++		b, err := os.ReadFile(path)
++		if err != nil {
++			return err
++		}
++		sources = append(append(sources, b...), '\n')
++	}
++	names, err := loadNameBook(filepath.Join(save, namesFile), reservedWords(sources, memberNames(save)))
++	if err != nil {
++		return err
++	}
++	words, err := loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isHan([]rune(zh + " ")[0]) && en != "" })
++	if err != nil {
+ 		return err
+ 	}
+-	s.Live.Names = maps.Clone(s.saved)
+-	s.words, err = loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isHan([]rune(zh + " ")[0]) && en != "" })
+-	return err
++	s.Live.Names = names.known
++	s.editor = editor{names: names, words: words, warn: func(err error) { fmt.Fprintln(os.Stderr, "uukrul：", err) }}
++	return nil
++}
++
++// Edit 處理輸入欄裡的打字，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
++func (s *Session) Edit(in Input) Input {
++	in = s.editor.edit(in, s.Live.Field())
++	s.Live.SetDraft(s.editor.draft())
++	return in
+ }
+diff --git a/apps/uukrul/play/naming_test.go b/apps/uukrul/play/naming_test.go
+index 22b83945..92040c2a 100644
+--- a/apps/uukrul/play/naming_test.go
++++ b/apps/uukrul/play/naming_test.go
+@@ -15,14 +15,14 @@ func TestAliasFor(t *testing.T) {
+ 		{"弗羅多", "Fuluoduo"}, // 同一個名字沿用原來的代號
+ 		{"李", "Li"}, {"鄂", "Ee"}, {"小Bob", "Xiaobob"}, {"張莊莊莊", "Zhangzhuang"},
+ 	} {
+-		if got := aliasFor(c.name, used); got != c.want || !valid.MatchString(got) {
++		if got := aliasFor(c.name, maxAlias, used, nil); got != c.want || !valid.MatchString(got) {
+ 			t.Errorf("%s：%q，預期 %q", c.name, got, c.want)
+ 		}
+ 	}
+ 	// 同音不同字：代號不同，而且一直加都不重複。
+ 	seen := map[string]string{}
+ 	for _, name := range []string{"佛羅多", "福羅多", "弗洛多", "佛洛多", "福洛多"} {
+-		a := aliasFor(name, seen)
++		a := aliasFor(name, maxAlias, seen, nil)
+ 		if !valid.MatchString(a) || seen[a] != "" {
+ 			t.Fatalf("%s 的代號 %q 無效或重複：%v", name, a, seen)
+ 		}
+@@ -38,6 +38,7 @@ type step struct {
+ 
+ func enter() Input         { return Input{Keys: []Press{{Name: "Enter", First: true}}} }
+ func chars(s string) Input { return Input{Chars: []rune(s)} }
++func escape() Input        { return Input{Keys: []Press{{Name: "Escape", First: true}}} }
+ func backspace() Input     { return Input{Keys: []Press{{Name: "Backspace", First: true}}} }
+ func (s *Session) feedAll(t *testing.T, frames int, steps []step, look map[int]func()) {
+ 	t.Helper()
+@@ -58,6 +59,16 @@ func (s *Session) feedAll(t *testing.T, frames int, steps []step, look map[int]f
+ 	}
+ }
+ 
++// rowIs 數有幾段中文恰好是 text。欄位裡多出來的殘字會讓它對不上。
++func rowIs(s *Session, text string) (n int) {
++	for _, r := range chineseRows(s.Live) {
++		if r == text {
++			n++
++		}
++	}
++	return n
++}
++
+ func rowsWith(s *Session, text string) (n int) {
+ 	for _, r := range chineseRows(s.Live) {
+ 		if strings.Contains(r, text) {
+@@ -84,19 +95,24 @@ func TestChineseMemberName(t *testing.T) {
+ 	steps := append(boot[:len(boot):len(boot)], step{620, chars("u")}, step{700, chars("1")},
+ 		step{780, chars("福羅")}, step{800, backspace()}, // 還沒送完就退格，第一個字留著
+ 		step{860, backspace()}, step{880, chars("弗")}, step{881, chars("羅多羅多羅")}, // 超過五個字，多的不收
+-		step{960, backspace()}, step{961, backspace()}, step{1040, enter()})
++		step{960, backspace()}, step{961, backspace()}, step{1010, escape()}, step{1011, chars("弗羅多多")}, step{1070, backspace()}, step{1100, enter()})
+ 	for at := 1150; at <= 1650; at += 50 { // 其他隊員不改
+ 		steps = append(steps, step{at, enter()})
+ 	}
+ 	s.feedAll(t, 1700, steps, map[int]func(){
+ 		955: func() {
+-			if f := s.Live.Field(); f.Text != "Fuluoduoluo" || !f.Name {
+-				t.Errorf("五個字的代號：%+v", f)
++			if f := s.Live.Field(); f.Text != "Fuluoduoluo" || !f.Name || rowIs(s, "弗羅多羅多") != 1 {
++				t.Errorf("五個字的代號：%+v，畫面 %q", f, chineseRows(s.Live))
+ 			}
+ 		},
+-		1030: func() {
+-			if f := s.Live.Field(); f.Text != "Fuluoduo" || rowsWith(s, "弗羅多") != 1 {
+-				t.Errorf("改名欄：%+v，畫面 %q", f, chineseRows(s.Live))
++		1005: func() { // 退兩格
++			if f := s.Live.Field(); f.Text != "Fuluoduo" || rowIs(s, "弗羅多") != 1 {
++				t.Errorf("退格後：%+v，畫面 %q", f, chineseRows(s.Live))
++			}
++		},
++		1095: func() { // 按 Esc 清空，重打，再退一格
++			if f := s.Live.Field(); f.Text != "Fuluoduo" || rowIs(s, "弗羅多") != 1 {
++				t.Errorf("Esc 之後：%+v，畫面 %q", f, chineseRows(s.Live))
+ 			}
+ 		},
+ 	})
+@@ -122,8 +138,8 @@ func TestChineseMemberName(t *testing.T) {
+ 		s := open()
+ 		s.feedAll(t, 900, append(boot[:len(boot):len(boot)], step{560, chars("p")}, step{780, chars("u")}, step{820, chars("1")}), map[int]func(){
+ 			890: func() {
+-				if n := rowsWith(s, "弗羅多"); n != c.want {
+-					t.Errorf("有對照檔=%v：%d 處中文名，預期 %d：%q", c.keep, n, c.want, chineseRows(s.Live))
++				if n, whole := rowsWith(s, "弗羅多"), rowIs(s, "弗羅多"); n != c.want || whole != c.want/2 {
++					t.Errorf("有對照檔=%v：%d 處中文名，名單 %d 處，預期 %d：%q", c.keep, n, whole, c.want, chineseRows(s.Live))
+ 				}
+ 			},
+ 		})
+@@ -188,3 +204,43 @@ func TestFastTypingKeepsEveryLetter(t *testing.T) {
+ 		t.Error("按 Enter 後沒有印出整個名字")
+ 	}
+ }
++
++// TestChineseNameInNewParty：建立隊伍時取中文名。名字欄的提示和改名畫面不同，之後標題與問答都顯示中文。
++func TestChineseNameInNewParty(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	save := filepath.Join(t.TempDir(), "save")
++	s, err := Open(Config{Original: origDir, Save: save, Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	s.Live.Record = true
++	s.feedAll(t, 1260, []step{{60, chars(" ")}, {150, chars(" ")}, {270, chars(" ")}, {560, chars("g")}, {860, enter()},
++		{900, chars("弗羅")}, {930, chars("多")}, {1000, enter()}, {1060, chars("m")}, {1120, chars("y")}},
++		map[int]func(){
++			990: func() {
++				if f := s.Live.Field(); f.Text != "Fuluoduo" || !f.Name || rowIs(s, "弗羅多") != 1 {
++					t.Errorf("名字欄：%+v，畫面 %q", f, chineseRows(s.Live))
++				}
++			},
++			1050: func() {
++				if rowIs(s, "弗羅多") != 1 {
++					t.Errorf("按 Enter 之後：%q", chineseRows(s.Live))
++				}
++			},
++			1250: func() {
++				if rowsWith(s, "弗羅多") < 2 { // 標題與問答的開場白
++					t.Errorf("問答：%q", chineseRows(s.Live))
++				}
++			},
++		})
++	for _, p := range s.Live.Prints {
++		if strings.Contains(p.Text, "Fuluoduo") && !p.Chinese {
++			t.Errorf("%q 露出代號", p.Text)
++		}
++	}
++	if b, err := os.ReadFile(filepath.Join(save, namesFile)); err != nil || string(b) != "Fuluoduo\t弗羅多\n" {
++		t.Errorf("對照檔 %q %v", b, err)
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index fff06ec3..6237e9f0 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -106,10 +106,7 @@ type Session struct {
+ 	indexed []uint8
+ 	palette [256][3]uint8
+ 
+-	naming naming            // 正在用輸入法打的一欄（規格 012）
+-	save   string            // 存檔目錄
+-	saved  map[string]string // 對照檔的內容：英文代號對中文名
+-	words  map[string]string // 名字以外的欄位可以用中文打的詞
++	editor editor // 正在打字的輸入欄（規格 012）
+ }
+ 
+ // Open 準備存檔目錄並開機。
+@@ -195,9 +192,10 @@ func loadText(dir, lang string) (uukrul.Catalog, error) {
+ 
+ // Tick 送鍵並推進一個主機畫格。遊戲結束時 running 為 false。
+ func (s *Session) Tick(keys []dos.Key) (running bool, err error) {
+-	if keys, err = s.feed(keys); err != nil {
+-		return false, err
++	if key, ok := s.editor.next(s.Live.Field()); ok {
++		keys = append(keys[:len(keys):len(keys)], key)
+ 	}
++	s.Live.SetDraft(s.editor.draft())
+ 	view, err := s.owner.View()
+ 	if err != nil {
+ 		return false, err
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index b37e6a94..c05f72d7 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -43,6 +43,33 @@ func init() {
+ 	}
+ }
+ 
++// letterKeys 是平常會打出一個字元的鍵。
++var letterKeys = func() (keys []ebiten.Key) {
++	for k := ebiten.KeyA; k <= ebiten.KeyZ; k++ {
++		keys = append(keys, k)
++	}
++	for k := ebiten.KeyDigit0; k <= ebiten.KeyDigit9; k++ {
++		keys = append(keys, k)
++	}
++	return append(keys, ebiten.KeySpace, ebiten.KeyBackquote, ebiten.KeyMinus, ebiten.KeyEqual, ebiten.KeyBracketLeft, ebiten.KeyBracketRight,
++		ebiten.KeyBackslash, ebiten.KeyIntlBackslash, ebiten.KeySemicolon, ebiten.KeyQuote, ebiten.KeyComma, ebiten.KeyPeriod, ebiten.KeySlash)
++}()
++
++// struck 數這次更新按下幾個會出字的鍵。和修飾鍵一起按的是快速鍵，不算。
++func struck() (n int) {
++	for _, k := range []ebiten.Key{ebiten.KeyControl, ebiten.KeyAlt, ebiten.KeyMeta} {
++		if ebiten.IsKeyPressed(k) {
++			return 0
++		}
++	}
++	for _, k := range letterKeys {
++		if inpututil.IsKeyJustPressed(k) {
++			n++
++		}
++	}
++	return n
++}
++
+ type game struct {
+ 	s       *play.Session
+ 	ring    *mixer.Ring
+@@ -90,7 +117,7 @@ func (g *game) Update() error {
+ 			down = append(down, name)
+ 		}
+ 	}
+-	in := play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down), Down: down}
++	in := play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down), Down: down, Struck: struck()}
+ 	keys, acts := play.MapKeys(g.s.Edit(in))
+ 	for _, a := range acts {
+ 		g.act(a)
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index e9e35f1c..85e4819d 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -67,6 +67,7 @@ func (c stepCPU) DS() uint16             { return c.m.CPU.Seg[cpu.DS] }
+ type survey struct {
+ 	original, save, text, party string
+ 	keys                        []string
++	kinds                       []int // 只走這幾種事件；空的是全部
+ 	font                        *xlate.Font
+ 	catalog                     uukrul.Catalog
+ 	skipped                     map[string]bool // 標成 skip 的原文，供程式比對，不顯示
+@@ -260,7 +261,7 @@ func (s *survey) jobs(level int) ([]job, error) {
+ 			}
+ 			record := binary.LittleEndian.Uint16(b[eventsAt+2*n:])
+ 			kind := record >> 1 & 31
+-			if kind == 0 || seen[record] {
++			if seen[record] || len(s.kinds) > 0 && !slices.Contains(s.kinds, int(kind)) {
+ 				continue
+ 			}
+ 			seen[record] = true
+@@ -327,6 +328,7 @@ func run() (left int, err error) {
+ 	list := flag.String("levels", "", "關卡編號，用逗號分開；不給就是全部")
+ 	part := flag.String("part", "0/1", "只跑第幾份／共幾份，供並行")
+ 	keys := flag.String("keys", "Enter", "走進去之後依序按的鍵")
++	kinds := flag.String("kinds", "", "只走這幾種事件（docs/re/005），用逗號分開；0 是銘文，配合 -keys r 讀出來")
+ 	only := flag.String("only", "", "只走這些事件格：關卡:x:y[,…]")
+ 	spots := flag.String("spots", "", "改成只站在這些位置：關卡:x:y:朝向[,…]")
+ 	limit := flag.Duration("limit", 0, "超過這段時間就停；0 是不限")
+@@ -340,6 +342,13 @@ func run() (left int, err error) {
+ 		return 0, fmt.Errorf("part %q 不對", *part)
+ 	}
+ 	s.keys = slices.DeleteFunc(strings.Split(*keys, ","), func(k string) bool { return k == "" })
++	for _, text := range strings.Split(*kinds, ",") {
++		if kind, err := strconv.Atoi(text); err == nil {
++			s.kinds = append(s.kinds, kind)
++		} else if text != "" {
++			return 0, fmt.Errorf("事件類型 %q 不是數字", text)
++		}
++	}
+ 	if err := s.load(*font); err != nil {
+ 		return 0, err
+ 	}
