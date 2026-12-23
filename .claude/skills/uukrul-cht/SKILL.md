@@ -39,14 +39,18 @@ bash tools/tdd.sh red    go:./internal/dos:TestLoadOverlayAcceptsRawImage raw-ov
 ## 翻譯
 
 ```bash
-bash tools/run.sh check     # 欄數、重複、孤兒 key、原文、控制碼、放不放得下
+bash tools/run.sh check     # 欄數、重複、孤兒 key、原文、控制碼、寬度、行數、同句兩種譯文
+bash tools/run.sh simplify  # 由繁體產生簡體並做同樣的檢查
 bash tools/run.sh extract   # 抽取程式改過才要重跑，重跑後看 text/en.tsv 的差異
 ```
 
 1. 譯名先進 `text/authority.tsv`。來源順序是手冊 `DHU.TXT`、訊息表、音譯。
-2. 依畫面分檔，例如 `text/title.zh-TW.tsv`。從 `text/en.tsv` 複製 `key` 與 `source` 兩欄，頭尾空白也要保留。
-3. 不是給玩家看的字串，例如檔名與方向鍵表，標 `skip`，譯文留空。複數的 `s` 這類中文不需要的片段標 `blank`，它只在緊接著中文時遮掉。
-4. 寫完跑 `check`，再跑 `bash tools/run.sh font` 重建字型。漏跑的話，新字會讓整句退回英文。
+2. 依畫面分檔，例如 `text/combat.zh-TW.tsv`。`key` 與 `source` 照 `text/en.tsv`，頭尾空白也要保留。
+3. `status`：`skip` 不是給玩家看的，`blank` 中文不顯示，`part` 是拼句子的片段（譯文可以是空的）。
+4. 改完跑 `check`、`simplify`，再到現場看。
+
+到現場看：`apps/uukrul/play/places_test.go` 的 `place` 可以把隊伍放到任何一格，地點與存檔格式在 `docs/re/005`。
+走進去之後看 `trace` 列出的「英」列，就是還沒有中文的字。
 
 文字裡的符號：
 

@@ -30,6 +30,10 @@ class Subset(unittest.TestCase):
         self.assertEqual(glyphs.get(0x9580), b"\xf0" * 16)
         self.assertEqual(glyphs.get(0x9580 + 0x100000), b"\x0f" * 16)
 
+    def test_every_han_character_is_included(self):
+        # 玩家可以用輸入法取中文名（docs/spec/012），所以有字模的漢字全部收錄。
+        self.assertEqual(font.han(HEX), "門")
+
     def test_missing_glyph_is_an_error(self):
         with self.assertRaisesRegex(font.FontError, "缺"):
             font.build(HEX, "A缺")

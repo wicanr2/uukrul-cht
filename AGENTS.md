@@ -7,7 +7,8 @@
 - 原版 EXE、overlay、資料檔、存檔、規則、比較、檔名保持原樣，原版記憶體與畫面緩衝一律不寫入。
 - 英文原文是穩定比對鍵。譯文只影響顯示，不得進入比較、查找、存檔、檔名。
 - 找不到譯文、原文不符、缺字、譯文檔損壞時，一律顯示英文。
-- 玩家輸入維持英文，例如隊伍名、咒語名與 Sanctuary 的五字母英文名（`DHU.TXT` 第 185 至 189 行）。
+- 送進遊戲的一律是英文，例如隊伍名、咒語名與 Sanctuary 的五字母英文名（`DHU.TXT` 第 185 至 189 行）。
+  隊員的中文名由前端換成拼音代號再送，中文只存在存檔目錄的對照檔（`docs/spec/012`，使用者要求，2026-12-23）。
   謎題譯文要保留可解性，解法依賴英文拼字時同時顯示英文。不替玩家作答。
 - 原版壓縮檔、解出的檔案與 `DHU.TXT` 手冊屬使用者本機輸入，不進 Git、Issue、發行包。
   README 的說明用截圖放 `docs/images/`（使用者決定，2026-12-23）。
@@ -70,7 +71,8 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
    只動到同檔其他案例時，可附理由轉綠，理由會留在收據。
    為既有行為補測試時用 `guard`。突變要真的跑過、看到失敗，再把那次的結果寫進說明。
    流程測試要包含快速連按，不能只用間隔很長的按鍵。
-5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。同套件新增測試檔、舊案例斷言沒變時，在後面附上理由，會一次重跑並記錄。
+5. `bash tools/tdd.sh verify all` 重跑全部已綠案例。看它自己的結束碼，不要接 `| tail`。跑的時候不要改譯文與程式。
+   同套件新增測試檔、舊案例斷言沒變時，在後面附上理由，會一次重跑並記錄。
 6. 更新 worklist 與規格。教訓寫成規則，經過追加到 `WORKLOG.md`。
 
 收據在 `workplace/tdd.jsonl`，只追加不改寫，並記下測試檔與程式的雜湊。程式改過之後 `status` 會標示過期。同一處失敗兩次就停止調整，先查輸入、環境與假設。
@@ -82,6 +84,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 
 ## 6. 譯文
 
+- 簡體由 `tools/run.sh simplify` 從繁體產生，不手改。用詞差異寫在 `text/zh-CN.tsv`（`docs/spec/011`）。
 - 正式來源是 `text/*.zh-TW.tsv`，欄位 `key`、`source`、`translation`、`status`、`note`。
   `source` 要與 `text/en.tsv` 逐字相同，包含頭尾空白。`en.tsv` 由工具產生，不手改。
 - key：資料表用 `msg:<檔名>:<索引>`，程式常數用 `code:<檔名>:<檔案位移十六進位>`。
@@ -90,7 +93,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - 中文不需要的片段（例如複數的 `s`）標 `blank`，不是給玩家看的字串標 `skip`，兩者譯文都留空（`docs/spec/006`）。
   拼句子用的片段標 `part`，譯文可以是空的（`docs/spec/010`）。
 - 藏字謎題（每個字的第幾個字母）與填字提示要中英並列，`note` 寫明原因。
-- 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 由正式譯文重建子集，不因缺字改譯。
+- 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 產生，收錄全部漢字，不因缺字改譯。
   hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。
 
 ## 7. 執行環境規則
@@ -110,7 +113,8 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `.claude/skills/uukrul-cht/` | 本專案中文化 skill |
 | `tools/` | 抽取、檢查、跑原版、開視窗、TDD 包裝 |
 | `patches/dosgolem/` | dosgolem 修補與基準 commit |
-| `text/` | 英文原文、譯文與譯名表 |
+| `text/` | 英文原文、譯文、譯名表、簡體用詞、可用中文輸入的詞 |
+| `third_party/opencc/` | 繁轉簡字表（Apache-2.0） |
 | `docs/spec/`、`docs/re/` | 規格、證據 |
 | `docs/worklist.json` | 唯一工作清單 |
 | `workplace/` | 原版檔、dosgolem 副本、探針輸出、收據 |

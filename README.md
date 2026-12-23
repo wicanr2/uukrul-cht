@@ -15,6 +15,7 @@
 | ![標題選單](docs/images/title.png) | ![陵墓與復活訊息](docs/images/mausoleum.png) |
 | ![商店購買清單](docs/images/shop.png) | ![戰鬥結果與敵人清單](docs/images/combat.png) |
 | ![賢者鑑定物品](docs/images/sage.png) | ![建立隊伍的性格問答](docs/images/quiz.png) |
+| ![簡體中文的商店](docs/images/shop-zh-CN.png) | ![用輸入法取的中文隊員名](docs/images/chinese-name.png) |
 
 ## 現況
 
@@ -36,6 +37,19 @@
 bash tools/probe.sh setup && bash tools/run.sh font && bash tools/probe.sh build
 bash tools/play.sh -party hobbit
 ```
+
+簡體中文先跑一次 `bash tools/run.sh simplify`，再用 `bash tools/play.sh -lang zh-CN -party hobbit`。
+簡體由繁體譯文轉換產生，繁簡共用存檔。
+
+隊員可以取中文名：在「建立隊伍」或「工具程式」的名字欄直接用輸入法打，最多 5 個漢字。
+第一次要先備妥語系資料，之後 `play.sh` 會自己接上主機的 ibus：
+
+```bash
+docker build -t uukrul-ime:r1 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
+```
+
+遊戲存檔裡存的是拼音代號，中文對照放在存檔目錄的 `uukrul-names.tsv`。
+咒語、聖所、密語與謎語仍要輸入英文，只有 `text/input.tsv` 收錄的詞可以打中文。
 
 `tools/run.sh font` 需要 GNU Unifont 17.0.05 官方套件裡的 `font/precompiled/unifont_t-17.0.05.hex`，放在 `workplace/font/`。
 存檔在 `workplace/play/save/`，原版檔案不會被改寫。

@@ -1,6 +1,6 @@
 # 011 簡體中文
 
-狀態：READY（2026-12-23）。作者自審，待獨立驗收。
+狀態：CONFORMED（2026-12-23）。作者自審，待獨立驗收。
 位置：`tools/simplify.py`、`tools/run.sh`、`tools/play.sh`、`apps/uukrul/play/play.go`、`apps/uukrul/message.go`。
 
 ## 行為

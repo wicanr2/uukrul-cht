@@ -137,7 +137,7 @@ def overflow(text, serif, wide):
 
 
 def _can_break(before, after):
-    if after in "，。、；：！？）」』…" or before in "（「『":
+    if after in "，。、；：！？）」』”’…" or before in "（「『“‘":
         return False
     return " " in (before, after) or before >= "\u2e80" or after >= "\u2e80"
 
@@ -186,7 +186,7 @@ def read_source(text):
     return {key: unescape(english) for key, english in rows}
 
 
-def main():
+def main(folder=Path("/text"), lang="zh-TW"):
     source = read_source(Path("/text/en.tsv").read_text("utf-8"))
     seen, failed = set(), False
     serif, unifont = Path("/orig/SERIF.FNT"), Path("/font/unifont_t-17.0.05.hex")
@@ -196,12 +196,12 @@ def main():
         wide = lambda ch: len(hexes.get(f"{ord(ch):04X}", "")) == 64
     else:
         print("沒有原版字型或 Unifont，略過寬度檢查")
-    for path in sorted(Path("/text").glob("*.zh-TW.tsv")):
+    for path in sorted(folder.glob(f"*.{lang}.tsv")):
         text = path.read_text("utf-8")
         for error in check(text, source, seen) + (overflow(text, serif.read_bytes(), wide) if fit else []):
             failed = True
             print(f"{path.name} {error}")
-    for error in conflicts({p.name: p.read_text("utf-8") for p in sorted(Path("/text").glob("*.zh-TW.tsv"))}):
+    for error in conflicts({p.name: p.read_text("utf-8") for p in sorted(folder.glob(f"*.{lang}.tsv"))}):
         failed = True
         print(error)
     print(f"已收錄 {len(seen & set(source))} / {len(source)}")

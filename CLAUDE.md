@@ -16,11 +16,13 @@ bash tools/probe.sh trace <名稱> <參數…>     # 照腳本玩，列出每次
 bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
 bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
 bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
+bash tools/keytest.sh ime                    # 用真正的 ibus 打中文隊員名
 bash tools/dosbox_oracle.sh                  # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
 bash tools/run.sh check                      # 檢查譯文，有原版字型時一併檢查寬度
-bash tools/run.sh font                       # 由譯文產生字型子集，改譯文後要重跑
+bash tools/run.sh simplify                   # 由繁體譯文產生並檢查簡體，改譯文後要重跑
+bash tools/run.sh font                       # 產生字型，繁簡共用
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
 bash tools/tdd.sh status

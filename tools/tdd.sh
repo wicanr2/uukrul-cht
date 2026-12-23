@@ -28,8 +28,10 @@ run_case() { # <輸出檔> <同一批的 case…>：寫出測試輸出，最後�
     local out=$1 case=$2 code=0 id orig=(); shift
     id="$(printf %s "$*" | sha256sum | cut -c1-10)"
     if [[ -d "$work/original/drkhrtuu" ]]; then orig=(-v "$work/original/drkhrtuu:/orig:ro"); fi
+    if [[ -d "$work/text-zh-CN" ]]; then orig+=(-v "$work/text-zh-CN:/text-zh-CN:ro"); fi
     case "$case" in
-    py:*) box "$id" 90 --memory 512m --cpus 1 -v "$root/tools:/tools:ro" "${orig[@]}" \
+    py:*) box "$id" 90 --memory 512m --cpus 1 -v "$root/tools:/tools:ro" -v "$root/text:/text:ro" \
+            -v "$root/third_party/opencc:/opencc:ro" "${orig[@]}" \
             -e PYTHONPATH=/tools:/tools/tests -e PYTHONDONTWRITEBYTECODE=1 -w /tools/tests \
             python:3.12-slim python3 -m unittest -v "${@#py:}" >"$out" 2>&1 || code=$? ;;
     go:*) local rest=${case#go:} names

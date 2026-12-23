@@ -121,7 +121,8 @@ def verify(case, rows, reason=""):
         append(phase="verify", case=c, work=last[c]["work"], tests=now, reran=[x for x in cases if x != c], **extra)
 
 
-MAX_BATCH = 12
+FLOW, FLOW_BATCH = "go:./apps/uukrul/play:", 5  # 流程測試每案都要開機，一批太多會逾時
+MAX_BATCH = 40
 
 
 def batches(cases):
@@ -131,7 +132,8 @@ def batches(cases):
         groups.setdefault(c.rsplit(":", 1)[0] if c.startswith("go:") else "py", []).append(c)
     out = []
     for g in groups.values():
-        parts = 2 if len(g) > MAX_BATCH and g[0].startswith("go:") else 1  # 太大的套件拆兩批並行
+        limit = FLOW_BATCH if g[0].startswith(FLOW) else MAX_BATCH if g[0].startswith("go:") else len(g)
+        parts = -(-len(g) // limit)
         out += [g[i::parts] for i in range(parts)]
     return sorted(out, key=len, reverse=True)
 
@@ -151,8 +153,9 @@ def self_test():
     assert outcome("go:./p:TestA", two) == "invalid" and outcome("go:./p:TestC", two, True) == "invalid"
     assert batches(["go:./p:A", "py:m", "go:./q:C", "go:./p:B", "py:n"]) == [
         ["go:./p:A", "go:./p:B"], ["py:m", "py:n"], ["go:./q:C"]]
-    many = [f"go:./p:T{i}" for i in range(13)]
-    assert sorted(sum(batches(many), [])) == sorted(many) and [len(b) for b in batches(many)] == [7, 6]
+    many = [f"{FLOW}T{i}" for i in range(13)]
+    assert sorted(sum(batches(many), [])) == sorted(many) and [len(b) for b in batches(many)] == [5, 4, 4]
+    assert [len(b) for b in batches([f"go:./p:T{i}" for i in range(13)])] == [13]
     assert outcome("go:./p:TestA", "--- FAIL: TestA (0.0s)\nEXIT:1\n") == "fail"
     assert outcome("go:./p:TestA", "--- PASS: TestA (0.0s)\nEXIT:0\n") == "pass"
     assert outcome("go:./p:TestA", "--- SKIP: TestA (0.0s)\nEXIT:0\n") == "invalid"

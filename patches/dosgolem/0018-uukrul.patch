@@ -1,0 +1,245 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 15:13:31 +0800
+Subject: [PATCH 18/18] =?UTF-8?q?uukrul=EF=BC=9A=E8=BC=B8=E5=85=A5?=
+ =?UTF-8?q?=E6=AC=84=E4=B8=80=E5=BE=8B=E9=80=90=E9=8D=B5=E9=80=81=E5=87=BA?=
+ =?UTF-8?q?=EF=BC=8C=E6=89=93=E5=BE=97=E5=BF=AB=E4=B8=8D=E6=BC=8F=E5=AD=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/field.go            |  2 +
+ apps/uukrul/play/naming.go      | 74 +++++++++++++++++++--------------
+ apps/uukrul/play/naming_test.go | 34 ++++++++++++++-
+ 3 files changed, 77 insertions(+), 33 deletions(-)
+
+diff --git a/apps/uukrul/field.go b/apps/uukrul/field.go
+index 3ae61488..2b329b39 100644
+--- a/apps/uukrul/field.go
++++ b/apps/uukrul/field.go
+@@ -5,6 +5,7 @@ type Field struct {
+ 	Open bool
+ 	Name bool   // 隊員的名字欄
+ 	Text string // 欄位裡已經印出來的字
++	Echo int    // 游標重畫了幾次；遊戲每處理完一個鍵就重畫一次，收不下的字也是
+ 
+ 	x, y  int
+ 	ends  []int // 每個字的右緣
+@@ -42,6 +43,7 @@ func (f *Field) update(p Print) {
+ 				f.ends, f.Text = f.ends[:len(f.ends)-1], f.Text[:len(f.Text)-1]
+ 			}
+ 			if f.next() == p.X0 {
++				f.Echo++
+ 				return
+ 			}
+ 		}
+diff --git a/apps/uukrul/play/naming.go b/apps/uukrul/play/naming.go
+index cc471d4d..22fb42a7 100644
+--- a/apps/uukrul/play/naming.go
++++ b/apps/uukrul/play/naming.go
+@@ -21,7 +21,7 @@ const namesFile = "uukrul-names.tsv"
+ const (
+ 	maxHan   = 5  // 一個名字最多幾個漢字
+ 	maxAlias = 11 // 遊戲的名字欄最多幾個字元
+-	giveUp   = 60 // 送出一個字之後，欄位這麼多格都沒跟上就放棄
++	giveUp   = 60 // 送出一個鍵之後，這麼多格游標都沒重畫就放棄
+ )
+ 
+ //go:embed pinyin.txt
+@@ -59,7 +59,7 @@ func aliasFor(name string, used map[string]string) string {
+ 		switch {
+ 		case isLetter(r):
+ 			s = strings.ToLower(string(r))
+-		case s == "":
++		case s == "" && isHan(r):
+ 			s = "xx" // 沒有讀音的罕用字
+ 		case len(s) == 1:
+ 			s += s
+@@ -89,8 +89,8 @@ func nextTail(tail []byte) []byte {
+ 	return append([]byte{'a'}, tail...)
+ }
+ 
+-// naming 是玩家正在用輸入法打的一欄。遊戲讀完一個鍵就清空緩衝區，所以一次只送一個，
+-// 等欄位印出來再送下一個。
++// naming 是玩家正在打的一欄。遊戲讀完一個鍵就清空緩衝區，所以一次只送一個，
++// 等游標重畫了再送下一個。英文也走這裡，打得快才不會漏字。
+ type naming struct {
+ 	active bool
+ 	name   bool   // 隊員的名字欄
+@@ -98,39 +98,46 @@ type naming struct {
+ 	want   string // 欄位裡應該有的英文
+ 	sent   string // 已經送進遊戲的英文
+ 	enter  bool   // 玩家按了 Enter，送完才送
+-	stale  int    // 欄位幾格沒有跟上了
++	wait   bool   // 送出一個鍵，等游標重畫
++	echo   int    // 送出時游標重畫過幾次
++	stale  int    // 等了幾格
+ }
+ 
+-// Edit 處理輸入欄裡的中文，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
++// Edit 接管輸入欄裡的打字，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
+ func (s *Session) Edit(in Input) Input {
+ 	n, f := &s.naming, s.Live.Field()
+ 	if !f.Open {
+ 		s.drop()
+ 		return in // MapKeys 會略過中文
+ 	}
+-	if !n.active {
+-		if !slices.ContainsFunc(in.Chars, isHan) {
+-			return in
+-		}
+-		*n = naming{active: true, name: f.Name, buf: []rune(f.Text), want: f.Text, sent: f.Text}
+-	}
+-	for _, r := range in.Chars {
+-		if (isHan(r) || isLetter(r) || r == ' ' && !n.name) && n.fits(r) {
+-			n.buf = append(n.buf, r)
+-		}
+-	}
+-	rest := in
++	typed := slices.Clone(in.Chars)
++	rest, back := in, 0
+ 	rest.Chars, rest.Keys = nil, nil
+ 	for _, p := range in.Keys {
+-		switch {
++		switch r, digit := keypad[p.Name]; {
++		case digit:
++			typed = append(typed, r)
+ 		case p.Name == "Backspace":
+-			n.buf = n.buf[:max(len(n.buf)-1, 0)]
+-		case p.Name == "Enter":
++			back++
++		case p.Name == "Enter" && (n.active || len(typed) > 0):
+ 			n.enter = n.enter || p.First
+ 		default:
+ 			rest.Keys = append(rest.Keys, p)
+ 		}
+ 	}
++	if !n.active {
++		if len(typed) == 0 && back == 0 {
++			n.enter = false
++			return rest
++		}
++		*n = naming{active: true, name: f.Name, buf: []rune(f.Text), want: f.Text, sent: f.Text, enter: n.enter}
++	}
++	for _, r := range typed {
++		if (isHan(r) || r >= ' ' && r <= '~') && n.fits(r) {
++			n.buf = append(n.buf, r)
++		}
++	}
++	n.buf = n.buf[:max(len(n.buf)-back, 0)]
+ 	s.translate()
+ 	return rest
+ }
+@@ -188,7 +195,7 @@ func (s *Session) drop() {
+ 	s.naming = naming{}
+ }
+ 
+-// feed 決定這一格要送哪個鍵。keys 是照常處理的鍵。
++// feed 決定這一格要送哪些鍵。keys 是照常處理的鍵。
+ func (s *Session) feed(keys []dos.Key) ([]dos.Key, error) {
+ 	n, f := &s.naming, s.Live.Field()
+ 	if !n.active {
+@@ -198,16 +205,21 @@ func (s *Session) feed(keys []dos.Key) ([]dos.Key, error) {
+ 		s.drop()
+ 		return keys, nil
+ 	}
+-	if len(f.Text) != len(n.sent) {
+-		n.stale++
+-		return nil, nil
++	if n.wait {
++		if f.Echo == n.echo {
++			n.stale++
++			return keys, nil
++		}
++		n.wait, n.stale = false, 0
++		if len(f.Text) < len(n.sent) { // 欄位滿了，遊戲沒有收
++			n.buf, n.want, n.sent = []rune(f.Text), f.Text, f.Text
++		}
+ 	}
+-	n.stale = 0
+ 	name := "Backspace"
+ 	switch {
+ 	case n.sent == n.want:
+ 		if !n.enter {
+-			return nil, nil
++			return keys, nil
+ 		}
+ 		if err := s.keepName(); err != nil {
+ 			return nil, err
+@@ -215,14 +227,14 @@ func (s *Session) feed(keys []dos.Key) ([]dos.Key, error) {
+ 		s.naming, name = naming{}, "Enter"
+ 	case strings.HasPrefix(n.want, n.sent):
+ 		next := n.want[len(n.sent)]
+-		n.sent += string(next)
++		n.sent, n.wait, n.echo = n.sent+string(next), true, f.Echo
+ 		key, _ := dos.KeyForRune(rune(next))
+-		return []dos.Key{key}, nil
++		return append(keys, key), nil
+ 	default:
+-		n.sent = n.sent[:len(n.sent)-1]
++		n.sent, n.wait, n.echo = n.sent[:len(n.sent)-1], true, f.Echo
+ 	}
+ 	key, _ := dos.KeyNamed(name)
+-	return []dos.Key{key}, nil
++	return append(keys, key), nil
+ }
+ 
+ // keepName 把這個名字寫進對照檔。
+diff --git a/apps/uukrul/play/naming_test.go b/apps/uukrul/play/naming_test.go
+index 4d1ab511..22b83945 100644
+--- a/apps/uukrul/play/naming_test.go
++++ b/apps/uukrul/play/naming_test.go
+@@ -81,7 +81,7 @@ func TestChineseMemberName(t *testing.T) {
+ 	}
+ 	boot := []step{{60, chars(" ")}, {150, chars(" ")}, {270, chars(" ")}}
+ 	s := open()
+-	steps := append(boot, step{620, chars("u")}, step{700, chars("1")},
++	steps := append(boot[:len(boot):len(boot)], step{620, chars("u")}, step{700, chars("1")},
+ 		step{780, chars("福羅")}, step{800, backspace()}, // 還沒送完就退格，第一個字留著
+ 		step{860, backspace()}, step{880, chars("弗")}, step{881, chars("羅多羅多羅")}, // 超過五個字，多的不收
+ 		step{960, backspace()}, step{961, backspace()}, step{1040, enter()})
+@@ -120,7 +120,7 @@ func TestChineseMemberName(t *testing.T) {
+ 			}
+ 		}
+ 		s := open()
+-		s.feedAll(t, 900, append(boot, step{560, chars("p")}, step{780, chars("u")}, step{820, chars("1")}), map[int]func(){
++		s.feedAll(t, 900, append(boot[:len(boot):len(boot)], step{560, chars("p")}, step{780, chars("u")}, step{820, chars("1")}), map[int]func(){
+ 			890: func() {
+ 				if n := rowsWith(s, "弗羅多"); n != c.want {
+ 					t.Errorf("有對照檔=%v：%d 處中文名，預期 %d：%q", c.keep, n, c.want, chineseRows(s.Live))
+@@ -158,3 +158,33 @@ func TestChineseOutsideNames(t *testing.T) {
+ 			}
+ 		}, 860: field(""), 915: field(""), 1000: field("chaos")})
+ }
++
++// TestFastTypingKeepsEveryLetter：一次送進好幾個字母也不漏。遊戲讀完一個鍵就清空緩衝區，
++// 所以輸入欄裡的字一律逐個送。超過長度時遊戲不收，多的丟掉，之後還能照常刪改。
++func TestFastTypingKeepsEveryLetter(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	s.Live.Record = true
++	want := func(text string) func() {
++		return func() {
++			if f := s.Live.Field(); f.Text != text {
++				t.Errorf("欄位 %q，預期 %q", f.Text, text)
++			}
++		}
++	}
++	s.feedAll(t, 1300, []step{{60, chars(" ")}, {150, chars(" ")}, {270, chars(" ")}, {620, chars("u")}, {700, chars("1")},
++		{780, chars("Fred")}, {781, chars("erick")}, {900, chars("Smith")}, {1020, backspace()}, {1021, backspace()}, {1100, chars("x")}, {1101, enter()}},
++		map[int]func(){890: want("Frederick"), 1015: want("FrederickSm"), 1095: want("Frederick"), 1200: want("")})
++	whole := false
++	for _, p := range s.Live.Prints {
++		whole = whole || p.Text == "Frederickx"
++	}
++	if !whole {
++		t.Error("按 Enter 後沒有印出整個名字")
++	}
++}

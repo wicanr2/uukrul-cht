@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 開繁中版視窗。程式在容器內執行，畫面透過主機的 X11 顯示。
 #   tools/play.sh [uukrul-play 的參數…]     例：tools/play.sh -party hobbit
+#   tools/play.sh -lang zh-CN …             簡體中文，要先跑 tools/run.sh simplify
+#   tools/play.sh locale                    備妥 zh_TW 語系資料，才能用主機的輸入法打中文名（只需一次）
 #   tools/play.sh smoke                     在虛擬顯示器跑一遍，截圖放 workplace/play/smoke/
 # 存檔在 workplace/play/save/，第一次由原版複製，之後沿用。截圖在 workplace/play/screenshots/。
 # F12 中文／原版，F11 全螢幕，F10 截圖。容器內沒有音訊裝置，目前無聲。
@@ -13,9 +15,21 @@ test -x "$work/bin/uukrul-play" || { echo "缺 uukrul-play，先跑 tools/probe.
 test -f "$work/font/uukrul-zh-TW.golemfnt" || { echo "缺字型，先跑 tools/run.sh font" >&2; exit 1; }
 test -d "$work/original/drkhrtuu" && test -d "$root/text"
 mkdir -p "$work/play"
+if [[ "${1:-}" == locale ]]; then # ibus 的 X 服務不接受 C.UTF-8；資料由測試映像 tools/docker/ime.Dockerfile 取得
+    mkdir -p "$work/locale"
+    exec timeout 60 docker run --rm --pull=never --name "uukrul-locale-$$" --network none --memory 256m --cpus 1 --pids-limit 32 \
+        --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -v "$work/locale:/out" --entrypoint cp \
+        uukrul-ime:r1 -r /locale/zh_TW.UTF-8 /out/
+fi
+text="$root/text"
+for ((i = 1; i < $#; i++)); do # 語言決定掛哪一個譯文目錄，參數照樣交給 uukrul-play
+    next=$((i + 1))
+    if [[ "${!i}" == -lang && "${!next}" == zh-CN ]]; then text="$work/text-zh-CN"; fi
+done
+ls "$text"/*.tsv >/dev/null 2>&1 || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
 base=(--rm --init --pull=never --network none --memory 2g --cpus 2 --pids-limit 256
     --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp
-    -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$root/text:/text:ro"
+    -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$text:/text:ro"
     -v "$work/font:/font:ro" -v "$work/play:/data")
 image=dosgolem-go-ebiten:1.24-r1
 game=(/app/uukrul-play -original /orig -text /text -font /font/uukrul-zh-TW.golemfnt -audio=false)
@@ -43,6 +57,13 @@ gpu=()
 if [[ -e /dev/dri/renderD128 ]]; then # 有 GPU 就帶進容器，沒有時用軟體繪圖
     gpu=(--device /dev/dri --group-add "$(stat -c %g /dev/dri/renderD128)")
 fi
+ime=() # 經 X11 接主機的輸入法，用來打中文名字
+if [[ -d "$work/locale/zh_TW.UTF-8" ]]; then
+    ime=(-e "XMODIFIERS=${XMODIFIERS:-@im=ibus}" -v "$work/locale:/locale:ro" -e LOCPATH=/locale -e LC_ALL=zh_TW.UTF-8)
+else
+    echo "沒有語系資料，不能打中文名字；要用的話先跑 tools/play.sh locale" >&2
+fi
 exec timeout 12h docker run --name "uukrul-play-$$" "${base[@]}" "${gpu[@]}" \
+    "${ime[@]}" \
     -e "DISPLAY=$DISPLAY" -e XAUTHORITY=/tmp/xauth -v /tmp/.X11-unix:/tmp/.X11-unix:ro -v "$auth:/tmp/xauth:ro" \
     "$image" "${game[@]}" -save /data/save "$@"

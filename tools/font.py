@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-"""由正式譯文產生 8×16 的 GOLEMFNT 子集。經 tools/run.sh font 執行。
+"""產生 8×16 的 GOLEMFNT：全部漢字，加上譯文用到的其他字。經 tools/run.sh font 執行。
 
 來源是 GNU Unifont 的 hex 檔。全形字拆成左右兩個 8×16 字模，右半的碼點加 0x100000。
 """
@@ -18,13 +18,19 @@ class FontError(ValueError):
 
 def characters(files):
     """譯文檔內容用到的字，加上全部可列印 ASCII。"""
-    chars = {chr(c) for c in range(0x20, 0x7F)} | set("↵£←→「」：他她的")  # 執行時才產生：圖示、代名詞、箭頭、引號（規格 006、007、009）
+    chars = {chr(c) for c in range(0x20, 0x7F)} | set("↵£←→「」“”：他她的")  # 執行時才產生：圖示、代名詞、箭頭、引號（規格 006、007、009）
     for text in files:
         for line in text.split("\n")[1:]:
             cells = line.split("\t")
             if len(cells) >= 4 and cells[3] not in ("skip", "blank"):
                 chars.update(cells[2].replace("\\x7f", ""))
     return "".join(sorted(chars))
+
+
+def han(hex_text):
+    """hex 檔裡有字模的漢字（4E00–9FFF）。"""
+    codes = (int(line.split(":", 1)[0], 16) for line in hex_text.splitlines() if ":" in line)
+    return "".join(chr(c) for c in codes if 0x4E00 <= c <= 0x9FFF)
 
 
 def build(hex_text, chars):
@@ -48,8 +54,10 @@ def main():
     source = Path("/font/unifont_t-17.0.05.hex").read_bytes()
     if hashlib.sha256(source).hexdigest() != UNIFONT_SHA256:
         sys.exit("unifont_t-17.0.05.hex 的雜湊不符")
-    chars = characters([p.read_text("utf-8") for p in sorted(Path("/text").glob("*.zh-TW.tsv"))])
-    data = build(source.decode("ascii"), chars)
+    files = sorted(Path("/text").glob("*.zh-TW.tsv")) + sorted(Path("/out").glob("*.zh-CN.tsv"))
+    hex_text = source.decode("ascii")
+    chars = "".join(sorted(set(characters([p.read_text("utf-8") for p in files])) | set(han(hex_text))))
+    data = build(hex_text, chars)
     Path("/font/uukrul-zh-TW.golemfnt").write_bytes(data)
     print(f"{len(chars)} 字，{len(data)} bytes，SHA-256 {hashlib.sha256(data).hexdigest()}")
 
