@@ -100,6 +100,7 @@ _WORDS = {  # 固定寬度的詞表，去掉補空白
 }
 SLICES = {
     **_WORDS,
+    "code:UUKRUL.OVR:195D2": [(0, 11), (11, 7)],
     "code:UUKRUL.OVR:15A5C": _METALS,
     "code:UUKRUL.OVR:15CC4": [(6, 4), (15, 5), (20, 10), (33, 7), (41, 9)],
     "code:UUKRUL.OVR:16094": [(0, 5), (7, 6), (14, 7), (21, 7)],

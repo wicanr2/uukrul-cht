@@ -1,13 +1,13 @@
 key	source	translation	status	note
-code:UUKRUL.LIB:1877	It has 	有	part	
-code:UUKRUL.LIB:187F	one	一個	part	
-code:UUKRUL.LIB:1883	two	兩個	part	
-code:UUKRUL.LIB:1887	three	三個	part	
-code:UUKRUL.LIB:188D	four	四個	part	
-code:UUKRUL.LIB:1892	 button:	按鈕：	part	
-code:UUKRUL.LIB:189E	 buttons:	按鈕：	part	
-code:UUKRUL.LIB:18A8	Press 	按 	part	
-code:UUKRUL.LIB:18AF	, or	或	part	
+code:UUKRUL.LIB:1877	It has 	這裡共有	draft	傳送站，逐段印
+code:UUKRUL.LIB:187F	one	一個	draft	傳送站，逐段印
+code:UUKRUL.LIB:1883	two	兩個	draft	傳送站，逐段印
+code:UUKRUL.LIB:1887	three	  三個	draft	傳送站，逐段印
+code:UUKRUL.LIB:188D	four	四個	draft	傳送站，逐段印
+code:UUKRUL.LIB:1892	 button:	按鈕：	draft	傳送站，逐段印
+code:UUKRUL.LIB:189E	 buttons:	按鈕：	draft	傳送站，逐段印
+code:UUKRUL.LIB:18A8	Press 	任意按下	draft	傳送站，逐段印
+code:UUKRUL.LIB:18AF	, or	，或	draft	傳送站，逐段印
 code:UUKRUL.LIB:1DC0	there is a 	有	part	
 code:UUKRUL.LIB:1DCC	 it	它	part	
 code:UUKRUL.LIB:1DFC	 them	它們	part	
@@ -58,12 +58,12 @@ code:UUKRUL.OVR:175E4	"East quadrant armed."	「東象限已啟動。」	draft
 code:UUKRUL.OVR:175FB	"South quadrant armed."	「南象限已啟動。」	draft	
 code:UUKRUL.OVR:17613	"West quadrant armed."	「西象限已啟動。」	draft	
 code:UUKRUL.OVR:17716	AVCLREY		skip	資料
-code:UUKRUL.OVR:1771E	Latch X		skip	資料
+code:UUKRUL.OVR:1771E	Latch X	門閂 X	draft	X 換成門閂的代號資料
 code:UUKRUL.OVR:17726	mechanism restarted	機關已重新啟動	draft	
-code:UUKRUL.OVR:1773A	1 step left	剩 1 步	draft	
-code:UUKRUL.OVR:17746	 steps left	 步可走	draft	
-code:UUKRUL.OVR:17753	1 latch left	剩 1 道閂	draft	
-code:UUKRUL.OVR:17760	 latches left	 道門閂	draft	
+code:UUKRUL.OVR:1773A	1 step left	只剩 1 步。	draft	
+code:UUKRUL.OVR:17746	 steps left	 步可走	part	
+code:UUKRUL.OVR:17753	1 latch left	1 道門閂未開	draft	
+code:UUKRUL.OVR:17760	 latches left	 道門閂未開	part	
 code:UUKRUL.OVR:17F99	INSCRIPS.Tbl		skip	
 code:UUKRUL.OVR:17FA6	RUNES.Fnt		skip	
 code:UUKRUL.OVR:187E4	Pits.Tbl		skip	
@@ -182,9 +182,11 @@ slice:UUKRUL.OVR:19598:0	North	北	part
 slice:UUKRUL.OVR:19598:5	East	東	part	
 slice:UUKRUL.OVR:19598:10	South	南	part	
 slice:UUKRUL.OVR:19598:15	West	西	part	
-slice:UUKRUL.OVR:195EC:0	`evidence of	跡象顯示，	part	
-slice:UUKRUL.OVR:195EC:16	`the outline of	輪廓顯示，	part	
-slice:UUKRUL.OVR:195EC:32	`the presence of	感應得到，	part	
+slice:UUKRUL.OVR:195D2:0	\x7f discovers	\x7f發現了	part	
+slice:UUKRUL.OVR:195D2:11	\x7f finds	\x7f找到了	part	
+slice:UUKRUL.OVR:195EC:0	`evidence of	跡象，	part	
+slice:UUKRUL.OVR:195EC:16	`the outline of	輪廓，	part	
+slice:UUKRUL.OVR:195EC:32	`the presence of	動靜，	part	
 slice:UUKRUL.OVR:1963A:0	glows	發光	part	
 slice:UUKRUL.OVR:1963A:6	moves	移動	part	
 slice:UUKRUL.OVR:1963A:12	throbs	顫動	part	

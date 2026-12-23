@@ -35,6 +35,9 @@ if [[ "${2:-}" == ime ]]; then # 開輸入法，切到拼音
     eval "$(dbus-launch --sh-syntax)"
     ibus-daemon --xim --daemonize --replace --panel=disable 2>/out/ibus.log
     for _ in $(seq 40); do ibus list-engine 2>/dev/null | grep -q libpinyin && break; sleep 0.25; done
+    # 視窗只在開啟時接一次輸入法，所以要等 X 服務登記好才開遊戲
+    for _ in $(seq 60); do xprop -root XIM_SERVERS 2>/dev/null | grep -q ibus && break; sleep 0.25; done
+    xprop -root XIM_SERVERS | grep -q ibus || { echo "失敗：ibus 的 X 服務沒有起來" >&2; exit 1; }
 fi
 /app/uukrul-play -original /orig -text /text -font /font/uukrul-zh-TW.golemfnt -audio=false -save /out/save -party hobbit 2>/out/play.log &
 game=$!

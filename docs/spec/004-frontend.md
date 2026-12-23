@@ -7,7 +7,7 @@
 | 位置 | 內容 |
 |---|---|
 | `apps/uukrul/play` | 核心：準備存檔目錄、開機、推進、合成畫面、按鍵對映。不依賴視窗 |
-| `cmd/uukrul-play` | 視窗、鍵盤、聲音（Ebiten） |
+| `cmd/uukrul-play` | 視窗、鍵盤（Ebiten）。`-audio` 預設關閉 |
 | `cmd/uukrul-trace` | 無視窗：照腳本送鍵，列出印字事件，輸出 PNG |
 | `session.BootInput.CmdTail` | 通用層新增：開機時的命令列參數 |
 
@@ -40,5 +40,5 @@
 ## 未驗
 
 - 數字鍵盤與按住連發只有單元測試，沒有在視窗裡試過。
-- 聲音。容器內沒有音訊裝置。
+- 聲音。原版沒有聲音，見 `docs/re/006`。
 - 主機的 GPU 是否生效。

@@ -24,6 +24,12 @@ class Convert(unittest.TestCase):
         tsv = "key\tsource\ttranslation\tstatus\tnote\ncode:A:1\tDoor 門\t後門\\x7f\tdraft\t看著\nb\ts\t\tblank\t\n"
         self.assertEqual(simplify.simplify(tsv, self.tables), tsv.replace("\t後門\\x7f\t", "\t后门\\x7f\t"))
 
+    # 標籤要轉簡體；可以用中文打的詞已經繁簡都收，照樣複製。
+    def test_side_files(self):
+        labels = "english\ttranslation\tnote\nBack\t後門\t看著\n"
+        self.assertEqual(simplify.side_files({"labels.tsv": labels, "input.tsv": "後門\tdoor\t\n"}, self.tables),
+                         {"labels.tsv": "english\ttranslation\tnote\nBack\t后门\t看著\n", "input.tsv": "後門\tdoor\t\n"})
+
 
 @unittest.skipUnless(TERMS.is_file() and OPENCC.is_dir(), "沒有字表")
 class RealTables(unittest.TestCase):

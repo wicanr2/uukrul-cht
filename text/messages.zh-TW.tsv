@@ -928,7 +928,7 @@ msg:MSG.TBL:820:body	 a projection of Uukrul appears beyond the grate. his deep 
 msg:MSG.TBL:821:body	plead sincerely/ grovel facetiously/ shout an insult at him	誠懇地哀求/ 油嘴滑舌地討好/ 大聲辱罵他	draft	
 msg:MSG.TBL:822:title	 he says "Very well, be like that if you wish."	他說：「好吧，隨你們的便。」	draft	
 msg:MSG.TBL:822:body	 he continues "You can see you are at my mercy, can't you? tell me, are you afraid?"	他接著說：「你們看得出來，自己任我宰割，對吧？告訴我，你們怕嗎？」	draft	
-msg:MSG.TBL:823:body	 say "no"/ say "yes"/ threaten him	說「不怕」/ 說「怕」/ 威脅他	draft	
+msg:MSG.TBL:823:body	 say "no"/ say "yes"/ threaten him	說「不」/ 說「是」/ 威脅他	draft	
 msg:MSG.TBL:824:title	 he replies "Foolish children, you will learn humility", and releases a bolt of flame	他回答：「愚蠢的孩子，你們會學到什麼叫謙卑。」隨即射出一道火焰。	draft	
 msg:MSG.TBL:824:body	 he replies "Good, you should fear my power. i will let you pass." with a clank, the grate opens	他回答：「很好，你們應該害怕我的力量。我讓你們過去。」鐵柵哐啷一聲打開了。	draft	
 msg:MSG.TBL:828:title	 there is a large black rhombus on the wall ahead	前方的牆上有一個大大的黑色菱形。	draft	
@@ -953,7 +953,7 @@ msg:MSG.TBL:844:title	 the wall moves slightly around a pivot at its center	牆�
 msg:MSG.TBL:844:body	 the wall turns around its center and you walk through to the room behind	牆繞著中心轉開，你們走進後面的房間。	draft	
 msg:MSG.TBL:845:body	 the old man blocks your passage to the door ahead. he speaks in a tense, hushed voice. "Have any of the dark one's spies been watching you?"	老人擋住通往前方那扇門的路。他緊張地壓低聲音說：「黑暗之主的密探有沒有在監視你們？」	draft	
 msg:MSG.TBL:846:title	 the old man waits for your reply	老人等著你們回答。	draft	
-msg:MSG.TBL:846:body	 say "yes"/ say "no"	說「有」/ 說「沒有」	draft	
+msg:MSG.TBL:846:body	 say "yes"/ say "no"	說「是」/ 說「不」	draft	
 msg:MSG.TBL:847:title	"It is good to see that you can be honest. we need to trust each other."	「很高興你們能誠實以對。我們必須互相信任。」	draft	
 msg:MSG.TBL:847:body	"I don't believe you. you could not have come this far without arousing suspicion. return when you decide to trust me with the truth." he slips out the door, uttering an incantation. instantly, the door vanishes!	「我不相信。你們不可能走到這裡都沒引起懷疑。等你們決定對我說實話，再回來吧。」他溜出門外，唸了一句咒語，門立刻消失了！	draft	
 msg:MSG.TBL:848:body	"Now, I need your help to retrieve a small object of great importance. it lies hidden under the pool of testing, where only a priest can go." he gestures to}. "I will repay you well if you do this."	「現在，我需要你們幫忙取回一件非常重要的小東西。它藏在試煉之池底下，只有祭司能去。」他指了指}。「辦成的話，我會好好報答你們。」	draft	

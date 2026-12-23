@@ -82,7 +82,7 @@ class Dictionary:
 def pascal_strings(code, base):
     """找出有 `mov di, 位移` 指著的 Pascal 字串，回傳 (檔案位移, 文字)。
 
-    base 是這段程式碼位移 0 在檔案中的位置。其他取址方式掃不到，結果是下界。
+    7F 代表隊員的名字，算文字。base 是這段程式碼位移 0 在檔案中的位置。其他取址方式掃不到，結果是下界。
     """
     refs = {code[i + 1] | code[i + 2] << 8 for i in range(len(code) - 2) if code[i] == 0xBF}
     found = []
@@ -91,7 +91,7 @@ def pascal_strings(code, base):
             continue
         n = code[off]
         body = code[off + 1 : off + 1 + n]
-        if n and len(body) == n and all(0x20 <= c < 0x7F for c in body):
+        if n and len(body) == n and all(0x20 <= c <= 0x7F for c in body):
             found.append((base + off, body.decode("ascii")))
     return found
 

@@ -84,6 +84,18 @@ class Extraction(unittest.TestCase):
             self.assertEqual(got.get(f"code:UUKRUL.LIB:{at:X}"), text)
         self.assertNotIn("X&XFXf", got.values(), "這是機器碼，不是文字")
 
+    def test_strings_with_member_symbol(self):
+        # 走訪各關時看到的英文。7F 代表隊員的名字，也會出現在程式裡的字串。
+        data, text = (ORIG / "UUKRUL.LIB").read_bytes(), "\x7f takes the money"
+        at = data.index(bytes([len(text)]) + text.encode())
+        self.assertEqual(dict(extract.collect(ORIG)[0]).get(f"code:UUKRUL.LIB:{at:X}"), text)
+
+    def test_secret_door_verbs(self):
+        # 發現暗門的句子開頭，兩個動詞各佔 11 格。
+        got = dict(extract.collect(ORIG)[0])
+        for start, text in ((0, "\x7f discovers"), (11, "\x7f finds")):
+            self.assertEqual(got.get(f"slice:UUKRUL.OVR:195D2:{start}"), text)
+
     def test_combat_verbs(self):
         got = dict(extract.collect(ORIG)[0])
         for key, verb in (("6A5E:0", "attack"), ("6A5E:14", "scald"), ("6A98:14", "rip"), ("6AD2:21", "sting")):

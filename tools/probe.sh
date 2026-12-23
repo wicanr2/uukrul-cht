@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 用 dosgolem 執行原版並觀測。
 #   tools/probe.sh setup                   解壓原版、建立 dosgolem 副本並套修補
-#   tools/probe.sh build                   建 workplace/bin/ 的 probe、uukrul-trace、uukrul-play
+#   tools/probe.sh build                   建 workplace/bin/ 的 probe、uukrul-trace、uukrul-survey、uukrul-play
 #   tools/probe.sh export                  把 dosgolem 副本的提交匯出到 patches/dosgolem/
 #   tools/probe.sh run <名稱> <probe 參數…> 輸出在 workplace/probe/<名稱>/，容器內為 /out
 #   tools/probe.sh trace <名稱> <參數…>    用 uukrul-trace 跑，列出印字事件與截圖，存檔在同目錄的 save/
+#   tools/probe.sh survey [參數…]          走過各關的事件格，列出還是英文的訊息，輸出在 workplace/survey/
+#                                          三個容器並行，全部關卡約半小時；例：survey -levels 1,3
 # 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -42,7 +44,7 @@ build)
     box 170 --name "uukrul-build-$$" --memory 3g --cpus 3 -v "$work/dosgolem:/src:ro" \
         -v "$upstream/workplace/gomodcache:/gomodcache:ro" -v "$work/gocache:/gocache" -v "$work/bin:/out" \
         -e GOCACHE=/gocache -e GOMODCACHE=/gomodcache -e GOPROXY=off -w /src dosgolem-go-ebiten:1.24-r1 \
-        sh -c 'CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/ ./cmd/probe ./cmd/uukrul-trace &&
+        sh -c 'CGO_ENABLED=0 go build -buildvcs=false -trimpath -o /out/ ./cmd/probe ./cmd/uukrul-trace ./cmd/uukrul-survey &&
                go build -buildvcs=false -trimpath -o /out/ ./cmd/uukrul-play' ;;
 run)
     name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }
@@ -54,6 +56,21 @@ run)
         -v "$work/bin:/b:ro" -v "$work/probe/$name:/out" python:3.12-slim \
         /b/probe -root /orig -scratch /out/scratch -log-calls "$@" >"$work/probe/$name/log.txt" 2>&1 || code=$?
     grep -E '停止原因|視訊模式|^probe:' "$work/probe/$name/log.txt" || true
+    exit "$code" ;;
+survey)
+    shift
+    for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
+    mkdir -p "$work/survey" && rm -f "$work"/survey/part-*.txt
+    pids=() code=0
+    for p in 0 1 2; do
+        box 3600 --name "uukrul-survey-$$-$p" --memory 1g --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" -v "$work/bin:/b:ro" \
+            -v "$root/text:/text:ro" -v "$work/font:/font:ro" python:3.12-slim \
+            /b/uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -part "$p/3" "$@" \
+            >"$work/survey/part-$p.txt" 2>&1 &
+        pids+=($!)
+    done
+    for pid in "${pids[@]}"; do wait "$pid" || code=$?; done
+    grep -h '^#\|失敗\|uukrul-survey：' "$work"/survey/part-*.txt || true
     exit "$code" ;;
 trace)
     name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }

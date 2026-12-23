@@ -36,12 +36,13 @@ code:UUKRUL.OVR:160B1	Shrine of 		skip	由 join: 的整句代替，或只是框�
 code:UUKRUL.OVR:1665F	two  threefour five 		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:167FD	`crimson`maroon n`ochre `violet 		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:1681E	a    two  threefour five six  seveneight		skip	由 slice: 的各段代替
-code:UUKRUL.OVR:16889	s		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:16889	s		part	indentation 的複數
 code:UUKRUL.OVR:16C3A	one  two  threefour five 		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:17DF5	@@		skip	銘文的補白
 code:UUKRUL.OVR:18DB7	Shrine of 		skip	由 join: 的整句代替，或只是框線
 code:UUKRUL.OVR:19116	fits snugly  slips easily fits securely		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:19598	NorthEast SouthWest 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:195D2	\x7f discovers\x7f finds    		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:195EC	`evidence of    `the outline of `the presence of 		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:1963A	glows moves throbs		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:19651	detect the shapediscern the form		skip	由 slice: 的各段代替
@@ -62,3 +63,4 @@ code:UUKRUL.OVR:1E89F	Fighter ( Paladin ( Priest (  Magician (		skip	由 slice: 
 code:UUKRUL.OVR:1E933	  Ufthu DruthoGolthurFshofth		skip	由 slice: 的各段代替
 code:UUKRUL.OVR:1E950	      Fire     FrostProtection   Healing Knowledge		skip	由 slice: 的各段代替
 code:UUKRUL.LIB:2213	@?39=20<2203A?39218;1293B>3>21G31793B=3>=2?42703A<3B;3A<3B;3@<3A42@<3A42		skip	地圖資料
+code:UUKRUL.LIB:139F	\x7f takes the money	\x7f把錢收下了。	draft	

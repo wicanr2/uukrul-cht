@@ -221,6 +221,7 @@ code:UUKRUL.LIB:DAF	The light spell begins to fade
 code:UUKRUL.LIB:DCE	The passage of time returns to normal
 code:UUKRUL.LIB:11AE	Keyed.Tbl
 code:UUKRUL.LIB:1276	Keyed.Tbl
+code:UUKRUL.LIB:139F	\x7f takes the money
 code:UUKRUL.LIB:1831	A teleport station:
 code:UUKRUL.LIB:1845	TPorts.Tbl
 code:UUKRUL.LIB:1850	|| 
@@ -797,6 +798,7 @@ code:UUKRUL.OVR:19149	 into the lock,[ turns it and the lock springs open!
 code:UUKRUL.OVR:19598	NorthEast SouthWest 
 code:UUKRUL.OVR:195AD	There is a secret door in the 
 code:UUKRUL.OVR:195CC	 wall
+code:UUKRUL.OVR:195D2	\x7f discovers\x7f finds    
 code:UUKRUL.OVR:195E9	96
 code:UUKRUL.OVR:195EC	`evidence of    `the outline of `the presence of 
 code:UUKRUL.OVR:1961E	9755
@@ -3004,6 +3006,8 @@ slice:UUKRUL.OVR:19598:0	North
 slice:UUKRUL.OVR:19598:5	East
 slice:UUKRUL.OVR:19598:10	South
 slice:UUKRUL.OVR:19598:15	West
+slice:UUKRUL.OVR:195D2:0	\x7f discovers
+slice:UUKRUL.OVR:195D2:11	\x7f finds
 slice:UUKRUL.OVR:195EC:0	`evidence of
 slice:UUKRUL.OVR:195EC:16	`the outline of
 slice:UUKRUL.OVR:195EC:32	`the presence of

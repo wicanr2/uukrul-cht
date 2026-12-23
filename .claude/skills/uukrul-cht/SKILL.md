@@ -97,6 +97,15 @@ bash tools/probe.sh trace look -party hobbit -frames 760 -shots 755:options \
 
 `trace` 另有 `-callers`（列出呼叫鏈）與 `-dump-on <文字>`（印到該文字時存 `mem.bin`），再用 `tools/disasm.sh <名稱> <段> <起> <迄>` 反組譯。
 
+改過譯文或比對方式之後，用 `survey` 走過各關的事件格。它把隊伍放到每一格旁邊走進去，還有英文訊息時結束碼是 1：
+
+```bash
+bash tools/probe.sh survey -levels 1,3           # 只走兩關
+bash tools/probe.sh survey -only 11:9:9          # 只走一格：關卡:x:y
+```
+
+輸出在 `workplace/survey/part-*.txt`。它只走到事件的第一層，選了選項之後的劇情要自己走。
+
 找某句在哪裡印：`-regs-at "1F96:039D,1F96:0445,1F96:03FB" -regs-from <步數>`。
 堆疊上有字串遠指標與返回位址。字串指標的位移加上所在單元的檔案起點，就是 `code:` key。
 單元起點表在 `UUKRUL.OVR` 檔頭。段值先以當次執行確認。

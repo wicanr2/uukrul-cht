@@ -1,0 +1,933 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 15:56:40 +0800
+Subject: [PATCH 19/20] =?UTF-8?q?uukrul=EF=BC=9A=E7=95=AB=E6=88=90?=
+ =?UTF-8?q?=E5=9C=96=E7=9A=84=E6=A8=99=E7=B1=A4=E3=80=81=E9=8A=98=E6=96=87?=
+ =?UTF-8?q?=E4=B8=AD=E8=AD=AF=E3=80=81=E6=8E=A5=E8=B5=B7=E4=BE=86=E7=9A=84?=
+ =?UTF-8?q?=E8=A8=8A=E6=81=AF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go             |  11 +-
+ apps/uukrul/inscription_test.go    |  53 +++++++++
+ apps/uukrul/label.go               | 165 +++++++++++++++++++++++++++++
+ apps/uukrul/label_test.go          |  84 +++++++++++++++
+ apps/uukrul/live.go                |  68 +++++++++++-
+ apps/uukrul/loose.go               |  94 ++++++++++++++++
+ apps/uukrul/loose_test.go          |  52 +++++++++
+ apps/uukrul/message.go             |  10 +-
+ apps/uukrul/play/explore_test.go   |  24 ++++-
+ apps/uukrul/play/labels_test.go    |  87 +++++++++++++++
+ apps/uukrul/play/play.go           |   3 +
+ apps/uukrul/play/sentences_test.go |  31 ++++++
+ apps/uukrul/relay_test.go          |  22 ++++
+ 13 files changed, 695 insertions(+), 9 deletions(-)
+ create mode 100644 apps/uukrul/inscription_test.go
+ create mode 100644 apps/uukrul/label.go
+ create mode 100644 apps/uukrul/label_test.go
+ create mode 100644 apps/uukrul/loose.go
+ create mode 100644 apps/uukrul/loose_test.go
+ create mode 100644 apps/uukrul/play/labels_test.go
+ create mode 100644 apps/uukrul/play/sentences_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index eed200c6..01bf88fc 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -65,6 +65,9 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+ 			}
+ 			c[source] = zh
++			if strings.HasPrefix(f[0], "msg:") {
++				c.addLoose(source, zh)
++			}
+ 		}
+ 	}
+ 	return c, nil
+@@ -85,12 +88,16 @@ var (
+ 	arrows = strings.NewReplacer("<", "←", ">", "→")
+ )
+ 
+-// FindMessage 查整段訊息或裝備欄的譯文，物品名也算。都沒有時，試著照片段拼（規格 010 §2）。
++// FindMessage 查整段訊息或裝備欄的譯文，物品名也算。都沒有時，試著照片段拼（規格 010 §2），
++// 最後才用寬鬆比對（規格 007 §7）。
+ func (c Catalog) FindMessage(text string) (string, bool) {
+ 	if zh, ok := c.find(text, true); ok {
+ 		return zh, true
+ 	}
+-	return c.compose(text)
++	if zh, ok := c.compose(text); ok {
++		return zh, true
++	}
++	return c.loose(text)
+ }
+ 
+ // maxPart 比最長的片段、怪物名與物品名都長。
+diff --git a/apps/uukrul/inscription_test.go b/apps/uukrul/inscription_test.go
+new file mode 100644
+index 00000000..22ad1d59
+--- /dev/null
++++ b/apps/uukrul/inscription_test.go
+@@ -0,0 +1,53 @@
++package uukrul
++
++import "testing"
++
++// 規格 013：解讀過的銘文，中文顯示在右欄空白處，英文留著。
++
++func inscription(t *testing.T, line string) (*Live, []uint8) {
++	t.Helper()
++	live := NewLive(testFont(), Catalog{" foo bar": "開門開門開門開門開門開門開門始"}) // 30 格，要兩行
++	live.BeforeStep(newMessage(0x126E, 1, " foo bar", " foo bar"))
++	f := newPrintCall(line, 81, 154)
++	c := screenCPU{f, make([]uint8, 320*200)}
++	live.BeforeStep(c)
++	for x := 81; x < 120; x++ { // 原版印出的英文
++		c.screen[156*320+x] = 15
++	}
++	f.leave(120)
++	live.BeforeStep(c)
++	return live, c.screen
++}
++
++func TestInscriptionNote(t *testing.T) {
++	live, screen := inscription(t, "@@FOO@BAR@@")
++	var got []string
++	for _, s := range live.Layer.Stamps {
++		if s.X != 178 {
++			t.Errorf("中文畫在 x=%d，蓋到英文了", s.X)
++		}
++		got = append(got, plain(s.Text))
++	}
++	if len(got) != 2 || got[0] != "開門開門開門開門開門開門開" || got[1] != "門始" || live.Layer.Stamps[0].Y != 112 || live.Layer.Stamps[1].Y != 122 {
++		t.Fatalf("顯示 %q", got)
++	}
++	var pal [256][3]uint8
++	live.Frame(screen, pal)
++	live.Frame(screen, pal)
++	if len(live.Layer.Stamps) != 2 {
++		t.Fatal("英文還在，中文不該消失")
++	}
++	screen[156*320+90] = 0 // 英文被清掉
++	live.Frame(screen, pal)
++	if len(live.Layer.Stamps) != 0 {
++		t.Error("英文消失後中文還在")
++	}
++}
++
++func TestUndecodedInscriptionStaysRunic(t *testing.T) {
++	for _, line := range []string{"@@\r\x00\x0f@\x00@@", "FOO BAR", "@@@@"} {
++		if live, _ := inscription(t, line); len(live.Layer.Stamps) != 0 {
++			t.Errorf("%q 顯示了中文", line)
++		}
++	}
++}
+diff --git a/apps/uukrul/label.go b/apps/uukrul/label.go
+new file mode 100644
+index 00000000..b06a2cde
+--- /dev/null
++++ b/apps/uukrul/label.go
+@@ -0,0 +1,165 @@
++package uukrul
++
++import "github.com/wicanr2/dosgolem/xlate"
++
++// 畫成圖的標籤（規格 014）：隊員狀態、戰鬥階段等字不經過印字程序，改由畫面上的圖形認。
++
++type spot struct{ x, y, w, h int }
++
++// labelSpots 是標籤會出現的位置：名單四列、戰鬥階段、自動戰鬥、食物。
++var labelSpots = []spot{
++	{140, 5, 49, 9}, {140, 15, 49, 9}, {140, 25, 49, 9}, {140, 35, 49, 9},
++	{44, 54, 49, 9}, {168, 117, 38, 11}, {20, 123, 28, 7},
++}
++
++// labelShapes 是已知圖形的雜湊（shape）。
++var labelShapes = map[uint64]string{
++	0x2af881480210ab44: "Healthy", 0x40d4256b56543517: "Weak", 0x5d7df32dab5de631: "Hungry",
++	0xc0112524287f9525: "Poisoned", 0xb72e7085d17c7045: "Starving", 0x7ab2a4c1ff75117e: "Plagued",
++	0x39f1fa4aa5409f25: "Stunned", 0xec34870d32080c95: "Critical", 0x8a9a80c2c0324663: "DEAD",
++	0x3c45495c760cf5cb: "Movement", 0x4343c70946c9ceb3: "Fighting",
++	0xe90d6e6415375d2b: "Auto", 0xc64581c6039cbc7b: "FOOD",
++}
++
++// labelCover 是中文要蓋住的範圍，相對於標籤的左上角，以及底色與字色是圖裡第幾個出現的顏色。
++type labelCover struct {
++	spot
++	paper, ink int
++}
++
++// labelCovers 只列不是整塊蓋住的標籤，邊框與菱形要留著。
++var labelCovers = map[string]labelCover{
++	"DEAD":     {spot{9, 0, 32, 9}, 0, 1},
++	"Movement": {spot{2, 0, 45, 9}, 1, 2},
++	"Fighting": {spot{2, 0, 45, 9}, 1, 2},
++	"Auto":     {spot{2, 1, 34, 9}, 1, 2},
++	"FOOD":     {spot{0, -1, 28, 8}, 0, 1},
++}
++
++// label 是目前蓋著的一個標籤。
++type label struct {
++	name       string
++	paper, ink uint8
++	stamps     []*xlate.Stamp
++}
++
++// ranks 把色號換成在這一塊裡出現的順序，並回傳依序出現的色號。
++func ranks(indexed []uint8, width int, at spot) (order, colors []uint8) {
++	var seen [256]uint8 // 0 表示還沒出現，否則是順序加一
++	for y := at.y; y < at.y+at.h; y++ {
++		for _, c := range indexed[y*width+at.x : y*width+at.x+at.w] {
++			if seen[c] == 0 {
++				colors = append(colors, c)
++				seen[c] = uint8(len(colors))
++			}
++			order = append(order, seen[c]-1)
++		}
++	}
++	return order, colors
++}
++
++// fnv 是 FNV-1a。
++func fnv(data []uint8) uint64 {
++	h := uint64(0xcbf29ce484222325)
++	for _, c := range data {
++		h = (h ^ uint64(c)) * 0x100000001b3
++	}
++	return h
++}
++
++// shape 是圖形的雜湊。顏色先換成出現的順序，換了顏色的同一張圖也相同。
++func shape(indexed []uint8, width int, at spot) uint64 {
++	order, _ := ranks(indexed, width, at)
++	return fnv(order)
++}
++
++// updateLabels 每一格比對各個位置，在 Layer.Frame 之前呼叫。
++func (l *Live) updateLabels(indexed []uint8) {
++	if len(l.Labels) == 0 {
++		l.dropLabels(func(int) bool { return true })
++		return
++	}
++	shapes := l.shapes
++	if shapes == nil {
++		shapes = labelShapes
++	}
++	alive := map[*xlate.Stamp]bool{}
++	for _, s := range l.Layer.Stamps {
++		alive[s] = true
++	}
++	for i, at := range labelSpots {
++		order, colors := ranks(indexed, l.Layer.W, at)
++		name := shapes[fnv(order)]
++		cover, ok := labelCovers[name]
++		if !ok {
++			cover = labelCover{spot{0, 0, at.w, at.h}, 0, 1}
++		}
++		zh := l.Labels[name]
++		if zh == "" || len(colors) <= max(cover.paper, cover.ink) {
++			l.dropLabels(func(j int) bool { return j == i })
++			continue
++		}
++		now := label{name: name, paper: colors[cover.paper], ink: colors[cover.ink]}
++		if old, ok := l.labels[i]; ok && old.name == now.name && old.paper == now.paper && old.ink == now.ink {
++			whole := true
++			for _, s := range old.stamps {
++				whole = whole && alive[s]
++			}
++			if whole {
++				continue
++			}
++		}
++		l.dropLabels(func(j int) bool { return j == i })
++		box := spot{at.x + cover.x, at.y + cover.y, cover.w, cover.h}
++		if now.stamps = l.labelStamps(name, zh, box); now.stamps != nil {
++			l.labels[i] = now
++		}
++	}
++}
++
++// labelStamps 把中文置中，左右補底色。放不下或缺字時回 nil。
++func (l *Live) labelStamps(name, zh string, box spot) []*xlate.Stamp {
++	cells, _, ok := layout(Print{X0: box.x, X1: box.x + box.w}, zh, l.font)
++	if !ok {
++		return nil
++	}
++	var out []*xlate.Stamp
++	add := func(x, n, width int, text []rune) {
++		s := &xlate.Stamp{Key: name, Owner: "label:" + name, X: x, Y: box.y, Cells: n, CellW: width, CellH: box.h,
++			Font: l.font, GlyphY: box.h - glyphH, GlyphScale: 1, Text: text, State: xlate.Pending}
++		l.Layer.Add(s)
++		out = append(out, s)
++	}
++	width := len(cells) * cellW
++	x := box.x + (box.w-width)/2
++	add(x, len(cells), cellW, cells)
++	if x > box.x {
++		add(box.x, 1, x-box.x, nil)
++	}
++	if end, right := x+width, box.x+box.w; end < right {
++		add(end, 1, right-end, nil)
++	}
++	return out
++}
++
++// dropLabels 拿掉選到的位置上的中文。
++func (l *Live) dropLabels(pick func(int) bool) {
++	for i, old := range l.labels {
++		if !pick(i) {
++			continue
++		}
++		for _, s := range old.stamps {
++			l.Layer.Clear(s.Rect())
++		}
++		delete(l.labels, i)
++	}
++}
++
++// paintLabels 用畫面目前的色盤上色，在 Layer.Frame 之後呼叫。
++func (l *Live) paintLabels(palette [256][3]uint8) {
++	for _, lb := range l.labels {
++		for _, s := range lb.stamps {
++			s.BG, s.FG = palette[lb.paper], palette[lb.ink]
++		}
++	}
++}
+diff --git a/apps/uukrul/label_test.go b/apps/uukrul/label_test.go
+new file mode 100644
+index 00000000..dc54d268
+--- /dev/null
++++ b/apps/uukrul/label_test.go
+@@ -0,0 +1,84 @@
++package uukrul
++
++import "testing"
++
++// 規格 014：畫成圖的標籤。圖樣是測試自己畫的，雜湊表也由測試登記。
++
++func paintLabel(screen []uint8, at spot, ink string, bg, fg uint8) {
++	for i := 0; i < at.w*at.h; i++ {
++		c := bg
++		if ink[i%len(ink)] == '#' && i%at.w > 3 {
++			c = fg
++		}
++		screen[(at.y+i/at.w)*320+at.x+i%at.w] = c
++	}
++}
++
++func TestShapeIgnoresColors(t *testing.T) {
++	at := spot{140, 5, 49, 9}
++	a, b, c := make([]uint8, 320*200), make([]uint8, 320*200), make([]uint8, 320*200)
++	paintLabel(a, at, "#.##...", 0, 15)
++	paintLabel(b, at, "#.##...", 12, 1)
++	paintLabel(c, at, "#.#....", 0, 15)
++	if shape(a, 320, at) != shape(b, 320, at) {
++		t.Error("只換顏色，雜湊卻不同")
++	}
++	if shape(a, 320, at) == shape(c, 320, at) {
++		t.Error("圖形不同，雜湊卻相同")
++	}
++	if shape(a, 320, at) != shape(a, 320, at) || shape(a, 320, at) == 0 {
++		t.Error("雜湊不穩定")
++	}
++}
++
++// labelBox 回標籤的文字，以及譯文與補底合起來蓋住的範圍。
++func labelBox(live *Live) (text string, x0, y0, x1, y1, area int) {
++	x0, y0 = 999, 999
++	for _, s := range live.Layer.Stamps {
++		text += plain(s.Text)
++		a, b, c, d := s.Rect()
++		x0, y0, x1, y1, area = min(x0, a), min(y0, b), max(x1, c), max(y1, d), area+(c-a)*(d-b)
++	}
++	return
++}
++
++func TestLabelFollowsPicture(t *testing.T) {
++	screen, palette := make([]uint8, 320*200), [256][3]uint8{12: {255, 0, 0}, 15: {255, 255, 255}, 7: {9, 9, 9}}
++	at := spot{140, 15, 49, 9} // 名單第二列
++	paintLabel(screen, at, "#.##...", 12, 15)
++	live := NewLive(testFont(), Catalog{})
++	live.Labels = map[string]string{"Weak": "開門"}
++	live.shapes = map[uint64]string{shape(screen, 320, at): "Weak"}
++	check := func(when string, bg, fg uint8) {
++		t.Helper()
++		text, x0, y0, x1, y1, area := labelBox(live)
++		if text != "開門" || x0 != 140 || y0 != 15 || x1 != 189 || y1 != 24 || area != 49*9 {
++			t.Fatalf("%s：%q 蓋住 %d,%d 至 %d,%d，面積 %d", when, text, x0, y0, x1, y1, area)
++		}
++		for _, s := range live.Layer.Stamps {
++			if s.BG != palette[bg] || s.FG != palette[fg] {
++				t.Errorf("%s：底 %v 字 %v", when, s.BG, s.FG)
++			}
++		}
++	}
++	live.Frame(screen, palette)
++	check("第一格", 12, 15)
++	for i := 0; i < 5; i++ {
++		live.Frame(screen, palette)
++	}
++	check("圖沒變", 12, 15)
++	paintLabel(screen, at, "#.##...", 7, 0)
++	live.Frame(screen, palette)
++	check("換了顏色", 7, 0)
++	paintLabel(screen, at, "##.....", 7, 0) // 不認得的圖
++	live.Frame(screen, palette)
++	if len(live.Layer.Stamps) != 0 {
++		t.Error("換成別的圖，中文還在")
++	}
++	live.Labels = nil // 沒有譯文就留英文
++	paintLabel(screen, at, "#.##...", 12, 15)
++	live.Frame(screen, palette)
++	if len(live.Layer.Stamps) != 0 {
++		t.Error("沒有譯文卻蓋了東西")
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index cef2dda4..af846def 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -10,6 +10,9 @@ import (
+ 
+ // Live 把印字事件變成覆繪（規格 003）。
+ type Live struct {
++	Labels   map[string]string // 畫成圖的標籤：英文對中文（規格 014）
++	shapes   map[uint64]string // 認得的圖形，測試用；nil 時用 labelShapes
++	labels   map[int]label     // 目前蓋著的標籤，鍵是 labelSpots 的索引
+ 	Layer    *xlate.Layer
+ 	Prints   []Print          // 印字事件，Record 開著才記
+ 	Skipped  []Print          // 有譯文但放不下或缺字而留英文的，Record 開著才記
+@@ -44,6 +47,7 @@ type line struct {
+ 	index []uint8 // 每格的畫面色號，尚未取得時為 nil
+ 	paper uint8   // 底色，由整個框決定
+ 
++	note bool    // 中文在別處，原文留著；原文一變就拿掉（規格 013）
+ 	x1   int     // 原文的右緣；X1 可能因為中文較長而往右延伸
+ 	seen []uint8 // 印完字當下原文那一塊的色號，CPU 沒有提供畫面時是 nil
+ }
+@@ -64,7 +68,7 @@ type pendingMessage struct {
+ 
+ // NewLive 建立覆繪。font 是 8×16 GOLEMFNT，全形字拆成左右兩半。
+ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+-	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog, Quotes: [2]string{"「", "」"}}
++	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog, Quotes: [2]string{"「", "」"}, labels: map[int]label{}}
+ }
+ 
+ // BeforeStep 在每道指令前呼叫。
+@@ -130,6 +134,10 @@ func (l *Live) startMessage(c CPU) {
+ // show 把這一段換成中文，回報有沒有換成。
+ func (l *Live) show(p Print) bool {
+ 	l.field.update(p)
++	if decoded(p.Text) {
++		l.noteInscription(p)
++		return false
++	}
+ 	if zh, ok := l.Names[l.field.Text]; ok && l.field.Name && len(p.Text) == 1 && p.Text != "_" {
+ 		l.typed.echo(p)
+ 		p.Text, p.X0 = l.field.Text, l.field.x // 代號打完了，整欄換成中文
+@@ -179,6 +187,53 @@ func (l *Live) show(p Print) bool {
+ 	return false
+ }
+ 
++// 銘文的中文放在右欄 `~$ to exit` 底下的空白處（規格 013）。
++const noteX, noteY, noteLines, noteCells = 178, 112, 3, 26
++
++// decoded 認已經解讀的銘文行：前後是 `@@`，中間有字母，沒有符文碼。
++func decoded(text string) bool {
++	body, ok := strings.CutPrefix(text, "@@")
++	if !ok {
++		return false
++	}
++	body, ok = strings.CutSuffix(body, "@@")
++	letter := func(r rune) bool { return r >= 'A' && r <= 'Z' }
++	return ok && strings.ContainsFunc(body, letter) && !strings.ContainsFunc(body, func(r rune) bool { return r < ' ' })
++}
++
++// noteInscription 在英文旁邊顯示中文。p 是英文的第一行，也是中文去留的依據。
++func (l *Live) noteInscription(p Print) {
++	l.Layer.Clear(p.X0, p.Y, p.X1, p.Y+glyphH)
++	source := l.relay.text
++	l.relay = message{} // 同一則銘文的其他行不重複顯示
++	zh, ok := l.catalog.FindMessage(source)
++	if !ok || zh == "" {
++		return
++	}
++	rows := wrapZh(zh, noteCells)
++	if len(rows) > noteLines {
++		return
++	}
++	at := p
++	at.X0, at.X1, at.Tilde = noteX, noteX+noteCells*cellW, false
++	for _, row := range rows {
++		if _, _, fits := layout(at, row, l.font); !fits {
++			return
++		}
++	}
++	for i, row := range rows {
++		cells, colors, _ := layout(at, row, l.font)
++		ln := &line{Print: p, logic: colors, x1: p.X1, note: true}
++		if l.screen != nil {
++			ln.seen = ln.box(l.screen(), l.Layer.W)
++		}
++		ln.text = &xlate.Stamp{Key: p.Text, Owner: "note", X: noteX, Y: noteY + 10*i, Cells: len(cells), CellW: cellW, CellH: glyphH,
++			Font: l.font, GlyphScale: 1, Text: cells, State: xlate.Pending}
++		l.Layer.Add(ln.text)
++		l.lines = append(l.lines, ln)
++	}
++}
++
+ // showLine 把訊息的一行英文換成同一行的中文。total 是英文總行數。
+ func (l *Live) showLine(p Print, total int) bool {
+ 	m := l.msg
+@@ -335,11 +390,19 @@ func (l *Live) add(p Print, cells []rune, colors []uint8) {
+ 
+ // Frame 在每個畫格呼叫；palette 要與 indexed 配對（machine.FramePalette）。
+ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+-	if len(indexed) != l.Layer.W*l.Layer.H || len(l.Layer.Stamps) == 0 {
++	if len(indexed) != l.Layer.W*l.Layer.H {
++		return
++	}
++	l.updateLabels(indexed)
++	if len(l.Layer.Stamps) == 0 {
+ 		return
+ 	}
+ 	kept := l.lines[:0]
+ 	for _, ln := range l.lines {
++		if ln.note && ln.seen != nil && ln.gone(indexed, l.Layer.W) {
++			l.drop(ln)
++			continue
++		}
+ 		if ln.index == nil {
+ 			if ln.gone(indexed, l.Layer.W) {
+ 				l.drop(ln)
+@@ -376,6 +439,7 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 		keep = append(keep, ln)
+ 	}
+ 	l.lines = keep
++	l.paintLabels(palette)
+ }
+ 
+ // box 取原文那一塊的色號。
+diff --git a/apps/uukrul/loose.go b/apps/uukrul/loose.go
+new file mode 100644
+index 00000000..e9124d01
+--- /dev/null
++++ b/apps/uukrul/loose.go
+@@ -0,0 +1,94 @@
++package uukrul
++
++import (
++	"regexp"
++	"strings"
++)
++
++// 寬鬆比對（規格 007 §7）：訊息展開後，原版可能把首字改成大寫、補上句點，或接上另一則、換掉數字，
++// 再當成新的訊息印出來。只有整段訊息用這一層，單獨印的文字不用。
++
++// looseMark 加在寬鬆比對用的原文前面。譯文是空字串表示有兩種譯文，分不出來。
++const looseMark = "\x04"
++
++var number = regexp.MustCompile(`[0-9]+`)
++
++// loosen 去掉頭尾空白與句點，全部改小寫。
++func loosen(text string) string {
++	return strings.ToLower(strings.TrimSuffix(strings.TrimSpace(text), "."))
++}
++
++// addLoose 登記一則訊息：整則、用 `/` 分開的各個選項，以及把唯一的數字換成 `#` 的句型。
++func (c Catalog) addLoose(source, zh string) {
++	put := func(source, zh string) {
++		if source = loosen(source); source == "" || zh == "" {
++			return
++		}
++		if old, ok := c[looseMark+source]; ok && old != zh {
++			zh = ""
++		}
++		c[looseMark+source] = zh
++	}
++	put(source, zh)
++	from, to := strings.Split(source, "/"), strings.Split(zh, "/")
++	if len(from) > 1 && len(from) == len(to) {
++		for i := range from {
++			put(from[i], strings.TrimSpace(to[i]))
++		}
++	}
++	if n := number.FindAllString(source, -1); len(n) == 1 {
++		if m := number.FindAllString(zh, -1); len(m) == 1 && m[0] == n[0] {
++			put(number.ReplaceAllString(source, "#"), number.ReplaceAllString(zh, "#"))
++		}
++	}
++}
++
++// signs 是原版印之前會換掉代號的句子：前半句，以及原文裡的代號。譯文裡同一個代號只能出現一次。
++var signs = []struct {
++	before string
++	letter byte
++}{{"Latch ", 'X'}, {"Turbine Gate ", 'A'}}
++
++// signed 查換過代號的句子。
++func (c Catalog) signed(text string) (string, bool) {
++	for _, s := range signs {
++		i := strings.Index(text, s.before) + len(s.before)
++		if i < len(s.before) || i >= len(text) || text[i] < 'A' || text[i] > 'Z' || text[i] == s.letter || i+1 < len(text) && text[i+1] != ':' {
++			continue
++		}
++		original := text[:i] + string(s.letter) + text[i+1:]
++		zh, ok := c.find(original, false)
++		if !ok {
++			zh, ok = c.compose(original)
++		}
++		if ok && strings.Count(zh, string(s.letter)) == 1 {
++			return strings.Replace(zh, string(s.letter), text[i:i+1], 1), true
++		}
++	}
++	return "", false
++}
++
++// loose 查一則改寫過的訊息。
++func (c Catalog) loose(text string) (string, bool) {
++	if zh, ok := c.signed(text); ok {
++		return zh, true
++	}
++	text = loosen(text)
++	if zh := c[looseMark+text]; zh != "" {
++		return zh, true
++	}
++	if n := number.FindAllString(text, -1); len(n) == 1 {
++		if zh := c[looseMark+number.ReplaceAllString(text, "#")]; zh != "" {
++			return strings.Replace(zh, "#", n[0], 1), true
++		}
++	}
++	for i := range text { // 兩則相接，例如容器與裡面的錢
++		if text[i] != ' ' {
++			continue
++		}
++		if a, b := c[looseMark+text[:i]], c[looseMark+text[i+1:]]; a != "" && b != "" {
++			return a + b, true
++		}
++	}
++	return "", false
++}
+diff --git a/apps/uukrul/loose_test.go b/apps/uukrul/loose_test.go
+new file mode 100644
+index 00000000..b086ff7f
+--- /dev/null
++++ b/apps/uukrul/loose_test.go
+@@ -0,0 +1,52 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++)
++
++// TestLooseMessages：有些訊息先小寫展開，再把首字改成大寫、補句點，或接上另一則、換掉數字與字母後才印
++// （規格 007 §7）。原文取自走訪各關時的紀錄。
++func TestLooseMessages(t *testing.T) {
++	row := func(kind, source, zh, status string) string {
++		return kind + "\t" + source + "\t" + zh + "\t" + status + "\t"
++	}
++	c, err := LoadCatalog([]byte(strings.Join([]string{catalogHeader,
++		row("msg:A:1:body", " touch the cube face/ touch the blue gem/ touch the red gem", "觸碰方塊面/ 觸碰藍寶石/ 觸碰紅寶石", "draft"),
++		row("msg:A:2:body", " say so/ leave", "只有一段譯文", "draft"),
++		row("msg:A:3:body", " there is a cache in the wall which opens easily. it contains", "牆上有個暗格，裡面有", "draft"),
++		row("msg:A:4:title", " a huge sum of money", "好大一筆錢。", "draft"),
++		row("msg:A:5:body", " the floor here has a square carved on it, with 2 stars inlaid in silver", "這裡的地上刻著方形，鑲著 2 顆銀星。", "draft"),
++		row("msg:A:6:body", " 4 cards, 4 stops", "4 張卡片，4 個停靠站", "draft"),
++		row("code:B:1", " latches left", " 道門閂未開", "part"),
++		row("code:B:2", "Latch X", "門閂 X", "draft"),
++		row("msg:A:7:body", " go north", "往北走", "draft"),
++		row("msg:A:8:body", "go north", "向北走", "draft"),
++	}, "\n")))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for text, want := range map[string]string{
++		"Touch the red gem.":  "觸碰紅寶石",
++		"Touch the cube face": "觸碰方塊面",
++		"There is a cache in the wall which opens easily. It contains a huge sum of money.": "牆上有個暗格，裡面有好大一筆錢。",
++		"The floor here has a square carved on it, with 5 stars inlaid in silver.":          "這裡的地上刻著方形，鑲著 5 顆銀星。",
++		"The floor here has a square carved on it, with 12 stars inlaid in silver":          "這裡的地上刻著方形，鑲著 12 顆銀星。",
++		"6 latches left": "6 道門閂未開。",
++		"Latch A":        "門閂 A",
++		// 對不上的一律留英文
++		"Say so":                 "", // 譯文的選項數不同
++		"Touch the green gem.":   "",
++		"4 cards, 5 stops":       "", // 兩個數字，不知道換哪一個
++		"Go north.":              "", // 兩種譯文，分不出來
++		"Latch 7":                "",
++		"A huge sum of money. I": "",
++	} {
++		if zh, ok := c.FindMessage(text); zh != want || ok != (want != "") {
++			t.Errorf("%q：%q %v，預期 %q", text, zh, ok, want)
++		}
++	}
++	if zh, ok := c.Find("Touch the red gem."); ok {
++		t.Errorf("單獨印的文字不用寬鬆比對，卻得到 %q", zh)
++	}
++}
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index 0f3569db..f0d67317 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -89,13 +89,17 @@ func readMessage(c CPU) (message, bool) {
+ }
+ 
+ // relays 認 m 是不是把 earlier 展開後的成品再印一次（規格 007 §7、009 §4），是就沿用它的原文與代入內容。
+-// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點。賢者的話另外換掉 `<`、`>`，並在頭尾加上引號。
++// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點，有時還接上另一則。賢者的話另外換掉 `<`、`>`，並在頭尾加上引號。
+ func (m message) relays(earlier message) (message, bool) {
+ 	clean := func(s string) string { return strings.TrimSuffix(strings.TrimSpace(s), ".") }
+-	want, got := clean(earlier.shown), m.text
++	want, got, tail := clean(earlier.shown), m.text, ""
+ 	if want == "" {
+ 		return m, false
+ 	}
++	// 後面還接了另一則，例如容器與裡面的錢。
++	if t := strings.TrimSpace(got); len(t) > len(want)+1 && t[len(want)] == ' ' && strings.EqualFold(t[:len(want)], want) {
++		got, tail = t[:len(want)], " "+clean(t[len(want):])
++	}
+ 	var names []fill
+ 	if strings.ContainsAny(want, "<>") {
+ 		body, ok := strings.CutPrefix(strings.TrimSpace(got), `"`)
+@@ -112,7 +116,7 @@ func (m message) relays(earlier message) (message, bool) {
+ 	} else if !strings.EqualFold(clean(got), want) {
+ 		return m, false
+ 	}
+-	m.text, m.fills = earlier.text, append(slices.Clone(earlier.fills), names...)
++	m.text, m.fills = earlier.text+tail, append(slices.Clone(earlier.fills), names...)
+ 	return m, true
+ }
+ 
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index afa7fae6..aa8ac495 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -24,6 +24,7 @@ type screen struct {
+ 	typed string   // 玩家輸入的字，照印英文
+ 	art   bool     // 有以字型畫的地圖，不是文字
+ 	names []string // 附贈隊伍的隊員名，照印英文
++	marks []string // 畫成圖的標籤（規格 014）；nil 表示不檢查
+ }
+ 
+ // walk 照腳本跑一場，在各檢查點比對畫面上的中文。回最後的原版狀態雜湊。
+@@ -83,6 +84,17 @@ func walkIn(lang, party, text, save, script string, frames int, screens []screen
+ 					bad("%s：%q 還是英文", sc.name, p.Text)
+ 				}
+ 			}
++			for _, st := range s.Live.Layer.Stamps {
++				if st.Owner != "" { // 標籤與銘文的中文不在原文的位置上
++					x0, y0, x1, y1 := st.Rect()
++					for y := y0; y < y1; y++ {
++						boxes = append(boxes, uukrul.Print{X0: x0, X1: x1, Y: min(y, y1-8)})
++					}
++				}
++			}
++			if got := labelRows(s.Live); sc.marks != nil && strings.Join(got, "|") != strings.Join(sc.marks, "|") {
++				bad("%s：標籤 %q，預期 %q", sc.name, got, sc.marks)
++			}
+ 			if got := chineseRows(s.Live); strings.Join(got, "|") != strings.Join(sc.want, "|") {
+ 				bad("%s：顯示 %q，預期 %q", sc.name, got, sc.want)
+ 			}
+@@ -95,14 +107,22 @@ func walkIn(lang, party, text, save, script string, frames int, screens []screen
+ 	return fmt.Sprintf("%d %x %x", d.Steps, d.MemorySHA256, d.IndexedSHA256), problems, err
+ }
+ 
+-// chineseRows 由上而下、由左而右列出覆繪的文字。
+-func chineseRows(l *uukrul.Live) (rows []string) {
++// chineseRows 由上而下、由左而右列出覆繪的文字，不含畫成圖的標籤。
++func chineseRows(l *uukrul.Live) []string { return rowsOf(l, false) }
++
++// labelRows 只列畫成圖的標籤（規格 014）。
++func labelRows(l *uukrul.Live) []string { return rowsOf(l, true) }
++
++func rowsOf(l *uukrul.Live, labels bool) (rows []string) {
+ 	stamps := append(l.Layer.Stamps[:0:0], l.Layer.Stamps...)
+ 	sort.SliceStable(stamps, func(i, j int) bool {
+ 		a, b := stamps[i], stamps[j]
+ 		return a.Y < b.Y || a.Y == b.Y && a.X < b.X
+ 	})
+ 	for _, s := range stamps {
++		if strings.HasPrefix(s.Owner, "label:") != labels {
++			continue
++		}
+ 		var b strings.Builder
+ 		for _, r := range s.Text {
+ 			if r < 0x100000 { // 全形字的右半不算
+diff --git a/apps/uukrul/play/labels_test.go b/apps/uukrul/play/labels_test.go
+new file mode 100644
+index 00000000..3a8d7f12
+--- /dev/null
++++ b/apps/uukrul/play/labels_test.go
+@@ -0,0 +1,87 @@
++package play
++
++import (
++	"encoding/binary"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// setConditions 改寫四位隊員的狀態（docs/spec/014 的證據）。
++func setConditions(t *testing.T, save string, values [4]byte) {
++	t.Helper()
++	path := filepath.Join(save, "HOBBIT.IMG")
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for i, v := range values {
++		b[0x80+0x60*i+0x0C] = v
++	}
++	binary.LittleEndian.PutUint16(b[sumAt:], saveSum(b))
++	if err := os.WriteFile(path, b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// TestLabelsInChinese：畫成圖的標籤在真正的畫面上是中文（規格 014）。
++func TestLabelsInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const boot = "60:Space,150:Space,270:Space,560:p"
++	explore := []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}
++	run := func(t *testing.T, party, save, keys string, frames int, screens []screen) {
++		t.Helper()
++		_, problems, err := walk(party, "/text", save, boot+keys, frames, screens)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, p := range problems {
++			t.Error(p)
++		}
++	}
++	for _, c := range []struct {
++		name   string
++		values [4]byte
++		marks  []string
++	}{
++		{"輕微", [4]byte{0, 1, 2, 3}, []string{"健康", "虛弱", "飢餓", "中毒", "食物"}},
++		{"嚴重", [4]byte{4, 5, 6, 7}, []string{"餓壞", "染疫", "昏迷", "瀕死", "食物"}},
++	} {
++		t.Run(c.name, func(t *testing.T) {
++			t.Parallel()
++			save := filepath.Join(t.TempDir(), "save")
++			place(t, save, "hobbit", 1, 16, 13, 0)
++			setConditions(t, save, c.values)
++			run(t, "hobbit", save, "", 756, []screen{{frame: 755, since: 565, name: c.name, want: explore, marks: c.marks}})
++		})
++	}
++	t.Run("自動戰鬥", func(t *testing.T) {
++		t.Parallel()
++		names := []string{"Raistlin", "Moongold", "Conan", "Huma"}
++		run(t, "maldos", filepath.Join(t.TempDir(), "save"), ",720:Escape,780:a,1020:z", 1018, []screen{
++			{frame: 777, since: 565, name: "選項", names: names, want: []string{"德行點數", "靈力點數", "訊息停留時間：",
++				"(0-9) 設定時間", "W 武器一覽", "A 自動戰鬥", "灰衣人"}, marks: []string{"死亡", "死亡", "死亡", "健康", "移動"}},
++			{frame: 897, since: 565, name: "自動", names: names, want: []string{"Esc 停止", "灰衣人"}, marks: []string{"死亡", "死亡", "死亡", "健康", "戰鬥", "自動"}},
++		})
++	})
++}
++
++// TestInscriptionInChinese：GAME 隊伍開場就面對銘文，而且讀得懂（規格 013）。
++func TestInscriptionInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	names := []string{"Cordawyn", "Strella", "Draxylon", "Arlin-Bresh", "@@HOSPICE@OF@THE@WHITE@@", "@@ORDER^@CUT@PRICE@LEECHES@@", "@@TO@REGULAR@CLIENTS@@"}
++	menu := []string{"銘文：", "C 施法  I 祈禱  U 使用", "R 閱讀銘文", "H 查看方位", "E 檢視隊伍"}
++	_, problems, err := walk("game", "/text", filepath.Join(t.TempDir(), "save"), "60:Space,150:Space,270:Space,560:p,750:r,880:Enter", 960, []screen{
++		{frame: 740, since: 565, name: "銘文前", names: names, want: menu},
++		{frame: 870, since: 565, name: "讀銘文", names: names, want: []string{"銘文：", "↵ 離開", "白袍教團療養院：老主顧享水", "蛭特價。"}},
++		{frame: 955, since: 882, name: "離開後", names: names, want: menu},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index a25f2492..fff06ec3 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -132,6 +132,9 @@ func Open(cfg Config) (*Session, error) {
+ 	// 每個主機畫格推進 1/60 秒的指令數；DefaultVGAFrameEvery 是 70 Hz 一格。
+ 	budget := machine.ScaleSteps(machine.DefaultVGAFrameEvery, cfg.Clock) * 70 / 60
+ 	s := &Session{Live: uukrul.NewLive(font, catalog), budget: budget}
++	if s.Live.Labels, err = loadPairs(filepath.Join(cfg.Text, "labels.tsv"), func(en, zh string) bool { return en != "english" && zh != "" }); err != nil {
++		return nil, err
++	}
+ 	if err := s.loadNames(cfg.Save, cfg.Text); err != nil {
+ 		return nil, err
+ 	}
+diff --git a/apps/uukrul/play/sentences_test.go b/apps/uukrul/play/sentences_test.go
+new file mode 100644
+index 00000000..60ba631a
+--- /dev/null
++++ b/apps/uukrul/play/sentences_test.go
+@@ -0,0 +1,31 @@
++package play
++
++import "testing"
++
++// TestComposedSentences：正式譯文湊得出原版拼接的句子（規格 010 §2、007 §7）。
++// 英文取自走訪各關的紀錄；暗門的句型照原版程式組出來。
++func TestComposedSentences(t *testing.T) {
++	c, err := loadText("/text", "")
++	if err != nil {
++		t.Skip("沒有譯文")
++	}
++	for text, want := range map[string]string{
++		"There is a secret door in the North wall":                                          "這裡有一扇暗門，就在北面的牆上。",
++		"\x7f discovers`evidence of a secret door in the East wall":                         "\x7f發現了跡象，有一扇暗門在東面的牆上。",
++		"\x7f finds`the outline of a secret door in the South wall":                         "\x7f找到了輪廓，有一扇暗門在南面的牆上。",
++		"\x7f discovers a secret door in the West wall":                                     "\x7f發現了有一扇暗門在西面的牆上。",
++		"The North wall glows, and you can detect the shape of a secret door there":         "北面的牆發光，你們可以看出那裡有一扇暗門的形狀。",
++		"There is a`crimson stain on the floor here, covering two small indentations":       "這裡的地板上有一片深紅色汙漬，蓋住兩個小凹痕。",
++		"There is an`ochre stain on the floor here, covering seven small indentations":      "這裡的地板上有一片赭黃色汙漬，蓋住七個小凹痕。",
++		"It reads \"Turbine Gate C: Closed\"":                                               "上面寫著：「渦輪閘門 C：關閉」",
++		"Latch L":                                                                           "門閂 L",
++		"6 latches left":                                                                    "6 道門閂未開。",
++		"There is a cache in the wall which opens easily. It contains a huge sum of money.": "牆上有個暗格，很容易就打開了，裡面有好大一筆錢。",
++		"The floor here has a square carved on it, with 5 stars inlaid in silver.":          "這裡的地板刻著一個方形，裡面用銀鑲著 5 顆星。",
++		"a die face marked IV is carved here":                                               "這裡刻著骰子的一面，標著 IV。",
++	} {
++		if zh, _ := c.FindMessage(text); zh != want {
++			t.Errorf("%q：%q，預期 %q", text, zh, want)
++		}
++	}
++}
+diff --git a/apps/uukrul/relay_test.go b/apps/uukrul/relay_test.go
+index a5569999..eb7ff81f 100644
+--- a/apps/uukrul/relay_test.go
++++ b/apps/uukrul/relay_test.go
+@@ -43,3 +43,25 @@ func TestMessageRelay(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestMessageRelayWithTail：展開後的成品接上另一則才印，例如容器與裡面的錢。隊員名要沿用原文的符號。
++func TestMessageRelayWithTail(t *testing.T) {
++	c, err := LoadCatalog([]byte(catalogHeader + "\nmsg:A:1:body\t^ bar. foo\t^開門\tdraft\t\nmsg:A:2:title\t bar\t始。\tdraft\t\n"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for second, want := range map[string]string{
++		"Frodo bar. Foo bar.":  "^ bar. foo bar",
++		"Frodo bar. Foobar.":   "", // 不是另一則，只是比較長的字
++		"Frodo bar. Foo door.": "",
++	} {
++		live := NewLive(testFont(), c)
++		live.Record = true
++		live.BeforeStep(newMessage(0x126E, 1, "^\x81. foo", " Frodo bar. foo"))
++		live.BeforeStep(newMessage(0x126E, 1, second, second))
++		last := live.Messages[len(live.Messages)-1]
++		if last.Chinese != (want != "") || want != "" && last.Text != want {
++			t.Errorf("%q：原文 %q，中文 %v", second, last.Text, last.Chinese)
++		}
++	}
++}

@@ -43,6 +43,19 @@ def simplify(tsv, tables):
     return "\n".join(lines)
 
 
+def side_files(files, tables):
+    """譯文以外也要放進簡體目錄的檔：畫成圖的標籤轉簡體，可以用中文打的詞照樣複製。"""
+    out = dict(files)
+    lines = files["labels.tsv"].split("\n")
+    for n, line in enumerate(lines[1:], 1):
+        cells = line.split("\t")
+        if len(cells) == 3:
+            cells[1] = convert(cells[1], tables)
+            lines[n] = "\t".join(cells)
+    out["labels.tsv"] = "\n".join(lines)
+    return out
+
+
 def load(terms, opencc):
     """依優先順序回傳三張表：本專案的用詞、OpenCC 的詞、OpenCC 的字。"""
     return [table(terms.read_text("utf-8"), skip_header=True)] + [
@@ -57,6 +70,9 @@ def main():
     for path in sources:
         name = path.name.replace(".zh-TW.", ".zh-CN.")
         (out / name).write_text(simplify(path.read_text("utf-8"), tables), encoding="utf-8", newline="\n")
+    side = {name: Path("/text", name).read_text("utf-8") for name in ("labels.tsv", "input.tsv")}
+    for name, text in side_files(side, tables).items():
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print(f"{len(sources)} 個檔")
     uukcheck.main(out, "zh-CN")
 

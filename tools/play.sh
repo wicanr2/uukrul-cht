@@ -6,7 +6,7 @@
 #   tools/play.sh locale                    備妥 zh_TW 語系資料，才能用主機的輸入法打中文名（只需一次）
 #   tools/play.sh smoke                     在虛擬顯示器跑一遍，截圖放 workplace/play/smoke/
 # 存檔在 workplace/play/save/，第一次由原版複製，之後沿用。截圖在 workplace/play/screenshots/。
-# F12 中文／原版，F11 全螢幕，F10 截圖。容器內沒有音訊裝置，目前無聲。
+# F12 中文／原版，F11 全螢幕，F10 截圖。原版沒有聲音。
 # 先跑 tools/probe.sh setup、tools/run.sh font、tools/probe.sh build。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

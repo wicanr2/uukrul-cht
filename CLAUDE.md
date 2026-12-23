@@ -13,6 +13,7 @@ bash tools/probe.sh setup                    # 解壓原版、建立 dosgolem �
 bash tools/probe.sh build                    # 建 workplace/bin/ 的 probe、uukrul-trace、uukrul-play
 bash tools/probe.sh run <名稱> <參數…>       # 跑原版，輸出在 workplace/probe/<名稱>/
 bash tools/probe.sh trace <名稱> <參數…>     # 照腳本玩，列出每次印字與是否已有譯文
+bash tools/probe.sh survey [-levels 1,3]     # 走過各關的事件格，列出還是英文的訊息
 bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
 bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
 bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍

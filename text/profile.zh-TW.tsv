@@ -19,11 +19,11 @@ code:UUKRUL.EXE:3347	 points: 	點數：	draft
 code:UUKRUL.EXE:3351	-Rings-	- 戒指 -	draft	
 code:UUKRUL.EXE:33B6	Encumbrance: 	            負重：	draft	
 code:UUKRUL.EXE:33C4	Maximum: 	      上限：	draft	
-code:UUKRUL.OVR:13B01	Vitality	體力	draft	
-code:UUKRUL.OVR:13B0A	Strength	力量	draft	
-code:UUKRUL.OVR:13B13	Intelligence	智力	draft	
-code:UUKRUL.OVR:13B20	Piety	虔誠	draft	
-code:UUKRUL.OVR:13B26	Dexterity	敏捷	draft	
+code:UUKRUL.OVR:13B01	Vitality	體力	part	復活時下降的能力
+code:UUKRUL.OVR:13B0A	Strength	力量	part	復活時下降的能力
+code:UUKRUL.OVR:13B13	Intelligence	智力	part	復活時下降的能力
+code:UUKRUL.OVR:13B20	Piety	虔誠	part	復活時下降的能力
+code:UUKRUL.OVR:13B26	Dexterity	敏捷	part	復活時下降的能力
 code:UUKRUL.OVR:1E6B6	Wearing: 	穿戴：	draft	
 code:UUKRUL.OVR:1E6C0	no armor	沒有護甲	draft	
 code:UUKRUL.OVR:1E6C9	Shield in use: 	使用中的盾牌：	draft	
