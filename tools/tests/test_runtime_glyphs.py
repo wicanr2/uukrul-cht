@@ -14,6 +14,12 @@ class Runtime(unittest.TestCase):
         for ch in "他她的↵£":
             self.assertIn(ch, chars)
 
+    def test_arrows_quotes_and_colon_are_always_included(self):
+        # 規格 009：箭頭提示、賢者說話的引號、選定物品後面的冒號，都由執行端加上。
+        chars = font.characters([HEAD])
+        for ch in "←→「」：":
+            self.assertIn(ch, chars)
+
 
 if __name__ == "__main__":
     unittest.main()

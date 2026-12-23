@@ -1,0 +1,508 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 13:34:12 +0800
+Subject: [PATCH 15/15] =?UTF-8?q?uukrul=EF=BC=9A=E7=89=B9=E6=AE=8A?=
+ =?UTF-8?q?=E5=9C=B0=E9=BB=9E=E7=9A=84=E7=89=A9=E5=93=81=E6=AC=84=E3=80=81?=
+ =?UTF-8?q?=E7=AE=AD=E9=A0=AD=E6=8F=90=E7=A4=BA=EF=BC=8C=E8=B3=A2=E8=80=85?=
+ =?UTF-8?q?=E4=BB=A3=E5=85=A5=E7=9A=84=E7=89=A9=E5=93=81=E5=90=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go          |  14 +++-
+ apps/uukrul/live.go             |  67 +++++++++++++++--
+ apps/uukrul/message.go          |  74 ++++++++++++++++---
+ apps/uukrul/places_test.go      | 123 ++++++++++++++++++++++++++++++++
+ apps/uukrul/play/places_test.go | 102 ++++++++++++++++++++++++++
+ 5 files changed, 363 insertions(+), 17 deletions(-)
+ create mode 100644 apps/uukrul/places_test.go
+ create mode 100644 apps/uukrul/play/places_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index df89e224..f69374bb 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -61,7 +61,19 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ }
+ 
+ // Find 查一段執行期文字的譯文（規格 008 §2）。物品名不算：畫面上同名的文字可能是玩家輸入的。
+-func (c Catalog) Find(text string) (string, bool) { return c.find(text, false) }
++func (c Catalog) Find(text string) (string, bool) {
++	if len(text) > 1 && strings.ContainsAny(text, "\x1e\x1f") {
++		zh, ok := c.find(angles.Replace(text), false)
++		return arrows.Replace(zh), ok
++	}
++	return c.find(text, false)
++}
++
++// 原版印提示之前，把 `<`、`>` 換成畫成左右箭頭的字元（規格 009 §2）。
++var (
++	angles = strings.NewReplacer("\x1e", "<", "\x1f", ">")
++	arrows = strings.NewReplacer("<", "←", ">", "→")
++)
+ 
+ // FindMessage 查整段訊息或裝備欄的譯文，物品名也算。
+ func (c Catalog) FindMessage(text string) (string, bool) { return c.find(text, true) }
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index bbf31b68..9c72d77b 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -25,6 +25,7 @@ type Live struct {
+ 	msg     *pendingMessage
+ 	typed   typing         // 玩家正在逐字輸入的字
+ 	relay   message        // 上一段訊息，下方訊息框會把它的成品再印一次
++	title   itemTitle      // 剛印的選定物品名，等著接冒號
+ 	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ }
+ 
+@@ -97,11 +98,15 @@ func (l *Live) startMessage(c CPU) {
+ 		l.relay = message{}
+ 		return
+ 	}
+-	if m.relays(l.relay) {
+-		m.text, m.fills = l.relay.text, l.relay.fills
+-	}
++	m, _ = m.relays(l.relay)
+ 	l.relay = m
+ 	l.msg = &pendingMessage{message: m}
++	m.fills = slices.Clone(m.fills)
++	for i, f := range m.fills {
++		if zh, ok := l.catalog.item(f.text); ok && (f.symbol == '<' || f.symbol == '>') {
++			m.fills[i].text = zh
++		}
++	}
+ 	if zh, ok := l.catalog.FindMessage(m.text); ok && zh != "" {
+ 		if zh, ok = m.fillIn(zh); ok {
+ 			l.msg.lines = wrapZh(zh, m.width/cellW)
+@@ -115,12 +120,23 @@ func (l *Live) startMessage(c CPU) {
+ // show 把這一段換成中文，回報有沒有換成。
+ func (l *Live) show(p Print) bool {
+ 	echo := l.typed.echo(p) // 每一筆都要餵，不能放進下面的短路判斷
++	if p.Text == ":" && l.title.zh != "" && p.Y == l.title.Y && p.X0 == l.title.X1 {
++		title := l.title
++		title.X1, l.title = p.X1, itemTitle{}
++		return l.showTitle(title)
++	}
++	l.title = itemTitle{}
++	typed := isRosterName(p) || l.watch.isName || echo // 隊員名與玩家輸入的字一律照印
++	if zh, ok := l.catalog.item(p.Text); ok && !typed && p.X0 == titleX && p.Y == titleY {
++		l.title = itemTitle{p, zh + "："}
++		return l.showTitle(l.title)
++	}
+ 	find := l.catalog.Find
+-	if p.X0 == equipmentX {
++	if isItemField(p) {
+ 		find = l.catalog.FindMessage
+ 	}
+ 	zh, found := find(p.Text)
+-	found = found && !isRosterName(p) && !l.watch.isName && !echo
++	found = found && !typed
+ 	if found && zh == "" {
+ 		if l.last.Chinese && p.Y == l.last.Y && p.X0 == l.last.X1 && endsInLetter(l.last.Text) {
+ 			l.add(p, nil, nil)
+@@ -211,8 +227,45 @@ func (t *typing) echo(p Print) bool {
+ 	return same
+ }
+ 
+-// equipmentX 是個人資料畫面上裝備名的左緣。
+-const equipmentX = 196
++// isItemField 認畫面上固定印物品名的欄位（規格 009 §3）。別處的同名文字可能是玩家輸入的。
++func isItemField(p Print) bool {
++	switch p.X0 {
++	case 196: // 個人資料的裝備
++		return true
++	case 72: // 購買清單
++		return p.Y >= 24 && p.Y <= 168 && p.Y%12 == 0
++	case 193: // 鍛造場
++		return p.Y >= titleY
++	case 195: // 賢者書房
++		return p.Y >= 55 && (p.Y-55)%9 == 0
++	}
++	return false
++}
++
++// titleX、titleY 是右側欄第一行。鑑定與鍛造時，選定的物品名印在這裡，後面另外印一個冒號。
++// titleRight 是右側欄的右緣。
++const titleX, titleY, titleRight = 178, 56, 282
++
++// itemTitle 是選定的物品名與帶冒號的譯文。
++type itemTitle struct {
++	Print
++	zh string
++}
++
++// showTitle 顯示選定的物品名。中文可以比原文寬，右邊沒有別的字。
++func (l *Live) showTitle(t itemTitle) bool {
++	p := t.Print
++	p.X1 = titleRight
++	cells, colors, ok := layout(p, t.zh, l.font)
++	if !ok {
++		l.title = itemTitle{}
++		l.Layer.Clear(t.X0, t.Y, t.X1, t.Y+glyphH)
++		return false
++	}
++	p.X1 = max(t.X1, p.X0+len(cells)*cellW)
++	l.add(p, cells, colors)
++	return true
++}
+ 
+ // isRosterName 認畫面最上方的隊員名欄。玩家取的名字可能剛好是某個物品（規格 008 §4）。
+ func isRosterName(p Print) bool {
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index 6a0b7a39..a82da814 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -1,6 +1,8 @@
+ package uukrul
+ 
+ import (
++	"regexp"
++	"slices"
+ 	"sort"
+ 	"strings"
+ )
+@@ -35,6 +37,8 @@ type message struct {
+ 	x, y  int
+ 	width int
+ 	from  caller // 逐行印字時的呼叫端
++
++	quoted bool // 原版在整句前後加了引號（規格 009 §4）
+ }
+ 
+ // fill 是一個符號代入的內容。代名詞的 text 是英文，female 表示性別。
+@@ -84,11 +88,56 @@ func readMessage(c CPU) (message, bool) {
+ 		from: caller{c.CS(), uint16(int(ip) + msgPrintRet), c.SS(), c.BP()}}, ok
+ }
+ 
+-// relays 回報 m 是不是把 earlier 展開後的成品再印一次（規格 007 §7）。
+-// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點。
+-func (m message) relays(earlier message) bool {
++// relays 認 m 是不是把 earlier 展開後的成品再印一次（規格 007 §7、009 §4），是就沿用它的原文與代入內容。
++// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點。賢者的話另外換掉 `<`、`>`，並在頭尾加上引號。
++func (m message) relays(earlier message) (message, bool) {
+ 	clean := func(s string) string { return strings.TrimSuffix(strings.TrimSpace(s), ".") }
+-	return earlier.shown != "" && strings.EqualFold(clean(m.text), clean(earlier.shown))
++	want, got := clean(earlier.shown), m.text
++	if want == "" {
++		return m, false
++	}
++	var names []fill
++	if strings.ContainsAny(want, "<>") {
++		body, ok := strings.CutPrefix(strings.TrimSpace(got), `"`)
++		if !ok {
++			return m, false
++		}
++		if body, ok = strings.CutSuffix(body, `"`); !ok {
++			return m, false
++		}
++		if names, ok = itemNames(want, clean(body)); !ok {
++			return m, false
++		}
++		m.quoted = true
++	} else if !strings.EqualFold(clean(got), want) {
++		return m, false
++	}
++	m.text, m.fills = earlier.text, append(slices.Clone(earlier.fills), names...)
++	return m, true
++}
++
++// itemNames 對照換上物品名之後的句子，取得 `<`（未鑑定名）與 `>`（鑑定名）各是什麼。
++// 名稱前面帶一個空白。同一個符號必須是同一個名稱。
++func itemNames(pattern, got string) ([]fill, bool) {
++	expr := strings.NewReplacer("<", " (.+?)", ">", " (.+?)").Replace(regexp.QuoteMeta(pattern))
++	found := regexp.MustCompile("(?is)^" + expr + "$").FindStringSubmatch(got)
++	if found == nil {
++		return nil, false
++	}
++	var names []fill
++	first := map[rune]string{}
++	for _, r := range pattern {
++		if r != '<' && r != '>' {
++			continue
++		}
++		name := found[len(names)+1]
++		if old, ok := first[r]; ok && !strings.EqualFold(old, name) {
++			return nil, false
++		}
++		first[r] = name
++		names = append(names, fill{symbol: byte(r), text: name})
++	}
++	return names, true
+ }
+ 
+ // pascalAt 讀一個 Pascal 字串：長度位元組加內容。
+@@ -228,16 +277,20 @@ func (m message) fillIn(zh string) (string, bool) {
+ 				out = append(out, '的')
+ 			}
+ 			gap = false
+-		case strings.ContainsRune("^{|}~\x7f", r):
++		case strings.ContainsRune("^{|}~\x7f<>", r):
+ 			if used[r] >= len(fills) {
+ 				return "", false
+ 			}
+-			if len(out) > 0 && isHan(out[len(out)-1]) {
++			name := []rune(fills[used[r]].text)
++			used[r]++
++			if len(name) == 0 {
++				break
++			}
++			if len(out) > 0 && isHan(out[len(out)-1]) && !isHan(name[0]) {
+ 				out = append(out, ' ')
+ 			}
+-			out = append(out, []rune(fills[used[r]].text)...)
+-			used[r]++
+-			gap = true
++			out = append(out, name...)
++			gap = !isHan(name[len(name)-1])
+ 		default:
+ 			if r == '`' {
+ 				r = ' '
+@@ -253,6 +306,9 @@ func (m message) fillIn(zh string) (string, bool) {
+ 			return "", false // 名字不能漏；代名詞分不出性別時也不能漏
+ 		}
+ 	}
++	if m.quoted {
++		return "「" + string(out) + "」", true
++	}
+ 	return string(out), true
+ }
+ 
+diff --git a/apps/uukrul/places_test.go b/apps/uukrul/places_test.go
+new file mode 100644
+index 00000000..85011170
+--- /dev/null
++++ b/apps/uukrul/places_test.go
+@@ -0,0 +1,123 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++)
++
++// 規格 009：特殊地點的物品欄、箭頭提示，以及賢者把物品名代入訊息。
++
++const placesTSV = header +
++	"item:1:base\tbuskins\t開門\tdraft\t\n" +
++	"item:2:base\tcap\t門\tdraft\t\n" +
++	"code:A:1\tBuy ~< ~> more.  ~$ exit\t開 ~< ~> 門。~$ 始\tdraft\t\n" +
++	"msg:M:1:body\t these> foo<\t門>始<\tdraft\t\n" +
++	"msg:M:2:body\t^ foo>\t^門>\tdraft\t\n"
++
++func placesLive(t *testing.T) *Live {
++	t.Helper()
++	c, err := LoadCatalog([]byte(placesTSV))
++	if err != nil {
++		t.Fatal(err)
++	}
++	f := testFont()
++	f.Glyphs['←'], f.Glyphs['→'], f.Glyphs['↵'] = make([]byte, 16), make([]byte, 16), make([]byte, 16)
++	for _, r := range "「」：。" {
++		f.Glyphs[r], f.Glyphs[r+rightHalf] = make([]byte, 16), make([]byte, 16)
++	}
++	return NewLive(f, c)
++}
++
++func stampText(live *Live) string {
++	var rows []string
++	for _, s := range live.Layer.Stamps {
++		if s.Text != nil {
++			rows = append(rows, plain(s.Text))
++		}
++	}
++	return strings.Join(rows, "|")
++}
++
++// TestArrowPrompt：原版印之前把 < > 換成箭頭字元 1E、1F。單獨的箭頭字元是地圖或游標，不處理。
++func TestArrowPrompt(t *testing.T) {
++	live := placesLive(t)
++	if !printed(live, newPrintCall("Buy ~\x1e ~\x1f more.  ~$ exit", 14, 186), 130) {
++		t.Error("箭頭提示留在英文")
++	}
++	if got := stampText(live); got != "開 ← → 門。↵ 始" {
++		t.Errorf("顯示 %q", got)
++	}
++	if printed(live, newPrintCall("\x1f", 178, 96), 185) {
++		t.Error("單獨的箭頭不該變成中文")
++	}
++}
++
++// TestItemNamesInPlaces：物品名在各地點的清單欄位可以翻，其他位置不行。
++func TestItemNamesInPlaces(t *testing.T) {
++	for _, c := range []struct {
++		name    string
++		x, y    uint16
++		chinese bool
++	}{
++		{"購買清單第一列", 72, 24, true}, {"購買清單最後一列", 72, 168, true}, {"不在清單的列上", 72, 30, false}, {"清單下方", 72, 180, false},
++		{"鍛造場", 193, 56, true}, {"鍛造場上方", 193, 40, false},
++		{"賢者第一列", 195, 55, true}, {"賢者第九列", 195, 127, true}, {"賢者列與列之間", 195, 60, false},
++		{"輸入欄", 143, 122, false},
++	} {
++		if got := printed(placesLive(t), newPrintCall("buskins", c.x, c.y), c.x+36); got != c.chinese {
++			t.Errorf("%s：中文=%v，預期 %v", c.name, got, c.chinese)
++		}
++	}
++}
++
++// TestItemTitle：選定的物品名後面，原版另外印一個冒號。中文把冒號一起帶上，不留空隙。
++func TestItemTitle(t *testing.T) {
++	for _, c := range []struct {
++		text string
++		x1   uint16
++		want string
++	}{{"Buskins", 217, "開門："}, {"Cap", 195, "門："}} {
++		live := placesLive(t)
++		a := printed(live, newPrintCall(c.text, 178, 56), c.x1)
++		b := printed(live, newPrintCall(":", c.x1, 56), c.x1+4)
++		if got := stampText(live); !a || !b || got != c.want {
++			t.Errorf("%s：%q 中文=%v/%v，預期 %q", c.text, got, a, b, c.want)
++		}
++	}
++	live := placesLive(t)
++	printed(live, newPrintCall("Frodo", 178, 56), 205)
++	if printed(live, newPrintCall(":", 205, 56), 209) {
++		t.Error("英文名字後面的冒號要照印")
++	}
++}
++
++// TestItemNamesInMessages：賢者先展開不印，自己代入物品名、加上引號，再印一次。
++func TestItemNamesInMessages(t *testing.T) {
++	for _, c := range []struct{ name, first, shown, second, want string }{
++		{"未鑑定名與鑑定名", " these> foo<", " these> foo<", `"These cap foo buskins."`, "「門門始開門」"},
++		{"查不到的名稱用英文", " these> foo<", " these> foo<", `"These cap foo thing."`, "「門門始 thing」"},
++		{"隊員名照代入", "^ foo>", " Frodo foo>", `"Frodo foo cap."`, "「Frodo 門門」"},
++		{"沒有引號", " these> foo<", " these> foo<", "These cap foo buskins.", ""},
++		{"其他字不同", " these> foo<", " these> foo<", `"Those cap foo buskins."`, ""},
++	} {
++		live := placesLive(t)
++		live.Record = true
++		live.BeforeStep(newMessage(0x126E, 1, c.first, c.shown))
++		live.BeforeStep(newMessage(0x126E, 1, c.second, c.second))
++		messageLine(live, c.second, 160, 1)
++		if got := stampText(live); got != c.want {
++			t.Errorf("%s：%q，預期 %q", c.name, got, c.want)
++		}
++	}
++}
++
++// TestSameSymbolSameName：同一個符號在一段裡換成不同的名稱，就不是這一段。
++func TestSameSymbolSameName(t *testing.T) {
++	m, ok := message{text: `"A cap b cap."`}.relays(message{text: "a> b>", shown: "a> b>"})
++	if !ok || len(m.fills) != 2 || m.fills[0].text != "cap" || !m.quoted {
++		t.Errorf("相同名稱：%+v ok=%v", m, ok)
++	}
++	if _, ok := (message{text: `"A cap b buskins."`}).relays(message{text: "a> b>", shown: "a> b>"}); ok {
++		t.Error("名稱不同時不該認")
++	}
++}
+diff --git a/apps/uukrul/play/places_test.go b/apps/uukrul/play/places_test.go
+new file mode 100644
+index 00000000..b6f54aeb
+--- /dev/null
++++ b/apps/uukrul/play/places_test.go
+@@ -0,0 +1,102 @@
++package play
++
++import (
++	"encoding/binary"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// place 準備一份存檔，把隊伍放到指定的關卡與格子（格式見 uukrul-cht 的 docs/re/005）。
++// 遊戲開機時會核對檢查碼，所以要重算。只改測試自己的存檔副本。
++func place(t *testing.T, save, party string, level, x, y uint16, facing byte) {
++	t.Helper()
++	if _, err := PrepareSave(origDir, save); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(save, strings.ToUpper(party)+".IMG")
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if got, want := saveSum(b), binary.LittleEndian.Uint16(b[sumAt:]); got != want {
++		t.Fatalf("原版存檔的檢查碼算出 %04X，檔案裡是 %04X", got, want)
++	}
++	for i, v := range []uint16{x, y, level} {
++		binary.LittleEndian.PutUint16(b[0x0A+2*i:], v)
++	}
++	b[0x14] = facing
++	binary.LittleEndian.PutUint16(b[sumAt:], saveSum(b))
++	if err := os.WriteFile(path, b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++const sumAt = 0x24E
++
++func saveSum(b []byte) uint16 {
++	var sum uint16
++	for _, r := range [][2]int{{0, 0x320}, {0x400, 0x5CE}, {0x600, 0xA00}} {
++		for i := r[0]; i < r[1]; i += 2 {
++			if i != sumAt {
++				sum += binary.LittleEndian.Uint16(b[i:])
++			}
++		}
++	}
++	return -sum * (binary.LittleEndian.Uint16(b[4:])%0x61 + 3)
++}
++
++const north, east, south, west = 0, 1, 2, 3
++
++// TestPlacesInChinese：商店、鍛造場、賢者書房、撿拾物品都是中文，金額照原版（規格 009）。
++// 期望文字由人工依譯文與原版截圖寫出。
++func TestPlacesInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const boot = "60:Space,150:Space,270:Space,560:p,790:w"
++	const labels = "ABCDEFGHIJKLM-?.%"
++	goods := []string{"| 希達補給店 |", "持有：£", "長衫與斗篷", "普通長袍", "絲質長袍", "皮斗篷", "胸甲", "半身甲", "釘皮甲", "鐵胸甲",
++		"鎖子甲", "板甲", "附魔鎧甲", "（只有一件）", "便帽", "法師帽"}
++	with := func(last string) []string { return append(goods[:len(goods):len(goods)], last) }
++	for _, c := range []struct {
++		name, keys string
++		level      uint16
++		x, y       uint16
++		facing     byte
++		frames     int
++		screens    []screen
++	}{
++		{"商店", ",884:b,944:a,1024:y,1094:1,1164:Enter", 1, 7, 6, west, 1160, []screen{
++			{frame: 940, since: 791, name: "購買清單", typed: labels, want: with("選擇要買的物品，← → 看其他物品。↵ 離開")},
++			{frame: 1155, since: 791, name: "買下", typed: labels, want: with("Frodo 拿走了長衫與斗篷。")},
++		}},
++		{"鍛造場", ",884:1,974:g,1054:y", 1, 4, 7, east, 1190, []screen{
++			{frame: 960, since: 884, name: "損壞的武器", typed: labels, want: []string{"鐵短劍", "選擇物品。↵ 離開"}},
++			{frame: 1040, since: 974, name: "重鑄的費用", typed: labels, want: []string{"鐵短劍：", "這件", "要花你們", "來重鑄。", "要付錢嗎 (y/n)？"}},
++			{frame: 1180, since: 974, name: "重鑄完成", typed: labels, want: []string{"鐵短劍：", "這件", "要花你們", "來重鑄。",
++				"鐵匠接過武器，一番燒紅、敲打、咒罵之後，還給你們時已經完好如新。"}},
++		}},
++		{"賢者", ",884:Enter,954:1,1034:c,1114:y", 3, 12, 14, south, 1290, []screen{
++			{frame: 1100, since: 1034, name: "鑑定的費用", typed: labels, want: []string{"短靴：", "這件", "要花你們", "來鑑定。", "要付錢嗎 (y/n)？"}},
++			{frame: 1285, since: 1034, name: "鑑定結果", typed: labels, want: []string{"短靴：",
++				"賢者正在檢視你們的物品...", "「嗯⋯⋯我看看⋯⋯這雙綁帶的短靴在我看來很普通。」"}},
++		}},
++		{"撿拾", ",884:1", 1, 7, 14, east, 960, []screen{
++			{frame: 875, since: 791, name: "地上的東西", want: []string{"這裡有東西：", "(1-4) 由誰撿起來", "↵ 留在這裡", "這裡的地上有骨頭。"}},
++		}},
++	} {
++		t.Run(c.name, func(t *testing.T) {
++			t.Parallel()
++			save := filepath.Join(t.TempDir(), "save")
++			place(t, save, "hobbit", c.level, c.x, c.y, c.facing)
++			_, problems, err := walk("hobbit", "/text", save, boot+c.keys, c.frames, c.screens)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, p := range problems {
++				t.Error(p)
++			}
++		})
++	}
++}

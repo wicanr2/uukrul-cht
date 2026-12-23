@@ -1,0 +1,150 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:ECA	Screens.CSC		skip	
+code:UUKRUL.EXE:16D4	\\		skip	
+code:UUKRUL.EXE:16EC	:\\		skip	
+code:UUKRUL.EXE:16FC	/		skip	
+code:UUKRUL.EXE:2662	.Img		skip	
+code:UUKRUL.EXE:28D2	.Gmi		skip	
+code:UUKRUL.EXE:28D7	.Img		skip	
+code:UUKRUL.EXE:2B7A	.Img		skip	
+code:UUKRUL.EXE:2B7F	.Gmi		skip	
+code:UUKRUL.EXE:426C	.Img		skip	
+code:UUKRUL.EXE:4271	.Gmi		skip	
+code:UUKRUL.EXE:43B6	Blocks.Pic		skip	
+code:UUKRUL.EXE:441D	Stream.Tbl		skip	
+code:UUKRUL.EXE:4557	.Img		skip	
+code:UUKRUL.EXE:45F1	.Gmi		skip	
+code:UUKRUL.EXE:4B40	Colour.Icn		skip	
+code:UUKRUL.EXE:4B4B	All.Tbl		skip	
+code:UUKRUL.EXE:4B53	Diction.Tbl		skip	
+code:UUKRUL.EXE:4EBD	Screens.CSC		skip	
+code:UUKRUL.EXE:6520	Press any key to continue.	請按任意鍵繼續。	draft	
+code:UUKRUL.EXE:680A	.IMG		skip	
+code:UUKRUL.EXE:680F	.GMI		skip	
+code:UUKRUL.EXE:6952	:\\		skip	
+code:UUKRUL.EXE:6955	A:\\		skip	
+code:UUKRUL.EXE:6B86	_		skip	
+code:UUKRUL.EXE:75A6	/		skip	
+code:UUKRUL.EXE:7705	. 		skip	斷行用的標點
+code:UUKRUL.EXE:7708	? 		skip	
+code:UUKRUL.EXE:770B	! 		skip	
+code:UUKRUL.EXE:770E	." 		skip	
+code:UUKRUL.EXE:7712	/ 		skip	
+code:UUKRUL.EXE:7715	\\		skip	
+code:UUKRUL.EXE:7BFC	SERIF		skip	
+code:UUKRUL.EXE:7CC6	MSG.TBL		skip	
+code:UUKRUL.EXE:7CCE	serif.fnt		skip	
+code:UUKRUL.EXE:7CD8	Couldn't load SERIF.FNT		skip	
+code:UUKRUL.LIB:274	Screens.CSC		skip	
+code:UUKRUL.LIB:B9F	     		skip	
+code:UUKRUL.LIB:D44	The poison affecting^ has worn off	^身上的毒已經消退。	draft	
+code:UUKRUL.LIB:D67	^ has returned to] normal strength	^恢復了原本的力氣。	draft	
+code:UUKRUL.LIB:D8A	Your vitality has returned to normal	你們的活力恢復正常了。	draft	
+code:UUKRUL.LIB:DAF	The light spell begins to fade	照明咒語開始減弱。	draft	
+code:UUKRUL.LIB:DCE	The passage of time returns to normal	時間的流動恢復正常了。	draft	
+code:UUKRUL.LIB:11AE	Keyed.Tbl		skip	
+code:UUKRUL.LIB:1276	Keyed.Tbl		skip	
+code:UUKRUL.LIB:1831	A teleport station:	傳送站：	draft	
+code:UUKRUL.LIB:1845	TPorts.Tbl		skip	
+code:UUKRUL.LIB:1858	Your destination:	目的地：	draft	
+code:UUKRUL.LIB:186A	~$ to leave	~$ 離開	draft	
+code:UUKRUL.LIB:1E16	Something lies here:	這裡有東西：	draft	
+code:UUKRUL.LIB:1E2B	(~1-~4) to pick it up	(~1-~4) 由誰撿起來	draft	
+code:UUKRUL.LIB:1E41	~$ to leave it here	~$ 留在這裡	draft	
+code:UUKRUL.LIB:1E6B	^ is carrying too much to take	^帶的東西太多，拿不下了	draft	後面接 it 或 them
+code:UUKRUL.LIB:21EC	^ takes the plaque	^拿走了木牌。	draft	
+code:UUKRUL.LIB:21FF	the scroll explodes	卷軸爆炸了。	draft	
+code:UUKRUL.LIB:28B1	Game functions:	遊戲功能：	draft	
+code:UUKRUL.LIB:28C1	~Save game	~S 儲存遊戲	draft	
+code:UUKRUL.LIB:28CC	~Quit game	~Q 離開遊戲	draft	
+code:UUKRUL.LIB:28D7	~$ to resume game	~$ 回到遊戲	draft	
+code:UUKRUL.LIB:2A58	BP.TBL		skip	
+code:UUKRUL.LIB:2F8F	UUKRUL.OVR		skip	
+code:UUKRUL.LIB:2FB6	Insufficient heap		skip	只在程式損壞時出現
+code:UUKRUL.LIB:2FC8	OVR file not found		skip	
+code:UUKRUL.LIB:2FDB	OVERLAY has not been run		skip	
+code:UUKRUL.LIB:2FF4	OVR file invalid format		skip	
+code:UUKRUL.LIB:300C	Error reading overlay file		skip	
+code:UUKRUL.LIB:3027	Error accessing expanded memory		skip	
+code:UUKRUL.LIB:3047	Too many relocation items in OVR file		skip	
+code:UUKRUL.LIB:306D	Out of overlay stack		skip	
+code:UUKRUL.LIB:320B	EMMXXXX0		skip	
+code:UUKRUL.LIB:3B93	Serif.Fnt		skip	
+code:UUKRUL.LIB:3B9D	Colour.Icn		skip	
+code:UUKRUL.LIB:3BA8	All.Tbl		skip	
+code:UUKRUL.LIB:3BB0	MsgDir.Tbl		skip	
+code:UUKRUL.LIB:3BBB	Blocks.Pic		skip	
+code:UUKRUL.LIB:3BC6	Diction.Tbl		skip	
+code:UUKRUL.LIB:3BD2	ItemName.Tbl		skip	
+code:UUKRUL.LIB:3BDF	Itempix.Spl		skip	
+code:UUKRUL.LIB:3BEB	Rest.Spl		skip	
+code:UUKRUL.LIB:3BF4	Stream.Tbl		skip	
+code:UUKRUL.LIB:3BFF	.Img		skip	
+code:UUKRUL.LIB:40BC	Ground.Pic		skip	
+code:UUKRUL.LIB:41B4	.Gmi		skip	
+code:UUKRUL.LIB:41B9	.Img		skip	
+code:UUKRUL.LIB:4D0A	serif.fnt		skip	
+code:UUKRUL.LIB:524D	Items.Tbl		skip	
+code:UUKRUL.LIB:544A	Items.Tbl		skip	
+code:UUKRUL.LIB:6477	Press any key to continue.	請按任意鍵繼續。	draft	
+code:UUKRUL.LIB:6761	.IMG		skip	
+code:UUKRUL.LIB:6766	.GMI		skip	
+code:UUKRUL.LIB:68A9	:\\		skip	
+code:UUKRUL.LIB:68AC	A:\\		skip	
+code:UUKRUL.LIB:6ADD	_		skip	
+code:UUKRUL.LIB:7533	/		skip	
+code:UUKRUL.LIB:7692	. 		skip	斷行用的標點
+code:UUKRUL.LIB:7695	? 		skip	
+code:UUKRUL.LIB:7698	! 		skip	
+code:UUKRUL.LIB:769B	." 		skip	
+code:UUKRUL.LIB:769F	/ 		skip	
+code:UUKRUL.LIB:76A2	\\		skip	
+code:UUKRUL.LIB:7B89	SERIF		skip	
+code:UUKRUL.LIB:7C53	MSG.TBL		skip	
+code:UUKRUL.LIB:7C5B	serif.fnt		skip	
+code:UUKRUL.LIB:7C65	Couldn't load SERIF.FNT		skip	
+code:UUKRUL.OVR:1EEB	^ defends	^採取防禦。	draft	
+code:UUKRUL.OVR:5BD0	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:735E	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:9765	The poison affecting^ has worn off	^身上的毒已經消退。	draft	
+code:UUKRUL.OVR:979F	^ has returned to] normal strength	^恢復了原本的力氣。	draft	
+code:UUKRUL.OVR:97DC	The passage of time returns to normal	時間的流動恢復正常了。	draft	
+code:UUKRUL.OVR:AFCD	Stream.Tbl		skip	
+code:UUKRUL.OVR:B21C	Keyed.Tbl		skip	
+code:UUKRUL.OVR:E27B	Serif.Fnt		skip	
+code:UUKRUL.OVR:F091	TPorts.Tbl		skip	
+code:UUKRUL.OVR:F157	Keyed.Tbl		skip	
+code:UUKRUL.OVR:10FBB	PITS.Tbl		skip	
+code:UUKRUL.OVR:11512	Map.Fnt		skip	
+code:UUKRUL.OVR:1187C	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:11958	  Buy it 	還是要買	draft	
+code:UUKRUL.OVR:11962	anyway 	嗎	draft	
+code:UUKRUL.OVR:1196A	(~y/~n) ?	(~y/~n)？	draft	
+code:UUKRUL.OVR:12522	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:12FDD	TEMPLATE.Tbl		skip	
+code:UUKRUL.OVR:12FEA	All.Tbl		skip	
+code:UUKRUL.OVR:1320C	meet 	會見	draft	
+code:UUKRUL.OVR:13212	choose 	選擇	draft	
+code:UUKRUL.OVR:144F8	ENDMSG.TBL		skip	
+code:UUKRUL.OVR:14887	 will cost you	要花你們	draft	
+code:UUKRUL.OVR:14A06	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:14A10	That	 這件	draft	
+code:UUKRUL.OVR:14A15	 to reforge.	來重鑄。	draft	
+code:UUKRUL.OVR:14EA0	It	共	draft	
+code:UUKRUL.OVR:14EA3	 for treatment.	來治療。	draft	
+code:UUKRUL.OVR:15603	ITEMS.Tbl		skip	
+code:UUKRUL.OVR:1560D	That	 這件	draft	
+code:UUKRUL.OVR:15612	 to identify.	來鑑定。	draft	
+code:UUKRUL.OVR:1A545	PITS.Tbl		skip	
+code:UUKRUL.OVR:1AA6E	Map.Fnt		skip	
+code:UUKRUL.OVR:1AC31	/		skip	
+code:UUKRUL.OVR:1BCF0	/		skip	
+code:UUKRUL.OVR:1D58C	Items.Tbl		skip	
+code:UUKRUL.OVR:1F152	Items.Tbl		skip	
+code:UUKRUL.OVR:20477	Items.Tbl		skip	
+join:takes-the	^ takes the *	^拿走了*。	draft	
+join:ground-a	there is a * on the ground here	這裡的地上有*。	draft	
+join:ground-an	there is an * on the ground here	這裡的地上有*。	draft	
+join:ground-some	there is some * on the ground here	這裡的地上有*。	draft	
+join:ground-are	there are some * on the ground here	這裡的地上有*。	draft	
+code:UUKRUL.LIB:2213	@?39=20<2203A?39218;1293B>3>21G31793B=3>=2?42703A<3B;3A<3B;3@<3A42@<3A42		skip	地圖資料

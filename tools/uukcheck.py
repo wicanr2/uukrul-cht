@@ -69,6 +69,21 @@ def check(text, source, seen=None):
     return errors
 
 
+def conflicts(files):
+    """files 是 {檔名: 內容}。執行時只用英文原文查譯文，同一句不能有兩種譯文。"""
+    errors, first = [], {}
+    for name, text in files.items():
+        for n, line in enumerate(text.split("\n")[1:], 2):
+            cells = line.split("\t")
+            if len(cells) != len(HEADER) or cells[3] == "skip":
+                continue
+            kind = cells[0].split(":")[0]
+            old, where = first.setdefault((kind if kind in ("item", "join") else "", cells[1]), (cells[2], name))
+            if old != cells[2]:
+                errors.append(f"{name} 第 {n} 行 與 {where} 的譯文不同：{cells[1]}")
+    return errors
+
+
 WIDTHS = {" ": 4, ".": 4, ",": 4, ":": 4, "%": 7}  # 不合字寬規則的字，由執行期量得
 CELL = 4  # 覆繪一格的寬度，原版像素
 MESSAGE_WIDTHS = (125, 275, 304)  # 右側欄、下方訊息框、物品畫面底列，執行期量得
@@ -186,6 +201,9 @@ def main():
         for error in check(text, source, seen) + (overflow(text, serif.read_bytes(), wide) if fit else []):
             failed = True
             print(f"{path.name} {error}")
+    for error in conflicts({p.name: p.read_text("utf-8") for p in sorted(Path("/text").glob("*.zh-TW.tsv"))}):
+        failed = True
+        print(error)
     print(f"已收錄 {len(seen & set(source))} / {len(source)}")
     sys.exit(failed)
 

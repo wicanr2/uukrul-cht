@@ -34,6 +34,13 @@ class Check(unittest.TestCase):
         self.assertEqual(self.errors("code:A:2\t門\n"), ["第 2 行 欄數不是 5"])
         self.assertEqual(self.errors(row("code:A:2", "Door", "門", "done")), ["第 2 行 status 不明"])
 
+    def test_conflicting_translations(self):
+        # 執行時只用英文原文查，同一句有兩種譯文就無法開機。物品名與組合句各自成一類。
+        a = HEAD + row("code:A:1", "Door", "門") + row("item:1:base", "Door", "大門") + row("code:A:3", "Key", "", "skip")
+        b = HEAD + row("code:A:2", "Door", "大門") + row("code:A:4", "Key", "鑰匙")
+        self.assertEqual(uukcheck.conflicts({"a": a}), [])
+        self.assertEqual(uukcheck.conflicts({"a": a, "b": b}), ["b 第 2 行 與 a 的譯文不同：Door"])
+
     def test_escapes_keep_literal_backslash(self):
         # 原文是控制字元 7F、空白、a、反斜線、x7f 四個普通字元。
         self.assertEqual(self.errors(row("msg:A:3:body", "\\x7f a\\\\x7f", "\\x7f 甲\\\\x7f")), [])
@@ -58,6 +65,15 @@ class Extraction(unittest.TestCase):
         self.assertEqual(got.get("code:UUKRUL.EXE:4B6C"), "~Play the game")
         self.assertEqual(len(got), len(rows), "key 重複")
         self.assertIn("msg:MSG.TBL:752", unresolved)
+
+    def test_library_strings(self):
+        # 執行期在撿拾物品、傳送站、遊戲選單看到的句子。期望值是直接在檔案裡找到的位置。
+        data = (ORIG / "UUKRUL.LIB").read_bytes()
+        got = dict(extract.collect(ORIG)[0])
+        for text in ("Something lies here:", "(~1-~4) to pick it up", " on the ground here", "A teleport station:", "Press any key to continue."):
+            at = data.index(bytes([len(text)]) + text.encode())
+            self.assertEqual(got.get(f"code:UUKRUL.LIB:{at:X}"), text)
+        self.assertNotIn("X&XFXf", got.values(), "這是機器碼，不是文字")
 
 
 if __name__ == "__main__":

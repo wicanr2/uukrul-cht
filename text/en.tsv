@@ -212,7 +212,110 @@ code:UUKRUL.EXE:7BFC	SERIF
 code:UUKRUL.EXE:7CC6	MSG.TBL
 code:UUKRUL.EXE:7CCE	serif.fnt
 code:UUKRUL.EXE:7CD8	Couldn't load SERIF.FNT
-code:UUKRUL.LIB:4EA	X&XFXf
+code:UUKRUL.LIB:274	Screens.CSC
+code:UUKRUL.LIB:B9F	     
+code:UUKRUL.LIB:D44	The poison affecting^ has worn off
+code:UUKRUL.LIB:D67	^ has returned to] normal strength
+code:UUKRUL.LIB:D8A	Your vitality has returned to normal
+code:UUKRUL.LIB:DAF	The light spell begins to fade
+code:UUKRUL.LIB:DCE	The passage of time returns to normal
+code:UUKRUL.LIB:11AE	Keyed.Tbl
+code:UUKRUL.LIB:1276	Keyed.Tbl
+code:UUKRUL.LIB:1831	A teleport station:
+code:UUKRUL.LIB:1845	TPorts.Tbl
+code:UUKRUL.LIB:1850	|| 
+code:UUKRUL.LIB:1854	 ||
+code:UUKRUL.LIB:1858	Your destination:
+code:UUKRUL.LIB:186A	~$ to leave
+code:UUKRUL.LIB:1877	It has 
+code:UUKRUL.LIB:187F	one
+code:UUKRUL.LIB:1883	two
+code:UUKRUL.LIB:1887	three
+code:UUKRUL.LIB:188D	four
+code:UUKRUL.LIB:1892	 button:
+code:UUKRUL.LIB:189B	it
+code:UUKRUL.LIB:189E	 buttons:
+code:UUKRUL.LIB:18A8	Press 
+code:UUKRUL.LIB:18AF	, or
+code:UUKRUL.LIB:1DC0	there is a 
+code:UUKRUL.LIB:1DCC	 it
+code:UUKRUL.LIB:1DD0	there is an 
+code:UUKRUL.LIB:1DDD	there is some 
+code:UUKRUL.LIB:1DEC	there are some 
+code:UUKRUL.LIB:1DFC	 them
+code:UUKRUL.LIB:1E02	 on the ground here
+code:UUKRUL.LIB:1E16	Something lies here:
+code:UUKRUL.LIB:1E2B	(~1-~4) to pick it up
+code:UUKRUL.LIB:1E41	~$ to leave it here
+code:UUKRUL.LIB:1E55	^ is dead
+code:UUKRUL.LIB:1E5F	^ picks
+code:UUKRUL.LIB:1E67	 up
+code:UUKRUL.LIB:1E6B	^ is carrying too much to take
+code:UUKRUL.LIB:21EC	^ takes the plaque
+code:UUKRUL.LIB:21FF	the scroll explodes
+code:UUKRUL.LIB:2213	@?39=20<2203A?39218;1293B>3>21G31793B=3>=2?42703A<3B;3A<3B;3@<3A42@<3A42
+code:UUKRUL.LIB:25DF	I  II IIIIV V  VI 
+code:UUKRUL.LIB:25F2	a die face marked 
+code:UUKRUL.LIB:2605	 is carved here
+code:UUKRUL.LIB:28B1	Game functions:
+code:UUKRUL.LIB:28C1	~Save game
+code:UUKRUL.LIB:28CC	~Quit game
+code:UUKRUL.LIB:28D7	~$ to resume game
+code:UUKRUL.LIB:2A58	BP.TBL
+code:UUKRUL.LIB:2F8F	UUKRUL.OVR
+code:UUKRUL.LIB:2FB6	Insufficient heap
+code:UUKRUL.LIB:2FC8	OVR file not found
+code:UUKRUL.LIB:2FDB	OVERLAY has not been run
+code:UUKRUL.LIB:2FF4	OVR file invalid format
+code:UUKRUL.LIB:300C	Error reading overlay file
+code:UUKRUL.LIB:3027	Error accessing expanded memory
+code:UUKRUL.LIB:3047	Too many relocation items in OVR file
+code:UUKRUL.LIB:306D	Out of overlay stack
+code:UUKRUL.LIB:320B	EMMXXXX0
+code:UUKRUL.LIB:3B93	Serif.Fnt
+code:UUKRUL.LIB:3B9D	Colour.Icn
+code:UUKRUL.LIB:3BA8	All.Tbl
+code:UUKRUL.LIB:3BB0	MsgDir.Tbl
+code:UUKRUL.LIB:3BBB	Blocks.Pic
+code:UUKRUL.LIB:3BC6	Diction.Tbl
+code:UUKRUL.LIB:3BD2	ItemName.Tbl
+code:UUKRUL.LIB:3BDF	Itempix.Spl
+code:UUKRUL.LIB:3BEB	Rest.Spl
+code:UUKRUL.LIB:3BF4	Stream.Tbl
+code:UUKRUL.LIB:3BFF	.Img
+code:UUKRUL.LIB:3C04	Invalid party name: 
+code:UUKRUL.LIB:40BC	Ground.Pic
+code:UUKRUL.LIB:41B4	.Gmi
+code:UUKRUL.LIB:41B9	.Img
+code:UUKRUL.LIB:4D0A	serif.fnt
+code:UUKRUL.LIB:524D	Items.Tbl
+code:UUKRUL.LIB:544A	Items.Tbl
+code:UUKRUL.LIB:6387	Disk error on Drive 
+code:UUKRUL.LIB:639C	:
+code:UUKRUL.LIB:639E	System Error: Returning to DOS.
+code:UUKRUL.LIB:6477	Press any key to continue.
+code:UUKRUL.LIB:675F	.
+code:UUKRUL.LIB:6761	.IMG
+code:UUKRUL.LIB:6766	.GMI
+code:UUKRUL.LIB:687F	Please insert the 
+code:UUKRUL.LIB:6892	`Disk.
+code:UUKRUL.LIB:6899	 Looking for 
+code:UUKRUL.LIB:68A7	.
+code:UUKRUL.LIB:68A9	:\\
+code:UUKRUL.LIB:68AC	A:\\
+code:UUKRUL.LIB:6ADB	 
+code:UUKRUL.LIB:6ADD	_
+code:UUKRUL.LIB:7533	/
+code:UUKRUL.LIB:7692	. 
+code:UUKRUL.LIB:7695	? 
+code:UUKRUL.LIB:7698	! 
+code:UUKRUL.LIB:769B	." 
+code:UUKRUL.LIB:769F	/ 
+code:UUKRUL.LIB:76A2	\\
+code:UUKRUL.LIB:7B89	SERIF
+code:UUKRUL.LIB:7C53	MSG.TBL
+code:UUKRUL.LIB:7C5B	serif.fnt
+code:UUKRUL.LIB:7C65	Couldn't load SERIF.FNT
 code:UUKRUL.OVR:1EEB	^ defends
 code:UUKRUL.OVR:208A	~Strike opponent
 code:UUKRUL.OVR:209B	~Parry attacks
@@ -2867,3 +2970,8 @@ join:select-armor	Select *,  ~Z none,  ~$ no change
 join:used-up	* (used`up)
 join:broken	* (broken)
 join:now-has	^ now has the *
+join:takes-the	^ takes the *
+join:ground-a	there is a * on the ground here
+join:ground-an	there is an * on the ground here
+join:ground-some	there is some * on the ground here
+join:ground-are	there are some * on the ground here

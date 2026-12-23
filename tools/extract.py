@@ -37,9 +37,18 @@ def ovr_units(data):
     return starts, len(data)
 
 
+# UUKRUL.LIB 各程式段的檔案起點。段與段緊密相接，MZ 重定位表是空的，只能由執行期記憶體比對
+# （docs/re/005）。最後一段是執行期程式庫，沒有玩家可見的文字。
+_LIB = (0x274, 0xB9F, 0x2A58, 0x2F8F, 0x38FE, 0x42DE, 0x4CFE, 0x4D3E, 0x6387, 0x6477, 0x7DE2, 0x8632, 0x898B, 0x8A3B, 0x8A8B, 0x9618, 0x96B8)
+
+
+def lib_segments(data):
+    return list(_LIB), len(data)
+
+
 def collect(orig):
     rows, unresolved = {}, []
-    for name, split in (("UUKRUL.EXE", mz_segments), ("UUKRUL.LIB", mz_segments), ("UUKRUL.OVR", ovr_units)):
+    for name, split in (("UUKRUL.EXE", mz_segments), ("UUKRUL.LIB", lib_segments), ("UUKRUL.OVR", ovr_units)):
         data = (orig / name).read_bytes()
         starts, end = split(data)
         for a, b in zip(starts, starts[1:] + [end]):
@@ -81,6 +90,11 @@ JOINS = {
     "join:used-up": ("*", " ", "(used`up)"),
     "join:broken": ("*", " ", "(broken)"),
     "join:now-has": ("^ now has the ", "*"),
+    "join:takes-the": ("^ takes the ", "*"),
+    "join:ground-a": ("there is a ", "*", " on the ground here"),
+    "join:ground-an": ("there is an ", "*", " on the ground here"),
+    "join:ground-some": ("there is some ", "*", " on the ground here"),
+    "join:ground-are": ("there are some ", "*", " on the ground here"),
 }
 
 
