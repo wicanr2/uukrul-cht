@@ -29,7 +29,7 @@
     {"id": "loose-messages", "title": "改寫過才印的訊息：選項、數字、代號、兩則相接", "status": "done", "priority": "P0", "docs": "docs/spec/007-messages.md", "acceptance": "走訪各關時沒有留下英文訊息"},
     {"id": "review-3", "title": "第三輪獨立審查（2026-12-23）：中文輸入、銘文、標籤", "status": "done", "priority": "P0", "docs": "docs/spec/012-chinese-input.md", "acceptance": "十二項發現都有紅燈測試，修正後轉綠"},
     {"id": "ime-host", "title": "在主機的 ibus 或 fcitx 上試打中文名", "status": "open", "priority": "P1", "docs": "docs/spec/012-chinese-input.md", "acceptance": "使用者在自己的桌面打出中文名，候選字視窗位置可用", "needs_user": true},
-    {"id": "proofread", "title": "在原版上看過選項之後才出現的劇情譯文", "status": "open", "priority": "P1", "acceptance": "各關事件的第一層已由 survey 走過。剩下選了選項、解了謎之後的訊息要在現場看過，修正不通順與斷行"},
+    {"id": "proofread", "title": "在原版上看過後段劇情與結局", "status": "open", "priority": "P2", "acceptance": "各關事件、34 處選項與五個謎語已走過。剩下需要長期遊玩才走得到的劇情、打敗烏克魯之後的結局要在現場看過，修正不通順與斷行"},
     {"id": "composed-more", "title": "驗證其餘拼接句：暗門、按鈕、頒發戒指、復活、牆上圖案", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每一種句型都拼得出中文。汙漬、按鈕、容器、門閂、復活、奧術戒指在現場看過；暗門、神殿戒指、牆上圖案、夾臂以組句測試驗證"},
     {"id": "sound", "title": "確認原版有沒有聲音", "status": "done", "priority": "P2", "acceptance": "有證據說明原版沒有聲音，視窗程式不需要音訊裝置", "docs": "docs/re/006-sound.md"},
     {"id": "symbols", "title": "查證 ^ \\x7f [ \\ ] { | } ~ / ` 的執行期意義", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每個符號有原版呼叫點與畫面證據"},

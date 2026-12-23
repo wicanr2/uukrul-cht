@@ -45,3 +45,7 @@ Whispering Lake	低語湖	地名	MSG.TBL 503
 levitation shaft	懸浮井	地點	MSG.TBL 441	
 teleport station	傳送站	地點	UUKRUL.LIB:1831	站名要輸入，不譯
 kauri	貝殼杉	名詞	MSG.TBL 457	
+stone heart	石心	物品	item:126	與訊息裡的石心同一樣東西
+cave-dew plant	洞穴毛氈苔	怪物	MSG.TBL 800	由 sundew（毛氈苔）改造的字
+Conjurer	咒術師	職業	UUKRUL.EXE 2F59	職階與敵人同名
+Sorcerer	術士	職業	UUKRUL.EXE 2F59	敵人寫成 Sorceror
