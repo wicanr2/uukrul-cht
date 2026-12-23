@@ -1,6 +1,6 @@
 # 014 畫成圖的標籤
 
-狀態：CONFORMED（2026-12-23）。作者自審，待獨立驗收。位置：`apps/uukrul/label.go`、`text/labels.tsv`。
+狀態：CONFORMED（2026-12-23）。作者自審，待獨立驗收。位置：`apps/uukrul/label.go`、`text/labels.tsv`。羅盤、`SEARCH` 與標題畫面見規格 018。
 
 ## 證據
 

@@ -1,0 +1,771 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 06:28:53 +0800
+Subject: [PATCH 27/27] =?UTF-8?q?uukrul=EF=BC=9A=E5=9C=96=E8=A3=A1?=
+ =?UTF-8?q?=E7=9A=84=E8=8B=B1=E6=96=87=E5=AD=97=E6=8F=9B=E6=88=90=E4=B8=AD?=
+ =?UTF-8?q?=E6=96=87?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+標題畫面的旗幟、標題字與橫幅，片頭的 PRESENTS，左側面板的 SEARCH 與羅盤。底紋執行時由畫面取得。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/art/logo-cn.png       | Bin 0 -> 2089 bytes
+ apps/uukrul/art/logo-tw.png       | Bin 0 -> 2341 bytes
+ apps/uukrul/art/ribbon.png        | Bin 0 -> 1046 bytes
+ apps/uukrul/label.go              |  11 +-
+ apps/uukrul/live.go               |   5 +-
+ apps/uukrul/picture.go            | 208 ++++++++++++++++++++++++++++++
+ apps/uukrul/picture_test.go       | 125 ++++++++++++++++++
+ apps/uukrul/play/explore_test.go  |  12 ++
+ apps/uukrul/play/pictures_test.go | 159 +++++++++++++++++++++++
+ 9 files changed, 516 insertions(+), 4 deletions(-)
+ create mode 100644 apps/uukrul/art/logo-cn.png
+ create mode 100644 apps/uukrul/art/logo-tw.png
+ create mode 100644 apps/uukrul/art/ribbon.png
+ create mode 100644 apps/uukrul/picture.go
+ create mode 100644 apps/uukrul/picture_test.go
+ create mode 100644 apps/uukrul/play/pictures_test.go
+
+diff --git a/apps/uukrul/art/logo-cn.png b/apps/uukrul/art/logo-cn.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..89c57c68d584367da3c9133d97dc2fceac03cfe3
+GIT binary patch
+literal 2089
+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
+NyE=I}b~r$p{{<wF&(Ht>
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/logo-tw.png b/apps/uukrul/art/logo-tw.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b9f3a3e216dbe6a3ef74046a79749e87efbc18a
+GIT binary patch
+literal 2341
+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
+F%D-cfQVjqA
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon.png b/apps/uukrul/art/ribbon.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b392c5ac531ae7f0783186afcca0d66c69a4fa8d
+GIT binary patch
+literal 1046
+zcmV+x1nK*UP)<h;3K|Lk000e1NJLTq001@s005&10{{R3_AnhE0000pP)t-s00000
+z0IC4000640ssI400II500II60RaI40RsU80RaO80|5a80RsaA0RsaA00001iW9st&
+z000qmQchF<|NsC0|NsC0|NsC0|Ns90C9Roa000AlNkl<Zc-pm@%Yx(}2t`@2R{#HN
+zr;{q<1$mk2c2i~a_&^0j8pYH*=4gJDpAAaX04ySPxy15hWBg5CesYJ{&tGSds+rFx
+zY{u&C3rcLIZ)Yafb-svoo#z_XMP7&`!dQ%}fUy$9NB$$l#=dT{+`)#mya|>ix3_F_
+zSr|tc&xuM5KkL?od=@rlv%|#t?;g`uOx_^BX;l+nSshc&nb`e7_NI~^6ns0xp84Ha
+zdy%f*_(i$~2~vXJO9E0Dm}m|CnF3BmO-${Q@yHfRu_{ZDR)vq$TE?}B31MSZ*#mMk
+z^nNRG)Etb(s;f-^7%Pmo3}gv6Efg_gEU|mt)>_W9fLV3wXBllJ^MjRnvNZpT1E8{d
+z8I4zo4xEuH=DRC2D%=KA_Z=%#v#OA=F{9z7okbz}ninuICO+0js?G^45?Ihs|G3ya
+z6R0VTpTKbXT0GmdV{Fz_4nTm7-Qh!Pnqe%cQSEIOd?k}&V@*dmUKutQZzy-I+q;Ad
+zcHhD(hRWI{_TIt<ZEP4Pv$9L}Bcu)vsO$Z&ZMaix_f+P=ImftwX}4rLPk)QG6U_At
+z$u0>*qIwf0|BIDH!lxLR<0AImGmrXACAnLC(Y7a&%@?R*fv>#HjSH9@gqRGu-p4j}
+z<3{Ch@BESzcP5RvIK5>d7jKX~2Wh<GLaZN3GUXDC&(>{o4MwkH@*ZB<C2~)0Go?4T
+z?%7*xa{cRi5z7ybu^K%;rXE#2Zzh#u#sJILhm9&+RtzY{d@8^KD8OXIq<C;*$iouI
+z#!|?_go&!^5@FV=3J)z|O)Iz3;3PH~2s@-01|xLv#>Is5z@rwgl3^CE1Oe}AB!p22
+z9<ES?atl&wN>YSUFv#Q#abem8iK)46dWn<!GiYVccv#d5qW)r-<rvF68VdB*n?b(u
+z6jC25SFfj%jJN{UQ%u$hICAXS7OtvbEJ7_kGabrIpJO^W=3qU*0{hnO$#|Om!MZ(}
+zN%ek&;k4~nTFx;09Vf<AyaXSca!fwA&OH=if;-1LYUPj0wVrQwU*!x#j)co|g0)lZ
+zdPXo!_l{krw^^?b8OGQFnFim)u(*gd#O~Jzw8<XUc5FP)St<572lu+I1KiZZ&CoA9
+zjBg!}F-^Un88aYzL4#nSWdjlq=oJ=RjdH)qHdO38XyJ`2bAVj4m>^gB2eQ)BiIL*`
+QMgRZ+07*qoM6N<$g5)afWdHyG
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/label.go b/apps/uukrul/label.go
+index ef31af2a..45f9f127 100644
+--- a/apps/uukrul/label.go
++++ b/apps/uukrul/label.go
+@@ -6,14 +6,16 @@ import (
+ 	"github.com/wicanr2/dosgolem/xlate"
+ )
+ 
+-// 畫成圖的標籤（規格 014）：隊員狀態、戰鬥階段等字不經過印字程序，改由畫面上的圖形認。
++// 畫成圖的標籤（規格 014、018）：隊員狀態、戰鬥階段等字不經過印字程序，改由畫面上的圖形認。
+ 
+ type spot struct{ x, y, w, h int }
+ 
+-// labelSpots 是標籤會出現的位置：名單四列、戰鬥階段、自動戰鬥、食物。
++// labelSpots 是標籤會出現的位置：名單四列、戰鬥階段、自動戰鬥、食物、搜尋、羅盤的北西東南、片頭。
+ var labelSpots = []spot{
+ 	{140, 5, 49, 9}, {140, 15, 49, 9}, {140, 25, 49, 9}, {140, 35, 49, 9},
+ 	{44, 54, 49, 9}, {168, 117, 38, 11}, {20, 123, 28, 7},
++	{23, 79, 36, 8}, {33, 93, 14, 8}, {28, 101, 8, 8}, {45, 101, 8, 8}, {35, 109, 10, 8},
++	{119, 121, 78, 10},
+ }
+ 
+ // labelShapes 是已知圖形的雜湊（shape）。
+@@ -22,7 +24,9 @@ var labelShapes = map[uint64]string{
+ 	0xc0112524287f9525: "Poisoned", 0xb72e7085d17c7045: "Starving", 0x7ab2a4c1ff75117e: "Plagued",
+ 	0x39f1fa4aa5409f25: "Stunned", 0xec34870d32080c95: "Critical", 0x8a9a80c2c0324663: "DEAD",
+ 	0x3c45495c760cf5cb: "Movement", 0x4343c70946c9ceb3: "Fighting",
+-	0xe90d6e6415375d2b: "Auto", 0xc64581c6039cbc7b: "FOOD",
++	0xe90d6e6415375d2b: "Auto", 0xc64581c6039cbc7b: "FOOD", 0xda1415a36c2f5f01: "SEARCH",
++	0x822c3974119fb60b: "N", 0xe5a04fb69499c735: "W", 0x6a16f6a97c75a6e0: "E", 0x53c87429364ec68d: "S",
++	0x10adafad762bdc6f: "PRESENTS",
+ }
+ 
+ // labelCover 是中文要蓋住的範圍，相對於標籤的左上角，以及底色與字色是圖裡第幾個出現的顏色。
+@@ -38,6 +42,7 @@ var labelCovers = map[string]labelCover{
+ 	"Fighting": {spot{2, 0, 45, 9}, 1, 2},
+ 	"Auto":     {spot{2, 1, 34, 9}, 1, 2},
+ 	"FOOD":     {spot{0, -1, 28, 8}, 0, 1},
++	"PRESENTS": {spot{0, 1, 78, 8}, 0, 1},
+ }
+ 
+ // label 是目前蓋著的一個標籤。
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index dd463d79..eeb3de3d 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -13,6 +13,8 @@ type Live struct {
+ 	Labels   map[string]string // 畫成圖的標籤：英文對中文（規格 014）
+ 	shapes   map[uint64]string // 認得的圖形，測試用；nil 時用 labelShapes
+ 	labels   map[int]label     // 目前蓋著的標籤，鍵是 labelSpots 的索引
++	plates   []plate           // 認得的大圖，測試用；nil 時用 titlePlates
++	pictures []picture         // 各塊大圖目前的狀態
+ 	Layer    *xlate.Layer
+ 	Prints   []Print          // 印字事件，Record 開著才記
+ 	Skipped  []Print          // 有譯文但放不下或缺字而留英文的，Record 開著才記
+@@ -365,7 +367,8 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 		return
+ 	}
+ 	l.updateLabels(indexed)
+-	if len(l.Layer.Stamps) == 0 {
++	l.updatePictures(indexed, palette)
++	if len(l.Layer.Stamps)+len(l.Layer.Art) == 0 {
+ 		return
+ 	}
+ 	kept := l.lines[:0]
+diff --git a/apps/uukrul/picture.go b/apps/uukrul/picture.go
+new file mode 100644
+index 00000000..d70ad5ae
+--- /dev/null
++++ b/apps/uukrul/picture.go
+@@ -0,0 +1,208 @@
++package uukrul
++
++import (
++	"bytes"
++	"embed"
++	"image"
++	"image/png"
++	"slices"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 標題畫面的圖（規格 018）。底紋取自畫面，這裡不放原版的圖。
++
++const artScale = 2 // 輸出是原版的兩倍大
++
++// EGA 色號。
++const (
++	red    = 4
++	yellow = 14
++	white  = 15
++	hollow = 16 // 圖檔裡的透明
++)
++
++// plate 是畫面上一塊帶字的圖。
++type plate struct {
++	at    spot
++	shape uint64
++	inks  []uint8  // 筆畫是圖裡第幾個出現的顏色；空的表示整塊塗成第一個顏色
++	keep  spot     // 整塊塗掉時留著的地方，相對於左上角
++	art   string   // 用圖畫的標籤
++	artAt [2]int   // 圖的左上角，相對於 at，單位是輸出的像素
++	text  []string // 用字型畫的標籤，各自置中
++	rows  []int    // 每行字的上緣，相對於 at，單位是輸出的像素
++}
++
++// titlePlates 是標題畫面的旗幟、標題字與下方橫幅。
++var titlePlates = []plate{
++	{at: spot{17, 5, 58, 94}, shape: 0x303c502d4bfccc6d, inks: []uint8{2, 3}, art: "The Dark Heart of", artAt: [2]int{29, 4}},
++	{at: spot{84, 0, 220, 85}, shape: 0x729b33341612386a, keep: spot{204, 0, 16, 10}, art: "UUKRUL", artAt: [2]int{2, 2}},
++	{at: spot{45, 171, 230, 24}, shape: 0x602571076b1a9640, inks: []uint8{2, 3},
++		text: []string{"Created by Ian Boswell and Martin Buis", "Copyright 1990 Digital Studios Limited"}, rows: []int{2, 25}},
++}
++
++// artNames 是譯文對應的圖檔，由 uukrul-cht 的 tools/title_art.py 產生。
++var artNames = map[string]string{"黑暗之心": "ribbon.png", "烏克魯": "logo-tw.png", "乌克鲁": "logo-cn.png"}
++
++//go:embed art/*.png
++var artFiles embed.FS
++
++// picture 是一塊圖目前的狀態。
++type picture struct {
++	seen    []uint8       // 上一格的樣子
++	canvas  []uint8       // 換成中文之後的色號，兩倍大；nil 表示沒有換
++	palette [256][3]uint8 // 上色時的色盤
++}
++
++// updatePictures 每一格比對各塊圖，在 Layer.Frame 之前呼叫。
++func (l *Live) updatePictures(indexed []uint8, palette [256][3]uint8) {
++	plates := l.plates
++	if plates == nil {
++		plates = titlePlates
++	}
++	if len(l.pictures) != len(plates) {
++		l.pictures = make([]picture, len(plates))
++	}
++	for i, p := range plates {
++		now, key := &l.pictures[i], "picture:"+p.art
++		if p.art == "" {
++			key = "picture:" + p.text[0]
++		}
++		region := make([]uint8, 0, p.at.w*p.at.h)
++		for y := p.at.y; y < p.at.y+p.at.h; y++ {
++			region = append(region, indexed[y*l.Layer.W+p.at.x:][:p.at.w]...)
++		}
++		same := bytes.Equal(region, now.seen) && len(l.Labels) > 0
++		if same && (now.canvas == nil || now.palette == palette) {
++			continue
++		}
++		if !same {
++			now.seen, now.canvas = region, nil
++			if order, colors := ranks(indexed, l.Layer.W, p.at); fnv(order) == p.shape {
++				now.canvas = l.draw(p, region, colors)
++			}
++		}
++		if now.canvas == nil {
++			l.Layer.DropArt(key)
++			continue
++		}
++		now.palette = palette
++		pix := make([]uint8, 0, len(now.canvas)*4)
++		for _, c := range now.canvas {
++			pix = append(pix, palette[c][0], palette[c][1], palette[c][2], 255)
++		}
++		if err := l.Layer.AddArt(&xlate.Stamp{Key: key, Art: true, X: p.at.x, Y: p.at.y, Cells: 1, CellW: p.at.w, CellH: p.at.h,
++			Pix: pix, PixScale: artScale, Reference: region}); err != nil {
++			now.canvas = nil
++			l.Layer.DropArt(key)
++		}
++	}
++}
++
++// draw 畫出中文版的這一塊，回兩倍大的色號。缺譯文、缺圖或缺字時回 nil。
++func (l *Live) draw(p plate, region, colors []uint8) []uint8 {
++	w := p.at.w * artScale
++	ground := slices.Clone(region)
++	if len(p.inks) == 0 {
++		for i := range ground {
++			if x, y := i%p.at.w-p.keep.x, i/p.at.w-p.keep.y; x < 0 || y < 0 || x >= p.keep.w || y >= p.keep.h {
++				ground[i] = colors[0]
++			}
++		}
++	} else {
++		inks := make([]uint8, len(p.inks))
++		for i, n := range p.inks {
++			if int(n) >= len(colors) {
++				return nil
++			}
++			inks[i] = colors[n]
++		}
++		ground = repaint(ground, p.at.w, inks)
++	}
++	canvas := make([]uint8, len(region)*artScale*artScale)
++	for i := range canvas {
++		canvas[i] = ground[i/w/artScale*p.at.w+i%w/artScale]
++	}
++	if p.art != "" && !drawArt(canvas, w, l.Labels[p.art], p.artAt) {
++		return nil
++	}
++	for i, name := range p.text {
++		if !l.drawText(canvas, w, l.Labels[name], p.rows[i]) {
++			return nil
++		}
++	}
++	return canvas
++}
++
++// repaint 去掉筆畫，回原來的底。皺褶是直的，棋盤格隔列相同，所以取同一直行、同奇偶列裡最近的底色。
++func repaint(region []uint8, w int, inks []uint8) []uint8 {
++	out, h := slices.Clone(region), len(region)/w
++	for i, c := range region {
++		if !slices.Contains(inks, c) {
++			continue
++		}
++		for d := 2; d < h+2; d += 2 {
++			if j := i - d*w; j >= 0 && !slices.Contains(inks, region[j]) {
++				out[i] = region[j]
++				break
++			}
++			if j := i + d*w; j < len(region) && !slices.Contains(inks, region[j]) {
++				out[i] = region[j]
++				break
++			}
++		}
++	}
++	return out
++}
++
++// drawArt 把譯文對應的圖貼上去。
++func drawArt(canvas []uint8, w int, zh string, at [2]int) bool {
++	f, err := artFiles.Open("art/" + artNames[zh])
++	if err != nil {
++		return false
++	}
++	defer f.Close()
++	im, err := png.Decode(f)
++	if err != nil {
++		return false
++	}
++	art, ok := im.(*image.Paletted)
++	if !ok || at[0]+art.Rect.Dx() > w || (at[1]+art.Rect.Dy())*w > len(canvas) {
++		return false
++	}
++	for i, c := range art.Pix {
++		if c != hollow {
++			canvas[(at[1]+i/art.Stride)*w+at[0]+i%art.Stride] = c
++		}
++	}
++	return true
++}
++
++// drawText 用字型畫一行置中的字，上白下黃，與原版相同。右下先墊暗紅陰影，壓在淺色底上才清楚。
++func (l *Live) drawText(canvas []uint8, w int, zh string, top int) bool {
++	cells, _, ok := layout(Print{X1: w / artScale}, zh, l.font)
++	if !ok {
++		return false
++	}
++	left := (w - len(cells)*l.font.W) / 2
++	for _, shadow := range []int{1, 0} {
++		for n, r := range cells {
++			for i, b := range l.font.Glyphs[r] { // 字寬 8 點，一列一個位元組
++				c := uint8(white)
++				if i >= l.font.H*5/8 {
++					c = yellow
++				}
++				if shadow > 0 {
++					c = red
++				}
++				for x := range 8 {
++					if j := (top+i+shadow)*w + left + n*l.font.W + x + shadow; b&(0x80>>x) != 0 && j < len(canvas) {
++						canvas[j] = c
++					}
++				}
++			}
++		}
++	}
++	return true
++}
+diff --git a/apps/uukrul/picture_test.go b/apps/uukrul/picture_test.go
+new file mode 100644
+index 00000000..56cebe81
+--- /dev/null
++++ b/apps/uukrul/picture_test.go
+@@ -0,0 +1,125 @@
++package uukrul
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 規格 018：圖裡的字換掉之後，底紋要留著。圖樣由測試自己畫。
++
++// weave 是有皺褶的底：前兩行單色，後兩行是棋盤格。
++func weave(x, y int) uint8 {
++	switch {
++	case x%4 < 2:
++		return 12
++	case (x+y)%2 == 0:
++		return 4
++	}
++	return 12
++}
++
++func TestRepaintKeepsFolds(t *testing.T) {
++	const w, h = 8, 10
++	want, region := make([]uint8, w*h), make([]uint8, w*h)
++	for i := range want {
++		x, y := i%w, i/w
++		want[i] = weave(x, y)
++		region[i] = want[i]
++		if y >= 3 && y < 7 && x > 0 { // 筆畫有四列高
++			region[i] = 15 - uint8(y/5)
++		}
++	}
++	if got := repaint(slices.Clone(region), w, []uint8{15, 14}); !slices.Equal(got, want) {
++		t.Errorf("底紋不對：\n%v\n預期\n%v", got, want)
++	}
++	full := slices.Repeat([]uint8{15}, w*h) // 整行都是筆畫，沒有底色可以參考
++	if got := repaint(full, w, []uint8{15}); len(got) != w*h {
++		t.Errorf("整行都是筆畫時長度變成 %d", len(got))
++	}
++}
++
++func TestPictureFollowsScreen(t *testing.T) {
++	at := spot{40, 60, 32, 12}
++	screen, palette := make([]uint8, 320*200), [256][3]uint8{4: {170, 0, 0}, 12: {255, 85, 85}, 15: {255, 255, 255}}
++	paint := func(ink uint8) {
++		for y := 0; y < at.h; y++ {
++			for x := 0; x < at.w; x++ {
++				c := weave(x, y)
++				if x > 5 && y > 2 && y < 8 && (x*y)%3 != 0 {
++					c = ink
++				}
++				screen[(at.y+y)*320+at.x+x] = c
++			}
++		}
++	}
++	paint(15)
++	font := testFont()
++	font.Glyphs['開'][0] = 0x80 // 左上角一點
++	live := NewLive(font, Catalog{})
++	live.Labels = map[string]string{"Door": "開門"}
++	order, colors := ranks(screen, 320, at)
++	live.plates = []plate{{at: at, shape: fnv(order), inks: []uint8{uint8(slices.Index(colors, 15))}, text: []string{"Door"}, rows: []int{4}}}
++	pixel := func(x, y int) [3]uint8 { // 相對於圖的左上角，單位是輸出的像素
++		s := live.Layer.Art[0]
++		i := (y*at.w*2 + x) * 4
++		return [3]uint8(s.Pix[i : i+3])
++	}
++	check := func(when string) {
++		t.Helper()
++		if len(live.Layer.Art) != 1 || live.Layer.Art[0].State != xlate.Shown {
++			t.Fatalf("%s：沒有中文 %v", when, live.Layer.Art)
++		}
++		if x0, y0, x1, y1 := live.Layer.Art[0].Rect(); x0 != 40 || y0 != 60 || x1 != 72 || y1 != 72 {
++			t.Fatalf("%s：範圍 %d,%d 至 %d,%d", when, x0, y0, x1, y1)
++		}
++		dots := 0
++		for y := 0; y < at.h*2; y++ {
++			for x := 0; x < at.w*2; x++ {
++				got, want := pixel(x, y), palette[weave(x/2, y/2)]
++				if got == want {
++					continue
++				}
++				left := (at.w*2 - 32) / 2
++				if got == palette[4] && x == left+1 && y == 5 { // 陰影
++					continue
++				}
++				if dots++; got != palette[15] || x != left || y != 4 {
++					t.Fatalf("%s：%d,%d 是 %v，底應該是 %v", when, x, y, got, want)
++				}
++			}
++		}
++		if dots != 1 {
++			t.Errorf("%s：中文有 %d 點", when, dots)
++		}
++	}
++	gone := func(when string) {
++		t.Helper()
++		if len(live.Layer.Art) != 0 {
++			t.Errorf("%s：中文還在", when)
++		}
++	}
++	for range 3 {
++		live.Frame(screen, palette)
++	}
++	check("出現")
++	palette[15], palette[4] = [3]uint8{1, 2, 3}, [3]uint8{4, 5, 6}
++	live.Frame(screen, palette)
++	check("換了色盤")
++	screen[at.y*320+at.x+31]++ // 圖的一角被別的東西蓋住
++	live.Frame(screen, palette)
++	gone("圖變了")
++	paint(15)
++	live.Frame(screen, palette)
++	check("圖又回來")
++	screen[at.y*320+at.x+31]++
++	live.Frame(screen, palette)
++	live.Labels = map[string]string{"Door": "窗"} // 缺字
++	paint(15)
++	live.Frame(screen, palette)
++	gone("缺字")
++	live.Labels = nil
++	live.Frame(screen, palette)
++	gone("沒有譯文")
++}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index b1ca15d7..3bd10f4c 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -25,6 +25,7 @@ type screen struct {
+ 	art   bool     // 有以字型畫的地圖，不是文字
+ 	names []string // 附贈隊伍的隊員名，照印英文
+ 	marks []string // 畫成圖的標籤（規格 014）；nil 表示不檢查
++	pics  []string // 換掉的大圖（規格 018）；nil 表示不檢查
+ }
+ 
+ // walk 照腳本跑一場，在各檢查點比對畫面上的中文。回最後的原版狀態雜湊。
+@@ -92,6 +93,17 @@ func walkIn(lang, party, text, save, script string, frames int, screens []screen
+ 					}
+ 				}
+ 			}
++			pics := []string{}
++			for _, st := range s.Live.Layer.Art {
++				x0, y0, x1, y1 := st.Rect()
++				for y := y0; y < y1; y++ {
++					boxes = append(boxes, uukrul.Print{X0: x0, X1: x1, Y: min(y, y1-8)})
++				}
++				pics = append(pics, st.Key)
++			}
++			if sc.pics != nil && strings.Join(pics, "|") != strings.Join(sc.pics, "|") {
++				bad("%s：圖 %q，預期 %q", sc.name, pics, sc.pics)
++			}
+ 			if got := labelRows(s.Live); sc.marks != nil && strings.Join(got, "|") != strings.Join(sc.marks, "|") {
+ 				bad("%s：標籤 %q，預期 %q", sc.name, got, sc.marks)
+ 			}
+diff --git a/apps/uukrul/play/pictures_test.go b/apps/uukrul/play/pictures_test.go
+new file mode 100644
+index 00000000..f020428a
+--- /dev/null
++++ b/apps/uukrul/play/pictures_test.go
+@@ -0,0 +1,159 @@
++package play
++
++import (
++	"encoding/binary"
++	"image"
++	"image/png"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// bright 數畫面上一塊裡的白點與黃點。座標是原版像素。
++func bright(rgba []uint8, x0, y0, w, h int) (n int) {
++	for y := y0 * scale; y < (y0+h)*scale; y++ {
++		for x := x0 * scale; x < (x0+w)*scale; x++ {
++			if c := [3]uint8(rgba[(y*Width+x)*4:]); c == [3]uint8{255, 255, 255} || c == [3]uint8{255, 255, 85} {
++				n++
++			}
++		}
++	}
++	return n
++}
++
++// brightArt 數圖檔裡的白點與黃點。
++func brightArt(t *testing.T, name string) (n int) {
++	t.Helper()
++	f, err := os.Open(filepath.Join("../art", name))
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer f.Close()
++	im, err := png.Decode(f)
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := im.(*image.Paletted)
++	for _, c := range p.Pix {
++		if c == 14 || c == 15 {
++			n++
++		}
++	}
++	return n
++}
++
++// brightText 數一行字的筆畫有幾點。
++func brightText(font *xlate.Font, text string) (n int) {
++	for _, r := range text {
++		for _, half := range []rune{r, r + 0x100000} {
++			for _, b := range font.Glyphs[half] {
++				for ; b != 0; b &= b - 1 {
++					n++
++				}
++			}
++		}
++	}
++	return n
++}
++
++// TestTitlePicturesInChinese：片頭與標題畫面的圖是中文，英文的筆畫不留，商標符號留著（規格 018）。
++func TestTitlePicturesInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	font, err := xlate.LoadFont("/font/uukrul-zh-TW.golemfnt")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, c := range []struct{ lang, text, logo, presents, by, rights string }{
++		{"", "/text", "logo-tw.png", "呈獻", "Ian Boswell 與 Martin Buis 製作", "版權所有 1990 Digital Studios Limited"},
++		{"zh-CN", "/text-zh-CN", "logo-cn.png", "呈献", "Ian Boswell 与 Martin Buis 制作", "版权所有 1990 Digital Studios Limited"},
++	} {
++		t.Run(c.logo, func(t *testing.T) {
++			t.Parallel()
++			if _, err := os.Stat(c.text); err != nil {
++				t.Skip("沒有簡體譯文")
++			}
++			s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: c.text, Lang: c.lang, Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer s.Close()
++			keys, _ := ParseScript("60:Space,150:Space,270:Space,700:p")
++			for frame := 1; frame <= 890; frame++ {
++				if _, err := s.Tick(keys[frame]); err != nil {
++					t.Fatal(err)
++				}
++				zh, en := s.Compose(true), s.Compose(false)
++				switch frame {
++				case 130:
++					if got := strings.Join(labelRows(s.Live), "|"); got != c.presents {
++						t.Errorf("片頭是 %q", got)
++					}
++					if a, b := bright(zh, 119, 121, 78, 10), brightText(font, c.presents); a != b {
++						t.Errorf("片頭有 %d 點亮的，字形是 %d 點", a, b)
++					}
++				case 265, 650: // 片頭與選單
++					if n := len(s.Live.Layer.Art); n != 3 {
++						t.Fatalf("第 %d 格換了 %d 塊圖", frame, n)
++					}
++					for name, n := range map[string][2]int{
++						"旗幟":  {bright(zh, 17, 5, 58, 94), brightArt(t, "ribbon.png")},
++						"標題字": {bright(zh, 84, 0, 220, 85) - bright(en, 288, 0, 16, 10), brightArt(t, c.logo)},
++						"橫幅":  {bright(zh, 45, 171, 230, 24), brightText(font, c.by) + brightText(font, c.rights)},
++					} {
++						if n[0] != n[1] {
++							t.Errorf("第 %d 格的%s有 %d 點亮的，中文本身是 %d 點", frame, name, n[0], n[1])
++						}
++					}
++					for y := 0; y < 10*scale; y++ {
++						i := (y*Width + 288*scale) * 4
++						if string(zh[i:i+16*scale*4]) != string(en[i:i+16*scale*4]) {
++							t.Fatalf("第 %d 格的商標符號不同", frame)
++						}
++					}
++				case 440, 890: // 片頭的圖、迷宮
++					if n := len(s.Live.Layer.Art); n != 0 {
++						t.Errorf("第 %d 格還留著 %d 塊圖", frame, n)
++					}
++				}
++			}
++		})
++	}
++}
++
++// TestSidePanelInChinese：羅盤與 SEARCH 在四個方向都是中文，指針與旁邊的圖示不變（規格 018）。
++func TestSidePanelInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	save := filepath.Join(t.TempDir(), "save")
++	place(t, save, "hobbit", 4, 7, 7, 1)
++	path := filepath.Join(save, "HOBBIT.IMG")
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b[0x48], b[0x42], b[0x41], b[0x3E] = 9, 9, 9, 9 // TALIS 與另外三個法術的效果
++	binary.LittleEndian.PutUint16(b[sumAt:], saveSum(b))
++	if err := os.WriteFile(path, b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	menu := []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}
++	still, compass := []string{"健康", "健康", "健康", "健康", "搜尋", "食物"}, []string{"健康", "健康", "健康", "健康", "搜尋", "北", "西", "東", "南", "食物"}
++	script, screens := "60:Space,150:Space,270:Space,560:p", []screen{{frame: 755, since: 565, name: "進迷宮", want: menu, marks: still, pics: []string{}}}
++	for i, frame := 0, 760; i < 4; i, frame = i+1, frame+90 {
++		script += "," + strconv.Itoa(frame) + ":h," + strconv.Itoa(frame+50) + ":a"
++		screens = append(screens, screen{frame: frame + 45, since: 565, name: "羅盤 " + strconv.Itoa(i), want: menu, marks: compass},
++			screen{frame: frame + 85, since: 565, name: "轉身 " + strconv.Itoa(i), want: menu, marks: still})
++	}
++	_, problems, err := walk("hobbit", "/text", save, script, 1120, screens)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}

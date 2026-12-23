@@ -12,3 +12,13 @@ Movement	移動	戰鬥的移動階段
 Fighting	戰鬥	戰鬥的攻擊階段
 Auto	自動	自動戰鬥
 FOOD	食物	與 Food: 同譯
+PRESENTS	呈獻	片頭，接在 Brøderbund Software 之後
+SEARCH	搜尋	咒語 TALIS 的效果，會自動搜尋暗門
+N	北	羅盤
+W	西	羅盤
+E	東	羅盤
+S	南	羅盤
+The Dark Heart of	黑暗之心	標題旗幟。改譯要一併改 tools/title_art.py
+UUKRUL	烏克魯	標題字。改譯要一併改 tools/title_art.py
+Created by Ian Boswell and Martin Buis	Ian Boswell 與 Martin Buis 製作	標題橫幅，人名不譯
+Copyright 1990 Digital Studios Limited	版權所有 1990 Digital Studios Limited	標題橫幅，公司名不譯

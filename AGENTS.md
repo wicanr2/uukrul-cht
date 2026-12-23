@@ -51,7 +51,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
 | 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示，`%` 是英鎊符號 |
-| 畫成圖的字 | 隊員狀態、`Movement`、`Fighting`、`Auto`、`FOOD` 不經過印字入口，以圖形雜湊辨識，見 `docs/spec/014` |
+| 畫成圖的字 | 隊員狀態、`Movement`、`Fighting`、`Auto`、`FOOD` 不經過印字入口，以圖形雜湊辨識，見 `docs/spec/014`。標題畫面、片頭、羅盤與 `SEARCH` 見 `docs/spec/018` |
 | 聲音 | 原版沒有聲音（強推論），見 `docs/re/006` |
 | 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |
 | 訊息單元 | 印整段訊息都經過同一支程序，展開字典、代入隊員名與代名詞後才斷行，見 `docs/spec/007` |
@@ -116,6 +116,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 |---|---|
 | `.claude/skills/uukrul-cht/` | 本專案中文化 skill |
 | `tools/` | 抽取、檢查、跑原版、開視窗、TDD 包裝 |
+| `tools/title_art.py`、`tools/art.sh` | 重畫標題的中文字，圖檔在 dosgolem 副本的 `apps/uukrul/art/` |
 | `patches/dosgolem/` | dosgolem 修補與基準 commit |
 | `text/` | 英文原文、譯文、譯名表、圖形標籤、簡體用詞、可用中文輸入的詞 |
 | `third_party/opencc/` | 繁轉簡字表（Apache-2.0） |

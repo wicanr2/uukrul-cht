@@ -28,6 +28,7 @@ bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
 bash tools/run.sh check                      # 檢查譯文，有原版字型時一併檢查寬度
 bash tools/run.sh simplify                   # 由繁體譯文產生並檢查簡體，改譯文後要重跑
 bash tools/run.sh font                       # 產生字型，繁簡共用
+bash tools/art.sh                            # 重畫標題畫面的中文字，改「烏克魯」「黑暗之心」時用
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
 bash tools/tdd.sh status
