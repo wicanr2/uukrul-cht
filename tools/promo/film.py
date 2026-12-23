@@ -162,7 +162,8 @@ def tape(img, n, strength=1.0, tear=0.0):
 def osd(img, t, word='PLAY'):
     if int(t * 1.6) % 4 != 3:
         put(img, text(word + ' ', 3), 70, 54, (.95, .95, .95))
-        tri = np.array([[1 if x <= 2 * min(y, 15 - y) else 0 for x in range(16)] for y in range(16)], np.float32)
+        # 播放是三角形，停止是方塊
+        tri = np.array([[1 if (x <= 2 * min(y, 15 - y) if word == 'PLAY' else 2 <= y < 14 and x < 12) else 0 for x in range(16)] for y in range(16)], np.float32)
         put(img, np.kron(tri, np.ones((2, 2), np.float32)), 70 + 24 * len(word) + 18, 62, (.95, .95, .95))
 
 
@@ -236,7 +237,7 @@ def split():
         tex = np.concatenate([zh[:, :x], en[:, x:]], 1)
         tex = tex.copy()
         tex[:, max(x - 1, 0):x + 2] = (1, 1, .4)
-        img = crt(tex, mix((.95, 0, .02, 0, 0, 0), (1.12, 0, .08, 0, 0, 0), ease(t / seconds)), t)
+        img = crt(tex, mix((.84, 0, .20, 0, 0, 0), (1.0, 0, .34, 0, 0, 0), ease(t / seconds)), t)
         img = tape(img, n, 1)
         caption(img, ['原版照常執行，中文畫在上面', '按 F12 隨時對照原文'], t - .3, seconds - .3)
         return img
@@ -284,12 +285,12 @@ SHOTS = [
     opening,
     lambda: play(Clip('menu', 110, 'en'), (.86, 0, 0, -.06, .03, 0), (1.12, 0, .06, 0, 0, 0), ['那時候，它只有英文'], 4.0, focus_in=9),
     switch,
-    lambda: play(Clip('market', 14), (.90, .05, 0, .16, 0, -.01), (1.05, -.02, -.04, .02, 0, 0), ['議會派出四個新手，從密道走進廢棄的山城'], 6.5),
+    lambda: play(Clip('walk', 4), (.90, .05, 0, .16, 0, -.01), (1.22, -.16, -.10, .02, 0, 0), ['議會派出四個新手，從密道走進廢棄的山城'], 7.5),
     lambda: play(Clip('market', 172), (1.05, 0, 0, 0, 0, 0), (1.42, .10, -.02, -.05, 0, 0), ['城裡還有人做生意'], 5.0),
     lambda: play(Clip('combat', 60), (1.30, .42, .10, -.18, 0, .012), (1.05, 0, .03, 0, 0, 0), ['戰鬥的每一行，都讀得懂'], 7.0, tear_in=.7),
     split,
     lambda: play(Clip('choice', 70), (1.9, .30, -.35, 0, 0, 0), (1.02, 0, 0, 0, 0, 0), ['面對一道牆，要推，還是用法杖？'], 5.5, focus_in=8),
-    lambda: play(Clip('rune', 90), (1.08, 0, 0, .12, 0, 0), (1.75, .0, .42, 0, .05, 0), ['牆上的符文，解出幾個字母', '中文就露出幾分'], 7.0),
+    lambda: play(Clip('rune', 90), (1.08, 0, .39, .10, 0, 0), (1.5, 0, .53, 0, 0, 0), ['牆上的符文，解出幾個字母', '中文就露出幾分'], 7.0),
     lambda: play(Clip('name', 40), (1.7, -.10, .28, 0, 0, 0), (1.45, .0, .16, 0, 0, 0), ['隊員可以用輸入法取中文名'], 6.0, tear_in=.5),
     phone,
     ending,
@@ -327,5 +328,5 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'sheet':
         sheet(sys.argv[2], sys.argv[3])
     else:
-        lengths = [s()[0] if i != 10 else 6.0 for i, s in enumerate(SHOTS)]
+        lengths = [6.0 if i == 10 else s()[0] for i, s in enumerate(SHOTS)]
         print(len(SHOTS), sum(lengths), lengths)

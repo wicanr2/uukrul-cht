@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-RRSAL-1.0
+# 在 tools/package/emulator.sh 開好的模擬器上，用手指玩一遍（docs/spec/016 的驗收）。
+#   開機 → 點「開始遊戲」→ 方向盤前進 → 選單 → 點「儲存遊戲」→ 回桌面、收掉程式 → 重開要回到同一個畫面
+# 座標依 2400×1080、420 dpi 的版面。截圖在 workplace/package/emu/。
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)" out="$(cd "$(dirname "$0")/../.." && pwd)/workplace/package/emu"
+app=io.github.wicanr2.uukrulcht.app files=/data/data/io.github.wicanr2.uukrulcht.app/files
+grep -q ready "$out/state" || { echo "模擬器還沒準備好" >&2; exit 1; }
+adb() { docker exec uukrul-emu adb "$@"; }
+fail() { echo "失敗：$1" >&2; exit 1; }
+shot() { adb exec-out screencap -p >"$out/$1.png"; }
+tap() { adb shell input tap "$1" "$2"; }
+game() { tap $((520 + $1 * 4644 / 1000)) $((44 + $2 * 4645 / 1000)); } # 原版 320×200 的座標
+image() { adb shell "su 0 md5sum $files/uukrul-cht/save/HOBBIT.IMG" | cut -d' ' -f1; }
+magick() { # 在 /w 裡比圖
+    docker run --rm --network none --name "uukrul-cmp-$$" --memory 512m --cpus 1 --pids-limit 64 --log-opt max-size=10m --log-opt max-file=3 \
+        -v "$out:/w:ro" -w /w --entrypoint bash uukrul-ime:r2 -c "$1"
+}
+same() { magick "compare -metric AE -fuzz 4% -extract 1486x900+520+60 $1.png $2.png null: 2>&1 || true" | awk '{printf "%d", $1}'; } # 遊戲畫面差多少個點
+lit() { magick "convert $1.png -crop $2 +repage -colorspace gray -format '%[fx:int(mean*1000)]' info:"; }                  # 那一塊有多亮
+drawn() { (($(lit "$1" 325x120+2040+855) > 20)); }                                                                       # 按鈕畫出來了；系統介面重啟時整片是黑的
+# after <名稱> <前一張>：等畫面和前一張不同，而且連續兩張相同。模擬器很慢，不用固定時間
+after() {
+    for _ in $(seq 40); do
+        shot "$1"; sleep 1; shot tmp
+        if drawn "$1" && (($(same "$1" "$2") > 300)) && (($(same "$1" tmp) < 300)); then return; fi
+        sleep 1
+    done
+    fail "畫面沒有變成 $1"
+}
+start() {
+    adb shell am start -W -n "$app/.MainActivity" >/dev/null 2>&1
+    for _ in $(seq 40); do adb logcat -d 2>/dev/null | grep -q "uukrul：已開機" && return; sleep 1; done
+    fail "沒有開機"
+}
+adb shell pm clear "$app" >/dev/null
+adb logcat -c; start
+for _ in $(seq 30); do # 片頭按「確定」略過，直到選單出現
+    shot 1-title
+    # 選單那一塊有字、右邊是黑的、下方有紅框，才是標題選單。片頭的標誌與圖畫不會同時符合
+    if drawn 1-title && (($(lit 1-title 700x100+900+830) > 100)) && (($(lit 1-title 330x230+1200+480) > 15)) &&
+        (($(lit 1-title 350x250+1520+480) < 5)); then break; fi
+    tap 2200 920; sleep 3
+done
+game 180 99; after 2-maze 1-title
+before="$(image)"
+tap 325 658; after 3-walk 2-maze          # 方向盤，前進
+tap 2200 768; after 4-menu 3-walk         # 「選單」
+game 200 78                               # 點「S 儲存遊戲」
+for _ in $(seq 30); do [[ "$(image)" != "$before" ]] && break; sleep 1; done
+[[ "$(image)" != "$before" ]] || fail "點「儲存遊戲」之後存檔沒有變"
+tap 2200 920; after 5-back 4-menu
+adb shell input keyevent KEYCODE_HOME; sleep 5
+adb shell "su 0 sh -c 'kill -9 \$(pidof $app)'" 2>/dev/null || true
+sleep 2
+[[ -z "$(adb shell pidof "$app" | tr -d '\r')" ]] || fail "程式沒有收掉"
+adb logcat -c; start
+for _ in $(seq 20); do sleep 2; shot 6-resumed; drawn 6-resumed && break; done
+d="$(same 5-back 6-resumed)"
+((d < 300)) || fail "續玩的畫面不同，差 $d 點"
+echo "Android 通過：點字、方向盤、存檔、收掉之後續玩（畫面差 $d 點）"

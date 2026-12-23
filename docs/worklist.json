@@ -47,8 +47,9 @@
     {"id": "level-table", "title": "訂正關卡編號與檔名的對照，重走受影響的關卡", "status": "done", "priority": "P0", "acceptance": "20 關逐一比對記憶體與檔案；第 2、14、15 關重走，英文訊息 0 則，README 的數字更新"},
     {"id": "ending", "title": "改存檔旗標跳到結局，看完整段", "status": "done", "priority": "P1", "acceptance": "烽火臺三種旗標狀態、點火儀式、結局八則訊息到程式結束都是中文"},
     {"id": "readme-story", "title": "README 加上故事背景與中文化簡介", "status": "done", "priority": "P1", "acceptance": "故事依手冊改寫並註明出處，不劇透；簡介說明做了什麼"},
-    {"id": "package", "title": "四平台完整版：Windows、Linux AppImage、macOS、Android", "status": "open", "priority": "P1", "acceptance": "內含原版，解開就能玩，只留本機 dist-all/；Windows 以 Wine、Linux 以 AppImage、Android 以模擬器實跑；macOS 做靜態檢查"},
-    {"id": "touch", "title": "觸控操作", "status": "open", "priority": "P1", "docs": "docs/spec/016-touch.md", "acceptance": "點畫面上的字、方向盤、按鈕與螢幕鍵盤可以玩完規格 016 的驗收路徑"},
-    {"id": "promo", "title": "推廣影片", "status": "open", "priority": "P1", "acceptance": "實機錄影，復古電腦拍攝手法，1280x720，逐段看過接觸表；不含謎題答案與結局"}
+    {"id": "package", "title": "四平台完整版：Windows、Linux AppImage、macOS、Android", "status": "done", "priority": "P1", "acceptance": "內含原版，解開就能玩，只留本機 dist-all/；Windows 以 Wine、Linux 以 AppImage、Android 以模擬器實跑；macOS 做靜態檢查", "docs": "docs/spec/015-packages.md"},
+    {"id": "touch", "title": "觸控操作", "status": "done", "priority": "P1", "docs": "docs/spec/016-touch.md", "acceptance": "點畫面上的字、方向盤、按鈕與螢幕鍵盤可以玩完規格 016 的驗收路徑"},
+    {"id": "promo", "title": "推廣影片", "status": "done", "priority": "P1", "acceptance": "實機錄影，復古電腦拍攝手法，1280x720，逐段看過接觸表；不含謎題答案與結局"},
+    {"id": "real-devices", "title": "在實機上測 Windows、macOS、Android", "status": "open", "priority": "P1", "needs_user": true, "docs": "docs/spec/015-packages.md", "acceptance": "目前是 Wine、靜態檢查與模擬器。實機各開一次，走完存檔與續玩；手機另外看順不順"}
   ]
 }

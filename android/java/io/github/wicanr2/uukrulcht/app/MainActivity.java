@@ -7,6 +7,7 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -52,6 +53,27 @@ public class MainActivity extends Activity {
             });
         }
         return frame;
+    }
+
+    /**
+     * 觸控直接交給遊戲，不經過 EbitenView：它只回報更新當下按著的手指，
+     * 更新慢的時候，很快的一下會漏掉。
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int[] corner = new int[2];
+        view.getLocationInWindow(corner);
+        float density = getResources().getDisplayMetrics().density;
+        int action = event.getActionMasked();
+        boolean one = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP;
+        for (int i = 0; i < event.getPointerCount(); i++) {
+            if (one && i != event.getActionIndex()) {
+                continue;
+            }
+            Mobile.touch(event.getPointerId(i), !one && action != MotionEvent.ACTION_CANCEL,
+                    (event.getX(i) - corner[0]) / density, (event.getY(i) - corner[1]) / density);
+        }
+        return true;
     }
 
     /** 返回鍵交給遊戲當 Esc。EbitenView 會吃掉所有按鍵，所以在分派前攔下。 */

@@ -5,12 +5,12 @@
 #   docker exec uukrul-emu adb shell input tap 500 500
 #   docker exec uukrul-emu adb exec-out screencap -p > x.png
 #   docker stop uukrul-emu
-# 開機流程沿用 kol 專案的 tools/android_emulator_lib.sh。需要 /dev/kvm，一小時後自動關閉。
+# 開機流程沿用 kol 專案的 tools/android_emulator_lib.sh。需要 /dev/kvm，兩小時後自動關閉。
 set -euo pipefail
 if [[ "${1:-}" != inside ]]; then
     root="$(cd "$(dirname "$0")/../.." && pwd)" apk="$(realpath "${1:?apk}")"
     test -f "$apk" && test -c /dev/kvm && mkdir -p "$root/workplace/package/emu" "$root/workplace/package/avd"
-    exec timeout 3600 docker run --rm --init --pull=never --name uukrul-emu --network none --device /dev/kvm --group-add "$(stat -c %g /dev/kvm)" \
+    exec timeout 7200 docker run --rm --init --pull=never --name uukrul-emu --network none --device /dev/kvm --group-add "$(stat -c %g /dev/kvm)" \
         --memory 8g --cpus 4 --pids-limit 2048 --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" \
         -e HOME=/tmp -e ANDROID_USER_HOME=/avd/home -e ANDROID_AVD_HOME=/avd/avd -e ANDROID_EMULATOR_HOME=/avd/home \
         --tmpfs "/tmp:exec,uid=$(id -u),gid=$(id -g),size=1g" -v "$root/workplace/package/avd:/avd" -v "$root/tools/package:/tools:ro" -v "$root/workplace/package/emu:/out" -v "$apk:/app.apk:ro" \

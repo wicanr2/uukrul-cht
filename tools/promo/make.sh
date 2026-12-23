@@ -10,7 +10,7 @@ work="$root/workplace" out="$root/dist-all/$version" shots=12
 test -f "$work/promo/phone.png" || { echo "缺 workplace/promo/phone.png" >&2; exit 1; }
 test -f "$work/font/unifont_t-17.0.05.hex" && mkdir -p "$out" "$work/promo/shots"
 box() { # <名稱> <指令…>
-    timeout 600 docker run --rm --init --pull=never --name "uukrul-promo-$1-$$" --network none --memory 2g --cpus 1 --pids-limit 256 \
+    timeout 600 docker run --rm --init --pull=never --name "uukrul-promo-$1-$$" --network none --memory 2g --cpus "${cpus:-1}" --pids-limit 256 \
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$root/tools/promo:/t:ro" \
         -v "$work/promo:/promo" -v "$out:/out" -v "$work/font/unifont_t-17.0.05.hex:/font.hex:ro" kol-media:1.26.7-ebiten2.9.9-20261209-r1 "${@:2}"
 }
@@ -28,7 +28,7 @@ done
 for ((j = 0; j < shots; j++)); do printf "file '%02d.mp4'\n" "$j"; done >"$work/promo/shots/list.txt"
 name="uukrul-cht-$version-promo"
 # 加一條無聲音軌，有些播放器沒有音軌就不放
-box concat ffmpeg -v error -y -f concat -safe 0 -i /promo/shots/list.txt -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -shortest \
-    -c:v copy -c:a aac -b:a 64k -movflags +faststart "/out/$name.mp4"
+cpus=3 box concat ffmpeg -v error -y -f concat -safe 0 -i /promo/shots/list.txt -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -shortest \
+    -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -threads 3 -c:a aac -b:a 64k -movflags +faststart "/out/$name.mp4"
 box sheet python3 -I /t/film.py sheet "/out/$name.mp4" /promo/sheet.png
 box probe ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of compact "/out/$name.mp4"

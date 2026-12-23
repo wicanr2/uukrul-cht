@@ -1,0 +1,225 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 03:03:35 +0800
+Subject: [PATCH 26/26] =?UTF-8?q?uukrul=EF=BC=9A=E8=A7=B8=E6=8E=A7?=
+ =?UTF-8?q?=E4=BA=8B=E4=BB=B6=E7=94=B1=E7=B3=BB=E7=B5=B1=E7=9B=B4=E6=8E=A5?=
+ =?UTF-8?q?=E9=80=81=E9=80=B2=E4=BE=86=E6=8E=92=E9=9A=8A=EF=BC=8C=E5=BE=88?=
+ =?UTF-8?q?=E5=BF=AB=E7=9A=84=E4=B8=80=E4=B8=8B=E4=B9=9F=E4=B8=8D=E6=9C=83?=
+ =?UTF-8?q?=E6=BC=8F=E6=8E=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/app/touch.go         | 26 ++++++----------
+ apps/uukrul/mobile/mobile.go     |  6 ++++
+ apps/uukrul/play/fingers.go      | 52 ++++++++++++++++++++++++++++++++
+ apps/uukrul/play/fingers_test.go | 49 ++++++++++++++++++++++++++++++
+ cmd/uukrul-play/main.go          |  1 -
+ 5 files changed, 116 insertions(+), 18 deletions(-)
+ create mode 100644 apps/uukrul/play/fingers.go
+ create mode 100644 apps/uukrul/play/fingers_test.go
+
+diff --git a/apps/uukrul/app/touch.go b/apps/uukrul/app/touch.go
+index d02cfa35..be8ee2a2 100644
+--- a/apps/uukrul/app/touch.go
++++ b/apps/uukrul/app/touch.go
+@@ -7,7 +7,6 @@ import (
+ 	"time"
+ 
+ 	"github.com/hajimehoshi/ebiten/v2"
+-	"github.com/hajimehoshi/ebiten/v2/inpututil"
+ 	"github.com/hajimehoshi/ebiten/v2/vector"
+ 
+ 	"github.com/wicanr2/dosgolem/apps/uukrul/play"
+@@ -16,8 +15,8 @@ import (
+ // Touch 是觸控版：遊戲在中間，兩側是按鈕（規格 016）。
+ type Touch struct {
+ 	*Game
+-	Reopen func() (*play.Session, error) // 遊戲結束後重新開機；nil 表示結束程式
+-	Mouse  bool                          // 用滑鼠代替手指，在桌面試版面用
++	Reopen  func() (*play.Session, error) // 遊戲結束後重新開機；nil 表示結束程式
++	Fingers *play.Fingers                 // 系統送來的觸控事件，單位 dp；nil 時用滑鼠代替手指，在桌面試版面用
+ 
+ 	touch  play.Touch
+ 	labels *labels
+@@ -55,22 +54,15 @@ func (t *Touch) LayoutF(w, h float64) (float64, float64) {
+ 	return w * t.scale, h * t.scale
+ }
+ 
+-func (t *Touch) fingers() (out []play.Finger) {
+-	for _, id := range ebiten.AppendTouchIDs(nil) {
+-		x, y := ebiten.TouchPosition(id)
+-		out = append(out, play.Finger{ID: int(id), X: float64(x) / t.scale, Y: float64(y) / t.scale})
++func (t *Touch) fingers() []play.Finger {
++	if t.Fingers != nil {
++		return t.Fingers.Next()
+ 	}
+-	if t.Mouse && ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+-		x, y := ebiten.CursorPosition()
+-		out = append(out, play.Finger{ID: -1, X: float64(x) / t.scale, Y: float64(y) / t.scale})
+-	}
+-	// 按下又放開可能落在同一次更新，這時 AppendTouchIDs 看不到。
+-	for _, id := range inpututil.AppendJustPressedTouchIDs(nil) {
+-		if x, y := inpututil.TouchPositionInPreviousTick(id); inpututil.IsTouchJustReleased(id) {
+-			out = append(out, play.Finger{ID: int(id), X: float64(x) / t.scale, Y: float64(y) / t.scale})
+-		}
++	if !ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
++		return nil
+ 	}
+-	return out
++	x, y := ebiten.CursorPosition()
++	return []play.Finger{{ID: -1, X: float64(x) / t.scale, Y: float64(y) / t.scale}}
+ }
+ 
+ // Update 收手指，推進遊戲。
+diff --git a/apps/uukrul/mobile/mobile.go b/apps/uukrul/mobile/mobile.go
+index 07960e25..1432dbb9 100644
+--- a/apps/uukrul/mobile/mobile.go
++++ b/apps/uukrul/mobile/mobile.go
+@@ -64,6 +64,11 @@ func (s *shell) save() {
+ 	s.saved = time.Now()
+ }
+ 
++var fingers play.Fingers
++
++// Touch 是一個觸控事件，由 Java 直接送來。位置的單位是 dp，相對於遊戲的畫面。
++func Touch(id int, down bool, x, y float64) { fingers.Add(id, down, x, y) }
++
+ // Back 是系統返回鍵。
+ func Back() {
+ 	the.mu.Lock()
+@@ -100,6 +105,7 @@ func (s *shell) open() (*app.Touch, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	t.Fingers = &fingers
+ 	t.Reopen = func() (*play.Session, error) { // 選了離開遊戲就回到開頭，不讓 App 直接消失
+ 		play.Forget(s.suspend)
+ 		return boot("")
+diff --git a/apps/uukrul/play/fingers.go b/apps/uukrul/play/fingers.go
+new file mode 100644
+index 00000000..ce8f0ad8
+--- /dev/null
++++ b/apps/uukrul/play/fingers.go
+@@ -0,0 +1,52 @@
++package play
++
++import "sync"
++
++type fingerEvent struct {
++	Finger
++	down bool
++}
++
++// Fingers 收系統送來的觸控事件，依序交給每次更新（規格 016 第 8 點）。
++// 引擎只回報更新當下按著的手指，更新慢的時候，很快的一下會整個漏掉。
++type Fingers struct {
++	mu     sync.Mutex
++	events []fingerEvent
++	down   map[int]Finger
++}
++
++// Add 記一個事件：手指 id 按著（或移動到）某處，或放開。可以在別的執行緒呼叫。
++func (q *Fingers) Add(id int, down bool, x, y float64) {
++	q.mu.Lock()
++	defer q.mu.Unlock()
++	q.events = append(q.events, fingerEvent{Finger{id, x, y}, down})
++}
++
++// Next 回這一次更新按著的手指。同一根手指在一次更新裡最多按下或放開一次，其餘留到下一次。
++func (q *Fingers) Next() (out []Finger) {
++	q.mu.Lock()
++	defer q.mu.Unlock()
++	if q.down == nil {
++		q.down = map[int]Finger{}
++	}
++	changed := map[int]bool{}
++	for len(q.events) > 0 {
++		e := q.events[0]
++		if _, was := q.down[e.ID]; was != e.down {
++			if changed[e.ID] {
++				break
++			}
++			changed[e.ID] = true
++		}
++		if e.down {
++			q.down[e.ID] = e.Finger
++		} else {
++			delete(q.down, e.ID)
++		}
++		q.events = q.events[1:]
++	}
++	for _, f := range q.down {
++		out = append(out, f)
++	}
++	return out
++}
+diff --git a/apps/uukrul/play/fingers_test.go b/apps/uukrul/play/fingers_test.go
+new file mode 100644
+index 00000000..89a85de0
+--- /dev/null
++++ b/apps/uukrul/play/fingers_test.go
+@@ -0,0 +1,49 @@
++package play
++
++import (
++	"slices"
++	"testing"
++)
++
++// TestFingersKeepQuickTaps：按下又放開落在同一次更新，也要看得到那一下（規格 016 第 8 點）。
++func TestFingersKeepQuickTaps(t *testing.T) {
++	var q Fingers
++	next := func(when string, want ...Finger) {
++		t.Helper()
++		got := q.Next()
++		slices.SortFunc(got, func(a, b Finger) int { return a.ID - b.ID })
++		if !slices.Equal(got, want) {
++			t.Errorf("%s：%v，預期 %v", when, got, want)
++		}
++	}
++	next("還沒碰")
++	q.Add(1, true, 10, 20)
++	q.Add(1, false, 10, 20)
++	next("很快的一下", Finger{1, 10, 20})
++	next("下一次更新就放開")
++	next("之後沒有了")
++
++	// 連點兩下，中間要看得到放開
++	for range 2 {
++		q.Add(1, true, 5, 5)
++		q.Add(1, false, 5, 5)
++	}
++	next("第一下", Finger{1, 5, 5})
++	next("第一下放開")
++	next("第二下", Finger{1, 5, 5})
++	next("第二下放開")
++
++	// 移動只留最後的位置；兩根手指互不影響
++	q.Add(1, true, 0, 0)
++	q.Add(1, true, 3, 3)
++	q.Add(2, true, 50, 50)
++	q.Add(1, true, 9, 9)
++	next("移動", Finger{1, 9, 9}, Finger{2, 50, 50})
++	q.Add(2, false, 50, 50)
++	q.Add(1, true, 11, 11)
++	next("一根放開，另一根移動", Finger{1, 11, 11})
++	next("繼續按著", Finger{1, 11, 11})
++	q.Add(1, false, 0, 0)
++	q.Add(7, false, 0, 0) // 沒按過的手指放開，例如從畫面外滑進來
++	next("全部放開")
++}
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 0f04931a..b2dbcc5b 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -132,7 +132,6 @@ func run(cfg *play.Config) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		t.Mouse = true
+ 		return ebiten.RunGame(t)
+ 	}
+ 	return ebiten.RunGame(g)

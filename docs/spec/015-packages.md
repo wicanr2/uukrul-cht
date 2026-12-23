@@ -1,6 +1,6 @@
 # 015 打包版
 
-狀態：READY（2026-12-24）。作者自審，待獨立驗收。位置：`apps/uukrul/play/home.go`、`tools/package.sh`。
+狀態：CONFORMED（2026-12-24）。作者自審，待獨立驗收。位置：`apps/uukrul/play/home.go`、`tools/package.sh`。
 
 ## 目的
 
@@ -34,3 +34,5 @@
 - Windows：在 Wine 解開 zip，不給參數開機，畫面是中文，存檔寫到 `%AppData%`。
 - macOS：靜態檢查雙架構、簽章、最低版本與連結的程式庫。沒有實機。
 - Android：見規格 016。
+
+用 `tools/package/test.sh` 冷開機。Windows 只在 Wine 9 上測過，沒有實機。
