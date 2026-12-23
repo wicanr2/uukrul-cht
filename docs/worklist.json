@@ -28,8 +28,8 @@
     {"id": "ime-names", "title": "用輸入法輸入中文隊員名", "status": "done", "priority": "P0", "docs": "docs/spec/012-chinese-input.md", "acceptance": "改名時可以打中文，全畫面顯示中文名，原版存檔仍是英文代號，換回原版也能讀"},
     {"id": "loose-messages", "title": "改寫過才印的訊息：選項、數字、代號、兩則相接", "status": "done", "priority": "P0", "docs": "docs/spec/007-messages.md", "acceptance": "走訪各關時沒有留下英文訊息"},
     {"id": "review-3", "title": "第三輪獨立審查（2026-12-23）：中文輸入、銘文、標籤", "status": "done", "priority": "P0", "docs": "docs/spec/012-chinese-input.md", "acceptance": "十二項發現都有紅燈測試，修正後轉綠"},
-    {"id": "ime-host", "title": "在主機的 ibus 或 fcitx 上試打中文名", "status": "open", "priority": "P1", "docs": "docs/spec/012-chinese-input.md", "acceptance": "使用者在自己的桌面打出中文名，候選字視窗位置可用", "needs_user": true},
-    {"id": "proofread", "title": "在原版上看過後段劇情與結局", "status": "open", "priority": "P2", "acceptance": "各關事件、34 處選項與五個謎語已走過。剩下需要長期遊玩才走得到的劇情、打敗烏克魯之後的結局要在現場看過，修正不通順與斷行"},
+    {"id": "ime-host", "title": "用新酷音、拼音、倉頡打中文名", "status": "done", "priority": "P1", "docs": "docs/spec/012-chinese-input.md", "acceptance": "使用者桌面是 Ubuntu 24.04 的 ibus 新酷音。同版本套件在虛擬顯示器打出中文名並存檔，送字的 Enter 不會進遊戲；倉頡、拼音也各一次"},
+    {"id": "proofread", "title": "從頭玩到結局，校對上下文", "status": "open", "priority": "P2", "acceptance": "每則訊息都由原版印過，結局以改存檔走完。剩下的是照正常流程玩一遍，看句子在當下的場合通不通順"},
     {"id": "composed-more", "title": "驗證其餘拼接句：暗門、按鈕、頒發戒指、復活、牆上圖案", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每一種句型都拼得出中文。汙漬、按鈕、容器、門閂、復活、奧術戒指在現場看過；暗門、神殿戒指、牆上圖案、夾臂以組句測試驗證"},
     {"id": "sound", "title": "確認原版有沒有聲音", "status": "done", "priority": "P2", "acceptance": "有證據說明原版沒有聲音，視窗程式不需要音訊裝置", "docs": "docs/re/006-sound.md"},
     {"id": "symbols", "title": "查證 ^ \\x7f [ \\ ] { | } ~ / ` 的執行期意義", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每個符號有原版呼叫點與畫面證據"},
@@ -43,6 +43,12 @@
     {"id": "dosbox-x-check", "title": "以 DOSBox 對照標題、迷宮、前進、遊戲選單、隊伍資料與存檔", "status": "done", "priority": "P2", "acceptance": "五個畫面逐點相同，存檔逐位元組相同", "docs": "docs/re/004-dosbox-parity.md"},
     {"id": "other-modes", "title": "量 VGA、CGA、Tandy、Hercules 主遊戲", "status": "dropped", "priority": "P2", "acceptance": "前端固定用 EGA（-e），不需要其他模式"},
     {"id": "english-in-repo", "title": "英文原文入庫，譯文檔附原文欄", "status": "done", "priority": "P0", "acceptance": "en.tsv 可往返還原，原文差一個空白即報錯"},
-    {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "open", "priority": "P2", "needs_user": true, "acceptance": "使用者決定 text/en.tsv 的處理方式與公開時機，推送前外洩掃描無命中"}
+    {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "open", "priority": "P1", "acceptance": "使用者已同意（2026-12-23）。先寫好 README、完整歷史的外洩掃描通過，再轉公開並以未登入身分核對"},
+    {"id": "level-table", "title": "訂正關卡編號與檔名的對照，重走受影響的關卡", "status": "done", "priority": "P0", "acceptance": "20 關逐一比對記憶體與檔案；第 2、14、15 關重走，英文訊息 0 則，README 的數字更新"},
+    {"id": "ending", "title": "改存檔旗標跳到結局，看完整段", "status": "done", "priority": "P1", "acceptance": "烽火臺三種旗標狀態、點火儀式、結局八則訊息到程式結束都是中文"},
+    {"id": "readme-story", "title": "README 加上故事背景與中文化簡介", "status": "done", "priority": "P1", "acceptance": "故事依手冊改寫並註明出處，不劇透；簡介說明做了什麼"},
+    {"id": "package", "title": "四平台完整版：Windows、Linux AppImage、macOS、Android", "status": "open", "priority": "P1", "acceptance": "內含原版，解開就能玩，只留本機 dist-all/；Windows 以 Wine、Linux 以 AppImage、Android 以模擬器實跑；macOS 做靜態檢查"},
+    {"id": "touch", "title": "觸控操作", "status": "open", "priority": "P1", "docs": "docs/spec/016-touch.md", "acceptance": "點畫面上的字、方向盤、按鈕與螢幕鍵盤可以玩完規格 016 的驗收路徑"},
+    {"id": "promo", "title": "推廣影片", "status": "open", "priority": "P1", "acceptance": "實機錄影，復古電腦拍攝手法，1280x720，逐段看過接觸表；不含謎題答案與結局"}
   ]
 }

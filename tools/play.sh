@@ -19,7 +19,7 @@ if [[ "${1:-}" == locale ]]; then # ibus 的 X 服務不接受 C.UTF-8；資料�
     mkdir -p "$work/locale"
     exec timeout 60 docker run --rm --pull=never --name "uukrul-locale-$$" --network none --memory 256m --cpus 1 --pids-limit 32 \
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -v "$work/locale:/out" --entrypoint cp \
-        uukrul-ime:r1 -r /locale/zh_TW.UTF-8 /out/
+        uukrul-ime:r2 -r /locale/zh_TW.UTF-8 /out/
 fi
 text="$root/text"
 for ((i = 1; i < $#; i++)); do # 語言決定掛哪一個譯文目錄，參數照樣交給 uukrul-play

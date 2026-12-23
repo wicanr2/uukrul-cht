@@ -8,6 +8,7 @@
 #   tools/probe.sh trace <名稱> <參數…>    用 uukrul-trace 跑，列出印字事件與截圖，存檔在同目錄的 save/
 #   tools/probe.sh survey [參數…]          走過各關的事件格，列出還是英文的訊息，輸出在 workplace/survey/
 #                                          三個容器並行，全部關卡約半小時；例：survey -levels 1,3
+#                                          -messages story|sage|quiz 改成讓原版逐則印出訊息表
 # 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

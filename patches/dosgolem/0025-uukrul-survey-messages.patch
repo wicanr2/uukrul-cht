@@ -1,0 +1,294 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 02:03:13 +0800
+Subject: [PATCH 25/25] =?UTF-8?q?uukrul-survey=EF=BC=9A-messages=20?=
+ =?UTF-8?q?=E8=AE=93=E5=8E=9F=E7=89=88=E6=8A=8A=E8=A8=8A=E6=81=AF=E8=A1=A8?=
+ =?UTF-8?q?=E9=80=90=E5=89=87=E5=8D=B0=E4=B8=80=E9=81=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmd/uukrul-survey/main.go     |  12 ++
+ cmd/uukrul-survey/messages.go | 220 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 232 insertions(+)
+ create mode 100644 cmd/uukrul-survey/messages.go
+
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index a1d970c4..ef182db6 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -4,6 +4,8 @@
+ // 位置寫在自己的存檔副本裡，原版檔案與執行中的記憶體都不改。每一格都從同一個選單快照開始，互不影響。
+ // 輸出含遊戲原文，放工作區就好。還有英文訊息時結束碼是 1。
+ //
++// -messages 改成讓原版把訊息表逐則印一遍（messages.go）。
++//
+ //	uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -levels 1,3 -part 0/2
+ package main
+ 
+@@ -85,6 +87,7 @@ type game struct {
+ 	m    *machine.Machine
+ 	d    *dos.DOS
+ 	live *uukrul.Live
++	each func() error // 每道指令前呼叫；nil 是不用
+ }
+ 
+ func (s *survey) machine() *game {
+@@ -110,6 +113,11 @@ func (g *game) run(frames int, key string) error {
+ 		if g.live != nil {
+ 			g.live.BeforeStep(c)
+ 		}
++		if g.each != nil {
++			if err := g.each(); err != nil {
++				return err
++			}
++		}
+ 		if err := g.m.Step(); err != nil {
+ 			return err
+ 		}
+@@ -322,6 +330,7 @@ func run() (left int, err error) {
+ 	spots := flag.String("spots", "", "改成只站在這些位置：關卡:x:y:朝向[,…]")
+ 	set := flag.String("set", "", "開局前改存檔的位元組，十六進位 位移=值[,…]；用來跳到後段劇情（docs/re/005 列出旗標）")
+ 	flag.BoolVar(&s.where, "where", false, "每一步都印出 關卡:x:y:朝向")
++	kind := flag.String("messages", "", "改成讓原版逐則印出訊息：story（主訊息）、sage（賢者的鑑定）、quiz（建立隊伍的問答）")
+ 	limit := flag.Duration("limit", 0, "超過這段時間就停；0 是不限")
+ 	flag.Parse()
+ 	if s.original == "" || s.save == "" || s.text == "" || *font == "" {
+@@ -392,6 +401,9 @@ func run() (left int, err error) {
+ 	if err := s.boot(); err != nil {
+ 		return 0, err
+ 	}
++	if *kind != "" {
++		return s.printMessages(*kind, n, of)
++	}
+ 	started, done, faults := time.Now(), 0, 0
+ 	for i, j := range all {
+ 		if i%of != n {
+diff --git a/cmd/uukrul-survey/messages.go b/cmd/uukrul-survey/messages.go
+new file mode 100644
+index 00000000..b7cb0781
+--- /dev/null
++++ b/cmd/uukrul-survey/messages.go
+@@ -0,0 +1,220 @@
++package main
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/apps/uukrul/play"
++	"github.com/wicanr2/dosgolem/internal/cpu"
++	"github.com/wicanr2/dosgolem/internal/state"
++)
++
++// 讓原版把訊息表逐則印一遍。做法是停在「印第幾號訊息」的程序，把堆疊上的編號換掉，
++// 印完就把暫存器還原到程序的進入點，換下一則再印。展開、代入、斷行與印字都由原版自己做。
++//
++// 這裡會改執行中的記憶體與暫存器，只用來驗收，產品程式不這樣做。位址見 uukrul-cht 規格 007。
++
++// route 是走到那支程序的方法。
++type route struct {
++	at     string   // 關卡:x:y:朝向；空的是從標題選單開始
++	keys   []string // 鍵與之後要跑的畫格；最後一個鍵會叫到那支程序
++	table  string   // 訊息表
++	entry  [][]byte // 迴圈的程序開頭；空的就直接在 number 迴圈
++	number uint16   // 「印第幾號訊息」的位移
++	wants  func(source string) bool
++}
++
++const storyKind = "story"
++
++var routes = map[string]route{
++	// 烽火臺：在下方訊息框印一則。賢者的句子要有選定的物品，另外走。
++	storyKind: {at: "15:0:1:1", keys: []string{"p/150", "w/0"}, table: "MSG.TBL", number: 0x146D,
++		entry: [][]byte{{0x55, 0x89, 0xE5, 0xC6, 0x06, 0xB6, 0x8C, 0x00}}, wants: func(s string) bool { return !strings.ContainsAny(s, "<>") }},
++	// 賢者書房：鑑定第一件物品，他的話會代入物品名。
++	"sage": {at: "3:12:14:2", keys: []string{"p/150", "w/100", "Enter/100", "1/100", "c/100", "y/0"}, table: "MSG.TBL", number: 0x146D,
++		entry: [][]byte{{0x55, 0x89, 0xE5, 0x81, 0xEC, 0x00, 0x01, 0xC6, 0x06, 0xB6, 0x8C, 0x00}}, wants: func(s string) bool { return strings.ContainsAny(s, "<>") }},
++	// 建立隊伍的問答。UUKRUL.EXE 有自己的一份程式，位移少 36h。
++	"quiz": {keys: []string{"g/300", "Enter/40", "B/8", "o/8", "b/60", "Enter/60", "m/60", "y/80", "Enter/0"}, table: "CGMSG.TBL", number: 0x1437,
++		wants: func(string) bool { return true }},
++}
++
++// numberCode 是「印第幾號訊息」的開頭：push bp; mov bp,sp; sub sp,0C; cmp word [bp+0E],0。
++var numberCode = []byte{0x55, 0x89, 0xE5, 0x83, 0xEC, 0x0C, 0x83, 0x7E, 0x0E, 0x00}
++
++type entry struct {
++	key    string
++	number int
++	title  bool
++}
++
++// printer 是那個迴圈。
++type printer struct {
++	route
++	list  []entry
++	next  int
++	g     *game
++	saved struct {
++		r   [8]uint16
++		seg [4]uint16
++		ip  uint16
++	}
++	retIP, retCS uint16
++	since        uint64 // 這一則開始的步數；0 是還沒走到那支程序
++	bad          []string
++}
++
++// printMessages 印完 kind 的每一則，回留有英文的則數。
++func (s *survey) printMessages(kind string, n, of int) (int, error) {
++	r, ok := routes[kind]
++	if !ok {
++		return 0, fmt.Errorf("沒有 -messages %q，可用 story、sage、quiz", kind)
++	}
++	p := &printer{route: r}
++	raw, err := os.ReadFile(filepath.Join(s.text, "messages.zh-TW.tsv"))
++	if err != nil {
++		return 0, err
++	}
++	for i, line := range strings.Split(string(raw), "\n") {
++		f := strings.Split(line, "\t")
++		if len(f) != 5 || f[3] == "skip" || !strings.HasPrefix(f[0], "msg:"+r.table+":") || !r.wants(f[1]) || i%of != n {
++			continue
++		}
++		var number int
++		var part string
++		if _, err := fmt.Sscanf(strings.ReplaceAll(f[0], ":", " "), "msg "+r.table+" %d %s", &number, &part); err != nil {
++			return 0, fmt.Errorf("%s：%w", f[0], err)
++		}
++		p.list = append(p.list, entry{f[0], number, part == "title"})
++	}
++	if len(p.list) == 0 {
++		return 0, errors.New("沒有要印的訊息")
++	}
++	if r.at != "" {
++		at, err := play.ParsePlacement(r.at)
++		if err != nil {
++			return 0, err
++		}
++		b := slices.Clone(s.fresh)
++		if err := at.Apply(b); err != nil {
++			return 0, err
++		}
++		if err := os.WriteFile(s.image, b, 0o644); err != nil {
++			return 0, err
++		}
++	}
++	g := s.machine()
++	if err := state.Load(s.menu, g.m, g.d); err != nil {
++		return 0, err
++	}
++	g.configure(s.save)
++	g.live = uukrul.NewLive(s.font, s.catalog)
++	g.live.Record = true
++	p.g = g
++	for _, k := range r.keys {
++		name, frames, _ := strings.Cut(k, "/")
++		var count int
++		fmt.Sscan(frames, &count)
++		if count == 0 {
++			g.each, count = p.step, 1<<22
++		}
++		if err := g.run(count, name); err != nil && !errors.Is(err, errPrinted) {
++			return 0, err
++		}
++	}
++	for _, text := range p.bad {
++		fmt.Println("# 還是英文", text)
++	}
++	fmt.Printf("# %s：由原版印了 %d／%d 則，有英文 %d 則\n", kind, p.next, len(p.list), len(p.bad))
++	if p.next != len(p.list) {
++		return 0, errors.New("沒有印完")
++	}
++	return len(p.bad), nil
++}
++
++var errPrinted = errors.New("印完了")
++
++func (p *printer) starts(at uint32, code []byte) bool {
++	for i, b := range code {
++		if p.g.m.Peek8(at+uint32(i)) != b {
++			return false
++		}
++	}
++	return true
++}
++
++// step 在每道指令前呼叫。
++func (p *printer) step() error {
++	c := p.g.m.CPU
++	at := func() uint32 { return uint32(c.Seg[cpu.CS])<<4 + uint32(c.IP) }
++	stack := func(off uint32) uint32 { return uint32(c.Seg[cpu.SS])<<4 + uint32(c.R[cpu.SP]) + off }
++	if p.since == 0 {
++		if len(p.entry) == 0 {
++			if c.IP != p.number || !p.starts(at(), numberCode) {
++				return nil
++			}
++		} else if p.g.m.Peek8(at()) != 0x55 || !slices.ContainsFunc(p.entry, func(code []byte) bool { return p.starts(at(), code) }) {
++			return nil
++		}
++		copy(p.saved.r[:], c.R[:])
++		copy(p.saved.seg[:], c.Seg[:])
++		p.saved.ip = c.IP
++		p.retIP, p.retCS = p.g.m.Peek16(stack(0)), c.Seg[cpu.CS]
++		if len(p.entry) == 0 { // 遠呼叫
++			p.retCS = p.g.m.Peek16(stack(2))
++		}
++		p.begin()
++	} else if c.IP == p.retIP && c.Seg[cpu.CS] == p.retCS && c.R[cpu.SP] > p.saved.r[cpu.SP] {
++		p.finish()
++		if p.next == len(p.list) {
++			return errPrinted
++		}
++		copy(c.R[:], p.saved.r[:])
++		copy(c.Seg[:], p.saved.seg[:])
++		c.IP = p.saved.ip
++		p.begin()
++	} else if p.g.m.Steps-p.since > 400*budget {
++		return fmt.Errorf("%s 沒有印完", p.list[p.next].key)
++	}
++	if c.IP == p.number && p.starts(at(), numberCode) {
++		e := p.list[p.next]
++		number, part := e.number, byte(0)
++		if number >= 1024 {
++			number = 1004 - number // 原版自己也用負數叫後面這一段
++		}
++		if e.title {
++			part = 1
++		}
++		p.g.m.WriteBytes(stack(0xC), []byte{byte(number), byte(number >> 8)})
++		p.g.m.WriteBytes(stack(0xA), []byte{part})
++	}
++	return nil
++}
++
++func (p *printer) begin() {
++	p.since = p.g.m.Steps
++	p.g.live.Messages, p.g.live.Prints = nil, nil
++}
++
++// finish 檢查剛印完的那一則：畫面上每一行都要是中文。
++func (p *printer) finish() {
++	e := p.list[p.next]
++	p.next++
++	shown, english := 0, ""
++	for _, line := range p.g.live.Prints {
++		if len(strings.TrimSpace(line.Text)) < 2 {
++			continue
++		}
++		shown++
++		if !line.Chinese {
++			english = line.Text
++		}
++	}
++	if shown == 0 || english != "" {
++		p.bad = append(p.bad, fmt.Sprintf("%s 印了 %d 行 %q", e.key, shown, english))
++	}
++}

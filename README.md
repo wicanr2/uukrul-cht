@@ -1,12 +1,44 @@
 # The Dark Heart of Uukrul 繁體中文化
 
-《The Dark Heart of Uukrul》是 Digital Studios 製作、Brøderbund 發行的 DOS 地城角色扮演遊戲，
-四人隊伍探索地下城市 Eriosthe，尋找消滅 Uukrul 的方法。本專案讓它以繁體中文遊玩，目的是文化資產保存。
-
-原版在 [dosgolem](https://github.com/wicanr2/dosgolem) 上執行，中文覆繪在原版畫面上。
-執行檔、資料檔、規則與存檔都不修改，查不到譯文時顯示英文。
+《The Dark Heart of Uukrul》是 Digital Studios 製作、Brøderbund 發行的 DOS 地城角色扮演遊戲，標題畫面的版權年份是 1990。
+本專案讓它以繁體中文和簡體中文遊玩，目的是文化資產保存。
 
 **本專案不含原版遊戲，需要自備合法取得的原版檔案。**
+
+## 故事背景
+
+山裡有一座城，叫埃里奧斯（Eriosthe）。它是先民在幾百年前建造的，藏在卡倫山脈（Kalurn）底下，橫跨整座山脈，曾是西方諸國最耀眼的城市。
+後來先民逃走，城就荒廢了。
+
+趕走先民的是他們自己人，名叫烏克魯（Uukrul）。人們以為他早就死了，他卻在廢城東端越來越強大，準備對西方諸國下手。
+十八個月前，西方議會派出一支由瑪拉（Mara）帶領的高手隊伍，沒有人回來。只有她的日記，被一條地下河帶出了山。
+
+議會由此看出烏克魯的弱點：他太自負。強大的敵人他會防備，一群新手他不會放在眼裡。
+於是議會首領挑了四個剛入門的學員，一位戰士、一位聖騎士、一位祭司、一位法師，給他們四枚魂符和那本日記，從城西的祕密入口送進山裡。
+
+玩家帶的就是這四個人。城西還有人做生意，有商店、鍛造場、療養院和訓練公會，死去的隊員也可以在陵墓復活。
+越往東走，聖所越少，怪物越凶，機關與謎題也越難。隊伍要一路學會咒語與禱文，找到還活著的盟友，最後面對烏克魯。
+
+以上依原版手冊第 4 至 6 頁改寫。後面的劇情留給玩家自己發現。
+
+## 中文化簡介
+
+我們手上沒有這款遊戲的原始碼。它的畫面只有 320×200，字型裡也沒有中文。所以我們不改執行檔，讓原版照常執行，在旁邊看著它印字：
+
+1. 原版在 [dosgolem](https://github.com/wicanr2/dosgolem) 上執行。這是一套自製的 DOS 執行環境，可以在任何一道指令停下來看記憶體。
+2. 原版每印一行英文，程式就讀出那一行，查出對應的中文，畫在 640×400 的畫面上。
+3. 查不到譯文時，英文原樣留著。原版的執行檔、資料、規則與記憶體都不改，存檔也和原版相容。
+
+做了這些事：
+
+- **解出文字**：遊戲訊息以自訂的字典壓縮。我們查清格式，抽出 3,071 條文字。
+- **翻譯**：全部譯成繁體中文，人名、地名、咒語與物品依同一份譯名表。藏字謎題、密語等要靠英文拼字的地方，中英並列。
+- **斷行與代入**：隊員名、他或她、物品與數字，由程式照中文語序重新組句，再依原版給的寬度斷行。
+- **畫成圖的字**：健康、死亡、食物、戰鬥階段在原版是圖片，靠圖形辨識後換成中文。牆上的銘文保留英文，旁邊附中文。
+- **中文輸入**：隊員可以用輸入法取中文名，新酷音、倉頡與拼音都測過。
+- **簡體中文**：由繁體譯文轉換產生，兩岸不同的用詞另有對照表。
+- **四個平台**：Windows、Linux、macOS、Android 的打包腳本。手機版點畫面上的字就能選。
+- **驗證**：讓原版把訊息逐則印過一遍，走訪每一關的事件，一路看到結局，並與 DOSBox 跑原版的畫面和存檔逐點比對。
 
 ## 畫面
 
@@ -27,9 +59,10 @@
 可以開視窗遊玩。抽出的 3,071 條文字都已翻譯，或標明不必翻譯，譯文仍是初稿。
 
 - 標題、建立隊伍、工具程式、迷宮、聖所、個人資料、物品、商店、鍛造場、賢者、公會與戰鬥，都在原版上走過，畫面是中文。
-- 用工具把隊伍放到各關 1,333 種事件旁走進去，沒有反應就轉身看過四面牆，出現的訊息都是中文。其中 390 種始終沒有反應，要符合條件才會觸發。
-- 會給選項的 34 處，五種選法各往下走了兩層，也都是中文。五尊雕像的謎語，答對與答錯都看過。
-- 需要長期遊玩才走得到的後段劇情與結局，還沒有在現場看過。
+- 1,368 則訊息都由原版實際印過一遍，畫面是中文。這包括主線劇情、賢者的鑑定、建立隊伍的問答與結局。
+- 用工具把隊伍放到 20 關共 1,420 種事件旁走進去，沒有反應就轉身看過四面牆，出現的訊息都是中文。其中 340 種沒有反應，要符合條件才會觸發。
+- 改存檔跳到最後的烽火臺，走完點火儀式與結局，直到程式結束，全程是中文。沒有從頭玩到結局過。
+- 會給選項的 34 處，五種選法各往下走了兩層。五尊雕像的謎語，答對與答錯都看過。
 - 要輸入英文的地方，譯文旁會保留英文，例如藏字謎題、密語與傳送站名。
 - 從冷開機進迷宮、移動、存檔、離開、重開後接續，已用真正的鍵盤事件驗證。原版沒有聲音。
 - 五個畫面與存檔檔案和 DOSBox 跑原版的結果逐點、逐位元組相同。
@@ -42,6 +75,13 @@
 
 ## 遊玩
 
+目前沒有可以直接下載的安裝包，要自己建置。需要 Linux、Docker，以及：
+
+1. 把原版壓縮檔 `The Dark Heart of Uukrul (1989).zip` 放在專案根目錄。
+2. 取得 [dosgolem](https://github.com/wicanr2/dosgolem)，放在 `~/cht/dosgolem`，或用環境變數 `UUKRUL_DOSGOLEM` 指定位置。
+   在那裡跑 `tools/build_image.sh` 建好映像，再跑一次它的測試，讓 Go 模組下載到位。
+3. 從 [GNU Unifont](https://unifoundry.com/unifont/) 17.0.05 的官方套件取出 `font/precompiled/unifont_t-17.0.05.hex`，放在 `workplace/font/`。
+
 ```bash
 bash tools/probe.sh setup && bash tools/run.sh font && bash tools/probe.sh build
 bash tools/play.sh -party hobbit
@@ -51,16 +91,16 @@ bash tools/play.sh -party hobbit
 簡體由繁體譯文轉換產生，繁簡共用存檔。
 
 隊員可以取中文名：在「建立隊伍」或「工具程式」的名字欄直接用輸入法打，最多 5 個漢字。Backspace 刪一個字，Esc 清空。
+新酷音、倉頡與拼音都以 Ubuntu 24.04 的 ibus 測過。
 第一次要先備妥語系資料，之後 `play.sh` 會自己接上主機的 ibus：
 
 ```bash
-docker build -t uukrul-ime:r1 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
+docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
 ```
 
 遊戲存檔裡存的是拼音代號，中文對照放在存檔目錄的 `uukrul-names.tsv`。
 咒語、聖所、密語與謎語仍要輸入英文，只有 `text/input.tsv` 收錄的詞可以打中文。
 
-`tools/run.sh font` 需要 GNU Unifont 17.0.05 官方套件裡的 `font/precompiled/unifont_t-17.0.05.hex`，放在 `workplace/font/`。
 存檔在 `workplace/play/save/`，原版檔案不會被改寫。
 
 | 按鍵 | 作用 |
@@ -73,9 +113,23 @@ docker build -t uukrul-ime:r1 -f tools/docker/ime.Dockerfile tools/docker && bas
 
 壓縮檔附的預設隊伍是玩到一半的進度，四人中三人已死，所以上面用 `-party hobbit`。
 
+## 打包
+
+```bash
+bash tools/package.sh 1.0.0                # 公開版：Windows、Linux AppImage、macOS、Android，不含原版遊戲
+bash tools/package.sh 1.0.0 --with-data    # 完整版：內含自己的原版檔案，只供自己使用
+```
+
+產物在 `dist-all/`，不進版控。公開版要自己放入原版檔案，位置寫在包裡的 `README-CHT.txt`。
+打包後的程式不需要 Docker，也不用打參數，會接續上次存檔的隊伍。
+
+macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tools/package.sh` 開頭，要自己準備。
+
+Linux 版與 Windows 版用做好的包冷開機測過，Windows 是在 Wine 上。Android 版在模擬器上測過。macOS 版只做過靜態檢查。
+
 ## 開發
 
-需要 Docker、本機的 dosgolem 儲存庫，以及放在專案根目錄的原版壓縮檔。
+準備工作和「遊玩」相同。
 
 ```bash
 bash tools/probe.sh setup && bash tools/probe.sh build
@@ -93,6 +147,8 @@ bash tools/tdd.sh verify all
 | [docs/re/002-text-format.md](docs/re/002-text-format.md) | 字典壓縮與訊息表格式 |
 | [docs/re/003-save-and-keys.md](docs/re/003-save-and-keys.md) | 存檔欄位與讀鍵方式 |
 | [docs/re/004-dosbox-parity.md](docs/re/004-dosbox-parity.md) | 與 DOSBox 對拍的結果與重跑方法 |
+| [docs/re/005-levels-and-saves.md](docs/re/005-levels-and-saves.md) | 關卡、特殊地點、存檔與劇情旗標 |
+| [docs/spec/](docs/spec/) | 各項功能的規格與驗收 |
 
 ## 授權
 

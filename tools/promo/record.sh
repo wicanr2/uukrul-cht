@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-RRSAL-1.0
+# 錄推廣影片的遊戲片段。以遊戲畫格計，和主機快慢無關，重跑結果相同。
+#   tools/promo/record.sh [片段…]      不指定就全部重錄，輸出在 workplace/promo/<片段>/film/
+# 每格各存中文與原版一張（30 格／秒）。畫面含原版美術，只留 workplace/，不進版控。
+# 不錄謎題的答案與結局。
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)" work="$(cd "$(dirname "$0")/../.." && pwd)/workplace"
+boot="60:Space,150:Space,270:Space"
+declare -A scene=(
+    [title]="-party hobbit -frames 700 -film 11:700:2"
+    [menu]="-party hobbit -script $boot -frames 900 -film 400:900:2"
+    [market]="-party hobbit -at 1:8:4:0 -script $boot,560:p,800:w,846:w,892:a,938:w,990:w,1130:b,1250:a -frames 1400 -film 760:1400:2"
+    [combat]="-party tornado -script $boot,560:p,720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter,1080:s,1116:Enter,1152:Enter,1188:Enter -frames 1500 -film 700:1500:2"
+    [sage]="-party hobbit -at 3:12:14:2 -script $boot,560:p,790:w,884:Enter,954:1,1034:c,1140:y -frames 1400 -film 780:1400:2"
+    [choice]="-party hobbit -at 0:0:14:0 -script $boot,560:p,800:w,1060:1 -frames 1300 -film 780:1300:2"
+    [rune]="-party hobbit -at 1:23:7:1 -script $boot,560:p,790:w,900:r,1010:t -frames 1420 -film 780:1420:2"
+    [name]="-party hobbit -script $boot,560:u,700:1 -type 860:王,900:小,940:安,1040:Enter -frames 1160 -film 760:1160:2"
+)
+order=(title menu market combat sage choice rune name)
+for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
+(($#)) && order=("$@")
+record() {
+    local name=$1 out="$work/promo/$1"
+    rm -rf "${work:?}/promo/${name:?}" && mkdir -p "$out"
+    # shellcheck disable=SC2086 # 參數本來就要拆開
+    timeout 280 docker run --rm --init --pull=never --name "uukrul-film-$name" --network none --memory 1g --cpus 1 --pids-limit 256 \
+        --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/original/drkhrtuu:/orig:ro" \
+        -v "$work/bin:/b:ro" -v "$root/text:/text:ro" -v "$work/font:/font:ro" -v "$out:/out" python:3.12-slim \
+        /b/uukrul-trace -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -out /out ${scene[$name]} >"$out/trace.txt" 2>&1
+    echo "$name $(find "$out/film" -name 'zh-*.png' | wc -l) 格"
+}
+while ((${#order[@]})); do # 一次三個，每個一顆核心
+    pids=()
+    for name in "${order[@]:0:3}"; do
+        [[ -n "${scene[$name]:-}" ]] || { echo "沒有片段 $name" >&2; exit 2; }
+        record "$name" & pids+=($!)
+    done
+    order=("${order[@]:3}")
+    for p in "${pids[@]}"; do wait "$p"; done
+done

@@ -1,0 +1,335 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 01:42:12 +0800
+Subject: [PATCH 23/25] =?UTF-8?q?uukrul=EF=BC=9A=E6=8A=8A=E9=9A=8A?=
+ =?UTF-8?q?=E4=BC=8D=E6=94=BE=E5=88=B0=E6=8C=87=E5=AE=9A=E5=9C=B0=E9=BB=9E?=
+ =?UTF-8?q?=E7=9A=84=E7=A8=8B=E5=BC=8F=E5=85=B1=E7=94=A8=EF=BC=8Ctrace=20?=
+ =?UTF-8?q?=E5=8F=AF=E9=80=90=E6=A0=BC=E8=BC=B8=E5=87=BA=E8=88=87=E6=89=93?=
+ =?UTF-8?q?=E4=B8=AD=E6=96=87?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+供走訪、驗收與推廣影片使用。改的都是存檔副本。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/play/place.go      | 76 +++++++++++++++++++++++++++++++++
+ apps/uukrul/play/place_test.go | 47 +++++++++++++++++++++
+ cmd/uukrul-survey/main.go      | 30 ++-----------
+ cmd/uukrul-trace/main.go       | 77 +++++++++++++++++++++++++++++++++-
+ 4 files changed, 202 insertions(+), 28 deletions(-)
+ create mode 100644 apps/uukrul/play/place.go
+ create mode 100644 apps/uukrul/play/place_test.go
+
+diff --git a/apps/uukrul/play/place.go b/apps/uukrul/play/place.go
+new file mode 100644
+index 00000000..d8b6676c
+--- /dev/null
++++ b/apps/uukrul/play/place.go
+@@ -0,0 +1,76 @@
++package play
++
++import (
++	"encoding/binary"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// 隊伍存檔的欄位（uukrul-cht docs/re/005）。
++const (
++	imageSize = 0xA00
++	posAt     = 0x0A // x、y、關卡，各 u16
++	facingAt  = 0x14
++	checkAt   = 0x24E
++)
++
++// Placement 是隊伍的位置，以及要另外改的存檔位元組。只給驗收、走訪與錄影用。
++type Placement struct {
++	Level, X, Y, Facing int
++	Set                 map[int]byte
++}
++
++// ParsePlacement 讀「關卡:x:y:朝向」。
++func ParsePlacement(text string) (p Placement, err error) {
++	if n, err := fmt.Sscanf(text, "%d:%d:%d:%d", &p.Level, &p.X, &p.Y, &p.Facing); n != 4 {
++		return p, fmt.Errorf("位置 %q 要寫成 關卡:x:y:朝向：%v", text, err)
++	}
++	return p, nil
++}
++
++// Checksum 算存檔的檢查碼。
++func Checksum(image []byte) uint16 {
++	var total uint16
++	for _, r := range [][2]int{{0, 0x320}, {0x400, 0x5CE}, {0x600, imageSize}} {
++		for i := r[0]; i < r[1]; i += 2 {
++			if i != checkAt {
++				total += binary.LittleEndian.Uint16(image[i:])
++			}
++		}
++	}
++	return -(total * (binary.LittleEndian.Uint16(image[4:])%0x61 + 3))
++}
++
++// Apply 改一份隊伍存檔的內容，並重算檢查碼。
++func (p Placement) Apply(image []byte) error {
++	if len(image) != imageSize {
++		return fmt.Errorf("存檔是 %d bytes，應為 %d", len(image), imageSize)
++	}
++	for i, v := range []int{p.X, p.Y, p.Level} {
++		binary.LittleEndian.PutUint16(image[posAt+2*i:], uint16(v))
++	}
++	image[facingAt] = byte(p.Facing)
++	for at, v := range p.Set {
++		image[at] = v
++	}
++	binary.LittleEndian.PutUint16(image[checkAt:], Checksum(image))
++	return nil
++}
++
++// PlaceParty 準備存檔目錄，把一支隊伍放到指定的位置。原版檔案不動。
++func PlaceParty(original, save, party string, p Placement) error {
++	if _, err := PrepareSave(original, save); err != nil {
++		return err
++	}
++	path := filepath.Join(save, strings.ToUpper(party)+".IMG")
++	b, err := os.ReadFile(path)
++	if err != nil {
++		return err
++	}
++	if err := p.Apply(b); err != nil {
++		return err
++	}
++	return os.WriteFile(path, b, 0o644)
++}
+diff --git a/apps/uukrul/play/place_test.go b/apps/uukrul/play/place_test.go
+new file mode 100644
+index 00000000..6a219872
+--- /dev/null
++++ b/apps/uukrul/play/place_test.go
+@@ -0,0 +1,47 @@
++package play
++
++import (
++	"bytes"
++	"encoding/binary"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestPlacementKeepsImageValid：改過位置與旗標的存檔，檢查碼仍然正確，其他位元組不變。
++// 檢查碼以 places_test.go 另外寫的算法核對，並先確認它對原版附的存檔成立。
++func TestPlacementKeepsImageValid(t *testing.T) {
++	requireOriginal(t)
++	before, err := os.ReadFile(filepath.Join(origDir, "HOBBIT.IMG"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if Checksum(before) != binary.LittleEndian.Uint16(before[sumAt:]) {
++		t.Fatal("原版存檔的檢查碼算錯")
++	}
++	p, err := ParsePlacement("15:0:1:1")
++	if err != nil {
++		t.Fatal(err)
++	}
++	p.Set = map[int]byte{0x2CE: 1, 0x2CB: 15}
++	after := bytes.Clone(before)
++	if err := p.Apply(after); err != nil {
++		t.Fatal(err)
++	}
++	if saveSum(after) != binary.LittleEndian.Uint16(after[sumAt:]) {
++		t.Error("改過之後檢查碼不對")
++	}
++	want := bytes.Clone(before)
++	copy(want[0x0A:], []byte{0, 0, 1, 0, 15, 0})
++	want[0x14], want[0x2CE], want[0x2CB] = 1, 1, 15
++	copy(want[sumAt:], after[sumAt:sumAt+2])
++	if !bytes.Equal(after, want) {
++		t.Error("動到別的位元組")
++	}
++	if _, err := ParsePlacement("15:0:1"); err == nil {
++		t.Error("少一個數字沒有報錯")
++	}
++	if err := p.Apply(after[:100]); err == nil {
++		t.Error("長度不對沒有報錯")
++	}
++}
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index 4b32343f..a1d970c4 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -36,7 +36,6 @@ const (
+ 	columns, rows = 25, 16
+ 	eventsAt      = 0x320
+ 	events        = 112
+-	sumAt         = 0x24E
+ 	dataAt        = 0x225A0 // 主遊戲資料段，見 docs/re/005
+ )
+ 
+@@ -154,30 +153,12 @@ func (s *survey) boot() error {
+ 	return state.Save(s.menu, g.m, g.d)
+ }
+ 
+-// sum 是存檔的檢查碼（docs/re/005）。
+-func sum(b []byte) uint16 {
+-	var total uint16
+-	for _, r := range [][2]int{{0, 0x320}, {0x400, 0x5CE}, {0x600, 0xA00}} {
+-		for i := r[0]; i < r[1]; i += 2 {
+-			if i != sumAt {
+-				total += binary.LittleEndian.Uint16(b[i:])
+-			}
+-		}
+-	}
+-	return -(total * (binary.LittleEndian.Uint16(b[4:])%0x61 + 3))
+-}
+-
+ // visit 走一處，印出看到的文字。
+ func (s *survey) visit(j job) error {
+ 	b := bytes.Clone(s.fresh)
+-	for i, v := range []int{j.x, j.y, j.level} {
+-		binary.LittleEndian.PutUint16(b[0x0A+2*i:], uint16(v))
+-	}
+-	b[0x14] = byte(j.facing)
+-	for at, v := range s.set {
+-		b[at] = v
++	if err := (play.Placement{Level: j.level, X: j.x, Y: j.y, Facing: j.facing, Set: s.set}).Apply(b); err != nil {
++		return err
+ 	}
+-	binary.LittleEndian.PutUint16(b[sumAt:], sum(b))
+ 	if err := os.WriteFile(s.image, b, 0o644); err != nil {
+ 		return err
+ 	}
+@@ -322,11 +303,8 @@ func (s *survey) load(font string) (err error) {
+ }
+ 
+ func parseSpot(text string) (spot, error) {
+-	var p spot
+-	if n, err := fmt.Sscanf(text, "%d:%d:%d:%d", &p.level, &p.x, &p.y, &p.facing); n != 4 {
+-		return p, fmt.Errorf("位置 %q 要寫成 關卡:x:y:朝向：%v", text, err)
+-	}
+-	return p, nil
++	p, err := play.ParsePlacement(text)
++	return spot{p.Level, p.X, p.Y, p.Facing}, err
+ }
+ 
+ func run() (left int, err error) {
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+index 5508eacc..c78a1100 100644
+--- a/cmd/uukrul-trace/main.go
++++ b/cmd/uukrul-trace/main.go
+@@ -36,8 +36,26 @@ func main() {
+ 	out := flag.String("out", ".", "輸出目錄")
+ 	callers := flag.Bool("callers", false, "每筆印字附上呼叫鏈：各層堆疊框的返回位址（遠呼叫是 段:位移，近呼叫只看位移）")
+ 	dumpOn := flag.String("dump-on", "", "第一次印到含有這段文字的字串時，把 640 KB 記憶體存成 mem.bin")
++	typed := flag.String("type", "", "經過輸入欄打字：畫格:字[,…]，可以是中文或 Enter")
++	at := flag.String("at", "", "開局前把隊伍放到 關卡:x:y:朝向（docs/re/005），改的是存檔副本")
++	film := flag.String("film", "", "逐格輸出 PNG：起:訖:間隔，中文在 <out>/film/zh-*.png，原版在 en-*.png")
+ 	flag.Parse()
+-	if err := run(cfg, *script, *shots, *frames, *out, *callers, *dumpOn); err != nil {
++	r := recorder{out: *out}
++	if *at != "" {
++		p, err := play.ParsePlacement(*at)
++		if err == nil {
++			err = play.PlaceParty(cfg.Original, cfg.Save, cfg.Party, p)
++		}
++		if err != nil {
++			fmt.Fprintln(os.Stderr, "uukrul-trace：", err)
++			os.Exit(2)
++		}
++	}
++	if err := r.parse(*typed, *film); err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul-trace：", err)
++		os.Exit(2)
++	}
++	if err := run(cfg, *script, *shots, *frames, *out, *callers, *dumpOn, r); err != nil {
+ 		fmt.Fprintln(os.Stderr, "uukrul-trace：", err)
+ 		os.Exit(1)
+ 	}
+@@ -62,7 +80,7 @@ func chain(c uukrul.CPU) string {
+ 	return b.String()
+ }
+ 
+-func run(cfg play.Config, script, shots string, frames int, out string, callers bool, dumpOn string) error {
++func run(cfg play.Config, script, shots string, frames int, out string, callers bool, dumpOn string, r recorder) error {
+ 	keys, err := play.ParseScript(script)
+ 	if err != nil {
+ 		return err
+@@ -100,6 +118,7 @@ func run(cfg play.Config, script, shots string, frames int, out string, callers
+ 	for frame := 1; frame <= frames; frame++ {
+ 		var send []dos.Key
+ 		send = append(send, keys[frame]...)
++		send = append(send, r.keys(s, frame)...)
+ 		running, err := s.Tick(send)
+ 		if err != nil {
+ 			return err
+@@ -119,6 +138,9 @@ func run(cfg play.Config, script, shots string, frames int, out string, callers
+ 			}
+ 			fmt.Printf("%d\t%s\t%d-%d,%d\t%q%s\n", frame, zhMark[p.Chinese], p.X0, p.X1, p.Y, p.Text, from)
+ 		}
++		if err := r.shoot(s, frame); err != nil {
++			return err
++		}
+ 		if name, ok := names[frame]; ok {
+ 			for suffix, chinese := range map[string]bool{"": true, "-original": false} {
+ 				if err := save(filepath.Join(out, name+suffix+".png"), s.Compose(chinese)); err != nil {
+@@ -139,6 +161,57 @@ func run(cfg play.Config, script, shots string, frames int, out string, callers
+ 	return nil
+ }
+ 
++// recorder 供推廣影片使用：打字與逐格輸出。以遊戲畫格計，和主機快慢無關，重跑結果相同。
++type recorder struct {
++	out                 string
++	typed               map[int]play.Input
++	from, to, every, no int
++}
++
++func (r *recorder) parse(typed, film string) error {
++	r.typed = map[int]play.Input{}
++	for _, item := range split(typed) {
++		at, text, _ := strings.Cut(item, ":")
++		frame, err := strconv.Atoi(at)
++		if err != nil || text == "" {
++			return fmt.Errorf("-type %q 要寫 畫格:字", item)
++		}
++		if text == "Enter" {
++			r.typed[frame] = play.Input{Keys: []play.Press{{Name: text, First: true}}}
++		} else {
++			r.typed[frame] = play.Input{Chars: []rune(text)}
++		}
++	}
++	if film == "" {
++		return nil
++	}
++	if n, err := fmt.Sscanf(film, "%d:%d:%d", &r.from, &r.to, &r.every); n != 3 || r.every < 1 {
++		return fmt.Errorf("-film %q 要寫 起:訖:間隔：%v", film, err)
++	}
++	return os.MkdirAll(filepath.Join(r.out, "film"), 0o755)
++}
++
++func (r *recorder) keys(s *play.Session, frame int) []dos.Key {
++	if len(r.typed) == 0 {
++		return nil
++	}
++	keys, _ := play.MapKeys(s.Edit(r.typed[frame]))
++	return keys
++}
++
++func (r *recorder) shoot(s *play.Session, frame int) error {
++	if r.every == 0 || frame < r.from || frame > r.to || (frame-r.from)%r.every != 0 {
++		return nil
++	}
++	r.no++
++	for name, chinese := range map[string]bool{"zh": true, "en": false} {
++		if err := save(filepath.Join(r.out, "film", fmt.Sprintf("%s-%05d.png", name, r.no)), s.Compose(chinese)); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func split(s string) []string {
+ 	if s == "" {
+ 		return nil

@@ -1,0 +1,574 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 02:00:46 +0800
+Subject: [PATCH 24/25] =?UTF-8?q?uukrul=EF=BC=9A=E6=89=8B=E6=A9=9F?=
+ =?UTF-8?q?=E7=89=88=E5=8F=AF=E4=BB=A5=E7=BA=8C=E7=8E=A9=EF=BC=8C=E6=96=B9?=
+ =?UTF-8?q?=E5=90=91=E7=9B=A4=E7=AE=AD=E9=A0=AD=E8=87=AA=E5=B7=B1=E7=95=AB?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+App 進背景時與有操作後每 20 秒存一份快照，連同畫面上的中文。session 新增 SaveState、RestoreState。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/app/touch.go         | 52 ++++++++++++++++++
+ apps/uukrul/mobile/mobile.go     | 47 ++++++++++++++--
+ apps/uukrul/play/play.go         | 13 +++++
+ apps/uukrul/play/suspend.go      | 69 +++++++++++++++++++++++
+ apps/uukrul/play/suspend_test.go | 94 ++++++++++++++++++++++++++++++++
+ apps/uukrul/snapshot.go          | 70 ++++++++++++++++++++++++
+ session/state.go                 | 45 +++++++++++++++
+ 7 files changed, 384 insertions(+), 6 deletions(-)
+ create mode 100644 apps/uukrul/play/suspend.go
+ create mode 100644 apps/uukrul/play/suspend_test.go
+ create mode 100644 apps/uukrul/snapshot.go
+ create mode 100644 session/state.go
+
+diff --git a/apps/uukrul/app/touch.go b/apps/uukrul/app/touch.go
+index 898cb692..d02cfa35 100644
+--- a/apps/uukrul/app/touch.go
++++ b/apps/uukrul/app/touch.go
+@@ -3,6 +3,7 @@ package app
+ import (
+ 	"errors"
+ 	"image/color"
++	"math"
+ 	"time"
+ 
+ 	"github.com/hajimehoshi/ebiten/v2"
+@@ -24,6 +25,7 @@ type Touch struct {
+ 	w, h   float64 // 畫面大小，dp
+ 	scale  float64 // 一 dp 是幾個實體點
+ 	back   int     // 還沒處理的返回鍵
++	dirty  bool    // 上次存快照之後有操作過
+ }
+ 
+ // NewTouch 以同一場遊戲做觸控版。
+@@ -35,6 +37,15 @@ func NewTouch(g *Game, fontPath string) (*Touch, error) {
+ 	return &Touch{Game: g, labels: l, frame: ebiten.NewImage(play.Width, play.Height)}, nil
+ }
+ 
++// Dirty 回報上次存快照之後有沒有操作過。
++func (t *Touch) Dirty() bool { return t.dirty }
++
++// Suspend 存快照，供下次接著玩。
++func (t *Touch) Suspend(path string) error {
++	t.dirty = false
++	return t.s.Suspend(path)
++}
++
+ // Back 是系統的返回鍵，等於 Esc。
+ func (t *Touch) Back() { t.back++ }
+ 
+@@ -79,6 +90,7 @@ func (t *Touch) Update() error {
+ 			t.keys = append(t.keys, key)
+ 		}
+ 	}
++	t.dirty = t.dirty || len(in.Keys)+len(in.Chars)+len(taps) > 0
+ 	err := t.feed(now, in)
+ 	if errors.Is(err, ebiten.Termination) && t.Reopen != nil {
+ 		s, err := t.Reopen()
+@@ -111,15 +123,55 @@ func (t *Touch) Draw(screen *ebiten.Image) {
+ 	for _, b := range pad.Buttons {
+ 		t.button(screen, b, 1.4)
+ 	}
++	if n := len(pad.Keys); n > 0 { // 墊一層底色，鍵與鍵之間不透出遊戲畫面
++		from, to := pad.Keys[0], pad.Keys[n-1]
++		vector.FillRect(screen, float32(from.X*t.scale), float32(from.Y*t.scale), float32((to.X+to.W-from.X)*t.scale), float32((to.Y+to.H-from.Y)*t.scale), color.Black, false)
++	}
+ 	for _, b := range pad.Keys {
+ 		t.button(screen, b, 1.2)
+ 	}
+ }
+ 
++// DrawFinalScreen 照原樣輸出。畫布已經是實體解析度，不用桌面版的整數倍放大。
++func (t *Touch) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Image, geoM ebiten.GeoM) {
++	screen.DrawImage(offscreen, &ebiten.DrawImageOptions{GeoM: geoM})
++}
++
+ func (t *Touch) button(screen *ebiten.Image, b play.Button, size float64) {
+ 	k := t.scale
+ 	x, y, w, h := float32((b.X+2)*k), float32((b.Y+2)*k), float32((b.W-4)*k), float32((b.H-4)*k)
+ 	vector.FillRect(screen, x, y, w, h, stone, false)
+ 	vector.StrokeRect(screen, x, y, w, h, float32(1.5*k), edge, false)
++	if dx, dy, ok := direction(b.Key); ok {
++		arrow(screen, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, b.W*k*.24, dx, dy)
++		return
++	}
+ 	t.labels.draw(screen, b.Label, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, size*k, bright)
+ }
++
++// direction 是方向盤那一格朝哪裡；數字鍵盤的排法。
++func direction(key string) (dx, dy float64, ok bool) {
++	if len(key) != 3 || key[:2] != "KP" || key[2] < '1' {
++		return 0, 0, false
++	}
++	n := int(key[2] - '1')
++	return float64(n%3 - 1), float64(1 - n/3), true
++}
++
++// arrow 畫一個三角形箭頭；中間那一格是方塊，表示不移動。字型裡只有左右箭頭，所以自己畫。
++func arrow(dst *ebiten.Image, x, y, r, dx, dy float64) {
++	if dx == 0 && dy == 0 {
++		vector.FillRect(dst, float32(x-r*.4), float32(y-r*.4), float32(r*.8), float32(r*.8), bright, false)
++		return
++	}
++	n := math.Hypot(dx, dy)
++	dx, dy = dx/n*r, dy/n*r
++	var p vector.Path
++	p.MoveTo(float32(x+dx), float32(y+dy))
++	p.LineTo(float32(x-dx*.6-dy*.8), float32(y-dy*.6+dx*.8))
++	p.LineTo(float32(x-dx*.6+dy*.8), float32(y-dy*.6-dx*.8))
++	p.Close()
++	op := &vector.DrawPathOptions{AntiAlias: true}
++	op.ColorScale.ScaleWithColor(bright)
++	vector.FillPath(dst, &p, nil, op)
++}
+diff --git a/apps/uukrul/mobile/mobile.go b/apps/uukrul/mobile/mobile.go
+index bbadeeec..07960e25 100644
+--- a/apps/uukrul/mobile/mobile.go
++++ b/apps/uukrul/mobile/mobile.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"sync"
++	"time"
+ 
+ 	"github.com/hajimehoshi/ebiten/v2"
+ 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+@@ -24,10 +25,16 @@ type shell struct {
+ 	ready     bool
+ 	back      int
+ 
+-	game *app.Touch
+-	err  error
++	busy    sync.Mutex // 遊戲在推進，或正在存快照
++	game    *app.Touch
++	err     error
++	suspend string // 快照的位置
++	saved   time.Time
+ }
+ 
++// suspendEvery 是有操作時多久存一次快照。繪圖環境遺失時引擎會直接結束程式，來不及存。
++const suspendEvery = 20 * time.Second
++
+ var the = &shell{}
+ 
+ // Start 由 Java 呼叫。dir 是 App 的私有目錄；lang 是系統語言，例如 zh-Hant-TW。
+@@ -39,6 +46,24 @@ func Start(dir, lang string) {
+ 	}
+ }
+ 
++// Pause 在 App 進背景時由 Java 呼叫，要在暫停遊戲之前。存完才返回，之後系統隨時可能收掉程式。
++func Pause() {
++	the.busy.Lock()
++	defer the.busy.Unlock()
++	the.save()
++}
++
++// save 存快照。呼叫前要先拿到 busy。
++func (s *shell) save() {
++	if s.game == nil || s.err != nil || !s.game.Dirty() {
++		return
++	}
++	if err := s.game.Suspend(s.suspend); err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul：存快照失敗：", err)
++	}
++	s.saved = time.Now()
++}
++
+ // Back 是系統返回鍵。
+ func Back() {
+ 	the.mu.Lock()
+@@ -55,14 +80,15 @@ func (s *shell) open() (*app.Touch, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	boot := func() (*play.Session, error) {
+-		return play.Open(play.Config{Original: at.Original, Save: at.Save, Text: at.Text, Lang: s.lang, Font: at.Font,
++	s.suspend = filepath.Join(s.dir, "suspend-"+filepath.Base(root)) // 更新 App 之後不沿用
++	boot := func(resume string) (*play.Session, error) {
++		return play.Open(play.Config{Original: at.Original, Save: at.Save, Text: at.Text, Lang: s.lang, Font: at.Font, Resume: resume,
+ 			Party: play.LastParty(at.Save, at.Original, firstParty)})
+ 	}
+ 	if err := os.MkdirAll(filepath.Dir(at.Save), 0o700); err != nil {
+ 		return nil, err
+ 	}
+-	session, err := boot()
++	session, err := boot(s.suspend)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -74,7 +100,10 @@ func (s *shell) open() (*app.Touch, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	t.Reopen = boot // 選了離開遊戲就回到開頭，不讓 App 直接消失
++	t.Reopen = func() (*play.Session, error) { // 選了離開遊戲就回到開頭，不讓 App 直接消失
++		play.Forget(s.suspend)
++		return boot("")
++	}
+ 	return t, nil
+ }
+ 
+@@ -83,6 +112,8 @@ func (s *shell) Update() error {
+ 	ready, back := s.ready, s.back
+ 	s.back = 0
+ 	s.mu.Unlock()
++	s.busy.Lock()
++	defer s.busy.Unlock()
+ 	if !ready || s.err != nil {
+ 		return nil
+ 	}
+@@ -91,6 +122,7 @@ func (s *shell) Update() error {
+ 			fmt.Fprintln(os.Stderr, "uukrul：", s.err)
+ 			return nil
+ 		}
++		s.saved = time.Now()
+ 		fmt.Fprintln(os.Stderr, "uukrul：已開機")
+ 	}
+ 	for ; back > 0; back-- {
+@@ -100,6 +132,9 @@ func (s *shell) Update() error {
+ 		s.err = err
+ 		fmt.Fprintln(os.Stderr, "uukrul：停止：", err)
+ 	}
++	if time.Since(s.saved) > suspendEvery {
++		s.save()
++	}
+ 	return nil
+ }
+ 
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index cf2f9b43..f1040807 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -41,6 +41,7 @@ type Config struct {
+ 	Party    string // 隊伍名，空字串用遊戲預設
+ 	Clock    int    // 機器時脈百分比，0 用預設
+ 	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
++	Resume   string // Suspend 存的快照，從那裡接著玩；不存在或讀不出來就從頭開機
+ }
+ 
+ // partialSuffix 是複製到一半的目錄的字尾。
+@@ -111,6 +112,18 @@ type Session struct {
+ 
+ // Open 準備存檔目錄並開機。
+ func Open(cfg Config) (*Session, error) {
++	s, err := open(cfg)
++	if err != nil || cfg.Resume == "" {
++		return s, err
++	}
++	if s.resume(cfg.Resume) == nil {
++		return s, nil
++	}
++	_ = s.Close() // 讀到一半的機器不能用，重新開機
++	return open(cfg)
++}
++
++func open(cfg Config) (*Session, error) {
+ 	font, err := xlate.LoadFont(cfg.Font)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/apps/uukrul/play/suspend.go b/apps/uukrul/play/suspend.go
+new file mode 100644
+index 00000000..c4dadc19
+--- /dev/null
++++ b/apps/uukrul/play/suspend.go
+@@ -0,0 +1,69 @@
++package play
++
++import (
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// overlaySuffix 是快照旁邊那個記著中文的檔案。
++const overlaySuffix = ".zh"
++
++type overlay struct {
++	Machine string // 機器快照的雜湊，兩個檔要成對
++	Live    uukrul.Snapshot
++}
++
++// Suspend 存一份快照，之後可以用 Config.Resume 接著玩（規格 016「續玩」）。
++// 先寫旁邊的暫存檔再改名，寫到一半被中斷時，前一份還在。
++func (s *Session) Suspend(path string) error {
++	next := path + ".next"
++	if err := s.owner.SaveState(next); err != nil {
++		return err
++	}
++	raw, err := os.ReadFile(next)
++	if err != nil {
++		return err
++	}
++	b, err := json.Marshal(overlay{digest(raw), s.Live.Snapshot()})
++	if err != nil {
++		return err
++	}
++	if err := os.WriteFile(next+overlaySuffix, b, 0o600); err != nil {
++		return err
++	}
++	return errors.Join(os.Rename(next+overlaySuffix, path+overlaySuffix), os.Rename(next, path))
++}
++
++// Forget 刪掉快照。
++func Forget(path string) {
++	_ = os.Remove(path)
++	_ = os.Remove(path + overlaySuffix)
++}
++
++// resume 接回快照。失敗時這一場不能再用。
++func (s *Session) resume(path string) error {
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		return err
++	}
++	b, err := os.ReadFile(path + overlaySuffix)
++	if err != nil {
++		return err
++	}
++	var o overlay
++	if err := json.Unmarshal(b, &o); err != nil {
++		return err
++	}
++	if o.Machine != digest(raw) {
++		return errors.New("play: 快照的兩個檔案不成對")
++	}
++	s.Live.Restore(o.Live)
++	return s.owner.RestoreState(path)
++}
++
++func digest(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
+diff --git a/apps/uukrul/play/suspend_test.go b/apps/uukrul/play/suspend_test.go
+new file mode 100644
+index 00000000..288896fd
+--- /dev/null
++++ b/apps/uukrul/play/suspend_test.go
+@@ -0,0 +1,94 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++// TestSuspendAndResume：存快照之後另開一場，畫面、中文與之後的發展都和沒中斷時相同（規格 016「續玩」）。
++func TestSuspendAndResume(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	dir := t.TempDir()
++	cfg := Config{Original: origDir, Save: filepath.Join(dir, "save"), Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"}
++	first, err := Open(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer first.Close()
++	keys, err := ParseScript("60:Space,150:Space,270:Space,560:p,800:e,900:Enter,960:w")
++	if err != nil {
++		t.Fatal(err)
++	}
++	run := func(s *Session, from, to int) {
++		t.Helper()
++		for frame := from; frame <= to; frame++ {
++			if _, err := s.Tick(keys[frame]); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	run(first, 1, 860) // 停在隊伍資料
++	path := filepath.Join(dir, "快照")
++	if err := first.Suspend(path); err != nil {
++		t.Fatal(err)
++	}
++	before, picture := chineseRows(first.Live), first.Compose(true)
++	if len(before) < 4 {
++		t.Fatalf("中斷時畫面上的中文只有 %q", before)
++	}
++	run(first, 861, 1040)
++	want, err := first.Digest()
++	if err != nil {
++		t.Fatal(err)
++	}
++	later := chineseRows(first.Live)
++
++	cfg.Resume = path
++	second, err := Open(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer second.Close()
++	if got := chineseRows(second.Live); !slices.Equal(got, before) {
++		t.Errorf("續玩時的中文 %q，中斷前 %q", got, before)
++	}
++	if got := second.Compose(true); !slices.Equal(got, picture) {
++		t.Error("續玩時的畫面和中斷前不同")
++	}
++	run(second, 861, 1040)
++	if got, err := second.Digest(); err != nil || got != want {
++		t.Errorf("續玩之後的發展不同：%+v %v，預期 %+v", got, err, want)
++	}
++	if got := chineseRows(second.Live); !slices.Equal(got, later) {
++		t.Errorf("續玩之後的中文 %q，沒中斷時 %q", got, later)
++	}
++}
++
++// TestBrokenSuspendStartsOver：快照壞掉、不存在時照常開機，不沿用。
++func TestBrokenSuspendStartsOver(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	dir := t.TempDir()
++	path := filepath.Join(dir, "快照")
++	if err := os.WriteFile(path, []byte("壞掉的內容"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	for _, resume := range []string{path, filepath.Join(dir, "沒有這個檔")} {
++		s, err := Open(Config{Original: origDir, Save: filepath.Join(dir, "save"), Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit", Resume: resume})
++		if err != nil {
++			t.Fatalf("%s：%v", filepath.Base(resume), err)
++		}
++		for range 30 {
++			if _, err := s.Tick(nil); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if d, err := s.Digest(); err != nil || d.Steps != 30*s.budget {
++			t.Errorf("%s：不是從頭開機，%d 步 %v", filepath.Base(resume), d.Steps, err)
++		}
++		s.Close()
++	}
++}
+diff --git a/apps/uukrul/snapshot.go b/apps/uukrul/snapshot.go
+new file mode 100644
+index 00000000..1315bf77
+--- /dev/null
++++ b/apps/uukrul/snapshot.go
+@@ -0,0 +1,70 @@
++package uukrul
++
++// Snapshot 是畫面上的中文，與機器的快照一起存（規格 016「續玩」）。
++// 圖形標籤由畫面重新辨認，不必存。
++type Snapshot struct {
++	Lines  []lineState
++	Traces []traceState
++	Field  fieldState
++	Last   Print
++	Draft  string
++}
++
++// 用具名欄位，不用內嵌：同名的欄位轉成 JSON 時會互相蓋掉。
++type lineState struct {
++	Print       Print
++	X1          int
++	Text        []rune
++	Logic       []uint8
++	Index, Seen []uint8
++	Paper       uint8
++	Note        bool
++	Misses      int
++}
++
++type traceState struct {
++	Print Print
++	Seen  []uint8
++	Right int
++}
++
++type fieldState struct {
++	Field  Field
++	X, Y   int
++	Ends   []int
++	Cursor Print
++	NameY  int
++	Since  int
++}
++
++// Snapshot 取出目前的狀態。只能在兩次推進之間呼叫。
++func (l *Live) Snapshot() Snapshot {
++	f := l.field
++	s := Snapshot{Last: l.last, Draft: l.draft, Field: fieldState{f, f.x, f.y, f.ends, f.cursor, f.nameY, f.since}}
++	for _, ln := range l.lines {
++		if ln != l.drafted { // 打字欄上的中文由 SetDraft 重畫
++			s.Lines = append(s.Lines, lineState{ln.Print, ln.x1, ln.text.Text, ln.logic, ln.index, ln.seen, ln.paper, ln.note, ln.misses})
++		}
++	}
++	for _, t := range l.traces {
++		s.Traces = append(s.Traces, traceState{t.Print, t.seen, t.right})
++	}
++	return s
++}
++
++// Restore 放回 Snapshot 的內容。
++func (l *Live) Restore(s Snapshot) {
++	l.screen = nil
++	for _, v := range s.Lines {
++		ln := l.put(v.Print, v.X1, v.Text, v.Logic)
++		ln.index, ln.seen, ln.paper, ln.note, ln.misses = v.Index, v.Seen, v.Paper, v.Note, v.Misses
++	}
++	for _, v := range s.Traces {
++		l.traces = append(l.traces, trace{v.Print, v.Seen, v.Right})
++	}
++	f := s.Field
++	l.field = f.Field
++	l.field.x, l.field.y, l.field.ends, l.field.cursor, l.field.nameY, l.field.since = f.X, f.Y, f.Ends, f.Cursor, f.NameY, f.Since
++	l.last = s.Last
++	l.SetDraft(s.Draft)
++}
+diff --git a/session/state.go b/session/state.go
+new file mode 100644
+index 00000000..110e512e
+--- /dev/null
++++ b/session/state.go
+@@ -0,0 +1,45 @@
++package session
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/wicanr2/dosgolem/internal/state"
++)
++
++// SaveState 把執行中的機器與 DOS 存成快照。只能在兩次 Advance 之間呼叫。
++func (o *Owner) SaveState(path string) error {
++	if err := o.idle(); err != nil {
++		return err
++	}
++	return state.Save(path, o.machine, o.dos)
++}
++
++// RestoreState 把 SaveState 的快照倒回剛開機的 Owner，並送出一次目前的畫面。
++// 路徑設定沿用這一次開機的。失敗時機器的內容不可靠，呼叫端要丟掉這個 Owner 重新開機。
++func (o *Owner) RestoreState(path string) error {
++	if err := o.idle(); err != nil {
++		return err
++	}
++	root, scratch, blocking := o.dos.Root, o.dos.Scratch, o.dos.BlockingBIOSKeys
++	if err := state.Load(path, o.machine, o.dos); err != nil {
++		return err
++	}
++	o.dos.Root, o.dos.Scratch, o.dos.BlockingBIOSKeys = root, scratch, blocking
++	if o.observer != nil {
++		o.observer.Frame(o.machine.Indexed(), o.machine.FramePalette())
++	}
++	return nil
++}
++
++func (o *Owner) idle() error {
++	switch {
++	case o == nil:
++		return errors.New("session: Owner 不得為 nil")
++	case o.phase != PhaseRunning || o.closed:
++		return fmt.Errorf("session: phase %d 不能存取快照", o.phase)
++	case o.committing || o.machine == nil || o.dos == nil:
++		return errors.New("session: 正在處理一次更新，不能存取快照")
++	}
++	return nil
++}

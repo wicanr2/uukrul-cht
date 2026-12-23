@@ -32,6 +32,8 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - dosgolem 的改動只在 `workplace/dosgolem`（本機副本，分支 `uukrul`）進行，一個主題一個提交，
   再用 `tools/probe.sh export` 匯出到 `patches/dosgolem/`。
   通用能力放通用層，遊戲專屬位址與攔截點只放 `apps/uukrul/`。
+- 走訪、錄影與驗收可以改存檔副本，把隊伍放到指定的地方或打開劇情旗標（使用者同意，2026-12-23）。
+  研究工具可以改執行中的記憶體，產品程式不行。
 - 不改 `~/cht/dosgolem` 主工作樹，不 push。要併回上游先問使用者。
 - dosgolem 沒涵蓋的 DOS 行為，依 `~/cht/DOSBox-X-MCP-Debugger/dosbox-src/` 補進去。
 
@@ -117,6 +119,9 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `patches/dosgolem/` | dosgolem 修補與基準 commit |
 | `text/` | 英文原文、譯文、譯名表、圖形標籤、簡體用詞、可用中文輸入的詞 |
 | `third_party/opencc/` | 繁轉簡字表（Apache-2.0） |
+| `android/` | Android 外殼（Java 與 manifest） |
+| `tools/package/`、`tools/promo/` | 打包、推廣影片 |
+| `third_party/unifont/` | 打包版附的字型授權 |
 | `docs/spec/`、`docs/re/` | 規格、證據 |
 | `docs/worklist.json` | 唯一工作清單 |
 | `workplace/` | 原版檔、dosgolem 副本、探針輸出、收據 |
@@ -126,4 +131,6 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - 授權 RRSAL-1.0，全文在 `LICENSE`（使用者決定，2026-12-22）。程式檔開頭標 `SPDX-License-Identifier: LicenseRef-RRSAL-1.0`。
 - git 作者信箱用 `wicanr2@gmail.com`，只設 repo-local。
 - 每輪驗證與外洩掃描都通過後，可直接 commit 並 push 到私有的 `wicanr2/uukrul-cht`（使用者同意，2026-12-23）。
-- 轉為公開、建立其他 repo 或 Issue、發行、推送到別的 repo，仍要使用者明確要求。
+- 公開這個 repo 是使用者決定（2026-12-23），`text/en.tsv` 與譯文檔裡的英文原文一併公開，依據是 `LICENSE` 第 2 條 (c)。
+- 含原版的完整版與推廣影片只留本機 `dist-all/`，不進 Git，不上傳。
+- 建立 Release、其他 repo 或 Issue、推送到別的 repo，仍要使用者明確要求。

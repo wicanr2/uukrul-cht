@@ -14,10 +14,14 @@ bash tools/probe.sh build                    # 建 workplace/bin/ 的 probe、uu
 bash tools/probe.sh run <名稱> <參數…>       # 跑原版，輸出在 workplace/probe/<名稱>/
 bash tools/probe.sh trace <名稱> <參數…>     # 照腳本玩，列出每次印字與是否已有譯文
 bash tools/probe.sh survey [-levels 1,3]     # 走過各關的事件格，列出還是英文的訊息
+bash tools/probe.sh survey -messages story   # 讓原版把訊息表逐則印一遍，另有 sage、quiz
 bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
 bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
 bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
-bash tools/keytest.sh ime                    # 用真正的 ibus 打中文隊員名
+bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打中文隊員名，預設是新酷音
+bash tools/package.sh 1.0.0 [--with-data]    # 打包四個平台，產物在 dist-all/，--with-data 是完整版，不上傳
+bash tools/package/test.sh linux <包>        # 用做好的包冷開機
+bash tools/promo/record.sh && bash tools/promo/make.sh   # 錄片段、合成推廣影片
 bash tools/dosbox_oracle.sh                  # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
@@ -48,8 +52,10 @@ dosgolem 執行原版 → apps/uukrul：watch.go 辨識印字程序 → live.go 
   │                                                      → xlate.Layer 覆繪中文
   ▼
 apps/uukrul/play：開機、存檔目錄、送鍵、合成 640×400 畫面
-  ├ cmd/uukrul-play   視窗
-  └ cmd/uukrul-trace  無視窗，列出印字事件
+  ├ apps/uukrul/app     視窗與觸控的畫面，桌面與手機共用
+  │   ├ cmd/uukrul-play     桌面程式；不給 -original 就自己找檔案（打包版）
+  │   └ apps/uukrul/mobile  Android 入口，外殼在 android/
+  └ cmd/uukrul-trace  無視窗，列出印字事件、逐格輸出
 ```
 
 - 抽取端與執行端靠同一組 key 對上：執行期的字串遠指標加單元起點，等於 `code:` key 的檔案位移。

@@ -18,8 +18,9 @@
 ## 關卡檔
 
 25×16 格，每格 u16，位移是 `32x＋2y`。關卡編號 0 起依序是
-`INTRO`、`SHOPS`、`REG2`（壓縮檔裡沒有）、`CIRCLE`、`CROSS`、`CAVRN1`、`CAVRN2`、`QUEER`、`BITS`、`KAURI`、`URN`、
-`PYRAMD`、`HAMMR1`、`HAMMR2`、`CUBE`、`LEGION`、`PALAC1`、`PALAC2`、`PALAC3`、`CHAOS`（`UUKRUL.LIB` 內的檔名表）。
+`INTRO`、`SHOPS`、`CAVES`、`CIRCLE`、`CROSS`、`CAVRN1`、`CAVRN2`、`QUEER`、`BITS`、`KAURI`、`URN`、
+`PYRAMD`、`HAMMR1`、`HAMMR2`、`LEGION`、`CUBE`、`PALAC1`、`PALAC2`、`PALAC3`、`CHAOS`。
+逐關載入後，`DS:3816` 的 1,024 bytes 與同名檔案逐位元組相同，20 關都比對過。
 
 | 位元 | 內容 |
 |---|---|
@@ -41,7 +42,7 @@
 | SHOPS | (15,11) | 2 | 0 | 療養院 | (15,10) 北 |
 | CIRCLE | (12,13) | 5 | 0 | 賢者書房 | (12,14) 南 |
 | CIRCLE | (20,3) | 6 | 0 | 魔法圈 | (19,3) 東 |
-| CUBE | (1,1) | 0 | 3 | 未走訪 | |
+| CUBE | (1,1) | 0 | 3 | 烽火臺（結局） | (0,1) 東 |
 
 其他類型由走訪各關（`tools/probe.sh survey`）看到的內容歸納，等級是強推論：
 
@@ -74,6 +75,16 @@
   死亡的隊員 `12h` 記的是剛死不久的程度：設成 10 時大祭司說死了不久，設成 0 時說死了很久（強推論）。
 - `24Eh` 是檢查碼：前 `320h` bytes 與後兩段的 u16 相加（不含檢查碼自己），乘上 `(位移 4 的 u16 除以 61h 的餘數)＋3`，再取負值。
   六份附贈的存檔與一份自己存的都符合。不符時遊戲顯示 `this disk is faulty or has been tampered with` 並結束。
+
+劇情旗標在 `2A0h` 至 `2CEh`，每個一 byte，對應 `DS:35C2` 至 `35F0`。反組譯烽火臺的程序（`UUKRUL.OVR` 單元 `11740` 的 `2DC3`）得到兩個：
+
+| 檔案位移 | 內容 |
+|---|---|
+| `2CBh` | 位元 0 至 3：宮殿四個象限是否啟動。全部啟動是 `0Fh` |
+| `2CEh` | 不是 0 時，瑪拉已經獲救 |
+
+兩者都成立時走進烽火臺，就是點火儀式與結局，結束後程式回到 DOS。
+`uukrul-survey -set 2CE=1,2CB=f -only 15:1:1` 可以直接走到那裡。
 
 測試用 `apps/uukrul/play/places_test.go` 的 `place` 改自己的存檔副本，原版檔案與執行中的記憶體都不動。
 
