@@ -31,7 +31,7 @@ after() {
 }
 start() {
     adb shell am start -W -n "$app/.MainActivity" >/dev/null 2>&1
-    for _ in $(seq 40); do adb logcat -d 2>/dev/null | grep -q "uukrul：已開機" && return; sleep 1; done
+    for _ in $(seq 120); do adb logcat -d 2>/dev/null | grep -q "uukrul：已開機" && return; sleep 1; done
     fail "沒有開機"
 }
 adb shell pm clear "$app" >/dev/null

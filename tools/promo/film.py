@@ -221,7 +221,8 @@ def switch():
     clip, seconds, at = Clip('menu', 236), 5.0, 1.7
     def draw(t, n):
         tex = clip.frame(0, 'en' if t < at else 'zh')
-        img = crt(tex, mix((1.35, 0, .22, 0, 0, 0), (1.55, 0, .24, 0, 0, 0), ease(t / seconds)), t)
+        near = mix((1.35, 0, .22, 0, 0, 0), (1.42, 0, .22, 0, 0, 0), min(t / at, 1))
+        img = crt(tex, mix(near, (.94, 0, .10, 0, 0, 0), ease((t - at) / 1.6)), t)  # 換成中文之後往後拉，露出整個標題
         img = tape(img, n, 1, max(0, 1 - abs(t - at) / .28))
         caption(img, ['三十多年後'] if t < at else ['它會說中文了'], t if t < at else t - at - .2, at if t < at else seconds - at - .2)
         return img
