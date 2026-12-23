@@ -2935,11 +2935,99 @@ slice:UUKRUL.EXE:3376:10	     Frost
 slice:UUKRUL.EXE:3376:20	Protection
 slice:UUKRUL.EXE:3376:30	   Healing
 slice:UUKRUL.EXE:3376:40	 Knowledge
-slice:UUKRUL.OVR:15CC4:0	      Fire
-slice:UUKRUL.OVR:15CC4:10	     Frost
+slice:UUKRUL.LIB:25DF:0	I
+slice:UUKRUL.LIB:25DF:3	II
+slice:UUKRUL.LIB:25DF:6	III
+slice:UUKRUL.LIB:25DF:9	IV
+slice:UUKRUL.LIB:25DF:12	V
+slice:UUKRUL.LIB:25DF:15	VI
+slice:UUKRUL.OVR:6A5E:0	attack
+slice:UUKRUL.OVR:6A5E:7	strike
+slice:UUKRUL.OVR:6A5E:14	scald
+slice:UUKRUL.OVR:6A5E:21	swoop
+slice:UUKRUL.OVR:6A7B:0	hit
+slice:UUKRUL.OVR:6A7B:7	swing
+slice:UUKRUL.OVR:6A7B:14	burn
+slice:UUKRUL.OVR:6A7B:21	dart
+slice:UUKRUL.OVR:6A98:0	bite
+slice:UUKRUL.OVR:6A98:7	claw
+slice:UUKRUL.OVR:6A98:14	rip
+slice:UUKRUL.OVR:6A98:21	thrust
+slice:UUKRUL.OVR:6AB5:0	stab
+slice:UUKRUL.OVR:6AB5:7	slashe
+slice:UUKRUL.OVR:6AB5:14	cut
+slice:UUKRUL.OVR:6AB5:21	touche
+slice:UUKRUL.OVR:6AD2:0	lunge
+slice:UUKRUL.OVR:6AD2:7	graze
+slice:UUKRUL.OVR:6AD2:14	snap
+slice:UUKRUL.OVR:6AD2:21	sting
+slice:UUKRUL.OVR:15A5C:4	Iron
+slice:UUKRUL.OVR:15A5C:10	Copper
+slice:UUKRUL.OVR:15A5C:18	Silver
+slice:UUKRUL.OVR:15A5C:28	Gold
+slice:UUKRUL.OVR:15A5C:32	Platinum
+slice:UUKRUL.OVR:15A5C:41	Crystal
+slice:UUKRUL.OVR:15CC4:6	Fire
+slice:UUKRUL.OVR:15CC4:15	Frost
 slice:UUKRUL.OVR:15CC4:20	Protection
-slice:UUKRUL.OVR:15CC4:30	   Healing
-slice:UUKRUL.OVR:15CC4:40	 Knowledge
+slice:UUKRUL.OVR:15CC4:33	Healing
+slice:UUKRUL.OVR:15CC4:41	Knowledge
+slice:UUKRUL.OVR:16094:0	Ufthu
+slice:UUKRUL.OVR:16094:7	Drutho
+slice:UUKRUL.OVR:16094:14	Golthur
+slice:UUKRUL.OVR:16094:21	Fshofth
+slice:UUKRUL.OVR:1665F:0	two
+slice:UUKRUL.OVR:1665F:5	three
+slice:UUKRUL.OVR:1665F:10	four
+slice:UUKRUL.OVR:1665F:15	five
+slice:UUKRUL.OVR:167FD:0	`crimson
+slice:UUKRUL.OVR:167FD:8	`maroon
+slice:UUKRUL.OVR:167FD:16	n`ochre
+slice:UUKRUL.OVR:167FD:24	`violet
+slice:UUKRUL.OVR:1681E:0	a
+slice:UUKRUL.OVR:1681E:5	two
+slice:UUKRUL.OVR:1681E:10	three
+slice:UUKRUL.OVR:1681E:15	four
+slice:UUKRUL.OVR:1681E:20	five
+slice:UUKRUL.OVR:1681E:25	six
+slice:UUKRUL.OVR:1681E:30	seven
+slice:UUKRUL.OVR:1681E:35	eight
+slice:UUKRUL.OVR:16C3A:0	one
+slice:UUKRUL.OVR:16C3A:5	two
+slice:UUKRUL.OVR:16C3A:10	three
+slice:UUKRUL.OVR:16C3A:15	four
+slice:UUKRUL.OVR:16C3A:20	five
+slice:UUKRUL.OVR:19116:0	fits snugly
+slice:UUKRUL.OVR:19116:13	slips easily
+slice:UUKRUL.OVR:19116:26	fits securely
+slice:UUKRUL.OVR:19598:0	North
+slice:UUKRUL.OVR:19598:5	East
+slice:UUKRUL.OVR:19598:10	South
+slice:UUKRUL.OVR:19598:15	West
+slice:UUKRUL.OVR:195EC:0	`evidence of
+slice:UUKRUL.OVR:195EC:16	`the outline of
+slice:UUKRUL.OVR:195EC:32	`the presence of
+slice:UUKRUL.OVR:1963A:0	glows
+slice:UUKRUL.OVR:1963A:6	moves
+slice:UUKRUL.OVR:1963A:12	throbs
+slice:UUKRUL.OVR:19651:0	detect the shape
+slice:UUKRUL.OVR:19651:16	discern the form
+slice:UUKRUL.OVR:19987:0	rock
+slice:UUKRUL.OVR:19987:4	crag
+slice:UUKRUL.OVR:19987:8	ring
+slice:UUKRUL.OVR:19987:12	hook
+slice:UUKRUL.OVR:19A83:0	there is a
+slice:UUKRUL.OVR:19A83:13	you can see a
+slice:UUKRUL.OVR:19AA1:0	below
+slice:UUKRUL.OVR:19AA1:13	down there
+slice:UUKRUL.OVR:19AA1:26	at the bottom
+slice:UUKRUL.OVR:19ACD:0	above
+slice:UUKRUL.OVR:19ACD:10	up there
+slice:UUKRUL.OVR:19ACD:20	at the top
+slice:UUKRUL.OVR:1C070:0	North
+slice:UUKRUL.OVR:1C070:5	East
+slice:UUKRUL.OVR:1C070:10	South
+slice:UUKRUL.OVR:1C070:15	West
 slice:UUKRUL.OVR:1E4F6:0	Berserk)  
 slice:UUKRUL.OVR:1E4F6:10	Warrior)  
 slice:UUKRUL.OVR:1E4F6:20	Guard)    
@@ -2970,6 +3058,9 @@ join:select-armor	Select *,  ~Z none,  ~$ no change
 join:used-up	* (used`up)
 join:broken	* (broken)
 join:now-has	^ now has the *
+join:shrine	Shrine of *:
+join:no-suitable	No suitable *
+join:successor	* takes up the possessions passed on from^, dons] Soul Amulet, and joins your party
 join:takes-the	^ takes the *
 join:ground-a	there is a * on the ground here
 join:ground-an	there is an * on the ground here

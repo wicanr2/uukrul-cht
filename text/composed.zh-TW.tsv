@@ -1,0 +1,211 @@
+key	source	translation	status	note
+code:UUKRUL.LIB:1877	It has 	有	part	
+code:UUKRUL.LIB:187F	one	一個	part	
+code:UUKRUL.LIB:1883	two	兩個	part	
+code:UUKRUL.LIB:1887	three	三個	part	
+code:UUKRUL.LIB:188D	four	四個	part	
+code:UUKRUL.LIB:1892	 button:	按鈕：	part	
+code:UUKRUL.LIB:189E	 buttons:	按鈕：	part	
+code:UUKRUL.LIB:18A8	Press 	按 	part	
+code:UUKRUL.LIB:18AF	, or	或	part	
+code:UUKRUL.LIB:1DC0	there is a 	有	part	
+code:UUKRUL.LIB:1DCC	 it	它	part	
+code:UUKRUL.LIB:1DFC	 them	它們	part	
+code:UUKRUL.LIB:1E55	^ is dead	^已經死了。	draft	
+code:UUKRUL.LIB:1E5F	^ picks	^把	part	
+code:UUKRUL.LIB:1E67	 up	撿起來了	part	
+code:UUKRUL.LIB:25F2	a die face marked 	這裡刻著骰子的一面，標著 	part	
+code:UUKRUL.LIB:2605	 is carved here		part	
+code:UUKRUL.OVR:E265	Amulets.Tbl		skip	
+code:UUKRUL.OVR:E271	RUNES.Fnt		skip	
+code:UUKRUL.OVR:EA1B	TPORTS.Tbl		skip	
+code:UUKRUL.OVR:11887	-		skip	
+code:UUKRUL.OVR:122C9	*		skip	
+code:UUKRUL.OVR:13A88	, and] 	，]	part	
+code:UUKRUL.OVR:13A90	 has fallen	下降了	part	
+code:UUKRUL.OVR:13B30	 experience points	 點經驗	part	
+code:UUKRUL.OVR:13B43	the resurrection succeeds,^ is alive again.[ has lost 	復活成功，^活過來了。[失去了 	part	
+code:UUKRUL.OVR:144DB	WUR QANAR WUR STILOR WUR KAS		skip	點火禱文的最後一句，要玩家輸入
+code:UUKRUL.OVR:14896	%		skip	英鎊符號
+code:UUKRUL.OVR:154B1	<		skip	代入物品名用
+code:UUKRUL.OVR:154B3	>		skip	
+code:UUKRUL.OVR:15CF7	~ is awarded a ring of 	~獲頒	part	
+code:UUKRUL.OVR:15D10	 in the arkana of 	，奧術是	part	
+code:UUKRUL.OVR:15D23	all 15	全部 15	part	
+code:UUKRUL.OVR:15D2A	the first 	前 	part	
+code:UUKRUL.OVR:15D35	you may read 	你們可以閱讀	part	
+code:UUKRUL.OVR:15D43	 passages from the archives	 段檔案	part	
+code:UUKRUL.OVR:160BE	} is awarded an anointed 	}獲頒	part	
+code:UUKRUL.OVR:160D9	 ring from the god 	，由神祇祝聖：	part	
+code:UUKRUL.OVR:16674	squares	方形	part	
+code:UUKRUL.OVR:1667C	diamonds	菱形	part	
+code:UUKRUL.OVR:16721	On the wall here is a painted pattern showing 	這裡的牆上畫著圖案：	part	
+code:UUKRUL.OVR:16750	 above 	，下方是	part	
+code:UUKRUL.OVR:16847	There is a	這裡的地板上有一片	part	
+code:UUKRUL.OVR:16852	 stain on the floor here, covering 	汙漬，蓋住	part	
+code:UUKRUL.OVR:16876	 small indentation	小凹痕	part	
+code:UUKRUL.OVR:16C54	You have released 	你們已經鬆開	part	
+code:UUKRUL.OVR:16C67	 of the clamps already	夾臂	part	
+code:UUKRUL.OVR:16FDB	Open"	開啟」	part	
+code:UUKRUL.OVR:16FE1	Closed"	關閉」	part	
+code:UUKRUL.OVR:16FE9	It reads "Turbine Gate A: 	上面寫著：「渦輪閘門 A：	part	
+code:UUKRUL.OVR:171D9	STRIYA		skip	站名，要玩家輸入
+code:UUKRUL.OVR:171E0	NUZILN		skip	站名，要玩家輸入
+code:UUKRUL.OVR:17588	a readout is built into a copper cabinet...	銅櫃上嵌著一個顯示器⋯⋯	draft	
+code:UUKRUL.OVR:175B4	"All quadrants secure."	「所有象限均未啟動。」	draft	
+code:UUKRUL.OVR:175CC	"North quadrant armed."	「北象限已啟動。」	draft	
+code:UUKRUL.OVR:175E4	"East quadrant armed."	「東象限已啟動。」	draft	
+code:UUKRUL.OVR:175FB	"South quadrant armed."	「南象限已啟動。」	draft	
+code:UUKRUL.OVR:17613	"West quadrant armed."	「西象限已啟動。」	draft	
+code:UUKRUL.OVR:17716	AVCLREY		skip	資料
+code:UUKRUL.OVR:1771E	Latch X		skip	資料
+code:UUKRUL.OVR:17726	mechanism restarted	機關已重新啟動	draft	
+code:UUKRUL.OVR:1773A	1 step left	剩 1 步	draft	
+code:UUKRUL.OVR:17746	 steps left	 步可走	draft	
+code:UUKRUL.OVR:17753	1 latch left	剩 1 道閂	draft	
+code:UUKRUL.OVR:17760	 latches left	 道門閂	draft	
+code:UUKRUL.OVR:17F99	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:17FA6	RUNES.Fnt		skip	
+code:UUKRUL.OVR:187E4	Pits.Tbl		skip	
+code:UUKRUL.OVR:18C9A	} burns a cone of incense to supplicate 	}點燃錐形線香，祈求	part	
+code:UUKRUL.OVR:18DCE	the gods	眾神	part	
+code:UUKRUL.OVR:1913E	659		skip	
+code:UUKRUL.OVR:19149	 into the lock,[ turns it and the lock springs open!	鎖孔，[一轉，鎖就彈開了！	part	
+code:UUKRUL.OVR:195AD	There is a secret door in the 	這裡有一扇暗門，就在	part	
+code:UUKRUL.OVR:195CC	 wall	面的牆上	part	
+code:UUKRUL.OVR:195E9	96		skip	
+code:UUKRUL.OVR:1961E	9755		skip	
+code:UUKRUL.OVR:19623	 a secret door in the 	有一扇暗門在	part	
+code:UUKRUL.OVR:1964D	947		skip	
+code:UUKRUL.OVR:19672	69		skip	
+code:UUKRUL.OVR:1967A	 wall 	面的牆	part	
+code:UUKRUL.OVR:19681	, and you can 	，你們可以	part	
+code:UUKRUL.OVR:19690	 of a secret door there	那裡有一扇暗門的形狀	part	
+code:UUKRUL.OVR:19975	, but there is a 	，但是這裡有	part	
+code:UUKRUL.OVR:19998	 here that you could tie a rope to	可以綁繩子	part	
+code:UUKRUL.OVR:19A9E	59		skip	
+code:UUKRUL.OVR:19AC9	495		skip	
+code:UUKRUL.OVR:19AEC	694		skip	
+code:UUKRUL.OVR:19AF0	at the far end	在另一頭	part	
+code:UUKRUL.OVR:19AFF	it is pitch black 	一片漆黑	part	
+code:UUKRUL.OVR:19B12	you can't make out anything 	什麼也看不清	part	
+code:UUKRUL.OVR:19B2F	 faint light 	微弱的光	part	
+code:UUKRUL.OVR:19B3D	 well lit area 	明亮的地方	part	
+code:UUKRUL.OVR:19B4D	 passage 	通道	part	
+code:UUKRUL.OVR:19B57	 glint of light 	一點閃光	part	
+code:UUKRUL.OVR:19B68	something moves in the shadows 	陰影裡有東西在動	part	
+code:UUKRUL.OVR:19B88	the shaft continues out of sight	豎井一直延伸到看不見的地方。	draft	
+code:UUKRUL.OVR:19CEB	Pits.Tbl		skip	
+code:UUKRUL.OVR:19FCF	Pits.Tbl		skip	
+code:UUKRUL.OVR:1AA61	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:1B350	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1B35A	~$		skip	
+code:UUKRUL.OVR:1B8BE	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1BC1E	the stars twinkle brightly	星星明亮地閃爍。	draft	
+code:UUKRUL.OVR:1BC39	the star twinkles brightly	星星明亮地閃爍。	draft	
+code:UUKRUL.OVR:1C05C	1231		skip	啟動序列，供比對
+code:UUKRUL.OVR:1C061	3144		skip	
+code:UUKRUL.OVR:1C066	1344		skip	
+code:UUKRUL.OVR:1C06B	3325		skip	
+code:UUKRUL.OVR:1C085	the readout says "	顯示器寫著：「	part	
+code:UUKRUL.OVR:1C098	 quadrant now armed."	象限已啟動。」	part	
+code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied	矛盾：序列遭拒	draft	
+code:UUKRUL.OVR:1C288	VGAK		skip	代碼，供比對
+code:UUKRUL.OVR:1C28D	DIVIDE		skip	指令，要玩家輸入
+code:UUKRUL.OVR:1C294	6		skip	
+code:UUKRUL.OVR:1C296	North Quadrant: 1231	北象限：1231	draft	
+code:UUKRUL.OVR:1C2AB	XBHW		skip	
+code:UUKRUL.OVR:1C2B0	ADD		skip	
+code:UUKRUL.OVR:1C2B4	72		skip	
+code:UUKRUL.OVR:1C2B7	East Quadrant: 3144	東象限：3144	draft	
+code:UUKRUL.OVR:1C2CB	LFPW		skip	
+code:UUKRUL.OVR:1C2D0	SUBTRACT		skip	
+code:UUKRUL.OVR:1C2D9	18		skip	
+code:UUKRUL.OVR:1C2DC	South Quadrant: 1344	南象限：1344	draft	
+code:UUKRUL.OVR:1C2F1	BPKQ		skip	
+code:UUKRUL.OVR:1C2F6	MULTIPLY		skip	
+code:UUKRUL.OVR:1C2FF	5		skip	
+code:UUKRUL.OVR:1C301	West Quadrant: 3325	西象限：3325	draft	
+code:UUKRUL.OVR:1C315	The display reads "	顯示器寫著：「	part	
+code:UUKRUL.OVR:1CAA3	SSLRROLLLO		skip	
+code:UUKRUL.OVR:1D1C6	*		skip	
+code:UUKRUL.OVR:20451	-		skip	
+code:UUKRUL.OVR:20507	Apply to	用在誰	draft	
+code:UUKRUL.OVR:20510	Who will	由誰	draft	
+code:UUKRUL.OVR:20ECF	AEWF		skip	
+code:UUKRUL.OVR:2112F	Spells.Tbl		skip	
+slice:UUKRUL.LIB:25DF:0	I	I	part	
+slice:UUKRUL.LIB:25DF:3	II	II	part	
+slice:UUKRUL.LIB:25DF:6	III	III	part	
+slice:UUKRUL.LIB:25DF:9	IV	IV	part	
+slice:UUKRUL.LIB:25DF:12	V	V	part	
+slice:UUKRUL.LIB:25DF:15	VI	VI	part	
+slice:UUKRUL.OVR:15A5C:4	Iron	鐵戒指	part	
+slice:UUKRUL.OVR:15A5C:10	Copper	銅戒指	part	
+slice:UUKRUL.OVR:15A5C:18	Silver	銀戒指	part	
+slice:UUKRUL.OVR:15A5C:28	Gold	金戒指	part	
+slice:UUKRUL.OVR:15A5C:32	Platinum	白金戒指	part	
+slice:UUKRUL.OVR:15A5C:41	Crystal	水晶戒指	part	
+slice:UUKRUL.OVR:15CC4:6	Fire	火焰	part	
+slice:UUKRUL.OVR:15CC4:15	Frost	寒霜	part	
+slice:UUKRUL.OVR:15CC4:33	Healing	治療	part	
+slice:UUKRUL.OVR:15CC4:41	Knowledge	知識	part	
+slice:UUKRUL.OVR:16094:0	Ufthu	Ufthu	part	
+slice:UUKRUL.OVR:16094:7	Drutho	Drutho	part	
+slice:UUKRUL.OVR:16094:14	Golthur	Golthur	part	
+slice:UUKRUL.OVR:16094:21	Fshofth	Fshofth	part	
+slice:UUKRUL.OVR:1665F:0	two	兩個	part	
+slice:UUKRUL.OVR:1665F:5	three	三個	part	
+slice:UUKRUL.OVR:1665F:10	four	四個	part	
+slice:UUKRUL.OVR:1665F:15	five	五個	part	
+slice:UUKRUL.OVR:167FD:0	`crimson	深紅色	part	
+slice:UUKRUL.OVR:167FD:8	`maroon	褐紅色	part	
+slice:UUKRUL.OVR:167FD:16	n`ochre	赭黃色	part	
+slice:UUKRUL.OVR:167FD:24	`violet	紫羅蘭色	part	
+slice:UUKRUL.OVR:1681E:0	a	一個	part	
+slice:UUKRUL.OVR:1681E:5	two	兩個	part	
+slice:UUKRUL.OVR:1681E:10	three	三個	part	
+slice:UUKRUL.OVR:1681E:15	four	四個	part	
+slice:UUKRUL.OVR:1681E:20	five	五個	part	
+slice:UUKRUL.OVR:1681E:25	six	六個	part	
+slice:UUKRUL.OVR:1681E:30	seven	七個	part	
+slice:UUKRUL.OVR:1681E:35	eight	八個	part	
+slice:UUKRUL.OVR:16C3A:0	one	一個	part	
+slice:UUKRUL.OVR:16C3A:5	two	兩個	part	
+slice:UUKRUL.OVR:16C3A:10	three	三個	part	
+slice:UUKRUL.OVR:16C3A:15	four	四個	part	
+slice:UUKRUL.OVR:16C3A:20	five	五個	part	
+slice:UUKRUL.OVR:19116:0	fits snugly	剛好插進	part	
+slice:UUKRUL.OVR:19116:13	slips easily	輕鬆滑進	part	
+slice:UUKRUL.OVR:19116:26	fits securely	牢牢插進	part	
+slice:UUKRUL.OVR:19598:0	North	北	part	
+slice:UUKRUL.OVR:19598:5	East	東	part	
+slice:UUKRUL.OVR:19598:10	South	南	part	
+slice:UUKRUL.OVR:19598:15	West	西	part	
+slice:UUKRUL.OVR:195EC:0	`evidence of	跡象顯示，	part	
+slice:UUKRUL.OVR:195EC:16	`the outline of	輪廓顯示，	part	
+slice:UUKRUL.OVR:195EC:32	`the presence of	感應得到，	part	
+slice:UUKRUL.OVR:1963A:0	glows	發光	part	
+slice:UUKRUL.OVR:1963A:6	moves	移動	part	
+slice:UUKRUL.OVR:1963A:12	throbs	顫動	part	
+slice:UUKRUL.OVR:19651:0	detect the shape	看出	part	
+slice:UUKRUL.OVR:19651:16	discern the form	辨認出	part	
+slice:UUKRUL.OVR:19987:0	rock	石頭	part	
+slice:UUKRUL.OVR:19987:4	crag	岩角	part	
+slice:UUKRUL.OVR:19987:8	ring	鐵環	part	
+slice:UUKRUL.OVR:19987:12	hook	鉤子	part	
+slice:UUKRUL.OVR:19A83:0	there is a	有	part	
+slice:UUKRUL.OVR:19A83:13	you can see a	你們看見	part	
+slice:UUKRUL.OVR:19AA1:0	below	在下面	part	
+slice:UUKRUL.OVR:19AA1:13	down there	在下面	part	
+slice:UUKRUL.OVR:19AA1:26	at the bottom	在底部	part	
+slice:UUKRUL.OVR:19ACD:0	above	在上面	part	
+slice:UUKRUL.OVR:19ACD:10	up there	在上面	part	
+slice:UUKRUL.OVR:19ACD:20	at the top	在頂端	part	
+slice:UUKRUL.OVR:1C070:0	North	北	part	
+slice:UUKRUL.OVR:1C070:5	East	東	part	
+slice:UUKRUL.OVR:1C070:10	South	南	part	
+slice:UUKRUL.OVR:1C070:15	West	西	part	
+join:shrine	Shrine of *:	* 神龕：	draft	
+join:no-suitable	No suitable *	沒有合適的*	draft	
+join:successor	* takes up the possessions passed on from^, dons] Soul Amulet, and joins your party	*接下^留下的東西，戴上魂符，加入隊伍。	draft	

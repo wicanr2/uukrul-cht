@@ -1,0 +1,169 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:E10	Valid options are: [-p] [-v/m/e/c/t/h] [username]		skip	DOS 文字畫面
+code:UUKRUL.EXE:EB1	Error reading from file 		skip	只在檔案損壞時出現
+code:UUKRUL.EXE:1363	Press any key to continue	請按任意鍵繼續	draft	
+code:UUKRUL.EXE:140F	Aborting : IO Error 		skip	安裝程式，不使用
+code:UUKRUL.EXE:147E	Drive not ready. Please insert the 		skip	磁片提示，不會出現
+code:UUKRUL.EXE:14A2	 Disk.		skip	
+code:UUKRUL.EXE:14A9	Disk error on Drive 		skip	磁片錯誤，不會出現
+code:UUKRUL.EXE:14BE	:		skip	標點
+code:UUKRUL.EXE:14C0	System Error: Returning you to DOS		skip	
+code:UUKRUL.EXE:15BB	Broderbund Software's		skip	安裝程式，不使用
+code:UUKRUL.EXE:15D1	Hard Disk Install Program		skip	
+code:UUKRUL.EXE:15EB	The Dark Heart of Uukrul		skip	
+code:UUKRUL.EXE:1604	Could not allocate 64K of memory		skip	
+code:UUKRUL.EXE:1625	The original floppy must be the current drive		skip	
+code:UUKRUL.EXE:1653	:\\UUKRUL_3		skip	
+code:UUKRUL.EXE:165E	:\\UUKRUL_B		skip	
+code:UUKRUL.EXE:1669	Please insert the 		skip	磁片提示，不會出現
+code:UUKRUL.EXE:167C	 Disk.		skip	
+code:UUKRUL.EXE:1683	C:\\UUKRUL\\		skip	
+code:UUKRUL.EXE:168E	Please enter the destination drive and path:		skip	
+code:UUKRUL.EXE:16BB	Must specify which disk.		skip	
+code:UUKRUL.EXE:16D6	:\\*.*		skip	
+code:UUKRUL.EXE:16DC	Copying file : 		skip	
+code:UUKRUL.EXE:16EF	Disk is full		skip	
+code:UUKRUL.EXE:16FE	                           		skip	
+code:UUKRUL.EXE:171A	:\\UUKRUL_S		skip	
+code:UUKRUL.EXE:1725	Aborting : DOS Error 		skip	
+code:UUKRUL.EXE:173B	The installation is complete		skip	
+code:UUKRUL.EXE:1758	Press any key to continue	請按任意鍵繼續	draft	
+code:UUKRUL.EXE:20BF	GAME		skip	檔名
+code:UUKRUL.EXE:20C4	Invalid party name.	隊伍名稱無效。	draft	
+code:UUKRUL.EXE:20D8	Freshimg.Tbl		skip	
+code:UUKRUL.EXE:20E5	The game saved on this disk is faulty.	這張磁片上的進度已經損壞。	draft	
+code:UUKRUL.EXE:210C	Use another saved game or another disk.	請使用其他進度或其他磁片。	draft	
+code:UUKRUL.EXE:22DA	Old name: 	舊名字：	draft	
+code:UUKRUL.EXE:22E5	New name: 	新名字：	draft	
+code:UUKRUL.EXE:22F0	Sex (f/m): 	性別 (f/m)：	draft	
+code:UUKRUL.EXE:22FC	Male	男	draft	
+code:UUKRUL.EXE:2301	Female	女	draft	
+code:UUKRUL.EXE:263D	| Change Name or Sex of Characters |	| 更改隊員的名字或性別 |	draft	
+code:UUKRUL.EXE:2667	With this utility you can change the name or sex	這個工具可以更改隊員的名字或性別。	draft	
+code:UUKRUL.EXE:2698	of characters in your party. Press the $ key to	不想更改的欄位，直接按 $	draft	
+code:UUKRUL.EXE:26C8	leave any field unchanged.	就會保持原樣。	draft	
+code:UUKRUL.EXE:26E3	| Fighter |	| 戰士 |	draft	
+code:UUKRUL.EXE:26EF	| Paladin |	| 聖騎士 |	draft	
+code:UUKRUL.EXE:26FB	| Priest |	| 祭司 |	draft	
+code:UUKRUL.EXE:2706	| Magician |	| 法師 |	draft	
+code:UUKRUL.EXE:2808	| Restore Game from Backup Position |	| 從備份點恢復遊戲 |	draft	
+code:UUKRUL.EXE:282E	This utility will start your game again from the	這個工具會讓遊戲回到你上次	draft	
+code:UUKRUL.EXE:285F	point where you last backed up in a Sanctuary.	在聖所備份的地方重新開始。	draft	
+code:UUKRUL.EXE:288E	Are you sure you want to reset the game (~y/~n) ?	確定要恢復到備份點嗎 (~y/~n)？	draft	
+code:UUKRUL.EXE:28C0	Resetting game...	正在重設遊戲...	draft	
+code:UUKRUL.EXE:2A03	| Restart Whole Game with a New Party |	| 用新隊伍重新開始遊戲 |	draft	
+code:UUKRUL.EXE:2A2B	This utility will reset your game completely to	這個工具會把遊戲完全重設到	draft	
+code:UUKRUL.EXE:2A5B	the beginning. A preset party will be created.	最初的狀態，並建立預設隊伍。	draft	
+code:UUKRUL.EXE:2A8A	You can play the game with the preset party or	你可以使用預設隊伍，	draft	
+code:UUKRUL.EXE:2AB9	generate a fresh party of your own. All play	也可以自己建立新的隊伍。	draft	
+code:UUKRUL.EXE:2AE6	with your current party will be lost.	目前隊伍的進度將會全部消失。	draft	
+code:UUKRUL.EXE:2B0C	Are you sure you want to restart the game (~y/~n) ?	確定要重新開始遊戲嗎 (~y/~n)？	draft	
+code:UUKRUL.EXE:2B40	Please reconfirm (~y/~n) ?	請再確認一次 (~y/~n)？	draft	
+code:UUKRUL.EXE:2B5B	Resetting game...	正在重設遊戲...	draft	
+code:UUKRUL.EXE:2B6D	Freshimg.Tbl		skip	
+code:UUKRUL.EXE:2D3F	|| UTILITIES ||	|| 工具程式 ||	draft	
+code:UUKRUL.EXE:2D4F	[~1]		skip	選項編號
+code:UUKRUL.EXE:2D54	Change name or sex of characters.	更改隊員的名字或性別。	draft	
+code:UUKRUL.EXE:2D76	[~2]		skip	
+code:UUKRUL.EXE:2D7B	Restore game from backup position.	從備份點恢復遊戲。	draft	
+code:UUKRUL.EXE:2D9E	[~3]		skip	
+code:UUKRUL.EXE:2DA3	Restart whole game with a new party.	用新隊伍重新開始遊戲。	draft	
+code:UUKRUL.EXE:2DC8	Press ~$ to leave.	按 ~$ 離開。	draft	
+code:UUKRUL.EXE:33A9	FeCuAgAuPtXt		skip	元素記號
+code:UUKRUL.EXE:33CE	Press ~$ to develop your next character.	按 ~$ 塑造下一位角色。	draft	
+code:UUKRUL.EXE:33F7	Your party is ready. Press ~$ to continue.	你的隊伍已經準備好了。按 ~$ 繼續。	draft	
+code:UUKRUL.EXE:3883	[~1]		skip	選項編號
+code:UUKRUL.EXE:3BDC	: Male 	：男	draft	
+code:UUKRUL.EXE:3BE4	: Female 	：女	draft	
+code:UUKRUL.EXE:3BEE	Fighter.	戰士。	draft	
+code:UUKRUL.EXE:3BF7	Paladin.	聖騎士。	draft	
+code:UUKRUL.EXE:3C00	Priest.	祭司。	draft	
+code:UUKRUL.EXE:3C08	Magician.	法師。	draft	
+code:UUKRUL.EXE:3C12	CG.Tbl		skip	
+code:UUKRUL.EXE:3C19	Press ~$ to proceed...	按 ~$ 繼續...	draft	
+code:UUKRUL.EXE:3C30	that's all the questions for^. this is how[ will start...	^的問題都問完了。[一開始會是這樣⋯⋯	draft	
+code:UUKRUL.EXE:3E43	Character #	             第	draft	
+code:UUKRUL.EXE:3E4F	 is a 	位是	draft	
+code:UUKRUL.EXE:3E56	First choose the name and sex of this character.	請先決定這個角色的名字和性別。	draft	
+code:UUKRUL.EXE:3E87	The name may be up to 11 letters long.	名字最多 11 個英文字母。	draft	
+code:UUKRUL.EXE:3EAE	Name 	名字	draft	
+code:UUKRUL.EXE:3EB4	Sex (~f/~m) 	性別 (~f/~m)	draft	
+code:UUKRUL.EXE:3EC1	 Male	 男	draft	
+code:UUKRUL.EXE:3EC7	 Female	 女	draft	
+code:UUKRUL.EXE:3ECF	Confirm name and sex (~y/~n) ?	名字和性別正確嗎 (~y/~n)？	draft	
+code:UUKRUL.EXE:4391	|| PARTY DEVELOPMENT ||	|| 建立隊伍 ||	draft	
+code:UUKRUL.EXE:43A9	Freshimg.Tbl		skip	
+code:UUKRUL.EXE:43C1	CGMSG.TBL		skip	
+code:UUKRUL.EXE:43CB	Press ~$ to develop your first character.	按 ~$ 塑造第一位角色。	draft	
+code:UUKRUL.EXE:43F5	Fighter :	戰士：	draft	
+code:UUKRUL.EXE:43FF	Paladin :	聖騎士：	draft	
+code:UUKRUL.EXE:4409	Priest :	祭司：	draft	
+code:UUKRUL.EXE:4412	Magician :	法師：	draft	
+code:UUKRUL.EXE:4428	 on this disk	在這張磁片上	draft	
+code:UUKRUL.EXE:4436	 with that name	使用這個名稱	draft	
+code:UUKRUL.EXE:4446	If you wish to play with multiple parties, you can	如果想用好幾支隊伍來玩，	draft	
+code:UUKRUL.EXE:4479	give this party a specific name (up to 7 characters).	可以替這支隊伍取名（最多 7 個英文字）。	draft	
+code:UUKRUL.EXE:44AF	The standard name for a party is "GAME". Use this	隊伍的預設名稱是「GAME」。	draft	
+code:UUKRUL.EXE:44E1	if you will only be playing with one party.	只玩一支隊伍的話，用這個名稱即可。	draft	
+code:UUKRUL.EXE:450D	Type the new party name, or ~$ for the standard name.	請輸入新的隊伍名稱，按 ~$ 使用預設名稱。	draft	
+code:UUKRUL.EXE:4543	Party Name 	隊伍名稱	draft	
+code:UUKRUL.EXE:4550	GAME		skip	檔名
+code:UUKRUL.EXE:4555	!		skip	
+code:UUKRUL.EXE:455C	Warning: You already have a party	注意：你已經有一支隊伍	draft	
+code:UUKRUL.EXE:457E	.		skip	標點
+code:UUKRUL.EXE:4580	If you create a new party	如果建立新隊伍，	draft	
+code:UUKRUL.EXE:459A	 all play	所有	draft	
+code:UUKRUL.EXE:45A4	with the old party will be lost.	舊隊伍的進度將會消失。	draft	
+code:UUKRUL.EXE:45C5	Are you sure you want to go ahead (~y/~n) ?	確定要繼續嗎 (~y/~n)？	draft	
+code:UUKRUL.EXE:4B36	SERIF.Fnt		skip	
+code:UUKRUL.EXE:4B5F	Itemname.Tbl		skip	
+code:UUKRUL.EXE:4BA5	V 1.0		skip	版本
+code:UUKRUL.EXE:4EA5	__Install__		skip	
+code:UUKRUL.EXE:4EB1	__Turnkey__		skip	
+code:UUKRUL.EXE:4EC9	Couldn't find 		skip	
+code:UUKRUL.EXE:4ED8	Out of memory.		skip	
+code:UUKRUL.EXE:4EE8	GAME    		skip	
+code:UUKRUL.EXE:4EF1	This program requires one of the following:		skip	DOS 文字畫面
+code:UUKRUL.EXE:4F1D	  - VGA graphics card.		skip	
+code:UUKRUL.EXE:4F34	  - EGA graphics card.		skip	
+code:UUKRUL.EXE:4F4B	  - CGA graphics card.		skip	
+code:UUKRUL.EXE:4F62	  - MCGA graphics card.		skip	
+code:UUKRUL.EXE:4F7A	  - Hercules monochrome graphics card.		skip	
+code:UUKRUL.EXE:4FA1	  - Tandy 1000.		skip	
+code:UUKRUL.EXE:4FB1	 Pp 		skip	
+code:UUKRUL.EXE:4FB6	 Tt 		skip	
+code:UUKRUL.EXE:4FBB	File not found: 		skip	
+code:UUKRUL.EXE:4FCC	Insufficient memory.		skip	
+code:UUKRUL.EXE:4FE1	Error chaining to: 		skip	
+code:UUKRUL.EXE:4FF5	 #		skip	
+code:UUKRUL.EXE:6430	Disk error on Drive 		skip	磁片錯誤，不會出現
+code:UUKRUL.EXE:6445	:		skip	標點
+code:UUKRUL.EXE:6447	System Error: Returning to DOS.		skip	
+code:UUKRUL.EXE:6808	.		skip	標點
+code:UUKRUL.EXE:6928	Please insert the 		skip	磁片提示，不會出現
+code:UUKRUL.EXE:693B	`Disk.		skip	
+code:UUKRUL.EXE:6942	 Looking for 		skip	
+code:UUKRUL.EXE:6950	.		skip	標點
+code:UUKRUL.LIB:3C04	Invalid party name: 		skip	
+code:UUKRUL.LIB:6387	Disk error on Drive 		skip	磁片錯誤，不會出現
+code:UUKRUL.LIB:639C	:		skip	標點
+code:UUKRUL.LIB:639E	System Error: Returning to DOS.		skip	
+code:UUKRUL.LIB:675F	.		skip	標點
+code:UUKRUL.LIB:687F	Please insert the 		skip	磁片提示，不會出現
+code:UUKRUL.LIB:6892	`Disk.		skip	
+code:UUKRUL.LIB:6899	 Looking for 		skip	
+code:UUKRUL.LIB:68A7	.		skip	標點
+code:UUKRUL.OVR:21DE	:		skip	標點
+code:UUKRUL.OVR:8F7B	:		skip	標點
+code:UUKRUL.OVR:9BD5	:		skip	標點
+code:UUKRUL.OVR:BD71	:		skip	標點
+code:UUKRUL.OVR:EA3E	:		skip	標點
+code:UUKRUL.OVR:F0A7	:		skip	標點
+code:UUKRUL.OVR:14A04	:		skip	標點
+code:UUKRUL.OVR:15601	:		skip	標點
+code:UUKRUL.OVR:160BC	:		skip	標點
+code:UUKRUL.OVR:17FB0	SERIF.Fnt		skip	
+code:UUKRUL.OVR:18DC2	:		skip	標點
+code:UUKRUL.OVR:19114	.		skip	標點
+code:UUKRUL.OVR:1E983	FeCuAgAuPtXt		skip	元素記號
+code:UUKRUL.OVR:20475	:		skip	標點

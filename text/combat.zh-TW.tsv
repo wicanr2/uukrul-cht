@@ -1,0 +1,188 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:6B84	 		part	
+code:UUKRUL.LIB:6ADB	 		part	
+code:UUKRUL.OVR:208A	~Strike opponent	~S 攻擊對手	draft	
+code:UUKRUL.OVR:209B	~Parry attacks	~P 招架攻擊	draft	
+code:UUKRUL.OVR:20AA	~Invoke  ~Call elemental	~I 祈禱  ~C 召喚元素	draft	
+code:UUKRUL.OVR:20C3	~Cast a spell	~C 施放咒語	draft	
+code:UUKRUL.OVR:20D1	~Use an item	~U 使用物品	draft	
+code:UUKRUL.OVR:20DE	~Lay on hands	~L 聖手治療	draft	
+code:UUKRUL.OVR:20EC	~Turn undead	~T 驅逐不死	draft	
+code:UUKRUL.OVR:20F9	~Examine 	~E 查看隊員	draft	
+code:UUKRUL.OVR:2103	~$ no more attacks	~$ 不再攻擊	draft	
+code:UUKRUL.OVR:21E0	Choose direction:	選擇方向：	draft	
+code:UUKRUL.OVR:2CE3	FLEEING	逃跑中	draft	
+code:UUKRUL.OVR:34EA	~S~p to choose target	~S~p 選擇目標	draft	
+code:UUKRUL.OVR:3500	~Cast the spell	~C 施放咒語	draft	
+code:UUKRUL.OVR:3510	11248DDD		skip	音效或動畫資料
+code:UUKRUL.OVR:3783	11247<AI		skip	
+code:UUKRUL.OVR:378C	the siphon grips 	虹吸纏住	part	
+code:UUKRUL.OVR:379E	the siphon finds no victim	虹吸找不到目標。	draft	
+code:UUKRUL.OVR:37BA	the siphon breaks	虹吸中斷了。	draft	
+code:UUKRUL.OVR:40FE	1358		skip	
+code:UUKRUL.OVR:4103	149B		skip	
+code:UUKRUL.OVR:4108	359>		skip	
+code:UUKRUL.OVR:410D	1248		skip	
+code:UUKRUL.OVR:4112	2469		skip	
+code:UUKRUL.OVR:4117	^ casts a spell	^施放咒語。	draft	
+code:UUKRUL.OVR:4498	Uukrul laughs at you, then waves his hands 	烏克魯嘲笑你們，揮了揮手，	part	
+code:UUKRUL.OVR:44C4	and vanishes	消失了	part	
+code:UUKRUL.OVR:4A21	 heals its wounds	治好了自己的傷	part	
+code:UUKRUL.OVR:4B45	 stretches the passage of time	延緩了時間的流動	part	
+code:UUKRUL.OVR:4E3A	, and drains^'s energy	，吸走^的能量	part	
+code:UUKRUL.OVR:4E51	 to silence~	，讓~無法出聲	part	
+code:UUKRUL.OVR:4E5E	 lowering your vitality	，降低你們的活力	part	
+code:UUKRUL.OVR:4E76	 lowering your dexterity	，降低你們的敏捷	part	
+code:UUKRUL.OVR:509A	 to weaken^'s hit maximum	，削弱^的生命上限	part	
+code:UUKRUL.OVR:50B4	 to silence}	，讓}無法出聲	part	
+code:UUKRUL.OVR:50C1	 to sap^'s strength	，耗損^的力氣	part	
+code:UUKRUL.OVR:50D5	 to stretch time	，延緩時間	part	
+code:UUKRUL.OVR:52A0	 casts a pall of silence	施放寂靜之幕	part	
+code:UUKRUL.OVR:530B	, but it has no effect	，但是沒有作用	part	
+code:UUKRUL.OVR:5322	 casts a spell	施放咒語	part	
+code:UUKRUL.OVR:5332	sheet of flames	一片火焰	part	
+code:UUKRUL.OVR:5342	spray of acid	一陣酸霧	part	
+code:UUKRUL.OVR:5350	cloud of gas	一團毒氣	part	
+code:UUKRUL.OVR:535D	 breathes a 	噴出	part	
+code:UUKRUL.OVR:536A	drains] experience	吸走]經驗	part	
+code:UUKRUL.OVR:537D	rots some of] food	讓]部分食物腐壞	part	
+code:UUKRUL.OVR:5390	stuns\\ heavily	重重打昏\\	part	
+code:UUKRUL.OVR:539F	 touches^ and 	碰觸^，	part	
+code:UUKRUL.OVR:53AE	poison	毒液	part	
+code:UUKRUL.OVR:53B5	a jet of acid	一道強酸	part	
+code:UUKRUL.OVR:53C3	 spits 	吐出	part	
+code:UUKRUL.OVR:53CB	 at^	，噴向^	part	
+code:UUKRUL.OVR:53D0	 steals^'s 	偷走^的	part	
+code:UUKRUL.OVR:5BDA	10214292		skip	
+code:UUKRUL.OVR:635E	but misses	但沒有命中	part	
+code:UUKRUL.OVR:6369	but doesn't wound it	但沒有造成傷害	part	
+code:UUKRUL.OVR:637E	kills him	殺死了他	part	
+code:UUKRUL.OVR:6388	hits it critically	給予致命一擊	part	
+code:UUKRUL.OVR:639B	kills it	殺死了牠	part	
+code:UUKRUL.OVR:63A4	hits for 	造成 	part	
+code:UUKRUL.OVR:63AE	strikes for 	造成 	part	
+code:UUKRUL.OVR:63BB	inflicts 	造成 	part	
+code:UUKRUL.OVR:63C5	wounds it for 	造成 	part	
+code:UUKRUL.OVR:63D4	 hit points	 點傷害	part	
+code:UUKRUL.OVR:63E0	strikes it	擊中了牠	part	
+code:UUKRUL.OVR:63EB	, but] 	，但]	part	
+code:UUKRUL.OVR:63F3	 		part	
+code:UUKRUL.OVR:63F5	crumbles into a pile of rust	碎成一堆鐵鏽	part	
+code:UUKRUL.OVR:6412	breaks with the blow	隨著這一擊斷裂	part	
+code:UUKRUL.OVR:6427	, and stuns it	，並把牠打昏	part	
+code:UUKRUL.OVR:6437	and 		part	
+code:UUKRUL.OVR:643C	^ hits at 	^打向	part	
+code:UUKRUL.OVR:6447	^ strikes at 	^擊向	part	
+code:UUKRUL.OVR:6455	^ attacks 	^攻擊	part	
+code:UUKRUL.OVR:6460	^ lunges at 	^刺向	part	
+code:UUKRUL.OVR:646D	^ swings at 	^揮向	part	
+code:UUKRUL.OVR:647A	, 	，	part	
+code:UUKRUL.OVR:6AEF	 for 	，造成 	part	
+code:UUKRUL.OVR:6AF5	, inflicting 	，造成 	part	
+code:UUKRUL.OVR:6B03	 hit points	 點傷害	part	
+code:UUKRUL.OVR:6B0F	s at^	^	part	
+code:UUKRUL.OVR:6B15	wounds\\	傷到\\	part	
+code:UUKRUL.OVR:6B1D	strikes\\	擊中\\	part	
+code:UUKRUL.OVR:6B26	cuts\\	割傷\\	part	
+code:UUKRUL.OVR:6B2D	s at^, and 	^，	part	
+code:UUKRUL.OVR:6B39	s^	^	part	
+code:UUKRUL.OVR:6B3C	 misses\\	沒有命中	part	
+code:UUKRUL.OVR:6B45	 misses	沒有命中	part	
+code:UUKRUL.OVR:6B4D	[ parries the blow	[擋下了這一擊	part	
+code:UUKRUL.OVR:6B60	 fails	失敗了	part	
+code:UUKRUL.OVR:6B67	touch	碰觸	part	
+code:UUKRUL.OVR:6B6D	tries to 	試圖	part	
+code:UUKRUL.OVR:6B77	^, but	^，但	part	
+code:UUKRUL.OVR:6B7E	s at^, but	^，但	part	
+code:UUKRUL.OVR:731A	.[ is stunned by the blow	。[被打昏了	part	
+code:UUKRUL.OVR:7334	.[ is poisoned	。[中毒了	part	
+code:UUKRUL.OVR:7343	.[ is infected with plague	。[染上了瘟疫	part	
+code:UUKRUL.OVR:7368	. A piece of] armor	。]一件護甲	part	
+code:UUKRUL.OVR:737C	.] 	。]	part	
+code:UUKRUL.OVR:7381	 rusts and falls apart	生鏽碎裂了	part	
+code:UUKRUL.OVR:7398	.^ is slain	。^被殺死了	part	
+code:UUKRUL.OVR:73A4	 		part	
+code:UUKRUL.OVR:7A5F	^ tries to drain 	^試圖吸取	part	
+code:UUKRUL.OVR:7A71	but fails	但失敗了	part	
+code:UUKRUL.OVR:7A7B	^ touches 	^碰觸	part	
+code:UUKRUL.OVR:7A86	and it drains] experience!	結果反被吸走]經驗！	part	
+code:UUKRUL.OVR:7AA1	^ lays hands on 	^把手按在	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	身上，吸走 	part	
+code:UUKRUL.OVR:7AC4	 hit points	 點傷害	part	
+code:UUKRUL.OVR:7AD0	and kills it	，殺死了牠	part	
+code:UUKRUL.OVR:7ADD	, 	，	part	
+code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
+code:UUKRUL.OVR:7F86	 strikes at the Elemental	攻擊元素精靈	part	
+code:UUKRUL.OVR:80C4	the Elemental strikes at 	元素精靈攻擊	part	
+code:UUKRUL.OVR:8716	7658 4123		skip	
+code:UUKRUL.OVR:8993	017263540		skip	
+code:UUKRUL.OVR:899D	071625340		skip	
+code:UUKRUL.OVR:8A49	 runs away	逃走了	part	
+code:UUKRUL.OVR:8A54	 flees	逃走了	part	
+code:UUKRUL.OVR:8F75	Move 	 移動	draft	
+code:UUKRUL.OVR:8F7D	~S~p delay move	~S~p 延後移動	draft	
+code:UUKRUL.OVR:8F8D	~$ no more moves	~$ 不再移動	draft	
+code:UUKRUL.OVR:8F9E	~Run from combat	~R 逃離戰鬥	draft	
+code:UUKRUL.OVR:8FAF	Run away (~y/~n) ?	要逃跑嗎 (~y/~n)？	draft	
+code:UUKRUL.OVR:9495	??:88		skip	
+code:UUKRUL.OVR:9788	^ is no longer stunned	^從昏迷中恢復了。	draft	
+code:UUKRUL.OVR:97C2	Your vitality is restored	你們的活力恢復了。	draft	
+code:UUKRUL.OVR:9802	You are no longer protected from magic	你們不再受到魔法防護。	draft	
+code:UUKRUL.OVR:9829	The silken shroud vanishes	絲幕消失了。	draft	
+code:UUKRUL.OVR:9844	The shell around~ dissipates	~周圍的護殼消散了。	draft	
+code:UUKRUL.OVR:9861	The womb of safety dissolves	安全之繭消散了。	draft	
+code:UUKRUL.OVR:987E	} can speak again	}又能說話了。	draft	
+code:UUKRUL.OVR:9890	~ can speak again	~又能說話了。	draft	
+code:UUKRUL.OVR:9B6C	Virtue point	德行點數	draft	
+code:UUKRUL.OVR:9B79	Psychic point	靈力點數	draft	
+code:UUKRUL.OVR:9BD7	bare hands	空手	draft	
+code:UUKRUL.OVR:9BE2	dead	死亡	draft	
+code:UUKRUL.OVR:ABBB	an 		part	
+code:UUKRUL.OVR:ABBF	a 		part	
+code:UUKRUL.OVR:ABC2	the 		part	
+code:UUKRUL.OVR:AF55	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFBE	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFCB	$		skip	
+code:UUKRUL.OVR:B53D	KEYED.Tbl		skip	
+code:UUKRUL.OVR:B547	been surprised	遭到突襲	part	
+code:UUKRUL.OVR:B556	the initiative	搶得先機	part	
+code:UUKRUL.OVR:BA75	112345789;<=>??		skip	
+code:UUKRUL.OVR:BD5F	A 		part	
+code:UUKRUL.OVR:BD62	An 		part	
+code:UUKRUL.OVR:BD66	Some 		part	
+code:UUKRUL.OVR:BD6C	The 		part	
+code:UUKRUL.OVR:C0AC	KEYED.Tbl		skip	
+code:UUKRUL.OVR:C3D1	you have 	你們	part	
+code:UUKRUL.OVR:C71C	an 		part	
+code:UUKRUL.OVR:C720	a 		part	
+code:UUKRUL.OVR:CA67	the 		part	
+code:UUKRUL.OVR:122C7	 		part	
+code:UUKRUL.OVR:132D8	 		part	
+code:UUKRUL.OVR:16685	 		part	
+code:UUKRUL.OVR:19142	the 		part	
+code:UUKRUL.OVR:19147	 		part	
+code:UUKRUL.OVR:19675	The 		part	
+code:UUKRUL.OVR:1A764	KEYED.Tbl		skip	
+code:UUKRUL.OVR:1A8E2	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:1D245	 		part	
+msg:CGMSG.TBL:92:body	burn	灼燒	part	
+slice:UUKRUL.OVR:6A5E:0	attack	攻擊	part	
+slice:UUKRUL.OVR:6A5E:7	strike	擊打	part	
+slice:UUKRUL.OVR:6A5E:14	scald	燙傷	part	
+slice:UUKRUL.OVR:6A5E:21	swoop	俯衝撲向	part	
+slice:UUKRUL.OVR:6A7B:0	hit	擊打	part	
+slice:UUKRUL.OVR:6A7B:7	swing	揮擊	part	
+slice:UUKRUL.OVR:6A7B:14	burn	灼燒	part	
+slice:UUKRUL.OVR:6A7B:21	dart	撲向	part	
+slice:UUKRUL.OVR:6A98:0	bite	撲咬	part	
+slice:UUKRUL.OVR:6A98:7	claw	抓向	part	
+slice:UUKRUL.OVR:6A98:14	rip	撕抓	part	
+slice:UUKRUL.OVR:6A98:21	thrust	刺向	part	
+slice:UUKRUL.OVR:6AB5:0	stab	刺向	part	
+slice:UUKRUL.OVR:6AB5:7	slashe	揮砍	part	
+slice:UUKRUL.OVR:6AB5:14	cut	砍向	part	
+slice:UUKRUL.OVR:6AB5:21	touche	碰觸	part	
+slice:UUKRUL.OVR:6AD2:0	lunge	衝向	part	
+slice:UUKRUL.OVR:6AD2:7	graze	擦過	part	
+slice:UUKRUL.OVR:6AD2:14	snap	咬向	part	
+slice:UUKRUL.OVR:6AD2:21	sting	螫向	part	

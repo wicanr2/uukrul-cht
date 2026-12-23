@@ -1,0 +1,64 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:2309	Male   	男	draft	
+code:UUKRUL.EXE:2F1C	Berserk)  Warrior)  Guard)    Champion) Guardian) Protector)		skip	由 slice: 的各段代替
+code:UUKRUL.EXE:2F59	Monk)     Bishop)   Prophet)  Conjurer) Sorcerer) Enchanter)		skip	由 slice: 的各段代替
+code:UUKRUL.EXE:32C5	Fighter ( Paladin ( Priest (  Magician (		skip	由 slice: 的各段代替
+code:UUKRUL.EXE:3359	  Ufthu DruthoGolthurFshofth		skip	由 slice: 的各段代替
+code:UUKRUL.EXE:3376	      Fire     FrostProtection   Healing Knowledge		skip	由 slice: 的各段代替
+code:UUKRUL.LIB:1850	|| 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:1854	 ||		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:189B	it		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:1DD0	there is an 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:1DDD	there is some 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:1DEC	there are some 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:1E02	 on the ground here		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:25DF	I  II IIIIV V  VI 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:6A5E	attackHstrikeyscald Hswoop b		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:6A7B	hit   zswing vburn  Hdart  b		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:6A98	bite  hclaw  frip   gthrustv		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:6AB5	stab  ~slashewcut   ztoucheH		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:6AD2	lunge rgraze Hsnap  bsting H		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:9AFC	s		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:F09C	Sanctuary 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:11974	^ takes the 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:122B4	(used`up)		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:122BE	(broken)		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:132DA	| 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:132DD	 |		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:13314	 takes up the possessions passed on from^,		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1333F	 dons] Soul Amulet, and joins your party		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:13DE5	| 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:13DE8	 |		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:15A5C	    Iron  Copper  Silver    GoldPlatinum Crystal		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:15CC4	      Fire     FrostProtection   Healing Knowledge		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:16094	Ufthu  Drutho GolthurFshofth		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:160B1	Shrine of 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1665F	two  threefour five 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:167FD	`crimson`maroon n`ochre `violet 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1681E	a    two  threefour five six  seveneight		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:16889	s		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:16C3A	one  two  threefour five 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:17DF5	@@		skip	銘文的補白
+code:UUKRUL.OVR:18DB7	Shrine of 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:19116	fits snugly  slips easily fits securely		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19598	NorthEast SouthWest 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:195EC	`evidence of    `the outline of `the presence of 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1963A	glows moves throbs		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19651	detect the shapediscern the form		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19987	rockcragringhook		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19A83	there is a   you can see a		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19AA1	below        down there   at the bottom		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:19ACD	above     up there  at the top		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1C070	NorthEast SouthWest 		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1D232	(used`up)		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1D23C	(broken)		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1D596	Select 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1D59E	,  ~Z none,  ~$ no change		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1D5B8	No suitable 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1DD6B	^ now has the 		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.OVR:1E4F6	Berserk)  Warrior)  Guard)    Champion) Guardian) Protector)		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1E533	Monk)     Bishop)   Prophet)  Conjurer) Sorcerer) Enchanter)		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1E89F	Fighter ( Paladin ( Priest (  Magician (		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1E933	  Ufthu DruthoGolthurFshofth		skip	由 slice: 的各段代替
+code:UUKRUL.OVR:1E950	      Fire     FrostProtection   Healing Knowledge		skip	由 slice: 的各段代替
+code:UUKRUL.LIB:2213	@?39=20<2203A?39218;1293B>3>21G31793B=3>=2?42703A<3B;3A<3B;3@<3A42@<3A42		skip	地圖資料

@@ -41,6 +41,15 @@ class Check(unittest.TestCase):
         self.assertEqual(uukcheck.conflicts({"a": a}), [])
         self.assertEqual(uukcheck.conflicts({"a": a, "b": b}), ["b 第 2 行 與 a 的譯文不同：Door"])
 
+    def test_part_rows(self):
+        # 片段可以沒有譯文，但隊員名的符號不能少；同一句可以另有整句的譯文。
+        source = {"code:A:1": "the ", "code:A:2": " at^", "code:A:3": "the "}
+        errors = lambda body: [e.split("：")[0] for e in uukcheck.check(HEAD + body, source)]
+        self.assertEqual(errors(row("code:A:1", "the ", "", "part") + row("code:A:2", " at^", "向^", "part")), [])
+        self.assertEqual(errors(row("code:A:2", " at^", "", "part")), ["第 2 行 控制碼不符"])
+        both = HEAD + row("code:A:1", "the ", "", "part") + row("code:A:3", "the ", "那個")
+        self.assertEqual(uukcheck.conflicts({"a": both}), [])
+
     def test_escapes_keep_literal_backslash(self):
         # 原文是控制字元 7F、空白、a、反斜線、x7f 四個普通字元。
         self.assertEqual(self.errors(row("msg:A:3:body", "\\x7f a\\\\x7f", "\\x7f 甲\\\\x7f")), [])
@@ -74,6 +83,11 @@ class Extraction(unittest.TestCase):
             at = data.index(bytes([len(text)]) + text.encode())
             self.assertEqual(got.get(f"code:UUKRUL.LIB:{at:X}"), text)
         self.assertNotIn("X&XFXf", got.values(), "這是機器碼，不是文字")
+
+    def test_combat_verbs(self):
+        got = dict(extract.collect(ORIG)[0])
+        for key, verb in (("6A5E:0", "attack"), ("6A5E:14", "scald"), ("6A98:14", "rip"), ("6AD2:21", "sting")):
+            self.assertEqual(got.get("slice:UUKRUL.OVR:" + key), verb, "去掉補空白與音效碼")
 
 
 if __name__ == "__main__":

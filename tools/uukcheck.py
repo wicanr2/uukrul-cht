@@ -8,7 +8,7 @@ from uuktext import unescape
 
 HEADER = ["key", "source", "translation", "status", "note"]
 EMPTY = {"skip", "blank"}  # 譯文欄必須留空；blank 是中文裡不顯示的片段（規格 006）
-STATUS = {"draft", "reviewed", "final"} | EMPTY
+STATUS = {"draft", "reviewed", "final", "part"} | EMPTY  # part 是拼句子的片段，譯文可以是空的（規格 010）
 CONTROLS = "~^$[]{}|%\\\x7f"
 
 
@@ -24,10 +24,10 @@ def is_message(key, english):
     return key.startswith("msg:") or english.startswith("~ ") or any(ch in english for ch in "^{}[]\x7f")
 
 
-def same_controls(key, english, translation):
-    """控制碼的種類與數量要相同。訊息裡的代名詞可以少，不能多。"""
+def same_controls(key, english, translation, part=False):
+    """控制碼的種類與數量要相同。訊息與片段裡的代名詞可以少，不能多。"""
     want, got = controls(english), controls(translation)
-    if is_message(key, english) and all(got[ch] <= want[ch] for ch in PRONOUNS):
+    if (part or is_message(key, english)) and all(got[ch] <= want[ch] for ch in PRONOUNS):
         for ch in PRONOUNS:
             want[ch] = got[ch] = 0
     return +want == +got
@@ -62,9 +62,9 @@ def check(text, source, seen=None):
                 errors.append(f"第 {n} 行 {status} 不應有譯文：{key}")
             elif status == "blank" and controls(source[key]):
                 errors.append(f"第 {n} 行 控制碼不符：{key}")
-        elif not translation:
+        elif not translation and status != "part":
             errors.append(f"第 {n} 行 沒有譯文：{key}")
-        elif not same_controls(key, source[key], unescape(translation)):
+        elif not same_controls(key, source[key], unescape(translation), status == "part"):
             errors.append(f"第 {n} 行 控制碼不符：{key}")
     return errors
 
@@ -77,8 +77,8 @@ def conflicts(files):
             cells = line.split("\t")
             if len(cells) != len(HEADER) or cells[3] == "skip":
                 continue
-            kind = cells[0].split(":")[0]
-            old, where = first.setdefault((kind if kind in ("item", "join") else "", cells[1]), (cells[2], name))
+            kind = "part" if cells[3] == "part" else cells[0].split(":")[0]
+            old, where = first.setdefault((kind if kind in ("item", "join", "monster", "part") else "", cells[1]), (cells[2], name))
             if old != cells[2]:
                 errors.append(f"{name} 第 {n} 行 與 {where} 的譯文不同：{cells[1]}")
     return errors
@@ -117,9 +117,9 @@ def overflow(text, serif, wide):
     errors = []
     for n, line in enumerate(text.split("\n")[1:], 2):
         cells = line.split("\t")
-        if len(cells) != len(HEADER) or cells[3] in EMPTY:
+        if len(cells) != len(HEADER) or cells[3] in EMPTY | {"part"}:
             continue
-        if cells[0].startswith(("item:", "monster:", "join:")):
+        if cells[0].startswith(("item:", "join:")):
             continue  # 會嵌進別的句子或印在有固定寬度的清單，不以原文寬度為準
         if is_message(cells[0], unescape(cells[1])):
             english, chinese = (names(unescape(c)) for c in cells[1:3])

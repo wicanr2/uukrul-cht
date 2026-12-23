@@ -1,0 +1,357 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Wed, 23 Dec 2026 13:57:12 +0800
+Subject: [PATCH 16/16] =?UTF-8?q?uukrul=EF=BC=9A=E6=88=B0=E6=B3=81?=
+ =?UTF-8?q?=E5=8F=A5=E5=AD=90=E7=85=A7=E7=89=87=E6=AE=B5=E6=8B=BC=E6=88=90?=
+ =?UTF-8?q?=E4=B8=AD=E6=96=87=EF=BC=8C=E6=95=B5=E4=BA=BA=E6=B8=85=E5=96=AE?=
+ =?UTF-8?q?=E8=88=87=E6=AD=A6=E5=99=A8=E4=B8=80=E8=A6=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go           | 75 +++++++++++++++++++++++++---
+ apps/uukrul/combat_test.go       | 86 ++++++++++++++++++++++++++++++++
+ apps/uukrul/live.go              |  8 +++
+ apps/uukrul/play/combat_test.go  | 64 ++++++++++++++++++++++++
+ apps/uukrul/play/explore_test.go |  8 +--
+ 5 files changed, 231 insertions(+), 10 deletions(-)
+ create mode 100644 apps/uukrul/combat_test.go
+ create mode 100644 apps/uukrul/play/combat_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index f69374bb..e17d5254 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -14,6 +14,12 @@ const joinMark = "\x00"
+ // itemMark 加在物品名的原文前面，和一般句子分開。
+ const itemMark = "\x01"
+ 
++// monsterMark 加在怪物名的原文前面，partMark 加在句子片段的原文前面（規格 010）。
++const (
++	monsterMark = "\x02"
++	partMark    = "\x03"
++)
++
+ const catalogHeader = "key\tsource\ttranslation\tstatus\tnote"
+ 
+ // unescape 還原 TSV 的跳脫：`\\` 是反斜線，`\x7f` 是控制字元 7F。
+@@ -38,18 +44,22 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 				return nil, fmt.Errorf("uukrul: 第 %d 個譯文檔第 %d 行有 %d 欄", n+1, i+2, len(f))
+ 			}
+ 			source, zh := unescape.Replace(f[1]), unescape.Replace(f[2])
+-			blank := f[3] == "blank"
++			blank, part := f[3] == "blank", f[3] == "part"
+ 			if blank && zh != "" {
+ 				return nil, fmt.Errorf("uukrul: %s 是 blank，不應有譯文 %q", f[0], zh)
+ 			}
+-			if f[3] == "skip" || zh == "" && !blank {
++			if f[3] == "skip" || zh == "" && !blank && !part {
+ 				continue
+ 			}
+-			switch kind, _, _ := strings.Cut(f[0], ":"); kind {
+-			case "join":
++			switch kind, _, _ := strings.Cut(f[0], ":"); {
++			case part:
++				source = partMark + source
++			case kind == "join":
+ 				source = joinMark + source
+-			case "item":
++			case kind == "item":
+ 				source = itemMark + source
++			case kind == "monster":
++				source = monsterMark + source
+ 			}
+ 			if old, ok := c[source]; ok && old != zh {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+@@ -75,8 +85,59 @@ var (
+ 	arrows = strings.NewReplacer("<", "←", ">", "→")
+ )
+ 
+-// FindMessage 查整段訊息或裝備欄的譯文，物品名也算。
+-func (c Catalog) FindMessage(text string) (string, bool) { return c.find(text, true) }
++// FindMessage 查整段訊息或裝備欄的譯文，物品名也算。都沒有時，試著照片段拼（規格 010 §2）。
++func (c Catalog) FindMessage(text string) (string, bool) {
++	if zh, ok := c.find(text, true); ok {
++		return zh, true
++	}
++	return c.compose(text)
++}
++
++// maxPart 比最長的片段、怪物名與物品名都長。
++const maxPart = 48
++
++// compose 把整句拆成片段、怪物名、物品名、數字與隊員符號，照原文順序接起來。有拆不掉的字就放棄。
++// 取片段最少的拆法；一樣少時，前面的片段較長的優先。
++func (c Catalog) compose(text string) (string, bool) {
++	type plan struct {
++		parts int // 0 表示這裡之後拆不完
++		zh    string
++	}
++	best := make([]plan, len(text)+1)
++	best[len(text)] = plan{parts: 1}
++	for i := len(text) - 1; i >= 0; i-- {
++		for n := min(maxPart, len(text)-i); n > 0; n-- {
++			rest := best[i+n]
++			if rest.parts == 0 || best[i].parts != 0 && rest.parts+1 >= best[i].parts {
++				continue
++			}
++			if zh, ok := c.piece(text[i : i+n]); ok {
++				best[i] = plan{rest.parts + 1, zh + rest.zh}
++			}
++		}
++	}
++	zh := best[0].zh
++	if best[0].parts == 0 || zh == "" {
++		return "", false
++	}
++	if last := []rune(zh); !strings.ContainsRune("。！？」", last[len(last)-1]) {
++		zh += "。"
++	}
++	return zh, true
++}
++
++// piece 查一個片段。單獨的數字與隊員符號照原樣放進句子。
++func (c Catalog) piece(text string) (string, bool) {
++	if len(text) == 1 && strings.Contains("0123456789^{|}~\x7f", text) {
++		return text, true
++	}
++	for _, mark := range []string{partMark, monsterMark, itemMark} {
++		if zh, ok := c[mark+text]; ok {
++			return zh, true
++		}
++	}
++	return "", false
++}
+ 
+ // find 的順序：全文相同、物品名、組合句。
+ func (c Catalog) find(text string, items bool) (string, bool) {
+diff --git a/apps/uukrul/combat_test.go b/apps/uukrul/combat_test.go
+new file mode 100644
+index 00000000..544bdb22
+--- /dev/null
++++ b/apps/uukrul/combat_test.go
+@@ -0,0 +1,86 @@
++package uukrul
++
++import "testing"
++
++// 規格 010：戰況句子由片段拼成，整句拆得完才翻。
++
++const combatTSV = header +
++	"code:A:1\t^ hits at \t^開\tpart\t\n" +
++	"code:A:2\tthe \t\tpart\t\n" +
++	"code:A:3\t, \t始\tpart\t\n" +
++	"code:A:4\tbut misses\t門門\tpart\t\n" +
++	"code:A:5\tand \t\tpart\t\n" +
++	"code:A:6\twounds it for \t開 \tpart\t\n" +
++	"code:A:7\t hit points\t 門\tpart\t\n" +
++	"code:A:8\t \t\tpart\t\n" +
++	"code:A:9\ts at^, but\t^始\tpart\t\n" +
++	"code:A:A\t misses\\\\\t門\tpart\t\n" +
++	"slice:A:1:0\tbite\t開開\tpart\t\n" +
++	"code:A:B\tthe Dog bites\t門開門\tdraft\t\n" +
++	"monster:1\tDog\t門\tdraft\t\n" +
++	"monster:2\tPack Dog\t門始\tdraft\t\n" +
++	"item:1:base\tdog\t始始\tdraft\t\n"
++
++func combatCatalog(t *testing.T) Catalog {
++	t.Helper()
++	c, err := LoadCatalog([]byte(combatTSV))
++	if err != nil {
++		t.Fatal(err)
++	}
++	return c
++}
++
++func TestComposeCombatSentence(t *testing.T) {
++	c := combatCatalog(t)
++	for _, x := range []struct{ text, want string }{
++		{"^ hits at the Dog, but misses", "^開門始門門。"},
++		{"^ hits at the Pack Dog, and wounds it for 12 hit points", "^開門始始開 12 門。"},
++		{"the Pack Dog bites at^, but misses\\", "門始開開^始門。"},
++		{"the Dog bites", "門開門"},                      // 有整句譯文時用整句的
++		{"^ hits at the Cat, but misses", ""},         // 沒有譯名的怪物
++		{"^ hits at the Dog, but somehow misses", ""}, // 多一個不認得的字
++		{"^ hits at the Dog, but misse", ""},
++	} {
++		got, ok := c.FindMessage(x.text)
++		if got != x.want || ok != (x.want != "") {
++			t.Errorf("%q：%q ok=%v，預期 %q", x.text, got, ok, x.want)
++		}
++	}
++	for _, text := range []string{"the ", "but misses", "^ hits at the Dog, but misses", "Dog"} {
++		if got, ok := c.Find(text); ok {
++			t.Errorf("一般印字 %q 不該翻成 %q", text, got)
++		}
++	}
++}
++
++// TestMonsterList：敵人清單在 x=206，每列 10 點；別處的同名文字不翻，與隊員同名也不翻。
++func TestMonsterList(t *testing.T) {
++	for _, c := range []struct {
++		name    string
++		x, y    uint16
++		member  string
++		chinese bool
++	}{
++		{"第一列", 206, 137, "", true}, {"第五列", 206, 177, "", true}, {"列與列之間", 206, 140, "", false},
++		{"清單上方", 206, 57, "", false}, {"別的欄", 186, 137, "", false}, {"隊員同名", 206, 137, "Dog", false},
++	} {
++		f := newPrintCall("Dog", c.x, c.y)
++		f.put(tData, 0x2A42, append([]uint8{uint8(len(c.member))}, c.member...)...)
++		live := NewLive(testFont(), combatCatalog(t))
++		if got := printed(live, f, c.x+17); got != c.chinese {
++			t.Errorf("%s：中文=%v，預期 %v", c.name, got, c.chinese)
++		}
++	}
++}
++
++// TestWeaponSummary：武器一覽每位隊員兩行，第二行是武器名，x=178、y 從 62 起、間隔 19。
++func TestWeaponSummary(t *testing.T) {
++	for _, c := range []struct {
++		x, y    uint16
++		chinese bool
++	}{{178, 62, true}, {178, 81, true}, {178, 119, true}, {178, 138, false}, {178, 70, false}, {168, 62, false}} {
++		if got := printed(NewLive(testFont(), combatCatalog(t)), newPrintCall("dog", c.x, c.y), c.x+17); got != c.chinese {
++			t.Errorf("(%d,%d)：中文=%v，預期 %v", c.x, c.y, got, c.chinese)
++		}
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 9c72d77b..7fceece4 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -136,6 +136,9 @@ func (l *Live) show(p Print) bool {
+ 		find = l.catalog.FindMessage
+ 	}
+ 	zh, found := find(p.Text)
++	if !found && isMonsterField(p) {
++		zh, found = l.catalog[monsterMark+p.Text]
++	}
+ 	found = found && !typed
+ 	if found && zh == "" {
+ 		if l.last.Chinese && p.Y == l.last.Y && p.X0 == l.last.X1 && endsInLetter(l.last.Text) {
+@@ -234,6 +237,8 @@ func isItemField(p Print) bool {
+ 		return true
+ 	case 72: // 購買清單
+ 		return p.Y >= 24 && p.Y <= 168 && p.Y%12 == 0
++	case 178: // 戰鬥的武器一覽
++		return p.Y >= 62 && p.Y <= 119 && (p.Y-62)%19 == 0
+ 	case 193: // 鍛造場
+ 		return p.Y >= titleY
+ 	case 195: // 賢者書房
+@@ -242,6 +247,9 @@ func isItemField(p Print) bool {
+ 	return false
+ }
+ 
++// isMonsterField 認戰鬥畫面右下的敵人清單（規格 010 §4）。
++func isMonsterField(p Print) bool { return p.X0 == 206 && p.Y >= 137 && (p.Y-137)%10 == 0 }
++
+ // titleX、titleY 是右側欄第一行。鑑定與鍛造時，選定的物品名印在這裡，後面另外印一個冒號。
+ // titleRight 是右側欄的右緣。
+ const titleX, titleY, titleRight = 178, 56, 282
+diff --git a/apps/uukrul/play/combat_test.go b/apps/uukrul/play/combat_test.go
+new file mode 100644
+index 00000000..76d4e282
+--- /dev/null
++++ b/apps/uukrul/play/combat_test.go
+@@ -0,0 +1,64 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestCombatInChinese：附贈的 TORNADO、MALDOS 存檔開場就在戰鬥（規格 010）。
++// 期望文字由人工依譯文與原版截圖寫出；傷害數字以原版畫面為準。
++func TestCombatInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const boot = "60:Space,150:Space,270:Space,560:p"
++	const bats = ",720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter,1080:s,1116:Enter,1152:Enter,1188:Enter"
++	names := []string{"Kittiara", "Sturm Brigh", "Goldmoon", "Raistlin", "Moongold", "Conan", "Huma"}
++	run := func(t *testing.T, party, text, keys string, frames int, screens []screen) string {
++		t.Helper()
++		digest, problems, err := walk(party, text, filepath.Join(t.TempDir(), "save"), boot+keys, frames, screens)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, p := range problems {
++			t.Error(p)
++		}
++		return digest
++	}
++	digests := make(chan string, 2) // 有無譯文各一次，原版狀態要相同
++	t.Run("蝙蝠", func(t *testing.T) {
++		t.Parallel()
++		digests <- run(t, "tornado", "/text", bats, 1230, []screen{
++			{frame: 717, since: 565, name: "移動", names: names, want: []string{"移動", "Sp 延後移動", "↵ 不再移動", "蝙蝠", "蝙蝠", "蝙蝠", "蝙蝠"}},
++			{frame: 1224, since: 565, name: "戰況", names: names, want: []string{
++				"蝙蝠俯衝撲向 Sturm Brigh，傷到", "他，造成 2 點傷害。", "蝙蝠", "蝙蝠", "洞穴蝙蝠", "蝙蝠"}},
++		})
++	})
++	t.Run("對照", func(t *testing.T) {
++		t.Parallel()
++		title := t.TempDir()
++		b, err := os.ReadFile("/text/title.zh-TW.tsv")
++		if err != nil {
++			t.Skip("沒有譯文")
++		}
++		if err := os.WriteFile(filepath.Join(title, "title.zh-TW.tsv"), b, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		digests <- run(t, "tornado", title, bats, 1230, nil)
++	})
++	t.Run("密探", func(t *testing.T) {
++		t.Parallel()
++		run(t, "maldos", "/text", ",720:Escape,780:w,840:Enter", 836, []screen{
++			{frame: 777, since: 565, name: "戰鬥選項", names: names, want: []string{"德行點數", "靈力點數", "訊息停留時間：",
++				"(0-9) 設定時間", "W 武器一覽", "A 自動戰鬥", "灰衣人"}},
++			{frame: 835, since: 565, name: "武器一覽", names: names, want: []string{"死亡", "死亡", "死亡", "長棍", "灰衣人"}},
++		})
++	})
++	t.Cleanup(func() {
++		if len(digests) == 2 {
++			if a, b := <-digests, <-digests; a != b {
++				t.Errorf("有無譯文時原版狀態不同：%s、%s", a, b)
++			}
++		}
++	})
++}
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index caec1ee8..5810108a 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -5,6 +5,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
++	"slices"
+ 	"sort"
+ 	"strings"
+ 	"testing"
+@@ -20,8 +21,9 @@ type screen struct {
+ 	since int
+ 	name  string
+ 	want  []string
+-	typed string // 玩家輸入的字，照印英文
+-	art   bool   // 有以字型畫的地圖，不是文字
++	typed string   // 玩家輸入的字，照印英文
++	art   bool     // 有以字型畫的地圖，不是文字
++	names []string // 附贈隊伍的隊員名，照印英文
+ }
+ 
+ // walk 照腳本跑一場，在各檢查點比對畫面上的中文。回最後的原版狀態雜湊。
+@@ -70,7 +72,7 @@ func walk(party, text, save, script string, frames int, screens []screen) (diges
+ 						p.X1 = max(p.X1, p.X0+w)
+ 					}
+ 					boxes = append(boxes, p)
+-				} else if len(p.Text) == 1 && strings.Contains(sc.typed, p.Text) || sc.art && p.Text[0] < ' ' {
++				} else if len(p.Text) == 1 && strings.Contains(sc.typed, p.Text) || sc.art && p.Text[0] < ' ' || slices.Contains(sc.names, p.Text) {
+ 					continue
+ 				} else if !keepEnglish.MatchString(p.Text) {
+ 					bad("%s：%q 還是英文", sc.name, p.Text)

@@ -51,7 +51,7 @@ code:UUKRUL.LIB:186A	~$ to leave	~$ 離開	draft
 code:UUKRUL.LIB:1E16	Something lies here:	這裡有東西：	draft	
 code:UUKRUL.LIB:1E2B	(~1-~4) to pick it up	(~1-~4) 由誰撿起來	draft	
 code:UUKRUL.LIB:1E41	~$ to leave it here	~$ 留在這裡	draft	
-code:UUKRUL.LIB:1E6B	^ is carrying too much to take	^帶的東西太多，拿不下了	draft	後面接 it 或 them
+code:UUKRUL.LIB:1E6B	^ is carrying too much to take	^帶的東西太多，拿不下	part	
 code:UUKRUL.LIB:21EC	^ takes the plaque	^拿走了木牌。	draft	
 code:UUKRUL.LIB:21FF	the scroll explodes	卷軸爆炸了。	draft	
 code:UUKRUL.LIB:28B1	Game functions:	遊戲功能：	draft	
@@ -147,4 +147,3 @@ join:ground-a	there is a * on the ground here	這裡的地上有*。	draft
 join:ground-an	there is an * on the ground here	這裡的地上有*。	draft	
 join:ground-some	there is some * on the ground here	這裡的地上有*。	draft	
 join:ground-are	there are some * on the ground here	這裡的地上有*。	draft	
-code:UUKRUL.LIB:2213	@?39=20<2203A?39218;1293B>3>21G31793B=3>=2?42703A<3B;3A<3B;3@<3A42@<3A42		skip	地圖資料

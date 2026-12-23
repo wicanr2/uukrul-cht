@@ -76,7 +76,34 @@ _TITLES = [(i * 10, 10) for i in range(6)]
 _CLASSES = [(0, 9), (10, 9), (20, 8), (30, 10)]
 _GODS = [(i * 7, 7) for i in range(4)]
 _ARKANA = [(i * 10, 10) for i in range(5)]
+# 戰鬥動詞：每格 7 個字元，前 6 個是動詞（補空白），最後 1 個是音效碼（規格 010）
+_VERBS = {
+    "attackHstrikeyscald Hswoop b": (6, 6, 5, 5), "hit   zswing vburn  Hdart  b": (3, 5, 4, 4), "bite  hclaw  frip   gthrustv": (4, 4, 3, 6),
+    "stab  ~slashewcut   ztoucheH": (4, 6, 3, 6), "lunge rgraze Hsnap  bsting H": (5, 5, 4, 5),
+}
+_METALS = [(4, 4), (10, 6), (18, 6), (28, 4), (32, 8), (41, 7)]
+_WORDS = {  # 固定寬度的詞表，去掉補空白
+    "two  threefour five ": [(0, 3), (5, 5), (10, 4), (15, 4)],
+    "a    two  threefour five six  seveneight": [(0, 1), (5, 3), (10, 5), (15, 4), (20, 4), (25, 3), (30, 5), (35, 5)],
+    "one  two  threefour five ": [(0, 3), (5, 3), (10, 5), (15, 4), (20, 4)],
+    "`crimson`maroon n`ochre `violet ": [(0, 8), (8, 7), (16, 7), (24, 7)],
+    "fits snugly  slips easily fits securely": [(0, 11), (13, 12), (26, 13)],
+    "NorthEast SouthWest ": [(0, 5), (5, 4), (10, 5), (15, 4)],
+    "I  II IIIIV V  VI ": [(0, 1), (3, 2), (6, 3), (9, 2), (12, 1), (15, 2)],
+    "`evidence of    `the outline of `the presence of ": [(0, 12), (16, 15), (32, 16)],
+    "glows moves throbs": [(0, 5), (6, 5), (12, 6)],
+    "detect the shapediscern the form": [(0, 16), (16, 16)],
+    "rockcragringhook": [(0, 4), (4, 4), (8, 4), (12, 4)],
+    "there is a   you can see a": [(0, 10), (13, 13)],
+    "below        down there   at the bottom": [(0, 5), (13, 10), (26, 13)],
+    "above     up there  at the top": [(0, 5), (10, 8), (20, 10)],
+}
 SLICES = {
+    **_WORDS,
+    "code:UUKRUL.OVR:15A5C": _METALS,
+    "code:UUKRUL.OVR:15CC4": [(6, 4), (15, 5), (20, 10), (33, 7), (41, 9)],
+    "code:UUKRUL.OVR:16094": [(0, 5), (7, 6), (14, 7), (21, 7)],
+    **{text: [(i * 7, n) for i, n in enumerate(sizes)] for text, sizes in _VERBS.items()},
     "code:UUKRUL.EXE:2F1C": _TITLES, "code:UUKRUL.EXE:2F59": _TITLES, "code:UUKRUL.OVR:1E4F6": _TITLES, "code:UUKRUL.OVR:1E533": _TITLES,
     "Fighter ( Paladin ( Priest (  Magician (": _CLASSES,
     "  Ufthu DruthoGolthurFshofth": _GODS,
@@ -90,6 +117,9 @@ JOINS = {
     "join:used-up": ("*", " ", "(used`up)"),
     "join:broken": ("*", " ", "(broken)"),
     "join:now-has": ("^ now has the ", "*"),
+    "join:shrine": ("Shrine of ", "*", ":"),
+    "join:no-suitable": ("No suitable ", "*"),
+    "join:successor": ("*", " takes up the possessions passed on from^,", " dons] Soul Amulet, and joins your party"),
     "join:takes-the": ("^ takes the ", "*"),
     "join:ground-a": ("there is a ", "*", " on the ground here"),
     "join:ground-an": ("there is an ", "*", " on the ground here"),
