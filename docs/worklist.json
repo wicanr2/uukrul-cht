@@ -41,7 +41,7 @@
     {"id": "translate-messages", "title": "翻譯三個訊息表", "status": "done", "priority": "P1", "depends_on": ["authority", "symbols"], "acceptance": "msg: 的每個 key 有譯文，謎題保留可解性"},
     {"id": "font", "title": "選定可散布字型：GNU Unifont unifont_t，8×16 半形格", "status": "done", "priority": "P1", "acceptance": "涵蓋正式譯文全部字元，附授權與來源"},
     {"id": "dosbox-x-check", "title": "以 DOSBox 對照標題、迷宮、前進、遊戲選單、隊伍資料與存檔", "status": "done", "priority": "P2", "acceptance": "五個畫面逐點相同，存檔逐位元組相同", "docs": "docs/re/004-dosbox-parity.md"},
-    {"id": "other-modes", "title": "量 VGA、CGA、Tandy、Hercules 主遊戲", "status": "dropped", "priority": "P2", "acceptance": "前端固定用 EGA（-e），不需要其他模式"},
+    {"id": "other-modes", "title": "量 VGA，改用原版自己選的模式", "status": "done", "priority": "P2", "docs": "docs/spec/021-vga.md", "acceptance": "預設 VGA，標題、標籤、文字顏色都是中文且看得見，五個畫面與 DOSBox 相同；EGA 留作選項。CGA、Tandy、Hercules 畫質更低，不做"},
     {"id": "english-in-repo", "title": "英文原文入庫，譯文檔附原文欄", "status": "done", "priority": "P0", "acceptance": "en.tsv 可往返還原，原文差一個空白即報錯"},
     {"id": "publish", "title": "把 GitHub repo 轉為公開", "status": "done", "priority": "P1", "acceptance": "使用者同意後於 2026-12-24 公開。公開前掃過整個歷史的 570 個物件，公開後以未登入身分核對首頁、README 與全部截圖"},
     {"id": "level-table", "title": "訂正關卡編號與檔名的對照，重走受影響的關卡", "status": "done", "priority": "P0", "acceptance": "20 關逐一比對記憶體與檔案；第 2、14、15 關重走，英文訊息 0 則，README 的數字更新"},

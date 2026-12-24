@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-"""畫標題畫面的中文字（docs/spec/018）。輸出 EGA 16 色的 PNG，色號 16 是透明。
+"""畫標題畫面的中文字（docs/spec/018、021）。EGA 版是 16 色，VGA 版用標題畫面那一組色號 C0h 至 CDh。色號 16 是透明。
 
     title_art.py <NotoSerifCJK-Black.ttc> <輸出目錄>
 
@@ -16,6 +16,11 @@ EGA = [(0, 0, 0), (0, 0, 170), (0, 170, 0), (0, 170, 170), (170, 0, 0), (170, 0,
        (85, 85, 85), (85, 85, 255), (85, 255, 85), (85, 255, 255), (255, 85, 85), (255, 85, 255), (255, 255, 85), (255, 255, 255)]
 RED, BROWN, MAGENTA, YELLOW, WHITE, CLEAR = 4, 6, 13, 14, 15, 16
 SC, TC = 2, 3  # 在 .ttc 裡的編號
+
+# VGA 標題畫面的色盤，由執行期的 DAC 讀得。C0 黑，C1、C7 米白，C8 至 CD 由淺到深的金褐，C2 至 C6 旗幟的紅。
+VGA = {0xC0: (0, 0, 0), 0xC1: (255, 255, 235), 0xC2: (255, 60, 85), 0xC3: (223, 28, 52), 0xC4: (195, 0, 20), 0xC5: (154, 0, 16),
+       0xC6: (97, 0, 12), 0xC7: (255, 223, 166), 0xC8: (255, 186, 101), 0xC9: (255, 146, 32), 0xCA: (223, 105, 4),
+       0xCB: (146, 65, 4), 0xCC: (97, 48, 12), 0xCD: (65, 24, 0)}
 
 
 def glyph(font, face, rune, w, h, limit=.5):
@@ -51,32 +56,62 @@ def gold(face_mask):
     return out
 
 
-def logo(font, face, text, w, h, gap):
+def gold_vga(m):
+    """VGA 的金屬字，配色照原版：字面由上到下是米白、橙金，過了地平線轉深褐；左上描深邊，右下是受光的厚度。"""
+    h, w = m.shape
+    y, x = np.mgrid[:h, :w]
+    t, check = y / h, (x + y) % 2 == 0
+    face = np.full((h, w), 0xC1, np.uint8)
+    for start, color in ((.08, 0xC7), (.22, 0xC8), (.42, 0xC9), (.60, 0xCA), (.68, 0xCD), (.76, 0xCC), (.84, 0xCB)):
+        soft = .0 if color == 0xCD else .06  # 地平線是硬邊
+        face[(t >= start) & ~((t < start + soft) & check)] = color
+    out = np.full((h, w), CLEAR, np.uint8)
+    side = np.where(t < .3, 0xC7, np.where(t < .55, 0xC8, np.where(t < .8, 0xC9, 0xC7)))
+    out[shift(m, 4, 4)] = 0xCD
+    for d in (3, 2):
+        hit = shift(m, d, d)
+        out[hit] = side[hit]
+    edge = shift(m, 3, 3) & ~shift(m, 2, 2) & ~shift(m, 1, 1)
+    out[edge] = 0xC1
+    out[shift(m, 1, 1)] = 0xCD
+    rim = shift(m, -1, 0) | shift(m, 0, -1) | shift(m, -1, -1)
+    out[rim & ~m & (out == CLEAR)] = 0xCB
+    out[m] = face[m]
+    lit = m & ~shift(m, 1, 0) & (t > .08) & (t < .66)  # 左緣反光
+    out[lit] = 0xC7
+    dark = m & ~shift(m, -1, 0) & (t < .66)
+    out[dark] = 0xCB
+    return out
+
+
+def logo(font, face, text, w, h, gap, paint=gold):
     each = (w - 4 - gap * (len(text) - 1)) // len(text)
     m = np.zeros((h, w), bool)
     for i, rune in enumerate(text):
         x = 1 + i * (each + gap)
         m[1:h - 3, x:x + each] = glyph(font, face, rune, each, h - 4)
-    return gold(m)
+    return paint(m)
 
 
-def ribbon(font, face, text, w, h, gap):
+def ribbon(font, face, text, w, h, gap, tones=((.55, WHITE), (1, YELLOW)), shadow=RED):
     """直排，每個字上白下黃，與原版旗幟上的字相同；右下加暗紅陰影，壓在淺色底上才清楚。"""
     out = np.full((len(text) * (h + gap) - gap + 2, w + 2), CLEAR, np.uint8)
     for i, rune in enumerate(text):
         m = np.zeros(out.shape, bool)
         y = i * (h + gap)
         m[y:y + h, :w] = glyph(font, face, rune, w, h)
-        out[shift(m, 1, 1) | shift(m, 2, 2)] = RED
-        rows = np.arange(out.shape[0])[:, None] - y
-        out[m] = np.broadcast_to(np.where(rows < h * .55, WHITE, YELLOW), m.shape)[m]
+        out[shift(m, 1, 1) | shift(m, 2, 2)] = shadow
+        rows = np.broadcast_to(np.arange(out.shape[0])[:, None] - y, m.shape)
+        for until, color in reversed(tones):
+            out[m & (rows < h * until + (until == 1))] = color
     return out
 
 
 def save(path, pixels, scale=1):
     pixels = np.kron(pixels, np.ones((scale, scale), np.uint8))
     im = Image.fromarray(pixels, "P")
-    im.putpalette([c for rgb in EGA + [(0, 0, 0)] for c in rgb])
+    colors = EGA + [(0, 0, 0)] + [VGA.get(i, (0, 0, 0)) for i in range(17, 256)]
+    im.putpalette([c for rgb in colors[:max(17, int(pixels.max()) + 1)] for c in rgb])
     im.save(path, transparency=CLEAR, optimize=True)
 
 
@@ -85,3 +120,6 @@ if __name__ == "__main__":
     save(out + "/logo-tw.png", logo(font, TC, "烏克魯", 204, 84, 3), 2)
     save(out + "/logo-cn.png", logo(font, SC, "乌克鲁", 204, 84, 3), 2)
     save(out + "/ribbon.png", ribbon(font, TC, "黑暗之心", 52, 38, 3))
+    save(out + "/logo-tw-vga.png", logo(font, TC, "烏克魯", 204, 84, 3, gold_vga), 2)
+    save(out + "/logo-cn-vga.png", logo(font, SC, "乌克鲁", 204, 84, 3, gold_vga), 2)
+    save(out + "/ribbon-vga.png", ribbon(font, TC, "黑暗之心", 52, 38, 3, ((.35, 0xC1), (.6, 0xC7), (1, 0xC8)), 0xC6))

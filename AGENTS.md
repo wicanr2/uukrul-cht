@@ -47,7 +47,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `UUKRUL.EXE` | MZ，43,584 bytes，SHA-256 `b90a2b71…14a6de` |
 | `UUKRUL.OVR` | 137,056 bytes，SHA-256 `d85db288…32e307`。開頭不是 `TPOV`。檔頭是 u32 單元起點表，共 16 筆 |
 | 啟動參數 | `-p` 略過標題選單；`-v/-m/-e/-c/-t/-h` 指定 VGA、MCGA、EGA、CGA、Tandy、Hercules；最後可接隊伍名 |
-| 顯示模式 | `-e` 為 0Dh，`-v` 為 13h，`-c` 為 04h，皆 320×200 |
+| 顯示模式 | `-e` 為 0Dh，`-v` 為 13h，`-c` 為 04h，皆 320×200。不指定時在 VGA 機器上自己選 VGA，前端照用，見 `docs/spec/021` |
 | 按鍵 | `int 16h`，讀完一個就清空緩衝區。`cmd/probe` 要用 `-bios-keys`，`-press` 走 IRQ1，送不到。前端要開 `BlockingBIOSKeys`，否則會漏鍵 |
 | 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |

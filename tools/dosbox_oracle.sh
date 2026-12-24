@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 用 DOSBox 跑未經修改的原版，照固定按鍵截圖並留下存檔，供 tools/compare.py 對拍。
-#   tools/dosbox_oracle.sh       輸出在 workplace/dosbox/
+#   tools/dosbox_oracle.sh [v|e]   顯示模式，預設 v（VGA）；輸出在 workplace/dosbox-<模式>/
 # 映像用 tools/docker/dosbox.Dockerfile 建。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$root/workplace"
-if [[ "${1:-}" != inside ]]; then
+mode=${1:-v}
+if [[ "$mode" != inside ]]; then
+    [[ $mode == [ve] ]] || { echo "模式是 v 或 e" >&2; exit 2; }
+    out="$work/dosbox-$mode"
     test -d "$work/original/drkhrtuu"
-    rm -rf "$work/dosbox" && mkdir -p "$work/dosbox"
+    rm -rf "$out" && mkdir -p "$out"
     exec timeout 115 docker run --rm --init --pull=never --name "uukrul-dosbox-$$" --network none --memory 1g --cpus 2 \
         --pids-limit 128 --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -e SDL_AUDIODRIVER=dummy \
-        -v "$work/original/drkhrtuu:/orig:ro" -v "$root/tools:/tools:ro" -v "$work/dosbox:/out" uukrul-dosbox:r1 \
-        bash /tools/dosbox_oracle.sh inside
+        -v "$work/original/drkhrtuu:/orig:ro" -v "$root/tools:/tools:ro" -v "$out:/out" uukrul-dosbox:r1 \
+        bash /tools/dosbox_oracle.sh inside "$mode"
 fi
 
 export DISPLAY=:9
 Xvfb :9 -screen 0 800x600x24 >/dev/null 2>&1 &
 sleep 1
 mkdir -p /tmp/c && cp /orig/* /tmp/c/ && chmod u+w /tmp/c/*
-cat >/tmp/d.conf <<'C'
+cat >/tmp/d.conf <<C
 [sdl]
 output=surface
 [dosbox]
@@ -33,7 +36,7 @@ cycles=fixed 4000
 [autoexec]
 mount c /tmp/c
 c:
-UUKRUL.EXE -e hobbit
+UUKRUL.EXE -$2 hobbit
 exit
 C
 dosbox -conf /tmp/d.conf >/out/dosbox.log 2>&1 &

@@ -1,6 +1,6 @@
 # 018 圖裡的英文字
 
-狀態：CONFORMED（2026-12-24）。作者自審，待獨立驗收。延伸規格 014。
+狀態：CONFORMED（2026-12-24）。作者自審，待獨立驗收。延伸規格 014。以下的圖是 EGA 的，VGA 的見規格 021。
 位置：`apps/uukrul/label.go`、`apps/uukrul/picture.go`、`apps/uukrul/art/`、`text/labels.tsv`、`tools/title_art.py`。
 
 ## 證據

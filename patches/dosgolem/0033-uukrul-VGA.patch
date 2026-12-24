@@ -1,0 +1,904 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Fri, 25 Dec 2026 00:29:18 +0800
+Subject: [PATCH 33/33] =?UTF-8?q?uukrul=EF=BC=9A=E9=A0=90=E8=A8=AD?=
+ =?UTF-8?q?=E6=94=B9=E7=94=A8=20VGA=20=E7=95=AB=E9=9D=A2=EF=BC=8C=E5=92=8C?=
+ =?UTF-8?q?=E5=8E=9F=E7=89=88=E8=87=AA=E5=B7=B1=E9=81=B8=E7=9A=84=E7=9B=B8?=
+ =?UTF-8?q?=E5=90=8C?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+不給模式參數時，原版在 VGA 機器上選 VGA，圖是另外畫的 256 色版。
+標題的旗幟、標題字與橫幅補上 VGA 的比對與金色的中文圖，FOOD 與 SEARCH 補雜湊。
+VGA 有好幾個色號都是黑的，字色跳過和底色相同的色號。EGA 用 -ega。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/art/logo-cn-vga.png   | Bin 0 -> 3172 bytes
+ apps/uukrul/art/logo-tw-vga.png   | Bin 0 -> 3486 bytes
+ apps/uukrul/art/ribbon-vga.png    | Bin 0 -> 1628 bytes
+ apps/uukrul/inscription.go        |   6 +--
+ apps/uukrul/inscription_test.go   |  30 +++++++++++++++
+ apps/uukrul/invert_test.go        |  39 +++++++++++++++++++
+ apps/uukrul/label.go              |  11 +++++-
+ apps/uukrul/live.go               |  35 ++++++++++++-----
+ apps/uukrul/picture.go            |  56 ++++++++++++++++++++--------
+ apps/uukrul/play/combat_test.go   |   2 +-
+ apps/uukrul/play/early_test.go    |   4 +-
+ apps/uukrul/play/explore_test.go  |  12 +++++-
+ apps/uukrul/play/labels_test.go   |  17 +++++----
+ apps/uukrul/play/pictures_test.go |  60 +++++++++++++++++++++---------
+ apps/uukrul/play/play.go          |   6 ++-
+ cmd/uukrul-play/main.go           |   1 +
+ cmd/uukrul-survey/main.go         |   7 ++--
+ cmd/uukrul-trace/main.go          |   1 +
+ 18 files changed, 225 insertions(+), 62 deletions(-)
+ create mode 100644 apps/uukrul/art/logo-cn-vga.png
+ create mode 100644 apps/uukrul/art/logo-tw-vga.png
+ create mode 100644 apps/uukrul/art/ribbon-vga.png
+
+diff --git a/apps/uukrul/art/logo-cn-vga.png b/apps/uukrul/art/logo-cn-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..06396c874573317af01755a9576270387b5ae6df
+GIT binary patch
+literal 3172
+zcmeHHi96JL7awNqV=Qfx21#fVe%3pK2@Pr@`!+%|HzSm?MAAzbOLMbSrtz~Rp}Cms
+z5`|_=*VaTTl9#g1WX*buo93PF^FGh}y#K>J=XuUK-}Ct{&vVY_duT3B$K_>JWFZiU
+zJmG|`8w4T-isEu<sL0NJmQH{`#6w*iJ?unF2&7V^kjl!RM&vwyhMqq~C{j<M@Td9P
+ziNe44|6~5C!2c>B6wV7RJwKsLxR9Os5JfTsF8st4KBWln?Ee%3yJG_*18^H8qzzp@
+zDmtWe+0DsaM5O-{h*nkJuMmg~NU*i>h#gtHN4zt7SkbO6Wkh&!&cXj}(MK*UsCTc2
+zUfIE8<l{Frdhq^|8tVe4Y>kk+2uy4k{Oie!OZ4?FP9cQHl06QI67CD|A8vT@C6>)8
+zgz~n}V8lz_6d5g0T+4N*#iXW4CRyKb))=r~aBYSht-eO1VhzAH3EOkdiOL;Kuhf=?
+zj&%;=I-7F&q&|eU`81N$^n4<rEB%>q>JH_8_<(Od75fW#L#ufTNtzV?JMGRWC1SUB
+zAi>;WWg&eK!LKBh*uL{#x>$;Dmtj89NursNS2p@e=Gwy^$2LXi1*3RGwhPm4^Uzq`
+z*E<I;IK!Yc*S*eXz3(-JNfONQ6?L8QmQ{ODypyC_EyfQ)VckKl?~&afKut>FdD9q<
+zk4f&393n^$K(ovn+C#M%?axlFe1&P=HNsT$>ZPMmnN+MXcp<K@)~u#0+4J0UN^Aw4
+zTz&Ter<Wt1VK0!7YET1r8Wpa7aXW%Gd+xJllu{+P7rw{%y_0re82ak3Xc=@W6>9~;
+zb%bqQ9aug6=C$ONZ8p)4oWw9SJR|~J#6hBdapCecQn^zeS3G(fxwGBmXJP9jp2gF}
+za^=I0x@nY3;ljSh(Y(z^!vTc-4}6hpvX*LVG(KG---S+vZ7Pm&9x2!xD1lSWgdu;W
+zWf|sC>+B(5VYKY&((2g@V~s<cLNOjZPbR4#Ff-=IRpT`MW%rjRo=ly=#i>7c--KmS
+ziSoRD=lBq<13Lo*uK5-MLkLCinQ?2HZzjCDCoD&V!>7G6ZAtnL;gsszmh6s&M^nTm
+z-9=g|ev0G;)x0fT@N#^SwR+0K*P=8BJA3PFk~V^YF)X5D<&ZR6AAe>KHCeOHm^@JY
+zfC4YT_)LzshXbsn56-=1_?befA01}r&e80CW7^BS^stDi?cxOd841iMRZ#7E?IVNN
+z64S)}&^>=_#P{%T(%t78CzR*1##E$=EHR*NQWDBYmf4xJM}Ea^{4bMy%SQb@gqAq#
+zZ>AB&8i`aa6uhsFMh<JNqL%%FVDM9M1Bag;?##Sr=C3e3yM;k?a^B5mi%XuCrLj*Q
+z3IXM=iRXIwqeM-pT|Y}YQm{#C{$^IW{1q<IPqv>Dbs$acNY`9e(twxxzO<CW@ks8c
+zH7*U8z8}GlBW>XmRzmzwTFKf!$y87m!L@qn5z@6^i^n*AN{+t~^m2Tdx$E=`Wo!Lh
+z#Zi@uzjog}kU2%FmbBk;fA4ItaT7U`-yP^_2CM6e0KB0&W=U^j*WbR}=5(iN)N6E~
+zKuJa6fCwe(vC{hi2~b|EMz_y@Q&7Bn%=S6)h8I*LsWnp|`}ozBK^dzd^HcY{1aE><
+zha`_G>_eJwKf)k_C;(&5dbY%3!~c2v;kA6Q@hbhLi)I9hx0mfx34O@Y$>qEre0YJs
+zE8x@>Kmajz=nd6)+d3TYfiB4G{5c5VXx(25_*K^VdzSk2DFbTV>WCoGliDXZjS8M?
+zL2sLP9pY=@n*A?v3-iOhhO@35i8>UO`h9{_4bjG#u=dRNzGBkR=M#Gh?ysL#a3~L}
+zMg;i-A)9R9dvHzlQ0cq_*bb=%n>Auu9;x?LGJ~t?9$FrR2s#CXQ!YErW_zWpzPO$;
+zQHL+)j0ewio-c-XecvKo@@(r7{RC)``W3eRB%*Cg9{9w%e%`x9l*J(RR4TMKYhj<W
+zn%0CkU_+73c_glVi3K(&iaD2;SKRHh8>n8kk_Wq{Zn$|}T#5vAlUl~MLObV%p?+f{
+zNL_H*z!Ek{CA>Tt)}Rsw4k+vAlI~N9N{+*;BL;RUb3Rc0tPe;FWGgIoph$9uiuSul
+z0W~XWJu|nn?na52PN>m*oNQRL);}q&epFho*}dZh6<r|y<Oa=@)jV$U=12>wq}c-8
+zU{BjvqXU~1GHi9M?$6w{lTN^uI_Buyj#e{8eh%PiUU}MrKB2Zb6Ew(Yg)#EiGw4_l
+zN|mvitqndSyLTqxy9>VeVQlrHi*i?i;`-OngC6d$O?6*!pSCYCv%9dM1REwu>0PlB
+zUVf(&Gi<Ts=Ic1G@w-=VN1F<5-57njL8Z-6Jv$0;NTeleE7b=d^*E?U@%wP~wag5M
+zKy3Eb96*qYgG`~K*=PXn4_4OTCNN{ry6F%fwL*HT@^bdAkupc)z_hwI>aZ&Si%LV3
+z)LOD$C%8<@z|hE}*|%;!Ot~dE(Nn+tuZ~$f0>S5zE;G-W;LLDHeFZrX{Cyh0RuY!Q
+zx|Acsf%niIhoz(AHoMP!cdbOh?@7hnm&}<Q?p3=Azf)TtpmPO~f~@5$mrE?fbILfY
+zNaR-OD5I59u|jx8#p;9o)#U5I>>sDYWLj(@ycVR=zLnKbTMmJ*>mrQ;)dQyIi0l)p
+ztvbld$+IMctmH>!bK}u3h49QP+l;w>@w2KbSTLHie)^a|^67kTyx&bct12Py_g%d5
+zZVM66c>376^sj%dg&1s-HaC*r<_6bcFvu3w@Q<arRN_8f5gt+y@|e!{iA1=dDl?4Q
+zZF_5(<f`XXqB<`?tcGzpS<->fcA+|_-pH9n?@`xNIGIOn*@@&;xuLmlp1kBY(l>IB
+zW~zF8ye1!y;(g$Z%PAunwMtInk`DXa1?dr*c<%zbmfVFgEB|X!Q3=2$&+h7(RJg<G
+z>lguUCkCk9RnNJp^_Ysa05NuhNw-^NB_8rZR5Pf=y}ZSyuoc5Ef4%Z=nJ=qbpWVu`
+z^1MDR+u~NeXn;jl{y^|YNRt!R6T66g@`Ys7?$6LaHG@lVyWg*7GxU5^d7kVSx#C<&
+zc%M9->=OOvd{lgwbBnVk<y%vxVV-4*h?Cr8g2GsAL-{L~A|s4jm(h~V7&4qrzilKH
+zMFJWNdL^t?ch4mjDSaJy6L$a|1*A*hankIu#7lslU51L0&zWbFWu8Ckcdz$qE<i=Y
+z_~6BkF>4!+#kP{kri)T&(v8r7JL4o&hAO;Wn)WPXY5l<ibM5_Y5G{dg_WsZOKcp-l
+zQzHN)a_Cs1oR5rM9LnV+P1VgaeQSRx;gs*@+vp$Bp`vSx=hi!5GQ@ey`H7Ovhsw>y
+zX;!F{R>|yi%}8hK0MWFUoV%exPM&P)Yf#nqWjMzBJ;C|fx$ju48*wwhfaj?_s&%$t
+zXkOg`j(;VdGiY0o?NlVH4~Jeew(3+t;m6bhBf%!C3nGH?tr#;NF^@vqT_GYN*g4r&
+IA0s9I2eB&WDF6Tf
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/logo-tw-vga.png b/apps/uukrul/art/logo-tw-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4eaacdc2857e7c08d6439993cd8b7c3e82acec75
+GIT binary patch
+literal 3486
+zcmeHJ`8(9#7oQl+WGjiuPS!FXleMg0#y0l$q2z7L*dpOW)){-K24hCHHbMp&OG3>g
+zTc+$LhWJF5P}!1g<~#c3`+Wb0&$-WY?zzu7_uTWG^SbBWG$#iu!GjV9K_HMI%G&%K
+z2y}qNk;@?59R6({5(@%x`8nBLu;45~pbE|aRaERV&UA5Kytq$n&bY{C@3TJ>NBm>|
+zFZ(wG|H}ZIy~sAaI4Pyw1`>S$I^+%#U{98^UwN~$<R*Q=S*Bojgn%gw)T&lC&e?Q0
+z^qj+a4v_wjKuY914-n|!0Lt9-Ld4i|p?~i5X^5o{w4OaNRDB_<%IHJcF(ET9aBU%4
+zNMB{IW&>2Uw%|UxHRpfAi0$YWWZyftxEyiOpRGtr$8NDSjEa9i?EQHfr_uh`25oRn
+zCtx-|Oov=dM_L}Ydm1?)7`$tD9-32kSu#pq=lrdvP>5pgS<=G@vg$H1w0WU$^Ru{F
+zl<D^aCuq^UFi5&o4g=e?XFoX^k~aFV+w9Vg>m2irGVQ9YKpF)6_4gx+5HD-u&WYsk
+zkDAB$ZwtmUem86t1DCk8s#dquKQd%RPf^d|LUuzbX!+5ztYpA<YdV)85_n}uX3LdX
+z*Uko0Bwz-Wfz}ZIJCMXVwD!3&NQU%SnYX@Jmcwe4!2>Ww3<i0@`)tqUmb#omnDh^P
+zEnd_@Jz?Ng^b>|uj~M$1-4F0vV^&z9UrKg9O0&)@VEE)^wD07tnb0bEOUVy328P{(
+zUUYq(Jn8L%iOCJ5X)ea$oP`A(qb0ed30{>NKTa*5!7CaZrmH?<Xtov_FOU^Uj@%TT
+zt=!1Z_%GqZJ@v1}f+M@$*bx9@X*%q~4i&A}7A5ab^k00+FJnnHn6gGZPrw@(z(0gz
+z-_YuY9V$8}SEkKO;8*-ch9L59;#6~hD$w<2uZ%|BWqCWTuQO!H+Khk9;$pO_KJ*0D
+zHJa(kfE7vp@mt}_g8TvKn!&&20_!Ob17w}@STJgEA^c!Z%3vrrToY!4xO{+8a^6yF
+zQ<5v7K3k>t9R0cSA?S4-go(-Slc11PLgy9kDELm)Qo*Qo5_)WVb8kLei8M@Izxa+i
+z|Fsp}(o^JVu*WZ7-Olw(nRDbBoA<k#y0M8L8A9OEtW21gZ@-VS@Mu0K;Mvn^>0!%a
+zQjP|xO1O^PQ-S>|4^n=jvcGd`M$)oA_Uduauyp--&y~lIG+$;YKAE#ct{CdPjvXij
+zM!4I~OVOhv%f)<E5q^9~dhfj(!Jfxl!iQa^q@%QjI~g5HG(}P%a9YO2kHN(EGBFs8
+zt47vcL;TNsYjwXx=o{4C-SsPu_2lQbx8T4pl!V0iH82*}(&x)8>H;hymq?1FVOoH2
+zM<f+vn*yp##<h+2E9qyeaNItj(F10)jrtqgbEm-;)&I=@u{Ce(lHpPQ)?x_oHf1s4
+zom-wOP-Pljh&b2wLYDMN*LYckyJ?_7>g^$_MwwQm2wf#UkDt$eR3TrX(sVxjERS2I
+z{C~`yd{z}ny`Uq4d~Q>zpQnsGvTTSXpOXZ~KMKbK)BLE+a#x}CH>xw%h}Yy4W7ER!
+zY(T`$;Ovv3SVBy`!d+ep@nO+StR2o-N+1qXy?0`#Awz`(rU;RCT3Ph?@)S^`WOXkE
+zUk2CWD-F^U>iElq*!fF^17^#=eZD6J1;%)4%ltj<p82KzFX0Ij$0C%PEkcE7Fl8mR
+zcV1`1C#QDL7&>bMT*LCb4ZWsD@rsaDhtBE)*ODyUY@*-f^jo%mo^8s!5GY-9m9Sst
+z&rh9ib(F*AC>~<;0QfoIN+dJUqj*{ut@rW>{U}wce#Jia;z%<M=$v#b3cj$tW$}Kp
+zm>@^IT1!&d2d%Lxs>2!ZNH^62wrj&uGJS4itNZ8YB3cJ><Y`xV=x34f){JI&B=wM(
+z%(byg3MmApx)JNUMK(~yJ?nqMA~txc6?h45NGN)JoIwjP%?6Am?cjoV`>&t>)8l%w
+zWlC-q#a!4-C~APSJ^}YS<}OMS!MAu2n>&Uua`X5>-kO{^3o53lE5WPFzP$I=n?>N;
+z<*`wWh#jtfhSpp@&R4n%hew*zFzE=xMgd`Qf>+J%@bg-qt0G6}VO07JHwg_SJpnHc
+zRYIu7jP+)9Z4gcRJp^Tp>`spIby{JpId<QGU&XVLx&*64Ujbge5xJPd2-uJZrRAlw
+zUyhjfPbqtJn0CFQGUuil%53hukew_Ip{HkeH55r?gbICoSYi#qvIZ}Q>_rqjZ8GjX
+zn?147G$#J;WFt>K2glTP_wm}YNd{low(Rsnlvj{ADlhcz@dK(O<R;w<s@|cMikNDl
+zn9NrKNBu@;HvBMsL@-4G22CH%OUT=HhNjP9zc*x-<q&R3rS0mwP6TzcL|n`r(BI0<
+z&!m%Wh#85cMfCmHy3p&y?Vr29BCpLs>|N7ExAA}W#Gd)-v_kvNLdr(M@W2STjk2au
+z`7CNKfyY(ixCy!<DOS<D{p_BVwa(-gu$ijH{nsT_8>bBj!K8#%v3?UYBUWkn^v5T*
+zbxVxm>9QC-VHx2jnKBC#e-vX{-W5{f6|-QiV>N(81$Wnx_uEm9g0>T!{anR6EZ!0m
+zfH<Wt2Kx{xDKMl~NakzS42@dt<8;DtbN?&0i04?^jV$3)3rUU9o?Ot}mW}$OmLgrB
+zgm?Wkv5h|}DdB|!_gn33qu9&`$Ma{u>I2Z^#!~feMN)Qx+H45e<-WT1HWK%OEPWdu
+z6^~C|@^-nyauy$nt}ux5vu{0{3phZN6Zz=m%z*?iY(IUHU*M$}Uz-tO&H9UUW1N@4
+zh{p{#8^kjn&#;Qy$g#W_Dux?U5yzXs$U08Lv=xIXyfB$~837@6B~T~sMKcS()`?vS
+zjL5K(qg8@R-CCBExEkv>KGY$T_Nbq#K48li3%DspN~C(4=y~?;)?T~tjpV9(w3~=}
+zqr0#j{q2_flfsrKdYc{L_k^w&bl!+t<lKD$-dCz;LIVjuVRwf_yQG3%4IS2dP82z2
+z+j>eT`OU{4c+KU3pNfL^IOn4Rp@}Z@+tU_PGrN5PlLviz?pH4oCo1$xJDyfn-MaK%
+zq4B+Pi8`%7BqPIusM(a?xf`0F#`P>^c=N5(1l(nyCT9LwG~PWm{MdF7!5-y|I|GN2
+z{hKGe)J}GmxNFaJT0nXfyB4{h5K=}kTcJIDVV3Xv5=OtvP7{C;E^aq}wZpL9n~-5y
+zpSSvk8Uh5{MnFenS8NoxZqygZDJSkl!W{Rd^z&f4RIZEVXTgr<r<~^zY{_y`(U4Ao
+z>jh{0-O(s1!!Ukwx4J`txa|GTuXjzY-UUlowW6YL+9CY0{dXSabay^_%Y`*dvg%1N
+zz64XPTSIRTF#F;!$6on80~9>Q9HB?j=G_99X1-3p{2kJKwhXg4X05xlP$G5kuEp(u
+zp!}Q#rfx&`OjV2>F46$@92V`ob0hyv5%M-PRYq9^xrkM8HVac{zV#8dYLG8(5*6V%
+zM7x*i=?AO%au1qR7)@?mL9dIi2k;jMW*Zx>mZ)+1@H5`Qp!op7z>;^j5^S036^utg
+z8e|JPt0^%;Vj{V(CnEbQ66buxj#;CdCW%75lP2$sJen_LiD|EEiu#{^oOE>hlmm3u
+z1t{BTP`P<rZ6(p!&8Z(L)-3mpZ=zG!{NX1wS73T^^$x?2^Xb4HDF1T(SJJMA-F+l^
+zn9PqBY-j4`4qcmS&)&$scieH-ys*cI0|~pmthTNm^N!gJ#oD-|mt|{7I_tHTYQ7qx
+zc`NT^(^y|>INnai|AUOLmd+Y)_tP*a^X?F@z1j1c_<d=y`&08uurjUkz;*V_506E)
+zrGofT`OL?kzHk)yIOyzonv>NM6iUpi&Mrw+@%*v03Y~oluy{sM?;4UqEWP*t%P0#6
+J^C~j{_g_h6v#bCB
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon-vga.png b/apps/uukrul/art/ribbon-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c4d27806f48446fff46e4cc8fde44279e42c7745
+GIT binary patch
+literal 1628
+zcmeAS@N?(olHy`uVBq!ia0vp^W<b1{gBeJEGmw>MU|@<4@Ck7Rav2y_0U^VxRUiUL
+zg@Tx&An+duL;wE=5nu|)1gjq<MneD*0{{QN{%;d{U&iDxgUBoffkXzL|M!>u-<2v_
+z`)x8%m0(GbUobG`pa2HdwKJ0#7?|gKx;TbZ+}b)bvT2P1kLzZZZ~LX|g7j9;pLW9c
+zM9ccw^R?Oz3ml1I-kS7Ew%CL#b)#daScB`5b<-o}<@CIN@|1mh=ilG2eS%6q>mJHm
+zb1^R<$@p&b%!unhm9CY}%Z?DQOq|4#Y`C83*eQYd-`hp9U++6vb;PdRs{8yj<MZBo
+z8&glpzMcJNPitYz$A}e2Hbi{4`z;V5eb-D_I<nShwc5`u_cuH-_B^gquDLpS)y~I$
+z-V3FCmv-u=&c30s%fc#dNwG=Y#B-kaUZ?)7j&hJ<7CyVu-uuAO6|F0mFR|U$8kKWO
+zXvxh7*;|z#_cd}RCkI<H6`2&DS$pQ-KF^+`>sGfj7=%gaOP&z2+Y)fJW8;x^wX>@&
+z&oQN4T`6C><w_5e_UDw$KjQ2Tsn@Nt)(ho!Ow@XIS~N>Ek8$PiLtL^`R;j!>^P=LH
+zX`tsm2PPhwrTt&0t<q!4=VsEZ`M=}FR-p{dFXG%h)7PKftYdx5&3fs3rZsDu`1fYE
+zZCnslx+SnMIxXRWnyh*KKj!$EiOHW;zOtVDaGrI4exj&5YwmNEv)gVg>@}UDx1t~_
+z$8&Af7J)9qaQ34&v<i+LWPG0R_bOAm%p8`>n^HQK??2ino8!wBY})8~C1cUE`i+}B
+zE5w=0V~)H_e^yz$Y+8)%z8ANRPcC9z6|rFI^sR-AlP3#wD~8wV6r1l`A@gpo-pz@|
+znMaOF>T>U_nEb}l<E^N8QtjnQn$r{ZY|rmD$=KU>mfh8V$2T86?WN`iHyTF0Df+u2
+zO7Jv)-$rR$`(>-Y|E+nza!Fh3=#nVSdGGq2kIrB}I>Vnef`N60NZ!$AVP`ot8~3j>
+zmQ85o6c4SP&apkL_TfVHHG8M_UwWcqCc$C7M1oDZ<ioL}Efo*Ky2DQzc(3qqF%~+O
+zVQKCx=q0w~%7!HzOA{uXocZX;7M9MH8}qBWC%;dx(5^mrcu|_bSMkF-w<DHiXnYXQ
+zSNrLvxkO6q=r(14!SDlBT_?jB-TP+89SRlgab2-AeVy~&>2H&*ES@FU9$@-^?d{Qu
+z{IaS)3ew*VJ_kFusu}V8ecctCYkX$k@lHcg{e!2M$y7g54G>9gx_#V^|C@<k;+}Rz
+zccm4Hv0{?tPPaI(Z}=>Au;i|G*{*wsch#OSIL3IQ<cC_@Ro6ETZ+6u>%zu-3yld-o
+zEA69lg#~YK+Z<@$wIlOaTKmU!j|-Qr{3U6~yvh8^b07H$8VkZBK4eaLt#&(bqyB|M
+j`m1~xcIFv6p8LXld2-u_<l<kNpxo~1>gTe~DWM4f&rb;4
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/inscription.go b/apps/uukrul/inscription.go
+index 81646248..17c12f33 100644
+--- a/apps/uukrul/inscription.go
++++ b/apps/uukrul/inscription.go
+@@ -181,7 +181,7 @@ func (l *Live) dropNotes(match func(*line) bool) {
+ }
+ 
+ // pickNoteColors 決定銘文中文的顏色。底色看中文自己那一塊：英文正在解讀時，光帶裡的字是反白的。
+-func (ln *line) pickNoteColors(indexed []uint8, w int) {
++func (ln *line) pickNoteColors(indexed []uint8, w int, palette *[256][3]uint8) {
+ 	var here, there [256]int
+ 	x0, y0, x1, y1 := ln.text.Rect()
+ 	for y := y0; y < y1; y++ {
+@@ -193,9 +193,9 @@ func (ln *line) pickNoteColors(indexed []uint8, w int) {
+ 		there[c]++
+ 	}
+ 	ln.paper = uint8(top(here, -1))
+-	ink := uint8(top(there, int(ln.paper)))
++	ink := uint8(top(unlike(there, ln.paper, palette), int(ln.paper)))
+ 	if there[ink] == 0 {
+-		ink = egaInk[3] // 剛好被擦掉，用一般的字色
++		ink = ln.paper&^15 | inkOf[3] // 剛好被擦掉，用一般的字色
+ 	}
+ 	ln.index = make([]uint8, len(ln.logic))
+ 	for i := range ln.index {
+diff --git a/apps/uukrul/inscription_test.go b/apps/uukrul/inscription_test.go
+index 17de95c4..95442376 100644
+--- a/apps/uukrul/inscription_test.go
++++ b/apps/uukrul/inscription_test.go
+@@ -152,3 +152,33 @@ func TestInscriptionRevealsWithDecoding(t *testing.T) {
+ 		t.Errorf("別的銘文配到 %q", got)
+ 	}
+ }
++
++// TestNoteInkSkipsOtherBlacks：VGA 有好幾個色號都是黑的。右欄的底是 40h，下方訊息框的底是 0，
++// 字色要挑真的看得見的那一個，不能挑到另一個黑（規格 021）。
++func TestNoteInkSkipsOtherBlacks(t *testing.T) {
++	pal := [256][3]uint8{15: {255, 255, 255}} // 0 與 40h 都是黑
++	live := NewLive(testFont(), Catalog{" foo bar": "開門，始開門始。"})
++	for _, r := range "，。？" {
++		live.font.Glyphs[r], live.font.Glyphs[r+rightHalf] = make([]byte, 16), make([]byte, 16)
++	}
++	screen := make([]uint8, 320*200)
++	for y := range 145 {
++		for x := 170; x < 320; x++ {
++			screen[y*320+x] = 0x40
++		}
++	}
++	live.BeforeStep(newMessage(0x126E, 1, " foo bar", " foo bar"))
++	engraving(live, screen, "@@FOO@@", 154, 15)
++	engraving(live, screen, "@@BAR@@", 168, 15)
++	for range 20 {
++		live.Frame(screen, pal)
++	}
++	if got := stampText(live); got != "開門，始開門始。" {
++		t.Fatalf("銘文的中文是 %q", got)
++	}
++	for _, s := range live.Layer.Stamps {
++		if s.BG != pal[0x40] || len(s.CellFG) == 0 || s.CellFG[0] != pal[15] {
++			t.Errorf("底 %v 字 %v，要是黑底白字", s.BG, s.CellFG)
++		}
++	}
++}
+diff --git a/apps/uukrul/invert_test.go b/apps/uukrul/invert_test.go
+index 3fc87fe4..869401f6 100644
+--- a/apps/uukrul/invert_test.go
++++ b/apps/uukrul/invert_test.go
+@@ -68,3 +68,42 @@ func TestInvertedRowKeepsChinese(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestInksInEveryMode：文字的色號在 EGA 是底 0、字 15、強調 14；VGA 是底 40h、字 4Dh、強調 4Eh（規格 021，
++// 由主遊戲的探索選單量得）。強調字只有一個字，中文也只有對應的那一格換色。
++func TestInksInEveryMode(t *testing.T) {
++	for _, m := range []struct {
++		name                     string
++		paper, normal, highlight uint8
++	}{{"EGA", 0, 15, 14}, {"VGA", 0x40, 0x4D, 0x4E}} {
++		screen := make([]uint8, 320*200)
++		for i := range screen {
++			screen[i] = m.paper
++		}
++		for y := 95; y < 103; y++ {
++			screen[y*320+41], screen[y*320+42] = m.highlight, m.highlight
++			for _, x := range []int{48, 49, 55, 58} {
++				screen[y*320+x] = m.normal
++			}
++		}
++		var palette [256][3]uint8
++		for i := range palette {
++			palette[i] = [3]uint8{uint8(i), 1, 2}
++		}
++		live := NewLive(testFont(), Catalog{"~Door": "~門開"})
++		f := newPrintCall("~Door", 40, 95)
++		cpu := screenCPU{f, screen}
++		live.BeforeStep(cpu)
++		f.leave(66)
++		live.BeforeStep(cpu)
++		live.Frame(screen, [256][3]uint8{}) // 淡入之前整個色盤都是黑的，色號照樣要挑對
++		live.Frame(screen, palette)
++		if len(live.Layer.Stamps) == 0 {
++			t.Fatalf("%s：沒有中文", m.name)
++		}
++		s := live.Layer.Stamps[0]
++		if got := []uint8{s.BG[0], s.CellFG[0][0], s.CellFG[2][0]}; got[0] != m.paper || got[1] != m.highlight || got[2] != m.normal {
++			t.Errorf("%s：底、強調、一般是 %X，預期 %X %X %X", m.name, got, m.paper, m.highlight, m.normal)
++		}
++	}
++}
+diff --git a/apps/uukrul/label.go b/apps/uukrul/label.go
+index 45f9f127..960d8d34 100644
+--- a/apps/uukrul/label.go
++++ b/apps/uukrul/label.go
+@@ -27,8 +27,13 @@ var labelShapes = map[uint64]string{
+ 	0xe90d6e6415375d2b: "Auto", 0xc64581c6039cbc7b: "FOOD", 0xda1415a36c2f5f01: "SEARCH",
+ 	0x822c3974119fb60b: "N", 0xe5a04fb69499c735: "W", 0x6a16f6a97c75a6e0: "E", 0x53c87429364ec68d: "S",
+ 	0x10adafad762bdc6f: "PRESENTS",
++	// VGA 只有這兩張不同：多了一個也是黑色的底（規格 021）。
++	0x2df49aa515d8a44f: "FOOD", vgaSearch: "SEARCH",
+ }
+ 
++// vgaSearch 是 VGA 的 SEARCH。字是第三個出現的顏色，前兩個都是黑的。
++const vgaSearch = 0xe8e2597580d6b72f
++
+ // labelCover 是中文要蓋住的範圍，相對於標籤的左上角，以及底色與字色是圖裡第幾個出現的顏色。
+ type labelCover struct {
+ 	spot
+@@ -98,11 +103,15 @@ func (l *Live) updateLabels(indexed []uint8) {
+ 	}
+ 	for i, at := range labelSpots {
+ 		order, colors := ranks(indexed, l.Layer.W, at)
+-		name := shapes[fnv(order)]
++		hash := fnv(order)
++		name := shapes[hash]
+ 		cover, ok := labelCovers[name]
+ 		if !ok {
+ 			cover = labelCover{spot{0, 0, at.w, at.h}, 0, 1}
+ 		}
++		if hash == vgaSearch {
++			cover.ink = 2
++		}
+ 		zh := l.Labels[name]
+ 		if zh == "" || len(colors) <= max(cover.paper, cover.ink) {
+ 			l.dropLabels(func(j int) bool { return j == i })
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index e3964149..cd361dba 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -397,7 +397,7 @@ func (l *Live) FrameRGB(indexed []uint8, palette [256][3]uint8, rgb []uint8) {
+ 				continue
+ 			}
+ 			if ln.index == nil {
+-				ln.pickNoteColors(indexed, l.Layer.W)
++				ln.pickNoteColors(indexed, l.Layer.W, &palette)
+ 			}
+ 			kept = append(kept, ln)
+ 			continue
+@@ -407,7 +407,7 @@ func (l *Live) FrameRGB(indexed []uint8, palette [256][3]uint8, rgb []uint8) {
+ 				l.drop(ln)
+ 				continue
+ 			}
+-			ln.pickColors(indexed, l.Layer.W)
++			ln.pickColors(indexed, l.Layer.W, &palette)
+ 		} else if ln.inverted(indexed, l.Layer.W) {
+ 			ln.invert()
+ 		}
+@@ -505,12 +505,13 @@ func (l *Live) drop(ln *line) {
+ 	})
+ }
+ 
+-// egaInk 是邏輯色在 EGA 0Dh 的色號，只列量過的（規格 003 §8）。
+-var egaInk = map[uint8]uint8{1: 14, 3: 15}
++// inkOf 是邏輯色在色組裡的號碼，只列量過的（規格 003 §8）。EGA 只有一組；VGA 每 16 色一組，
++// 文字的底與字在同一組：底 40h、強調字 4Eh（規格 021）。
++var inkOf = map[uint8]uint8{1: 14, 3: 15}
+ 
+ // pickColors 由原版剛畫好的字決定底色與每格的色號。
+-// 對照表的色號不在框內時，用框內最多的非底色。
+-func (ln *line) pickColors(indexed []uint8, w int) {
++// 對照表的色號不在框內時，用框內最多的非底色。VGA 的一般字是 4Dh，就是走這條。
++func (ln *line) pickColors(indexed []uint8, w int, palette *[256][3]uint8) {
+ 	var count [256]int
+ 	for y := max(ln.Y, 0); y < ln.Y+glyphH && (y+1)*w <= len(indexed); y++ {
+ 		for x := max(ln.X0, 0); x < min(ln.X1, w); x++ {
+@@ -518,12 +519,12 @@ func (ln *line) pickColors(indexed []uint8, w int) {
+ 		}
+ 	}
+ 	paper := top(count, -1)
+-	common := top(count, paper)
++	common := top(unlike(count, uint8(paper), palette), paper)
+ 	ln.paper, ln.index = uint8(paper), make([]uint8, len(ln.logic))
+ 	for i, c := range ln.logic {
+ 		ln.index[i] = uint8(common)
+-		if ink, ok := egaInk[c]; ok && count[ink] > 0 {
+-			ln.index[i] = ink
++		if ink, ok := inkOf[c]; ok && count[paper&^15|int(ink)] > 0 {
++			ln.index[i] = uint8(paper)&^15 | ink
+ 		}
+ 	}
+ }
+@@ -540,6 +541,22 @@ func (ln *line) paint(palette [256][3]uint8) {
+ 	}
+ }
+ 
++// unlike 去掉顏色和 paper 一樣的色號。VGA 有好幾個色號都是黑的，字色不能挑到另一個黑（規格 021）。
++// 全部同色時（淡入之前）原樣返回，照色號挑。
++func unlike(count [256]int, paper uint8, palette *[256][3]uint8) [256]int {
++	out, left := count, 0
++	for c := range out {
++		if palette[c] == palette[paper] {
++			out[c] = 0
++		}
++		left += out[c]
++	}
++	if left == 0 {
++		return count
++	}
++	return out
++}
++
+ // top 回最多的色號，跳過 except。
+ func top(count [256]int, except int) int {
+ 	best := 0
+diff --git a/apps/uukrul/picture.go b/apps/uukrul/picture.go
+index d70ad5ae..52dfc8b8 100644
+--- a/apps/uukrul/picture.go
++++ b/apps/uukrul/picture.go
+@@ -6,6 +6,7 @@ import (
+ 	"image"
+ 	"image/png"
+ 	"slices"
++	"strings"
+ 
+ 	"github.com/wicanr2/dosgolem/xlate"
+ )
+@@ -14,12 +15,14 @@ import (
+ 
+ const artScale = 2 // 輸出是原版的兩倍大
+ 
+-// EGA 色號。
+-const (
+-	red    = 4
+-	yellow = 14
+-	white  = 15
+-	hollow = 16 // 圖檔裡的透明
++const hollow = 16 // 圖檔裡的透明
++
++// tones 是用字型畫字時，上半、下半與陰影的色號。
++type tones struct{ upper, lower, shadow uint8 }
++
++var (
++	egaTones = tones{15, 14, 4}
++	vgaTones = tones{0xC1, 0xC8, 0xC6} // 標題畫面自己的色盤：米白、淺橙、暗紅
+ )
+ 
+ // plate 是畫面上一塊帶字的圖。
+@@ -32,6 +35,7 @@ type plate struct {
+ 	artAt [2]int   // 圖的左上角，相對於 at，單位是輸出的像素
+ 	text  []string // 用字型畫的標籤，各自置中
+ 	rows  []int    // 每行字的上緣，相對於 at，單位是輸出的像素
++	vga   bool     // 用 VGA 的圖檔與色號
+ }
+ 
+ // titlePlates 是標題畫面的旗幟、標題字與下方橫幅。
+@@ -40,6 +44,11 @@ var titlePlates = []plate{
+ 	{at: spot{84, 0, 220, 85}, shape: 0x729b33341612386a, keep: spot{204, 0, 16, 10}, art: "UUKRUL", artAt: [2]int{2, 2}},
+ 	{at: spot{45, 171, 230, 24}, shape: 0x602571076b1a9640, inks: []uint8{2, 3},
+ 		text: []string{"Created by Ian Boswell and Martin Buis", "Copyright 1990 Digital Studios Limited"}, rows: []int{2, 25}},
++	// VGA 的圖重畫過，位置相同（規格 021）。
++	{vga: true, at: spot{17, 5, 58, 94}, shape: 0x37fbc5133f3a297e, inks: []uint8{4, 5, 6}, art: "The Dark Heart of", artAt: [2]int{29, 4}},
++	{vga: true, at: spot{84, 0, 220, 85}, shape: 0xcfa003e29d155797, keep: spot{204, 0, 16, 10}, art: "UUKRUL", artAt: [2]int{2, 2}},
++	{vga: true, at: spot{45, 171, 230, 24}, shape: 0x5d46388d29decabc, inks: []uint8{5, 6, 7},
++		text: []string{"Created by Ian Boswell and Martin Buis", "Copyright 1990 Digital Studios Limited"}, rows: []int{2, 25}},
+ }
+ 
+ // artNames 是譯文對應的圖檔，由 uukrul-cht 的 tools/title_art.py 產生。
+@@ -69,6 +78,9 @@ func (l *Live) updatePictures(indexed []uint8, palette [256][3]uint8) {
+ 		if p.art == "" {
+ 			key = "picture:" + p.text[0]
+ 		}
++		if p.vga { // 與 EGA 的同一塊分開，不然會互相拿掉
++			key += ":vga"
++		}
+ 		region := make([]uint8, 0, p.at.w*p.at.h)
+ 		for y := p.at.y; y < p.at.y+p.at.h; y++ {
+ 			region = append(region, indexed[y*l.Layer.W+p.at.x:][:p.at.w]...)
+@@ -124,11 +136,15 @@ func (l *Live) draw(p plate, region, colors []uint8) []uint8 {
+ 	for i := range canvas {
+ 		canvas[i] = ground[i/w/artScale*p.at.w+i%w/artScale]
+ 	}
+-	if p.art != "" && !drawArt(canvas, w, l.Labels[p.art], p.artAt) {
++	if p.art != "" && !drawArt(canvas, w, p.file(l.Labels[p.art]), p.artAt) {
+ 		return nil
+ 	}
++	color := egaTones
++	if p.vga {
++		color = vgaTones
++	}
+ 	for i, name := range p.text {
+-		if !l.drawText(canvas, w, l.Labels[name], p.rows[i]) {
++		if !l.drawText(canvas, w, l.Labels[name], p.rows[i], color) {
+ 			return nil
+ 		}
+ 	}
+@@ -156,9 +172,17 @@ func repaint(region []uint8, w int, inks []uint8) []uint8 {
+ 	return out
+ }
+ 
+-// drawArt 把譯文對應的圖貼上去。
+-func drawArt(canvas []uint8, w int, zh string, at [2]int) bool {
+-	f, err := artFiles.Open("art/" + artNames[zh])
++// file 是譯文對應的圖檔；沒有對應的圖時檔名不存在。
++func (p plate) file(zh string) string {
++	if name := artNames[zh]; p.vga && name != "" {
++		return strings.TrimSuffix(name, ".png") + "-vga.png"
++	}
++	return artNames[zh]
++}
++
++// drawArt 把圖貼上去。
++func drawArt(canvas []uint8, w int, name string, at [2]int) bool {
++	f, err := artFiles.Open("art/" + name)
+ 	if err != nil {
+ 		return false
+ 	}
+@@ -179,8 +203,8 @@ func drawArt(canvas []uint8, w int, zh string, at [2]int) bool {
+ 	return true
+ }
+ 
+-// drawText 用字型畫一行置中的字，上白下黃，與原版相同。右下先墊暗紅陰影，壓在淺色底上才清楚。
+-func (l *Live) drawText(canvas []uint8, w int, zh string, top int) bool {
++// drawText 用字型畫一行置中的字，上下兩色，與原版相同。右下先墊暗紅陰影，壓在淺色底上才清楚。
++func (l *Live) drawText(canvas []uint8, w int, zh string, top int, color tones) bool {
+ 	cells, _, ok := layout(Print{X1: w / artScale}, zh, l.font)
+ 	if !ok {
+ 		return false
+@@ -189,12 +213,12 @@ func (l *Live) drawText(canvas []uint8, w int, zh string, top int) bool {
+ 	for _, shadow := range []int{1, 0} {
+ 		for n, r := range cells {
+ 			for i, b := range l.font.Glyphs[r] { // 字寬 8 點，一列一個位元組
+-				c := uint8(white)
++				c := color.upper
+ 				if i >= l.font.H*5/8 {
+-					c = yellow
++					c = color.lower
+ 				}
+ 				if shadow > 0 {
+-					c = red
++					c = color.shadow
+ 				}
+ 				for x := range 8 {
+ 					if j := (top+i+shadow)*w + left + n*l.font.W + x + shadow; b&(0x80>>x) != 0 && j < len(canvas) {
+diff --git a/apps/uukrul/play/combat_test.go b/apps/uukrul/play/combat_test.go
+index 76d4e282..c21bf0d0 100644
+--- a/apps/uukrul/play/combat_test.go
++++ b/apps/uukrul/play/combat_test.go
+@@ -16,7 +16,7 @@ func TestCombatInChinese(t *testing.T) {
+ 	names := []string{"Kittiara", "Sturm Brigh", "Goldmoon", "Raistlin", "Moongold", "Conan", "Huma"}
+ 	run := func(t *testing.T, party, text, keys string, frames int, screens []screen) string {
+ 		t.Helper()
+-		digest, problems, err := walk(party, text, filepath.Join(t.TempDir(), "save"), boot+keys, frames, screens)
++		digest, problems, err := walkEGA(party, text, filepath.Join(t.TempDir(), "save"), boot+keys, frames, screens)
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/apps/uukrul/play/early_test.go b/apps/uukrul/play/early_test.go
+index 9f2823dc..72fda622 100644
+--- a/apps/uukrul/play/early_test.go
++++ b/apps/uukrul/play/early_test.go
+@@ -21,9 +21,9 @@ func TestFastKeysLeaveNoResidue(t *testing.T) {
+ 	out := make(chan []string)
+ 	runs := []run{
+ 		{boot + ",640:Escape,800:Enter,803:Escape", 900, []screen{
+-			{frame: 790, since: 668, name: "載入中按 Esc", want: options},
++			{frame: 790, since: 640, name: "載入中按 Esc", want: options},
+ 			{frame: 890, since: 804, name: "回到迷宮後立刻按 Esc", want: options}}},
+-		{boot + ",600:c", 800, []screen{{frame: 790, since: 669, name: "載入中按 C", want: cast, typed: "_"}}},
++		{boot + ",600:c", 800, []screen{{frame: 790, since: 640, name: "載入中按 C", want: cast, typed: "_"}}},
+ 	}
+ 	for _, r := range runs {
+ 		save := filepath.Join(t.TempDir(), "save")
+diff --git a/apps/uukrul/play/explore_test.go b/apps/uukrul/play/explore_test.go
+index 3bd10f4c..d5d87062 100644
+--- a/apps/uukrul/play/explore_test.go
++++ b/apps/uukrul/play/explore_test.go
+@@ -35,12 +35,22 @@ func walk(party, text, save, script string, frames int, screens []screen) (diges
+ 
+ // walkIn 指定語言。
+ func walkIn(lang, party, text, save, script string, frames int, screens []screen) (digest string, problems []string, err error) {
++	return walkWith(Config{Lang: lang, Party: party, Text: text, Save: save}, script, frames, screens)
++}
++
++// walkEGA 用 EGA 畫面。戰況與解讀出來的字母由亂數決定，亂數跟著畫圖的時間走，所以期望值只對一種模式成立。
++func walkEGA(party, text, save, script string, frames int, screens []screen) (digest string, problems []string, err error) {
++	return walkWith(Config{EGA: true, Party: party, Text: text, Save: save}, script, frames, screens)
++}
++
++func walkWith(cfg Config, script string, frames int, screens []screen) (digest string, problems []string, err error) {
+ 	bad := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
+ 	keys, err := ParseScript(script)
+ 	if err != nil {
+ 		return "", nil, err
+ 	}
+-	s, err := Open(Config{Original: origDir, Save: save, Text: text, Lang: lang, Font: "/font/uukrul-zh-TW.golemfnt", Party: party})
++	cfg.Original, cfg.Font = origDir, "/font/uukrul-zh-TW.golemfnt"
++	s, err := Open(cfg)
+ 	if err != nil {
+ 		return "", nil, err
+ 	}
+diff --git a/apps/uukrul/play/labels_test.go b/apps/uukrul/play/labels_test.go
+index af37cf82..b10ae572 100644
+--- a/apps/uukrul/play/labels_test.go
++++ b/apps/uukrul/play/labels_test.go
+@@ -30,9 +30,9 @@ func TestLabelsInChinese(t *testing.T) {
+ 	t.Parallel()
+ 	const boot = "60:Space,150:Space,270:Space,560:p"
+ 	explore := []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍"}
+-	run := func(t *testing.T, party, save, keys string, frames int, screens []screen) {
++	run := func(t *testing.T, ega bool, party, save, keys string, frames int, screens []screen) {
+ 		t.Helper()
+-		_, problems, err := walk(party, "/text", save, boot+keys, frames, screens)
++		_, problems, err := walkWith(Config{EGA: ega, Party: party, Text: "/text", Save: save}, boot+keys, frames, screens)
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+@@ -42,24 +42,27 @@ func TestLabelsInChinese(t *testing.T) {
+ 	}
+ 	for _, c := range []struct {
+ 		name   string
++		ega    bool
+ 		values [4]byte
+ 		marks  []string
+ 	}{
+-		{"輕微", [4]byte{0, 1, 2, 3}, []string{"健康", "虛弱", "飢餓", "中毒", "食物"}},
+-		{"嚴重", [4]byte{4, 5, 6, 7}, []string{"餓壞", "染疫", "昏迷", "瀕死", "食物"}},
++		{"輕微", false, [4]byte{0, 1, 2, 3}, []string{"健康", "虛弱", "飢餓", "中毒", "食物"}},
++		{"嚴重", false, [4]byte{4, 5, 6, 7}, []string{"餓壞", "染疫", "昏迷", "瀕死", "食物"}},
++		{"輕微 EGA", true, [4]byte{0, 1, 2, 3}, []string{"健康", "虛弱", "飢餓", "中毒", "食物"}},
++		{"嚴重 EGA", true, [4]byte{4, 5, 6, 7}, []string{"餓壞", "染疫", "昏迷", "瀕死", "食物"}},
+ 	} {
+ 		t.Run(c.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			save := filepath.Join(t.TempDir(), "save")
+ 			place(t, save, "hobbit", 1, 16, 13, 0)
+ 			setConditions(t, save, c.values)
+-			run(t, "hobbit", save, "", 756, []screen{{frame: 755, since: 565, name: c.name, want: explore, marks: c.marks}})
++			run(t, c.ega, "hobbit", save, "", 756, []screen{{frame: 755, since: 565, name: c.name, want: explore, marks: c.marks}})
+ 		})
+ 	}
+ 	t.Run("自動戰鬥", func(t *testing.T) {
+ 		t.Parallel()
+ 		names := []string{"Raistlin", "Moongold", "Conan", "Huma"}
+-		run(t, "maldos", filepath.Join(t.TempDir(), "save"), ",720:Escape,780:a,1020:z", 1018, []screen{
++		run(t, false, "maldos", filepath.Join(t.TempDir(), "save"), ",720:Escape,780:a,1020:z", 1018, []screen{
+ 			{frame: 777, since: 565, name: "選項", names: names, want: []string{"德行點數", "靈力點數", "訊息停留時間：",
+ 				"(0-9) 設定時間", "W 武器一覽", "A 自動戰鬥", "灰衣人"}, marks: []string{"死亡", "死亡", "死亡", "健康", "移動"}},
+ 			{frame: 897, since: 565, name: "自動", names: names, want: []string{"Esc 停止", "灰衣人"}, marks: []string{"死亡", "死亡", "死亡", "健康", "戰鬥", "自動"}},
+@@ -96,7 +99,7 @@ func TestDecodedInscriptionInChinese(t *testing.T) {
+ 	lines := []string{"@@\r\x00\x0f\v@\b\x00\x00\v\x04\r\n@@", "@@\a\x02\x06\v\a\x02\r\x00\v@\x00\r\v\x04\x03@@", "@@\x05\x00\x01\v\x0f\x00\x01@\r\x02\v\x04\x06\x00@@",
+ 		"@@NE\x0f\v@\bEETING@@", "@@\aOST\aON\x00\v@U\rTI\x03@@", "@@FURT\x0fE\x01@\rOT\x04CE@@"}
+ 	read := []string{"銘文：", "C 施法  I 祈禱  U 使用", "T 用 NGOS 翻譯", "↵ 離開"}
+-	_, problems, err := walk("hobbit", "/text", save, "60:Space,150:Space,270:Space,560:p,790:w,884:r,994:t,1244:Enter", 1300, []screen{
++	_, problems, err := walkEGA("hobbit", "/text", save, "60:Space,150:Space,270:Space,560:p,790:w,884:r,994:t,1244:Enter", 1300, []screen{
+ 		{frame: 990, since: 565, name: "符文", names: lines, want: read},
+ 		{frame: 1200, since: 565, name: "解讀之後", names: lines, want: append(read[:4:4], "下？會議延期，？間另行？", "知。")},
+ 		{frame: 1295, since: 1246, name: "離開後", want: []string{"銘文：", "C 施法  I 祈禱  U 使用", "R 閱讀銘文", "H 查看方位", "E 檢視隊伍"}},
+diff --git a/apps/uukrul/play/pictures_test.go b/apps/uukrul/play/pictures_test.go
+index f020428a..be103c88 100644
+--- a/apps/uukrul/play/pictures_test.go
++++ b/apps/uukrul/play/pictures_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"image/png"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+@@ -13,11 +14,17 @@ import (
+ 	"github.com/wicanr2/dosgolem/xlate"
+ )
+ 
+-// bright 數畫面上一塊裡的白點與黃點。座標是原版像素。
+-func bright(rgba []uint8, x0, y0, w, h int) (n int) {
++// lights 是標題畫面上中文筆畫的顏色：EGA 是白與黃，VGA 是米白到淺橙（規格 021）。片頭的字另有一色。
++var lights = map[bool][][3]uint8{
++	true:  {{255, 255, 255}, {255, 255, 85}},
++	false: {{255, 255, 235}, {255, 223, 166}, {255, 186, 101}, {255, 199, 125}},
++}
++
++// bright 數畫面上一塊裡筆畫顏色的點。座標是原版像素。
++func bright(ega bool, rgba []uint8, x0, y0, w, h int) (n int) {
+ 	for y := y0 * scale; y < (y0+h)*scale; y++ {
+ 		for x := x0 * scale; x < (x0+w)*scale; x++ {
+-			if c := [3]uint8(rgba[(y*Width+x)*4:]); c == [3]uint8{255, 255, 255} || c == [3]uint8{255, 255, 85} {
++			if slices.Contains(lights[ega], [3]uint8(rgba[(y*Width+x)*4:])) {
+ 				n++
+ 			}
+ 		}
+@@ -25,8 +32,8 @@ func bright(rgba []uint8, x0, y0, w, h int) (n int) {
+ 	return n
+ }
+ 
+-// brightArt 數圖檔裡的白點與黃點。
+-func brightArt(t *testing.T, name string) (n int) {
++// brightArt 數圖檔裡筆畫顏色的點。
++func brightArt(t *testing.T, ega bool, name string) (n int) {
+ 	t.Helper()
+ 	f, err := os.Open(filepath.Join("../art", name))
+ 	if err != nil {
+@@ -39,7 +46,7 @@ func brightArt(t *testing.T, name string) (n int) {
+ 	}
+ 	p := im.(*image.Paletted)
+ 	for _, c := range p.Pix {
+-		if c == 14 || c == 15 {
++		if r, g, b, _ := p.Palette[c].RGBA(); slices.Contains(lights[ega], [3]uint8{uint8(r >> 8), uint8(g >> 8), uint8(b >> 8)}) {
+ 			n++
+ 		}
+ 	}
+@@ -68,16 +75,25 @@ func TestTitlePicturesInChinese(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	for _, c := range []struct{ lang, text, logo, presents, by, rights string }{
+-		{"", "/text", "logo-tw.png", "呈獻", "Ian Boswell 與 Martin Buis 製作", "版權所有 1990 Digital Studios Limited"},
+-		{"zh-CN", "/text-zh-CN", "logo-cn.png", "呈献", "Ian Boswell 与 Martin Buis 制作", "版权所有 1990 Digital Studios Limited"},
++	tw := [3]string{"呈獻", "Ian Boswell 與 Martin Buis 製作", "版權所有 1990 Digital Studios Limited"}
++	cn := [3]string{"呈献", "Ian Boswell 与 Martin Buis 制作", "版权所有 1990 Digital Studios Limited"}
++	for _, c := range []struct {
++		ega                      bool
++		lang, text, logo, ribbon string
++		words                    [3]string
++	}{
++		{false, "", "/text", "logo-tw-vga.png", "ribbon-vga.png", tw},
++		{false, "zh-CN", "/text-zh-CN", "logo-cn-vga.png", "ribbon-vga.png", cn},
++		{true, "", "/text", "logo-tw.png", "ribbon.png", tw},
++		{true, "zh-CN", "/text-zh-CN", "logo-cn.png", "ribbon.png", cn},
+ 	} {
++		presents, by, rights := c.words[0], c.words[1], c.words[2]
+ 		t.Run(c.logo, func(t *testing.T) {
+ 			t.Parallel()
+ 			if _, err := os.Stat(c.text); err != nil {
+ 				t.Skip("沒有簡體譯文")
+ 			}
+-			s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: c.text, Lang: c.lang, Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++			s, err := Open(Config{EGA: c.ega, Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: c.text, Lang: c.lang, Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -90,10 +106,10 @@ func TestTitlePicturesInChinese(t *testing.T) {
+ 				zh, en := s.Compose(true), s.Compose(false)
+ 				switch frame {
+ 				case 130:
+-					if got := strings.Join(labelRows(s.Live), "|"); got != c.presents {
++					if got := strings.Join(labelRows(s.Live), "|"); got != presents {
+ 						t.Errorf("片頭是 %q", got)
+ 					}
+-					if a, b := bright(zh, 119, 121, 78, 10), brightText(font, c.presents); a != b {
++					if a, b := bright(c.ega, zh, 119, 121, 78, 10), brightText(font, presents); a != b {
+ 						t.Errorf("片頭有 %d 點亮的，字形是 %d 點", a, b)
+ 					}
+ 				case 265, 650: // 片頭與選單
+@@ -101,9 +117,9 @@ func TestTitlePicturesInChinese(t *testing.T) {
+ 						t.Fatalf("第 %d 格換了 %d 塊圖", frame, n)
+ 					}
+ 					for name, n := range map[string][2]int{
+-						"旗幟":  {bright(zh, 17, 5, 58, 94), brightArt(t, "ribbon.png")},
+-						"標題字": {bright(zh, 84, 0, 220, 85) - bright(en, 288, 0, 16, 10), brightArt(t, c.logo)},
+-						"橫幅":  {bright(zh, 45, 171, 230, 24), brightText(font, c.by) + brightText(font, c.rights)},
++						"旗幟":  {bright(c.ega, zh, 17, 5, 58, 94), brightArt(t, c.ega, c.ribbon)},
++						"標題字": {bright(c.ega, zh, 84, 0, 220, 85) - bright(c.ega, en, 288, 0, 16, 10), brightArt(t, c.ega, c.logo)},
++						"橫幅":  {bright(c.ega, zh, 45, 171, 230, 24), brightText(font, by) + brightText(font, rights)},
+ 					} {
+ 						if n[0] != n[1] {
+ 							t.Errorf("第 %d 格的%s有 %d 點亮的，中文本身是 %d 點", frame, name, n[0], n[1])
+@@ -115,7 +131,7 @@ func TestTitlePicturesInChinese(t *testing.T) {
+ 							t.Fatalf("第 %d 格的商標符號不同", frame)
+ 						}
+ 					}
+-				case 440, 890: // 片頭的圖、迷宮
++				case map[bool]int{false: 360, true: 440}[c.ega], 890: // 片頭的插圖（VGA 載入得比較快）、迷宮
+ 					if n := len(s.Live.Layer.Art); n != 0 {
+ 						t.Errorf("第 %d 格還留著 %d 塊圖", frame, n)
+ 					}
+@@ -128,7 +144,15 @@ func TestTitlePicturesInChinese(t *testing.T) {
+ // TestSidePanelInChinese：羅盤與 SEARCH 在四個方向都是中文，指針與旁邊的圖示不變（規格 018）。
+ func TestSidePanelInChinese(t *testing.T) {
+ 	requireOriginal(t)
+-	t.Parallel()
++	for _, ega := range []bool{false, true} {
++		t.Run(map[bool]string{false: "VGA", true: "EGA"}[ega], func(t *testing.T) {
++			t.Parallel()
++			sidePanel(t, ega)
++		})
++	}
++}
++
++func sidePanel(t *testing.T, ega bool) {
+ 	save := filepath.Join(t.TempDir(), "save")
+ 	place(t, save, "hobbit", 4, 7, 7, 1)
+ 	path := filepath.Join(save, "HOBBIT.IMG")
+@@ -149,7 +173,7 @@ func TestSidePanelInChinese(t *testing.T) {
+ 		screens = append(screens, screen{frame: frame + 45, since: 565, name: "羅盤 " + strconv.Itoa(i), want: menu, marks: compass},
+ 			screen{frame: frame + 85, since: 565, name: "轉身 " + strconv.Itoa(i), want: menu, marks: still})
+ 	}
+-	_, problems, err := walk("hobbit", "/text", save, script, 1120, screens)
++	_, problems, err := walkWith(Config{EGA: ega, Party: "hobbit", Text: "/text", Save: save}, script, 1120, screens)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index 41a63835..8de03fad 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -43,6 +43,7 @@ type Config struct {
+ 	Clock    int    // 機器時脈百分比，0 用預設
+ 	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
+ 	Switch   bool   // 一併載入旁邊另一種中文的譯文，遊戲中可以用 Use 切換（規格 019）
++	EGA      bool   // 用 16 色的 EGA 畫面；關著是 VGA，和原版自己選的相同（規格 021）
+ 	Resume   string // Suspend 存的快照，從那裡接著玩；不存在或讀不出來就從頭開機
+ }
+ 
+@@ -205,7 +206,10 @@ func open(cfg Config) (*Session, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	tail := " -e"
++	tail := " -v"
++	if cfg.EGA {
++		tail = " -e"
++	}
+ 	if cfg.Party != "" {
+ 		tail += " " + cfg.Party
+ 	}
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 4b023f1b..8c09a1fb 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -88,6 +88,7 @@ func run(cfg *play.Config) error {
+ 	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW 或 zh-CN；不給就用上次在工具列選的")
+ 	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
+ 	flag.StringVar(&cfg.Party, "party", "", "隊伍名（最多 7 字）")
++	flag.BoolVar(&cfg.EGA, "ega", false, "用 16 色的 EGA 畫面；不給就是 VGA，和原版自己選的相同")
+ 	flag.IntVar(&cfg.Clock, "clock", 0, fmt.Sprintf("機器時脈百分比 10 至 100（預設 %d）", play.DefaultClock))
+ 	sound := flag.Bool("audio", false, "開音訊裝置；原版沒有聲音，平常不需要")
+ 	shots := flag.String("shots", "", "F10 截圖目錄（預設在存檔目錄旁的 screenshots）")
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index ab307f6d..770e5178 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -38,7 +38,6 @@ const (
+ 	columns, rows = 25, 16
+ 	eventsAt      = 0x320
+ 	events        = 112
+-	dataAt        = 0x225A0 // 主遊戲資料段，見 docs/re/005
+ )
+ 
+ // budget 是一個主機畫格的指令數，與 play.Open 相同。
+@@ -68,6 +67,7 @@ func (c stepCPU) DS() uint16             { return c.m.CPU.Seg[cpu.DS] }
+ 
+ type survey struct {
+ 	original, save, text, party string
++	mode                        string // 顯示模式的開機參數
+ 	keys                        []string
+ 	kinds                       []int        // 只走這幾種事件；空的是全部
+ 	set                         map[int]byte // 開局前改的存檔位元組，例如劇情旗標
+@@ -156,7 +156,7 @@ func (s *survey) boot() error {
+ 	if err := g.m.LoadEXE(exe); err != nil {
+ 		return err
+ 	}
+-	tail := " -e " + s.party
++	tail := " -" + s.mode + " " + s.party
+ 	g.m.WriteBytes(uint32(machine.PSPSeg)*16+0x80, append(append([]byte{uint8(len(tail))}, tail...), '\r'))
+ 	for _, step := range []struct {
+ 		frames int
+@@ -221,7 +221,7 @@ func (s *survey) visit(j job) error {
+ 		}
+ 		prints, messages = len(g.live.Prints), len(g.live.Messages)
+ 		if s.where {
+-			at := func(offset uint32) uint16 { return g.m.Peek16(dataAt + offset) }
++			at := func(offset uint32) uint16 { return g.m.Peek16(uint32(g.m.CPU.Seg[cpu.DS])<<4 + offset) } // 資料段隨顯示模式不同
+ 			fmt.Printf("%s\t%s\t位置\t%d:%d:%d:%d\t事件 %d %d %d %d %d\n", j.name, when, at(0x3330), at(0x332C), at(0x332E), at(0x3336),
+ 				at(0x3C16), at(0x3C18), at(0x3C1A), at(0x3C1C), at(0x3C1E))
+ 		}
+@@ -361,6 +361,7 @@ func run() (left int, err error) {
+ 	flag.BoolVar(&s.where, "where", false, "每一步都印出 關卡:x:y:朝向")
+ 	kind := flag.String("messages", "", "改成讓原版逐則印出訊息：story（主訊息）、sage（賢者的鑑定）、quiz（建立隊伍的問答）")
+ 	branches := flag.Int("tree", 0, "改成把事件裡的每個選擇都試過，印出英文與中文對照；數字是每個事件最多試幾次")
++	flag.StringVar(&s.mode, "mode", "v", "原版的顯示模式：v（VGA，和產品相同）或 e（EGA）")
+ 	flag.BoolVar(&s.sides, "sides", false, "每一格從所有走得進去的方向各走一次；有些描述和從哪一邊進來有關")
+ 	flag.BoolVar(&s.unplayed, "new", false, "從全新隊伍（.GMI）的狀態走；附贈的 .IMG 去過一些地方，第一次進去才有的描述不會再出現")
+ 	flag.StringVar(&s.shots, "shots", "", "-tree 時把每一步的畫面存成 PNG 的目錄")
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+index c78a1100..3bacb62d 100644
+--- a/cmd/uukrul-trace/main.go
++++ b/cmd/uukrul-trace/main.go
+@@ -30,6 +30,7 @@ func main() {
+ 	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
+ 	flag.StringVar(&cfg.Party, "party", "", "隊伍名")
+ 	flag.IntVar(&cfg.Clock, "clock", 0, "機器時脈百分比（0＝預設）")
++	flag.BoolVar(&cfg.EGA, "ega", false, "用 16 色的 EGA 畫面")
+ 	script := flag.String("script", "", "畫格:鍵[,…]；鍵是單一字元或 Space、Enter、Escape、Up 等具名鍵")
+ 	shots := flag.String("shots", "", "畫格:名稱[,…]，各存中文與原版 PNG")
+ 	frames := flag.Int("frames", 0, "跑幾個主機畫格（60 格＝1 秒）")

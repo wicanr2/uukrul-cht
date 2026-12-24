@@ -23,13 +23,14 @@ bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打中文隊
 bash tools/package.sh 1.0.0 [--with-data]    # 打包四個平台，產物在 dist-all/，--with-data 是完整版，不上傳
 bash tools/package/test.sh linux <包>        # 用做好的包冷開機
 bash tools/promo/record.sh && bash tools/promo/make.sh   # 錄片段、合成推廣影片
-bash tools/dosbox_oracle.sh                  # DOSBox 跑原版，供 tools/compare.py 對拍
+bash tools/dosbox_oracle.sh [v|e]            # DOSBox 跑原版，供 tools/compare.py 對拍
+bash tools/shots.sh [名稱…]                  # 重拍 README 的遊戲畫面
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
 bash tools/run.sh check                      # 檢查譯文，有原版字型時一併檢查寬度
 bash tools/run.sh simplify                   # 由繁體譯文產生並檢查簡體，改譯文後要重跑
 bash tools/run.sh font                       # 產生字型，繁簡共用
-bash tools/art.sh                            # 重畫標題畫面的中文字，改「烏克魯」「黑暗之心」時用
+bash tools/art.sh                            # 重畫標題畫面的中文字（EGA 與 VGA），改「烏克魯」「黑暗之心」時用
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
 bash tools/tdd.sh status

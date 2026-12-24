@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 """比對 DOSBox 與 dosgolem 跑原版的畫面與存檔。
 
-用法（容器內）：compare.py <DOSBox 目錄> <dosgolem 目錄> <dosgolem 存檔>
-兩邊都縮回 320×200，顏色量化成 EGA 16 色再比，避開 0x55 與 0x54 這類色階差。
+用法（容器內）：compare.py <DOSBox 目錄> <dosgolem 目錄> <dosgolem 存檔> [e]
+兩邊都縮回 320×200。DAC 是 6 位元，兩邊換成 8 位元的算法可能差 1，所以顏色縮回 6 位元再比。
+最後加 e 時（EGA）改成量化到 16 色，避開 0x55 與 0x54 這類色階差。
 """
 import subprocess
 import sys
@@ -20,21 +21,25 @@ def ega(rgb):
     return cache[rgb]
 
 
-def load(path):
+def six(rgb):
+    return tuple(round(c * 63 / 255) for c in rgb)
+
+
+def load(path, reduce):
     size = subprocess.run(["identify", "-format", "%w %h", path], capture_output=True, text=True, check=True).stdout.split()
     w, h = map(int, size)
     raw = subprocess.run(["convert", path, "-depth", "8", "rgb:-"], capture_output=True, check=True).stdout
     if w % 320 or h % 200 or w // 320 != h // 200:
         sys.exit(f"{path} 是 {w}×{h}，不是 320×200 的整數倍")
     k = w // 320
-    return [ega(tuple(raw[3 * (y * k * w + x * k) : 3 * (y * k * w + x * k) + 3])) for y in range(200) for x in range(320)]
+    return [reduce(tuple(raw[3 * (y * k * w + x * k) : 3 * (y * k * w + x * k) + 3])) for y in range(200) for x in range(320)]
 
 
 def main():
     left, right, save = map(Path, sys.argv[1:4])
-    total = 0
+    reduce, total = ega if sys.argv[4:] == ["e"] else six, 0
     for name in SCREENS:
-        a, b = load(left / f"{name}.png"), load(right / f"{name}-original.png")
+        a, b = load(left / f"{name}.png", reduce), load(right / f"{name}-original.png", reduce)
         diff = [i for i in range(64000) if a[i] != b[i]]
         total += len(diff)
         box = ""
