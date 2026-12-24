@@ -262,6 +262,30 @@ def phone():
     return seconds, draw
 
 
+def toolbar():
+    """桌面版的視窗截圖（tools/keytest.sh ui 拍的），依序點過工具列。"""
+    seconds, hold = 7.0, 1.4
+    shots = [np.asarray(Image.open(f'/promo/bar-{k}.png').convert('RGB').resize((832, 541), Image.LANCZOS), np.float32) / 255
+             for k in ('tw', 'cn', 'en', 'cheat')]
+    back = Clip('menu', 100)
+    def draw(t, n):
+        img = crt(back.frame(0), (.70, .5, .1, .35, 0, -.02), t, focus=9) * .45
+        k = min(int(t / hold), len(shots) - 1)
+        tex = shots[k] if k == 0 or t - k * hold > .18 else mix_images(shots[k - 1], shots[k], (t - k * hold) / .18)
+        y, x = 34 + int(5 * math.sin(t * 1.1)), 224 + int(6 * math.sin(t * .7))
+        img[y - 3:y + 544, x - 3:x + 835] = (.32, .32, .36)
+        img[y:y + 541, x:x + 832] = tex
+        img = tape(img, n, .8)
+        first = 3 * hold
+        caption(img, ['工具列隨時切換繁體、簡體與原文'] if t < first else ['想輕鬆一點，還有作弊選項'], t - .3 if t < first else t - first, first - .3 if t < first else seconds - first)
+        return img
+    return seconds, draw
+
+
+def mix_images(a, b, t):
+    return a * (1 - t) + b * t
+
+
 def ending():
     seconds = 9.0
     rows = [('The Dark Heart of Uukrul', 3, 160, (.95, .35, .35)), ('繁體中文化', 5, 222, (1, .92, .45)),
@@ -288,12 +312,13 @@ SHOTS = [
     switch,
     lambda: play(Clip('walk', 4), (.90, .05, 0, .16, 0, -.01), (1.22, -.16, -.10, .02, 0, 0), ['議會派出四個新手，從密道走進廢棄的山城'], 7.5),
     lambda: play(Clip('market', 172), (1.05, 0, 0, 0, 0, 0), (1.42, .10, -.02, -.05, 0, 0), ['城裡還有人做生意'], 5.0),
-    lambda: play(Clip('combat', 60), (1.30, .42, .10, -.18, 0, .012), (1.05, 0, .03, 0, 0, 0), ['戰鬥的每一行，都讀得懂'], 7.0, tear_in=.7),
+    lambda: play(Clip('combat', 8, speed=1.5), (1.30, .42, .10, -.18, 0, .012), (1.05, 0, .03, 0, 0, 0), ['戰鬥的每一行，都讀得懂'], 7.8, tear_in=.7),
     split,
     lambda: play(Clip('choice', 70), (1.9, .30, -.35, 0, 0, 0), (1.02, 0, 0, 0, 0, 0), ['面對一道牆，要推，還是用法杖？'], 5.5, focus_in=8),
     lambda: play(Clip('rune', 90), (1.08, 0, .39, .10, 0, 0), (1.5, 0, .53, 0, 0, 0), ['牆上的符文，解出幾個字母', '中文就露出幾分'], 7.0),
     lambda: play(Clip('name', 40), (1.7, -.10, .28, 0, 0, 0), (1.45, .0, .16, 0, 0, 0), ['隊員可以用輸入法取中文名'], 6.0, tear_in=.5),
     phone,
+    toolbar,
     ending,
 ]
 

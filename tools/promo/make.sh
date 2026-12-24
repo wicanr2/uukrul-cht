@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-# 合成推廣影片。先跑 tools/promo/record.sh，並把手機版截圖放在 workplace/promo/phone.png。
+# 合成推廣影片。先跑 tools/promo/record.sh，並把手機版截圖放在 workplace/promo/phone.png，
+# 工具列截圖放在 workplace/promo/bar-{tw,cn,en,cheat}.png（取自 tools/keytest.sh ui 的 1-title、2-simplified、2-original、4-on）。
 #   tools/promo/make.sh [版本]      輸出 dist-all/<版本>/uukrul-cht-<版本>-promo.mp4 與接觸表
 # 影片含原版畫面，只留本機，不進版控。沒有配樂：原版沒有聲音，不拿別的音樂頂替。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)" version="${1:-1.0.0}"
-work="$root/workplace" out="$root/dist-all/$version" shots=12
+work="$root/workplace" out="$root/dist-all/$version" shots=13
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版本要寫成 1.0.0 的形式" >&2; exit 2; }
-test -f "$work/promo/phone.png" || { echo "缺 workplace/promo/phone.png" >&2; exit 1; }
+for f in phone bar-tw bar-cn bar-en bar-cheat; do test -f "$work/promo/$f.png" || { echo "缺 workplace/promo/$f.png" >&2; exit 1; }; done
 test -f "$work/font/unifont_t-17.0.05.hex" && mkdir -p "$out" "$work/promo/shots"
 box() { # <名稱> <指令…>
     timeout "${limit:-600}" docker run --rm --init --pull=never --name "uukrul-promo-$1-$$" --network none --memory 2g --cpus "${cpus:-1}" --pids-limit 256 \
