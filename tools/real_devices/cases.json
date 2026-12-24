@@ -1,0 +1,324 @@
+{
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "launch",
+      "title": "啟動與原版資料",
+      "steps": "在有合法原版資料的測試帳號，從檔案總管／Finder／手機圖示啟動，不加路徑參數；片頭依畫面按鍵略過。",
+      "expected": "標題與開始遊戲可見，進迷宮可操作；不是只見程序還活著。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "missing_data",
+      "required_for_modes": ["public"],
+      "title": "缺資料提示",
+      "steps": "僅在全新測試帳號或獨立測試安裝中，不提供 original 啟動；不得移走日常遊戲資料。",
+      "expected": "顯示可行的原版資料放置／匯入說明，沒有空白視窗。沒有隔離環境就 blocked。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "locale_tw",
+      "title": "繁體中文",
+      "steps": "桌面關閉後啟動預設程式；Android 先由遊戲正常離開，再將系統主要語言設為繁體中文並重開。",
+      "expected": "標題、探索選單、儲存遊戲等文字為繁體，進度不倒退。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "locale_cn",
+      "title": "簡體中文",
+      "steps": "先正常存檔離開。Windows 用 uukrul-zh-CN.bat，Mac 用 uukrul-zh-CN.command；Android 系統主要語言改簡體中文後重開。",
+      "expected": "同一隊伍與位置，選單顯示簡體（例如 储存游戏）。不是按 F12。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "locale_return",
+      "title": "切回繁體",
+      "steps": "存檔並正常離開；回到繁體啟動方式／系統語言，重開同一隊伍。",
+      "expected": "同一進度與名字仍正確，選單恢復繁體。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "overlay_toggle",
+      "title": "中英顯示切換",
+      "steps": "桌面按 F12（Mac 必要時 Fn+F12），手機按中英切換；再切回。",
+      "expected": "中文→英文原版→中文，畫面無殘字；遊戲狀態不改。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "save_resume",
+      "title": "遊戲存檔與冷啟動續玩",
+      "steps": "記下隊伍、位置、面向；安全移動至少一步，Esc→S 存檔，等確認後用遊戲離開選項正常退出，再由圖示重開。",
+      "expected": "不用 -party 仍接續剛才隊伍與位置／面向。記錄存前、存後、重開三個狀態。Android 正常離開刪快照，可區分遊戲存檔與快照。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "rapid_keys",
+      "title": "快速操作",
+      "steps": "在可返回的選單快速連按並離開；桌面另在英文名字欄快速輸入 Frederick。",
+      "expected": "無卡鍵、無舊選單殘字，英文名字完整；不要在危險戰鬥位置測。",
+      "platforms": [
+        "windows",
+        "macos",
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "ime_commit",
+      "title": "中文輸入與組字確認",
+      "steps": "桌面使用原生中文 IME，在工具程式改名欄輸入 測試甲；組字按 Enter 送字，再另按 Enter 確認。記錄 IME 名稱／版本。",
+      "expected": "送字的 Enter 不提早離開欄位，確認後名單顯示 測試甲。",
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "ime_edit",
+      "title": "中文編輯與邊界",
+      "steps": "在測試名字欄輸入 測試甲乙丙丁（6 字）；測試退格、Esc 清空、重新輸入；另測組字中退格／Esc。",
+      "expected": "最多 5 個漢字；退格一次一字、Esc 清空、無殘字，組字按鍵不誤送遊戲。",
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "ime_resume",
+      "title": "中文名續玩",
+      "steps": "取中文名後存檔、正常離開再重開。",
+      "expected": "隊伍資料仍顯示中文名；save/uukrul-names.tsv 存在。只記錄存在與否，不上傳內容。",
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "ime_unsupported",
+      "title": "Android 中文輸入限制",
+      "steps": "核對目前只提供內建英文鍵盤，沒有系統中文 IME；不要假稱可打中文。",
+      "expected": "此項固定 not_applicable，理由為 spec016:no-system-ime。若新版本已支援，須更新規格／工具後測試。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual",
+      "allowed_na": "spec016:no-system-ime"
+    },
+    {
+      "id": "touch_menu",
+      "title": "點字與折行選項",
+      "steps": "在中文與英文原版顯示各測：帶字母選單、隊員編號、折行選項第二行、Enter 符號。",
+      "expected": "都選中正確項目，沒有偏移。未遇折行選項就 blocked，不能猜。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_inert",
+      "title": "空白與已清字",
+      "steps": "點空白處；切換選單後點舊字原位置（確保現在是空白）。",
+      "expected": "不觸發舊選項、不前進。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_dpad",
+      "title": "方向盤九格與連發",
+      "steps": "探索測上左右；在安全的戰鬥情境測九格。短按、按住超過 0.5 秒後放開，記錄連發與停止。",
+      "expected": "九格分別送 8/2/4/6/7/9/1/3/5；按住約 0.5 秒後約每 0.1 秒連發，放開停止。時間須量測才可精確報數。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_keyboard",
+      "title": "螢幕英文鍵盤",
+      "steps": "在名字欄觀察自動出現；測英文字母、數字、空白、刪除、確定與手動開關。",
+      "expected": "鍵盤在離輸入欄較遠半部，不擋欄位；輸入完成自動收起。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_back",
+      "title": "返回與確定",
+      "steps": "測右側確定／選單、Android 系統返回手勢或按鍵；記錄導航模式。",
+      "expected": "確定等於 Enter；選單與系統返回等於 Esc，沒有直接退出。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_short",
+      "title": "快速短觸與取消",
+      "steps": "做 10 次可辨識的短觸；手指滑出／放開、切到背景再回來。",
+      "expected": "每下有預期反應，沒有黏住的方向或額外連發。10 次是本次驗收取樣要求。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "touch_layout",
+      "title": "手機版面與操作大小",
+      "steps": "橫向兩個方向各測，記錄解析度／density／長寬比與瀏海、手勢列；量按鈕像素／density。",
+      "expected": "遊戲置中，無重疊遮擋，按鈕至少 48 dp。只驗該裝置比例，不代表已驗所有比例。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "snapshot_resume",
+      "title": "背景快照恢復",
+      "steps": "先手動存檔。再安全移動一格而不手動存檔，記位置；回首頁，待 App 進背景後從系統設定強制停止（不能清資料），重新開啟。",
+      "expected": "恢復到剛才未手動存檔的畫面，中文與按鍵正常。記錄差異；強制停止只是程序死亡測試，不等同所有 OEM 回收情況。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "snapshot_periodic",
+      "title": "週期快照恢復",
+      "steps": "在專用測試安裝手動存檔後移動；維持前景超過 20 秒。沒有經 onPause 的可控程序終止手段則填 blocked。",
+      "expected": "重開恢復到週期快照；不能用先回首頁的測試冒充週期快照。",
+      "platforms": [
+        "android"
+      ],
+      "required": false,
+      "kind": "manual"
+    },
+    {
+      "id": "snapshot_update",
+      "title": "更新後快照失效",
+      "steps": "僅用可重建的測試安裝，由維護者提供同簽章新版本本機更新；記版本。無合適版本就 blocked。",
+      "expected": "舊快照不沿用，回到遊戲存檔；不要求解除安裝。",
+      "platforms": [
+        "android"
+      ],
+      "required": false,
+      "kind": "manual"
+    },
+    {
+      "id": "snapshot_corrupt",
+      "title": "損壞快照降級",
+      "steps": "只在專用可重建測試安裝，由維護者依新版本確認的檔名注入損壞快照。沒有安全手段就 blocked。",
+      "expected": "仍可開機並讀遊戲存檔；工具不自動讀寫私有檔。",
+      "platforms": [
+        "android"
+      ],
+      "required": false,
+      "kind": "manual"
+    },
+    {
+      "id": "performance",
+      "title": "手機連續遊玩",
+      "steps": "連續 10 分鐘移動、開關選單、輸入、進出背景；記手機型號、OS、是否省電／充電、明顯停頓次數與最長估計。",
+      "expected": "無 crash、黑屏、持續漏觸，主觀是否可玩要寫明；未量測不得填 FPS／延遲數字。10 分鐘是本次驗收取樣要求。",
+      "platforms": [
+        "android"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "save_location",
+      "title": "桌面資料目錄",
+      "steps": "在測試帳號檢查指定 save 目錄、存前與存後時間；程式資料夾置於一般唯讀位置（由維護者準備）。",
+      "expected": "存檔進玩家資料目錄，程式所在目錄沒有新寫入資料。",
+      "platforms": [
+        "windows",
+        "macos"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "mac_launch_policy",
+      "title": "Mac 系統啟動阻擋",
+      "steps": "用 Finder 首次開啟，記下 macOS 的提示與是否能依系統介面個別核准。",
+      "expected": "記錄實際結果；無法啟動就是 blocked/fail。不能停用全系統 Gatekeeper；有簽章區段不代表公證。",
+      "platforms": [
+        "macos"
+      ],
+      "required": true,
+      "kind": "manual"
+    },
+    {
+      "id": "win_launch_policy",
+      "title": "Windows 系統啟動阻擋",
+      "steps": "從檔案總管首次開啟，記錄 SmartScreen／防毒提示與處理結果。",
+      "expected": "記錄實際結果；無法啟動就是 blocked/fail。不能要求停用防毒。",
+      "platforms": [
+        "windows"
+      ],
+      "required": true,
+      "kind": "manual"
+    }
+  ]
+}

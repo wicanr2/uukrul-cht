@@ -1,0 +1,71 @@
+{
+  "repository": "https://github.com/wicanr2/uukrul-cht",
+  "commit": "ae6e234e4eeed5f402b839a79db6f723a1c5ab55",
+  "checked_date": "2026-12-24",
+  "files": {
+    "docs/worklist.json": {
+      "blob": "c81095ec76860b2eef8ba41ea0585e149b34f7c1",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/docs/worklist.json"
+    },
+    "docs/spec/015-packages.md": {
+      "blob": "b5c7d820c02bd48dfd4c35f58d09990c63d8ec70",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/docs/spec/015-packages.md"
+    },
+    "docs/spec/016-touch.md": {
+      "blob": "587c6185e88d0671be2480f5864fa962c2dce91f",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/docs/spec/016-touch.md"
+    },
+    "tools/package.sh": {
+      "blob": "5c30ff27b6723959f066922ee771eb660b8ff724",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package.sh"
+    },
+    "tools/package/test.sh": {
+      "blob": "740d437ccba1f034d8878b40277f09abed023bcd",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package/test.sh"
+    },
+    "tools/package/stage.py": {
+      "blob": "92ea1404975dd95d5c9ef7a5ee7feeadeb599559",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package/stage.py"
+    },
+    "tools/package/test_android.sh": {
+      "blob": "628cd769cb6e108cdd2e17a68572242865ac7045",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package/test_android.sh"
+    },
+    "docs/spec/012-chinese-input.md": {
+      "blob": "36cb0c67c5f5c850ddc8fe11f59ec0641843f8c6",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/docs/spec/012-chinese-input.md"
+    },
+    "README.md": {
+      "blob": "6e249980036b7fc81a5c51d65265bc66f53a4576",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/README.md"
+    },
+    "LICENSE": {
+      "blob": "1292063ad57d35d9bb8aad5c7f8799d0c1cc228c",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/LICENSE"
+    },
+    "docs/spec/011-simplified-chinese.md": {
+      "blob": "1663284ddb971347ee0888f3b837f22557e58d15",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/docs/spec/011-simplified-chinese.md"
+    },
+    "android/AndroidManifest.xml": {
+      "blob": "5d28f09b468e5ba7b76036b00dad872d22d5d99b",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/android/AndroidManifest.xml"
+    },
+    "android/java/io/github/wicanr2/uukrulcht/app/MainActivity.java": {
+      "blob": "883c716d7ce99c591696b4681ae2a69b84285456",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/android/java/io/github/wicanr2/uukrulcht/app/MainActivity.java"
+    },
+    "tools/package/android.sh": {
+      "blob": "7eef54de5586b37446fd0f97ea4f9ba43e377f02",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package/android.sh"
+    },
+    "tools/package/macos.sh": {
+      "blob": "0b5ad75ba02da404a5ef2028ef77e7308c1b8b15",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/tools/package/macos.sh"
+    },
+    "AGENTS.md": {
+      "blob": "723e41adb3caf098eb53f876573d8e1796e0ebe0",
+      "url": "https://github.com/wicanr2/uukrul-cht/blob/ae6e234e4eeed5f402b839a79db6f723a1c5ab55/AGENTS.md"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: LicenseRef-RRSAL-1.0
+// Local Chromium UI test only: this is NOT an Android/game device test.
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('url');
+const path=require('path');
+const fs=require('fs');
+const assert=require('assert/strict');
+const {execFileSync}=require('child_process');
+const root=path.resolve(__dirname,'../..');
+fs.mkdirSync(path.join(root,'workplace/real-devices/validation'),{recursive:true});
+(async()=>{
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  const context=await browser.newContext({acceptDownloads:true,viewport:{width:390,height:844}});
+  const page=await context.newPage();
+  const requests=[];const errors=[];
+  page.on('request',r=>{if(!r.url().startsWith('file:'))requests.push(r.url())});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.accept());
+  const checks=[];
+  function ok(name){checks.push({name,status:'pass'})}
+  await page.goto(pathToFileURL(path.join(root,'docs/real-devices/player-form.html')).href);
+  assert.equal(await page.locator('article').count(),13);ok('Windows catalog rendered');
+  let r=await page.evaluate(()=>collect());
+  assert(r.manual.every(c=>c.status==='not_run'));assert.equal(r.automatic.length,0);ok('No default passes or automatic evidence');
+  await page.selectOption('#status-launch','pass');
+  assert.match(await page.evaluate(()=>{try{collect();return ''}catch(e){return e.message}}),/請填實際觀察/);ok('Pass requires observation');
+  await page.selectOption('#platform','android');
+  assert.equal(await page.locator('article').count(),21);ok('Android catalog rendered and prior results reset');
+  assert.equal(await page.locator('#status-ime_unsupported option[value="pass"]').count(),0);ok('Android IME cannot select pass');
+  await page.selectOption('#status-ime_unsupported','not_applicable');
+  assert.equal(await page.inputValue('#obs-ime_unsupported'),'spec016:no-system-ime');ok('Android known limitation recorded explicitly');
+  await page.selectOption('#status-launch','blocked');
+  await page.fill('#obs-launch','Synthetic browser test: no original data. NOT a game run.');
+  const downloadPromise=page.waitForEvent('download');await page.click('#download');
+  const download=await downloadPromise;
+  const file=path.join(root,'workplace/real-devices/validation','browser-fixture.json');await download.saveAs(file);
+  const output=execFileSync(process.env.PYTHON||'python3',[path.join(root,'tools/real_devices/acceptance.py'),'validate',file],{encoding:'utf8'});
+  assert.equal(JSON.parse(output).valid,true);ok('Downloaded JSON accepted by CLI');
+  await page.check('#physical');
+  assert.match(await page.evaluate(()=>{try{collect();return ''}catch(e){return e.message}}),/實機聲明需要/);ok('Incomplete physical attestation rejected');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));ok('390px viewport has no horizontal overflow');
+  await page.selectOption('#platform','macos');
+  assert.equal(await page.locator('article').count(),13);ok('macOS catalog rendered');
+  await page.setViewportSize({width:1280,height:900});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));ok('Desktop viewport has no horizontal overflow');
+  assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);ok('No external requests or JS errors');
+  await browser.close();
+  fs.writeFileSync(path.join(root,'workplace/real-devices/validation','browser-tests.json'),JSON.stringify({scope:'Linux Chromium local HTML; mobile viewport emulation only, no game or real device',checks},null,2)+'\n');
+  console.log(`${checks.length} browser checks passed; no game/device tests performed`);
+})().catch(e=>{console.error(e);process.exitCode=1});

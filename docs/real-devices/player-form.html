@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-RRSAL-1.0 -->
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Uukrul 實機驗收收據</title>
+<style>
+body{font:17px/1.65 system-ui,sans-serif;max-width:880px;margin:24px auto;padding:0 18px;color:#182c3b;background:#f5f7f9}h1{font-size:1.7rem}fieldset,article{background:white;border:1px solid #bccbd5;border-radius:8px;padding:18px;margin:18px 0}label{display:block;margin:12px 0}input,select,textarea,button{font:inherit;box-sizing:border-box;min-height:48px;max-width:100%}input:not([type=checkbox]),select,textarea{width:100%;padding:8px;border:1px solid #889ba8;border-radius:4px}button{background:#174866;color:white;border:0;border-radius:5px;padding:10px 18px;cursor:pointer}small{display:block;color:#435b6a}.note{padding:12px;background:#fff0d1;border-left:4px solid #b97900}h2{font-size:1.15rem}#message{white-space:pre-wrap}input[type=checkbox]{width:24px;vertical-align:middle}footer{margin:28px 0}
+</style>
+<h1>Uukrul 實機驗收收據</h1>
+<p>先讀玩家說明，實際操作後填寫。本頁只在本機產生 JSON，沒有上傳功能。</p>
+<p class="note">本頁不會測遊戲，也不會證明你使用實機。切換平台會清除已填項目。切到遊戲前請匯出部分收據；本頁沒有自動儲存。Android 中文 IME 尚未支援。F12 是中英切換，不是繁簡切換。</p>
+<fieldset><legend>版本與裝置</legend>
+<label>平台<select id="platform"><option value="windows">Windows</option><option value="macos">macOS</option><option value="android">Android</option></select></label>
+<label>測試包名稱／版本<input id="label" maxlength="200" placeholder="例如 uukrul-cht-1.0.0-windows-x86_64.zip"></label>
+<label>測試包 SHA-256<input id="digest" maxlength="64" placeholder="64 位小寫十六進位；不知道可留空，結果會是不完整"></label>
+<label>來源 commit<input id="commit" value="ae6e234e4eeed5f402b839a79db6f723a1c5ab55" maxlength="40"></label>
+<label>資料模式<select id="mode"><option value="public">公開版（自行提供合法原版）</option><option value="local_with_data">僅自己本機的完整版，不傳送包檔</option></select></label>
+<label>執行環境<select id="kind"><option value="unknown">尚未確認</option><option value="physical">實體裝置原生執行</option><option value="wine">Wine</option><option value="emulator">模擬器</option><option value="vm">虛擬機</option></select></label>
+<label>裝置型號（不填序號）<input id="model" maxlength="200"></label>
+<label>OS 版本／build<input id="os" maxlength="200"></label>
+<label>架構<input id="arch" maxlength="100" placeholder="x86_64、arm64、arm64-v8a"></label>
+<label>桌面輸入法名稱／版本<input id="ime" maxlength="200"></label>
+<label>測試者代稱<input id="tester" maxlength="100"></label>
+<label><input type="checkbox" id="physical">我確認上述操作在自己所列的實體裝置執行，未使用 Wine／模擬器／VM</label>
+<label>裝置備註<textarea id="notes" maxlength="4000" placeholder="Android：解析度、density、比例、導航模式、省電設定；Mac：原生或 Rosetta"></textarea></label>
+</fieldset>
+<p>通過／失敗／受阻都要寫具體觀察；只有 Android 中文 IME 限制可選「不適用」。證據只填自己保管的中性編號，例如 save-before-01，不放檔案、路徑、個資或答案。</p>
+<main id="cases"></main>
+<button id="download" type="button">匯出 JSON 收據</button><p id="message" role="status"></p>
+<footer>匯出的 JSON 交給維護者執行 acceptance.py validate。結構驗證成功也不等於遊戲通過。原版檔案、存檔、快照與完整版一律留在自己裝置。</footer>
+<script>
+'use strict';
+const CATALOG = {"version": "1.0.0", "cases": [{"id": "launch", "title": "啟動與原版資料", "steps": "在有合法原版資料的測試帳號，從檔案總管／Finder／手機圖示啟動，不加路徑參數；片頭依畫面按鍵略過。", "expected": "標題與開始遊戲可見，進迷宮可操作；不是只見程序還活著。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "missing_data", "required_for_modes": ["public"], "title": "缺資料提示", "steps": "僅在全新測試帳號或獨立測試安裝中，不提供 original 啟動；不得移走日常遊戲資料。", "expected": "顯示可行的原版資料放置／匯入說明，沒有空白視窗。沒有隔離環境就 blocked。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "locale_tw", "title": "繁體中文", "steps": "桌面關閉後啟動預設程式；Android 先由遊戲正常離開，再將系統主要語言設為繁體中文並重開。", "expected": "標題、探索選單、儲存遊戲等文字為繁體，進度不倒退。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "locale_cn", "title": "簡體中文", "steps": "先正常存檔離開。Windows 用 uukrul-zh-CN.bat，Mac 用 uukrul-zh-CN.command；Android 系統主要語言改簡體中文後重開。", "expected": "同一隊伍與位置，選單顯示簡體（例如 储存游戏）。不是按 F12。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "locale_return", "title": "切回繁體", "steps": "存檔並正常離開；回到繁體啟動方式／系統語言，重開同一隊伍。", "expected": "同一進度與名字仍正確，選單恢復繁體。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "overlay_toggle", "title": "中英顯示切換", "steps": "桌面按 F12（Mac 必要時 Fn+F12），手機按中英切換；再切回。", "expected": "中文→英文原版→中文，畫面無殘字；遊戲狀態不改。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "save_resume", "title": "遊戲存檔與冷啟動續玩", "steps": "記下隊伍、位置、面向；安全移動至少一步，Esc→S 存檔，等確認後用遊戲離開選項正常退出，再由圖示重開。", "expected": "不用 -party 仍接續剛才隊伍與位置／面向。記錄存前、存後、重開三個狀態。Android 正常離開刪快照，可區分遊戲存檔與快照。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "rapid_keys", "title": "快速操作", "steps": "在可返回的選單快速連按並離開；桌面另在英文名字欄快速輸入 Frederick。", "expected": "無卡鍵、無舊選單殘字，英文名字完整；不要在危險戰鬥位置測。", "platforms": ["windows", "macos", "android"], "required": true, "kind": "manual"}, {"id": "ime_commit", "title": "中文輸入與組字確認", "steps": "桌面使用原生中文 IME，在工具程式改名欄輸入 測試甲；組字按 Enter 送字，再另按 Enter 確認。記錄 IME 名稱／版本。", "expected": "送字的 Enter 不提早離開欄位，確認後名單顯示 測試甲。", "platforms": ["windows", "macos"], "required": true, "kind": "manual"}, {"id": "ime_edit", "title": "中文編輯與邊界", "steps": "在測試名字欄輸入 測試甲乙丙丁（6 字）；測試退格、Esc 清空、重新輸入；另測組字中退格／Esc。", "expected": "最多 5 個漢字；退格一次一字、Esc 清空、無殘字，組字按鍵不誤送遊戲。", "platforms": ["windows", "macos"], "required": true, "kind": "manual"}, {"id": "ime_resume", "title": "中文名續玩", "steps": "取中文名後存檔、正常離開再重開。", "expected": "隊伍資料仍顯示中文名；save/uukrul-names.tsv 存在。只記錄存在與否，不上傳內容。", "platforms": ["windows", "macos"], "required": true, "kind": "manual"}, {"id": "ime_unsupported", "title": "Android 中文輸入限制", "steps": "核對目前只提供內建英文鍵盤，沒有系統中文 IME；不要假稱可打中文。", "expected": "此項固定 not_applicable，理由為 spec016:no-system-ime。若新版本已支援，須更新規格／工具後測試。", "platforms": ["android"], "required": true, "kind": "manual", "allowed_na": "spec016:no-system-ime"}, {"id": "touch_menu", "title": "點字與折行選項", "steps": "在中文與英文原版顯示各測：帶字母選單、隊員編號、折行選項第二行、Enter 符號。", "expected": "都選中正確項目，沒有偏移。未遇折行選項就 blocked，不能猜。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_inert", "title": "空白與已清字", "steps": "點空白處；切換選單後點舊字原位置（確保現在是空白）。", "expected": "不觸發舊選項、不前進。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_dpad", "title": "方向盤九格與連發", "steps": "探索測上左右；在安全的戰鬥情境測九格。短按、按住超過 0.5 秒後放開，記錄連發與停止。", "expected": "九格分別送 8/2/4/6/7/9/1/3/5；按住約 0.5 秒後約每 0.1 秒連發，放開停止。時間須量測才可精確報數。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_keyboard", "title": "螢幕英文鍵盤", "steps": "在名字欄觀察自動出現；測英文字母、數字、空白、刪除、確定與手動開關。", "expected": "鍵盤在離輸入欄較遠半部，不擋欄位；輸入完成自動收起。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_back", "title": "返回與確定", "steps": "測右側確定／選單、Android 系統返回手勢或按鍵；記錄導航模式。", "expected": "確定等於 Enter；選單與系統返回等於 Esc，沒有直接退出。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_short", "title": "快速短觸與取消", "steps": "做 10 次可辨識的短觸；手指滑出／放開、切到背景再回來。", "expected": "每下有預期反應，沒有黏住的方向或額外連發。10 次是本次驗收取樣要求。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "touch_layout", "title": "手機版面與操作大小", "steps": "橫向兩個方向各測，記錄解析度／density／長寬比與瀏海、手勢列；量按鈕像素／density。", "expected": "遊戲置中，無重疊遮擋，按鈕至少 48 dp。只驗該裝置比例，不代表已驗所有比例。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "snapshot_resume", "title": "背景快照恢復", "steps": "先手動存檔。再安全移動一格而不手動存檔，記位置；回首頁，待 App 進背景後從系統設定強制停止（不能清資料），重新開啟。", "expected": "恢復到剛才未手動存檔的畫面，中文與按鍵正常。記錄差異；強制停止只是程序死亡測試，不等同所有 OEM 回收情況。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "snapshot_periodic", "title": "週期快照恢復", "steps": "在專用測試安裝手動存檔後移動；維持前景超過 20 秒。沒有經 onPause 的可控程序終止手段則填 blocked。", "expected": "重開恢復到週期快照；不能用先回首頁的測試冒充週期快照。", "platforms": ["android"], "required": false, "kind": "manual"}, {"id": "snapshot_update", "title": "更新後快照失效", "steps": "僅用可重建的測試安裝，由維護者提供同簽章新版本本機更新；記版本。無合適版本就 blocked。", "expected": "舊快照不沿用，回到遊戲存檔；不要求解除安裝。", "platforms": ["android"], "required": false, "kind": "manual"}, {"id": "snapshot_corrupt", "title": "損壞快照降級", "steps": "只在專用可重建測試安裝，由維護者依新版本確認的檔名注入損壞快照。沒有安全手段就 blocked。", "expected": "仍可開機並讀遊戲存檔；工具不自動讀寫私有檔。", "platforms": ["android"], "required": false, "kind": "manual"}, {"id": "performance", "title": "手機連續遊玩", "steps": "連續 10 分鐘移動、開關選單、輸入、進出背景；記手機型號、OS、是否省電／充電、明顯停頓次數與最長估計。", "expected": "無 crash、黑屏、持續漏觸，主觀是否可玩要寫明；未量測不得填 FPS／延遲數字。10 分鐘是本次驗收取樣要求。", "platforms": ["android"], "required": true, "kind": "manual"}, {"id": "save_location", "title": "桌面資料目錄", "steps": "在測試帳號檢查指定 save 目錄、存前與存後時間；程式資料夾置於一般唯讀位置（由維護者準備）。", "expected": "存檔進玩家資料目錄，程式所在目錄沒有新寫入資料。", "platforms": ["windows", "macos"], "required": true, "kind": "manual"}, {"id": "mac_launch_policy", "title": "Mac 系統啟動阻擋", "steps": "用 Finder 首次開啟，記下 macOS 的提示與是否能依系統介面個別核准。", "expected": "記錄實際結果；無法啟動就是 blocked/fail。不能停用全系統 Gatekeeper；有簽章區段不代表公證。", "platforms": ["macos"], "required": true, "kind": "manual"}, {"id": "win_launch_policy", "title": "Windows 系統啟動阻擋", "steps": "從檔案總管首次開啟，記錄 SmartScreen／防毒提示與處理結果。", "expected": "記錄實際結果；無法啟動就是 blocked/fail。不能要求停用防毒。", "platforms": ["windows"], "required": true, "kind": "manual"}]};
+const VERSION = '1.0.0';
+const el = id => document.getElementById(id);
+const text = (tag, value) => { const e=document.createElement(tag); e.textContent=value; return e; };
+let currentPlatform='windows';
+let runId='';
+let createdAt='';
+function freshId(){
+  if(globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+  if(!globalThis.crypto || !crypto.getRandomValues) throw Error('瀏覽器缺少隨機識別碼功能，請改用 CLI');
+  const a=crypto.getRandomValues(new Uint8Array(16)); a[6]=(a[6]&15)|64; a[8]=(a[8]&63)|128;
+  const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+  return `${s.slice(0,8)}-${s.slice(8,12)}-${s.slice(12,16)}-${s.slice(16,20)}-${s.slice(20)}`;
+}
+function render(){
+  currentPlatform=el('platform').value; runId=freshId(); createdAt=new Date().toISOString();
+  el('cases').replaceChildren();
+  for(const c of CATALOG.cases.filter(c=>c.platforms.includes(currentPlatform))){
+    const card=text('article',''); card.dataset.id=c.id;
+    card.append(text('h2',`${c.id} — ${c.title}${c.required?'':'（延伸項，不列最低門檻）'}${c.required_for_modes?'（僅公開版列最低門檻）':''}`));
+    card.append(text('p',c.steps),text('small','預期：'+c.expected));
+    const l=text('label','結果'); const s=document.createElement('select'); s.id='status-'+c.id;
+    for(const [v,n] of [['not_run','未執行'],['pass','通過'],['fail','失敗'],['blocked','受阻'],['not_applicable','不適用']]){
+      if(v==='not_applicable'&&!c.allowed_na || v==='pass'&&c.allowed_na) continue;
+      const o=text('option',n);o.value=v;s.append(o);
+    }
+    l.append(s);card.append(l);
+    const ol=text('label','實際觀察');const o=document.createElement('textarea');o.id='obs-'+c.id;o.maxLength=4000;ol.append(o);card.append(ol);
+    const evl=text('label','證據編號（可留空，多筆逗號分隔）');const ev=document.createElement('input');ev.id='evidence-'+c.id;evl.append(ev);card.append(evl);
+    s.addEventListener('change',()=>{card.dataset.observedAt=s.value==='not_run'?'':new Date().toISOString();if(s.value==='not_applicable')o.value=c.allowed_na;if(s.value==='not_run'){o.value='';ev.value='';}});
+    el('cases').append(card);
+  }
+}
+function collect(){
+  const r={schema:'uukrul-real-devices/1',kit_version:VERSION,run_id:runId,created_at:createdAt,source_commit:el('commit').value.trim(),platform:currentPlatform,
+    build:{label:el('label').value.trim(),sha256:el('digest').value.trim(),data_mode:el('mode').value},
+    device:{kind:el('kind').value,model:el('model').value.trim(),os_version:el('os').value.trim(),arch:el('arch').value.trim(),ime:el('ime').value.trim(),notes:el('notes').value.trim()},
+    tester:{alias:el('tester').value.trim(),physical_attested:el('physical').checked},automatic:[],manual:[]};
+  if(!/^[a-f0-9]{40}$/.test(r.source_commit))throw Error('來源 commit 必須是完整 40 位小寫雜湊');
+  if(r.build.sha256&&!/^[a-f0-9]{64}$/.test(r.build.sha256))throw Error('包檔 SHA-256 格式不正確');
+  if(r.tester.physical_attested&&(r.device.kind!=='physical'||!r.device.model||!r.device.os_version||!r.device.arch||!r.tester.alias))throw Error('實機聲明需要實體環境、型號、OS、架構及測試者代稱');
+  for(const c of CATALOG.cases.filter(c=>c.platforms.includes(currentPlatform))){
+    const status=el('status-'+c.id).value,observation=el('obs-'+c.id).value.trim();
+    const evidence=el('evidence-'+c.id).value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(evidence.length>20||evidence.some(x=>! /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(x)))throw Error(c.id+'：證據請只填中性編號');
+    if(status!=='not_run'&&!observation)throw Error(c.id+'：請填實際觀察');
+    if(status==='not_applicable'&&observation!==c.allowed_na)throw Error(c.id+'：不適用理由必須保留規格限制代碼');
+    if(status==='not_run'&&(observation||evidence.length))throw Error(c.id+'：未執行不能填測試結果');
+    const card=el('status-'+c.id).closest('article');
+    r.manual.push({id:c.id,status,observed_at:status==='not_run'?null:card.dataset.observedAt,observation,evidence});
+  }
+  return r;
+}
+el('platform').addEventListener('change',()=>{if(confirm('切換平台會清除各項結果，是否繼續？'))render();else el('platform').value=currentPlatform;});
+el('download').addEventListener('click',()=>{
+  try{const r=collect();const blob=new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'});
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`uukrul-${currentPlatform}-${runId}-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+    el('message').textContent='已產生下載。請確認檔案已儲存。這份資料仍需 CLI 驗證及維護者審核。';
+  }catch(e){el('message').textContent=e.message;}
+});
+render();
+</script></html>

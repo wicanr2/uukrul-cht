@@ -131,6 +131,14 @@ macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tool
 
 Linux 版與 Windows 版用做好的包冷開機測過，Windows 是在 Wine 上。Android 版在模擬器上測過。macOS 版只做過靜態檢查。
 
+## 協助實機驗收
+
+Windows、macOS 與 Android 的實機驗收仍為 P1／open。目前 Windows 證據來自 Wine、macOS 只有靜態檢查、Android 只有模擬器，不代表實機已通過。
+
+依 [玩家操作說明](docs/PLAYER-GUIDE.zh-TW.md) 測試啟動、繁簡切換、存檔續玩、桌面中文輸入與手機觸控。可下載 [離線填報表單](docs/real-devices/player-form.html) 在本機開啟，或使用 [驗收 CLI](tools/real_devices/README.md)，產生 JSON 收據；[規格 017](docs/spec/017-real-devices.md) 列出驗收條件。
+
+Android 目前不支援系統中文輸入法。公開 APK 若無法匯入自己的原版資料，請記錄受阻，不要分享原版檔案或完整版。實機收據、截圖及測試輸出放在不進版控的 `workplace/real-devices/`；工具不會自動上傳。
+
 ## 開發
 
 準備工作和「遊玩」相同。

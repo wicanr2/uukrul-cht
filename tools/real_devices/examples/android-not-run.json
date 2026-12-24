@@ -1,0 +1,175 @@
+{
+  "schema": "uukrul-real-devices/1",
+  "kit_version": "1.0.0",
+  "run_id": "32342d56-6cd1-49fd-b9a7-85e4b1aab57d",
+  "created_at": "2026-12-24T04:20:27+00:00",
+  "source_commit": "ae6e234e4eeed5f402b839a79db6f723a1c5ab55",
+  "platform": "android",
+  "build": {
+    "label": "",
+    "sha256": "",
+    "data_mode": "public"
+  },
+  "device": {
+    "kind": "unknown",
+    "model": "",
+    "os_version": "",
+    "arch": "",
+    "ime": "",
+    "notes": ""
+  },
+  "tester": {
+    "alias": "",
+    "physical_attested": false
+  },
+  "automatic": [],
+  "manual": [
+    {
+      "id": "launch",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "missing_data",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "locale_tw",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "locale_cn",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "locale_return",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "overlay_toggle",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "save_resume",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "rapid_keys",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "ime_unsupported",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_menu",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_inert",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_dpad",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_keyboard",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_back",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_short",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "touch_layout",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "snapshot_resume",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "snapshot_periodic",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "snapshot_update",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "snapshot_corrupt",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    },
+    {
+      "id": "performance",
+      "status": "not_run",
+      "observed_at": null,
+      "observation": "",
+      "evidence": []
+    }
+  ]
+}

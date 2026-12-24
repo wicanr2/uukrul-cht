@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-RRSAL-1.0 -->
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Uukrul 實機驗收收據</title>
+<style>
+body{font:17px/1.65 system-ui,sans-serif;max-width:880px;margin:24px auto;padding:0 18px;color:#182c3b;background:#f5f7f9}h1{font-size:1.7rem}fieldset,article{background:white;border:1px solid #bccbd5;border-radius:8px;padding:18px;margin:18px 0}label{display:block;margin:12px 0}input,select,textarea,button{font:inherit;box-sizing:border-box;min-height:48px;max-width:100%}input:not([type=checkbox]),select,textarea{width:100%;padding:8px;border:1px solid #889ba8;border-radius:4px}button{background:#174866;color:white;border:0;border-radius:5px;padding:10px 18px;cursor:pointer}small{display:block;color:#435b6a}.note{padding:12px;background:#fff0d1;border-left:4px solid #b97900}h2{font-size:1.15rem}#message{white-space:pre-wrap}input[type=checkbox]{width:24px;vertical-align:middle}footer{margin:28px 0}
+</style>
+<h1>Uukrul 實機驗收收據</h1>
+<p>先讀玩家說明，實際操作後填寫。本頁只在本機產生 JSON，沒有上傳功能。</p>
+<p class="note">本頁不會測遊戲，也不會證明你使用實機。切換平台會清除已填項目。切到遊戲前請匯出部分收據；本頁沒有自動儲存。Android 中文 IME 尚未支援。F12 是中英切換，不是繁簡切換。</p>
+<fieldset><legend>版本與裝置</legend>
+<label>平台<select id="platform"><option value="windows">Windows</option><option value="macos">macOS</option><option value="android">Android</option></select></label>
+<label>測試包名稱／版本<input id="label" maxlength="200" placeholder="例如 uukrul-cht-1.0.0-windows-x86_64.zip"></label>
+<label>測試包 SHA-256<input id="digest" maxlength="64" placeholder="64 位小寫十六進位；不知道可留空，結果會是不完整"></label>
+<label>來源 commit<input id="commit" value="ae6e234e4eeed5f402b839a79db6f723a1c5ab55" maxlength="40"></label>
+<label>資料模式<select id="mode"><option value="public">公開版（自行提供合法原版）</option><option value="local_with_data">僅自己本機的完整版，不傳送包檔</option></select></label>
+<label>執行環境<select id="kind"><option value="unknown">尚未確認</option><option value="physical">實體裝置原生執行</option><option value="wine">Wine</option><option value="emulator">模擬器</option><option value="vm">虛擬機</option></select></label>
+<label>裝置型號（不填序號）<input id="model" maxlength="200"></label>
+<label>OS 版本／build<input id="os" maxlength="200"></label>
+<label>架構<input id="arch" maxlength="100" placeholder="x86_64、arm64、arm64-v8a"></label>
+<label>桌面輸入法名稱／版本<input id="ime" maxlength="200"></label>
+<label>測試者代稱<input id="tester" maxlength="100"></label>
+<label><input type="checkbox" id="physical">我確認上述操作在自己所列的實體裝置執行，未使用 Wine／模擬器／VM</label>
+<label>裝置備註<textarea id="notes" maxlength="4000" placeholder="Android：解析度、density、比例、導航模式、省電設定；Mac：原生或 Rosetta"></textarea></label>
+</fieldset>
+<p>通過／失敗／受阻都要寫具體觀察；只有 Android 中文 IME 限制可選「不適用」。證據只填自己保管的中性編號，例如 save-before-01，不放檔案、路徑、個資或答案。</p>
+<main id="cases"></main>
+<button id="download" type="button">匯出 JSON 收據</button><p id="message" role="status"></p>
+<footer>匯出的 JSON 交給維護者執行 acceptance.py validate。結構驗證成功也不等於遊戲通過。原版檔案、存檔、快照與完整版一律留在自己裝置。</footer>
+<script>
+'use strict';
+const CATALOG = __CATALOG__;
+const VERSION = '1.0.0';
+const el = id => document.getElementById(id);
+const text = (tag, value) => { const e=document.createElement(tag); e.textContent=value; return e; };
+let currentPlatform='windows';
+let runId='';
+let createdAt='';
+function freshId(){
+  if(globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+  if(!globalThis.crypto || !crypto.getRandomValues) throw Error('瀏覽器缺少隨機識別碼功能，請改用 CLI');
+  const a=crypto.getRandomValues(new Uint8Array(16)); a[6]=(a[6]&15)|64; a[8]=(a[8]&63)|128;
+  const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+  return `${s.slice(0,8)}-${s.slice(8,12)}-${s.slice(12,16)}-${s.slice(16,20)}-${s.slice(20)}`;
+}
+function render(){
+  currentPlatform=el('platform').value; runId=freshId(); createdAt=new Date().toISOString();
+  el('cases').replaceChildren();
+  for(const c of CATALOG.cases.filter(c=>c.platforms.includes(currentPlatform))){
+    const card=text('article',''); card.dataset.id=c.id;
+    card.append(text('h2',`${c.id} — ${c.title}${c.required?'':'（延伸項，不列最低門檻）'}${c.required_for_modes?'（僅公開版列最低門檻）':''}`));
+    card.append(text('p',c.steps),text('small','預期：'+c.expected));
+    const l=text('label','結果'); const s=document.createElement('select'); s.id='status-'+c.id;
+    for(const [v,n] of [['not_run','未執行'],['pass','通過'],['fail','失敗'],['blocked','受阻'],['not_applicable','不適用']]){
+      if(v==='not_applicable'&&!c.allowed_na || v==='pass'&&c.allowed_na) continue;
+      const o=text('option',n);o.value=v;s.append(o);
+    }
+    l.append(s);card.append(l);
+    const ol=text('label','實際觀察');const o=document.createElement('textarea');o.id='obs-'+c.id;o.maxLength=4000;ol.append(o);card.append(ol);
+    const evl=text('label','證據編號（可留空，多筆逗號分隔）');const ev=document.createElement('input');ev.id='evidence-'+c.id;evl.append(ev);card.append(evl);
+    s.addEventListener('change',()=>{card.dataset.observedAt=s.value==='not_run'?'':new Date().toISOString();if(s.value==='not_applicable')o.value=c.allowed_na;if(s.value==='not_run'){o.value='';ev.value='';}});
+    el('cases').append(card);
+  }
+}
+function collect(){
+  const r={schema:'uukrul-real-devices/1',kit_version:VERSION,run_id:runId,created_at:createdAt,source_commit:el('commit').value.trim(),platform:currentPlatform,
+    build:{label:el('label').value.trim(),sha256:el('digest').value.trim(),data_mode:el('mode').value},
+    device:{kind:el('kind').value,model:el('model').value.trim(),os_version:el('os').value.trim(),arch:el('arch').value.trim(),ime:el('ime').value.trim(),notes:el('notes').value.trim()},
+    tester:{alias:el('tester').value.trim(),physical_attested:el('physical').checked},automatic:[],manual:[]};
+  if(!/^[a-f0-9]{40}$/.test(r.source_commit))throw Error('來源 commit 必須是完整 40 位小寫雜湊');
+  if(r.build.sha256&&!/^[a-f0-9]{64}$/.test(r.build.sha256))throw Error('包檔 SHA-256 格式不正確');
+  if(r.tester.physical_attested&&(r.device.kind!=='physical'||!r.device.model||!r.device.os_version||!r.device.arch||!r.tester.alias))throw Error('實機聲明需要實體環境、型號、OS、架構及測試者代稱');
+  for(const c of CATALOG.cases.filter(c=>c.platforms.includes(currentPlatform))){
+    const status=el('status-'+c.id).value,observation=el('obs-'+c.id).value.trim();
+    const evidence=el('evidence-'+c.id).value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(evidence.length>20||evidence.some(x=>! /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(x)))throw Error(c.id+'：證據請只填中性編號');
+    if(status!=='not_run'&&!observation)throw Error(c.id+'：請填實際觀察');
+    if(status==='not_applicable'&&observation!==c.allowed_na)throw Error(c.id+'：不適用理由必須保留規格限制代碼');
+    if(status==='not_run'&&(observation||evidence.length))throw Error(c.id+'：未執行不能填測試結果');
+    const card=el('status-'+c.id).closest('article');
+    r.manual.push({id:c.id,status,observed_at:status==='not_run'?null:card.dataset.observedAt,observation,evidence});
+  }
+  return r;
+}
+el('platform').addEventListener('change',()=>{if(confirm('切換平台會清除各項結果，是否繼續？'))render();else el('platform').value=currentPlatform;});
+el('download').addEventListener('click',()=>{
+  try{const r=collect();const blob=new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'});
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`uukrul-${currentPlatform}-${runId}-${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+    el('message').textContent='已產生下載。請確認檔案已儲存。這份資料仍需 CLI 驗證及維護者審核。';
+  }catch(e){el('message').textContent=e.message;}
+});
+render();
+</script></html>

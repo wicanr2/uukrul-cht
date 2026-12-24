@@ -36,3 +36,7 @@
 - Android：見規格 016。
 
 用 `tools/package/test.sh` 冷開機。Windows 只在 Wine 9 上測過，沒有實機。
+
+## 實機驗收補充（待執行）
+
+實機測試工具、人工步驟與 JSON 收據見 [017](017-real-devices.md)。017 仍為 DRAFT；自動檢查不取代實機操作，既有 Wine／靜態／模擬器結果維持原標示。
