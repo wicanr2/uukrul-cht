@@ -32,6 +32,12 @@ class Records(unittest.TestCase):
         self.assertEqual(uuktext.messages(data, self.d, table_size=4), ([], [0, 1]))
 
 
+    def test_title_length_without_terminator(self):
+        # 首碼 0D＝標題記 3 bytes，情境 1，可是 3 bytes 都是字，00 在第 4 個。標題仍然完整，本文是空的，不列。
+        data = b"\x03\x00\x00" + b"\x0dAB\x83\x00"
+        self.assertEqual(uuktext.messages(data, self.d, table_size=2), ([(0, "title", "AB ctx")], []))
+
+
 @unittest.skipUnless((ORIG / "MSG.TBL").is_file(), "沒有原版檔案")
 class Tables(unittest.TestCase):
     def setUp(self):
@@ -44,8 +50,8 @@ class Tables(unittest.TestCase):
             self.fail(e)
 
     def test_every_pointer_is_decoded_or_reported(self):
-        # 空指標指到表內或表尾（0x200、0xA00）。未解的 9 筆見 docs/re/002。
-        unresolved = {"MSG.TBL": [752, *range(1266, 1274)]}
+        # 空指標指到表內或表尾（0x200、0xA00）。未解的 8 筆見 docs/re/002。
+        unresolved = {"MSG.TBL": [*range(1266, 1274)]}
         for name, size in (("MSG.TBL", 0xA00), ("CGMSG.TBL", 0x200), ("ENDMSG.TBL", 0x20)):
             with self.subTest(name):
                 data = (ORIG / name).read_bytes()
@@ -58,6 +64,7 @@ class Tables(unittest.TestCase):
         rows, _ = self.read("MSG.TBL", 0xA00) or ([], [])
         got = {(i, part): text for i, part, text in rows}
         self.assertEqual(got.get((21, "title")), " the market place")
+        self.assertEqual(got.get((752, "title")), " one miserable copper coin")  # 第 0 關 (15,12) 的鐵箱，原版印出來的
         self.assertTrue(got.get((0, "body"), "").startswith(
             " the passage from your entrance into Eriosthe slopes downward steeply."))
 

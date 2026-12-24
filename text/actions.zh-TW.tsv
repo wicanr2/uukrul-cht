@@ -8,12 +8,12 @@ code:UUKRUL.OVR:BA85	| Experience |	| 經驗值 |	draft
 code:UUKRUL.OVR:BD73	(~1-~4) to take it	(~1-~4) 由誰拿	draft	
 code:UUKRUL.OVR:BD86	~$ to leave it	~$ 留在原地	draft	
 code:UUKRUL.OVR:C096	| Treasure |	| 寶物 |	draft	
-code:UUKRUL.OVR:C0B6	None...	沒有...	draft	
+code:UUKRUL.OVR:C0B6	None...	沒有⋯⋯	draft	
 code:UUKRUL.OVR:163F1	^ picks up the medal	^撿起勳章。	draft	
 code:UUKRUL.OVR:17F31	~Translate with NGOS	~T 用 NGOS 翻譯	draft	NGOS 是咒語名
-code:UUKRUL.OVR:184A1	Looking	查看中	draft	
-code:UUKRUL.OVR:186B0	Opening secret door:	打開密門：	draft	
-code:UUKRUL.OVR:187CF	Opening secret door:	打開密門：	draft	
+code:UUKRUL.OVR:184A1	Looking	尋找中	draft	
+code:UUKRUL.OVR:186B0	Opening secret door:	打開暗門：	draft	
+code:UUKRUL.OVR:187CF	Opening secret door:	打開暗門：	draft	
 code:UUKRUL.OVR:187ED	~Force the door open	~F 強行推開	draft	
 code:UUKRUL.OVR:18802	~Look for a device	~L 尋找機關	draft	
 code:UUKRUL.OVR:18815	~Speak a word	~S 說出一個字	draft	
@@ -23,7 +23,7 @@ code:UUKRUL.OVR:1883E	Go through (~y/~n) ?	要通過嗎 (~y/~n)？	draft
 code:UUKRUL.OVR:18C83	nobody has any incense	沒有人有香	draft	
 code:UUKRUL.OVR:18DC4	An altar:	祭壇：	draft	
 code:UUKRUL.OVR:18DD7	~Burn some incense	~B 焚香	draft	
-code:UUKRUL.OVR:19078	Unlocking the grate:	打開柵欄的鎖：	draft	
+code:UUKRUL.OVR:19078	Unlocking the grate:	打開鐵柵的鎖：	draft	
 code:UUKRUL.OVR:1908D	Who will try ?	誰來試？	draft	
 code:UUKRUL.OVR:1909C	(~1-~4) to try keys	(~1-~4) 試鑰匙	draft	
 code:UUKRUL.OVR:190B0	~$ to give up	~$ 放棄	draft	
@@ -32,11 +32,11 @@ code:UUKRUL.OVR:190E2	^ tries] key	^試了]鑰匙。	draft
 code:UUKRUL.OVR:190EF	^ tries both] keys	^兩把鑰匙都試了。	draft	
 code:UUKRUL.OVR:19102	^ tries all] keys	^把所有的鑰匙都試了。	draft	
 code:UUKRUL.OVR:19E71	^ slips and falls...	^滑了一跤，摔下去了⋯⋯	draft	
-code:UUKRUL.OVR:19FBF	Looking down...	往下看...	draft	
+code:UUKRUL.OVR:19FBF	Looking down...	往下看⋯⋯	draft	
 code:UUKRUL.OVR:19FD8	~Climb down	~C 爬下去	draft	
 code:UUKRUL.OVR:19FE4	~Jump over	~J 跳過去	draft	
 code:UUKRUL.OVR:19FEF	~Tie rope to descend	~T 綁繩子垂降	draft	
-code:UUKRUL.OVR:1A537	Looking up...	往上看...	draft	
+code:UUKRUL.OVR:1A537	Looking up...	往上看⋯⋯	draft	
 code:UUKRUL.OVR:1A54E	~Climb up	~C 爬上去	draft	
 code:UUKRUL.OVR:1ADAA	^ takes it	^拿走了。	draft	
 code:UUKRUL.OVR:1B35D	Do nothing.	什麼都不做。	draft	
@@ -49,7 +49,7 @@ code:UUKRUL.OVR:1BCFE	A Gargoyle:	石像鬼：	draft
 code:UUKRUL.OVR:1BD0A	Answer the riddle:	回答謎題：	draft	
 code:UUKRUL.OVR:1C03E	Arming Mechanism:	啟動裝置：	draft	
 code:UUKRUL.OVR:1C261	Code Machine:	密碼機：	draft	
-code:UUKRUL.OVR:1D01B	The grate isn't locked	柵欄沒有上鎖	draft	
+code:UUKRUL.OVR:1D01B	The grate isn't locked	鐵柵沒有上鎖	draft	
 code:UUKRUL.OVR:20281	^ is stunned	^昏過去了。	draft	
 code:UUKRUL.OVR:2028E	^ is too weak	^太虛弱了。	draft	
 code:UUKRUL.OVR:20453	Select item.  	選擇物品。	draft	

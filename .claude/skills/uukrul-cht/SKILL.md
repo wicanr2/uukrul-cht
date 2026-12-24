@@ -102,9 +102,12 @@ bash tools/probe.sh trace look -party hobbit -frames 760 -shots 755:options \
 ```bash
 bash tools/probe.sh survey -levels 1,3           # 只走兩關
 bash tools/probe.sh survey -only 11:9:9          # 只走一格：關卡:x:y
+bash tools/probe.sh survey -tree 25 -only 0:12:4 # 把每個選擇都試過，印出英文與畫面上的中文
 ```
 
-輸出在 `workplace/survey/part-*.txt`。它只走到事件的第一層，選了選項之後的劇情要自己走。
+輸出在 `workplace/survey/part-*.txt`。沒有 `-tree` 時只走到事件的第一層。`-tree` 的數字是每個事件最多試幾次，
+從等鍵的程序讀出這時收哪些鍵，逐一分支，回到探索或進入戰鬥就停。校對譯文看這一份，選項和回應接不接得上一眼就看得出來。
+逐段印的字也會列出（`印英`），整段訊息的檢查看不到它們。
 
 找某句在哪裡印：`-regs-at "1F96:039D,1F96:0445,1F96:03FB" -regs-from <步數>`。
 堆疊上有字串遠指標與返回位址。字串指標的位移加上所在單元的檔案起點，就是 `code:` key。

@@ -47,7 +47,8 @@ class Lines(unittest.TestCase):
         self.assertEqual(uukcheck.overflow(row("msg:M:1:body", " you open the door", "你們打開門。"), self.serif, wide), [])
         long = uukcheck.overflow(row("msg:M:1:body", " you open the door", "你們" * 30), self.serif, wide)
         self.assertEqual([e.split("：")[0] for e in long], ["第 2 行 行數太多"])
-        self.assertEqual(uukcheck.overflow(row("item:1:base", "pill", "藥丸丸丸"), self.serif, wide), [], "物品名在清單裡有自己的寬度")
+        # 組合句會嵌進別的句子，不以原文寬度為準。清單裡的物品名見 test_fit。
+        self.assertEqual(uukcheck.overflow(row("join:x", "* pill", "*藥丸丸丸丸"), self.serif, wide), [])
 
 
 if __name__ == "__main__":

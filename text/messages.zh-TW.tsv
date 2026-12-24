@@ -79,13 +79,13 @@ msg:MSG.TBL:68:body	 there are marks on the floor as if something has been dragg
 msg:MSG.TBL:69:body	 bloodstains and thick webbing on the floor suggest something has been dragged through this door	地上的血跡和厚厚的蛛網顯示，有東西被拖過了這扇門。	draft	
 msg:MSG.TBL:70:body	 the small gnome-like creature stands in the corner fuming away. "First that no-good toad calls me names and now he's stolen my nose-ring!" He stomps out the door in a tantrum, hardly noticing you	那個像地精的小傢伙站在角落裡生悶氣。「先是那隻沒用的蟾蜍罵我，現在牠又偷了我的鼻環！」他氣呼呼地走出門，幾乎沒注意到你們。	draft	
 msg:MSG.TBL:71:body	 you are in some sort of ceremonial chamber. the walls are inlaid with tiles and the area looks well used	你們在某種舉行儀式的房間裡。牆上鑲著磁磚，這裡看起來常有人使用。	draft	
-msg:MSG.TBL:72:body	 it smells suspiciously like Orc in this passage	這條通道裡有股可疑的半獸人味道。	draft	
+msg:MSG.TBL:72:body	 it smells suspiciously like Orc in this passage	這條通道裡有股可疑的獸人味道。	draft	
 msg:MSG.TBL:73:body	 the passage opens into a small cavern. some faint sounds echo from the distance	通道通往一個小洞穴，遠處傳來微弱的回聲。	draft	
 msg:MSG.TBL:74:body	 you catch a glimpse of the small creature scurrying down the passage	你們瞥見那個小傢伙沿著通道飛快地跑走。	draft	
-msg:MSG.TBL:75:body	 there is a strange Orcish smell here	這裡有股奇怪的半獸人味道。	draft	
-msg:MSG.TBL:76:body	 the Orcish smell is very strong	半獸人的味道非常濃。	draft	
-msg:MSG.TBL:77:body	 the room is strewn with rubbish and decaying food. some Orcs have had a party here	房間裡到處是垃圾和腐爛的食物。有半獸人在這裡開過派對。	draft	
-msg:MSG.TBL:78:body	 you can smell Orc breath, very unpleasant	你們聞得到半獸人的口臭，非常難聞。	draft	
+msg:MSG.TBL:75:body	 there is a strange Orcish smell here	這裡有股奇怪的獸人味道。	draft	
+msg:MSG.TBL:76:body	 the Orcish smell is very strong	獸人的味道非常濃。	draft	
+msg:MSG.TBL:77:body	 the room is strewn with rubbish and decaying food. some Orcs have had a party here	房間裡到處是垃圾和腐爛的食物。有獸人在這裡開過派對。	draft	
+msg:MSG.TBL:78:body	 you can smell Orc breath, very unpleasant	你們聞得到獸人的口臭，非常難聞。	draft	
 msg:MSG.TBL:79:title	 you walk into the rock	你們走進了岩石裡。	draft	
 msg:MSG.TBL:79:body	 the black rock directly ahead absorbs all light	正前方的黑色岩石把所有的光都吸走了。	draft	
 msg:MSG.TBL:80:title	 it seems to be getting lighter	好像越來越亮了。	draft	
@@ -94,7 +94,7 @@ msg:MSG.TBL:81:title	 the room is filled with rubble	房間裡堆滿了碎石。
 msg:MSG.TBL:81:body	 the roof in this room looks unsteady and ready to collapse	這個房間的屋頂看起來不太穩，隨時可能塌下來。	draft	
 msg:MSG.TBL:82:title	 you enter the cavern	你們走進洞穴。	draft	
 msg:MSG.TBL:82:body	 you are entering a huge cavern. the walls have been worked into haphazard panels, but the rock is cracked and rough. your voices echo into the distance	你們走進一個巨大的洞穴。岩壁上隨意鑿出一塊塊嵌板，但岩石又裂又粗糙。你們的聲音在遠處迴盪。	draft	
-msg:MSG.TBL:83:body	 there is nothing in this cache: obviously you are not the first to have noticed the secret door	這個儲藏處是空的。看來你們不是第一個發現這扇密門的人。	draft	
+msg:MSG.TBL:83:body	 there is nothing in this cache: obviously you are not the first to have noticed the secret door	這個儲藏處是空的。看來你們不是第一個發現這扇暗門的人。	draft	
 msg:MSG.TBL:84:body	 the roof, floor and far wall are made of a rock so black that it sucks up all light. you feel as though you are floating above some deep pit	屋頂、地板和對面的牆都是漆黑的岩石，把光全都吸走了，你們覺得自己像是飄浮在無底深淵之上。	draft	
 msg:MSG.TBL:85:body	 your footsteps echo ominously into the distance	你們的腳步聲在遠處迴盪，令人不安。	draft	
 msg:MSG.TBL:86:body	 there is a click from behind you	你們身後傳來喀的一聲。	draft	
@@ -147,11 +147,11 @@ msg:MSG.TBL:129:body	 in this area, the rhomboid tiles form a clear pattern. the
 msg:MSG.TBL:130:body	(1) weak loud backward liar	(1) weak loud backward liar（弱、大聲、倒轉、騙子）	draft	填字提示，答案是英文字，中英並列
 msg:MSG.TBL:131:body	(2) within or inside itself	(2) within or inside itself（在自己裡面）	draft	填字提示，中英並列
 msg:MSG.TBL:132:body	(3) sounds like bread is being made, want some?	(3) sounds like bread is being made, want some?（諧音）	draft	填字提示，中英並列
-msg:MSG.TBL:133:body	(4) mythical monsters become tiresome	(4) mythical monsters become tiresome（神話怪物）	draft	填字提示，中英並列
+msg:MSG.TBL:133:body	(4) mythical monsters become tiresome	(4) mythical monsters become tiresome（神話怪物變煩人）	draft	填字提示，中英並列
 msg:MSG.TBL:134:body	(5) the infinite ethereal plane contains many small bones	(5) the infinite ethereal plane contains many small bones	draft	填字提示，寫不下中文
 msg:MSG.TBL:135:body	(6) sing out, but keep your mouth closed	(6) sing out, but keep your mouth closed（閉嘴唱歌）	draft	填字提示，中英並列
 msg:MSG.TBL:136:body	(7) the avenger is moved to carve two points where the dead lie	(7) the avenger is moved to carve two points where the dead lie	draft	填字提示，寫不下中文
-msg:MSG.TBL:137:body	(8) a keen joint	(8) a keen joint（銳利接合）	draft	填字提示，中英並列
+msg:MSG.TBL:137:body	(8) a keen joint	(8) a keen joint（銳利關節）	draft	填字提示，中英並列
 msg:MSG.TBL:138:body	(9) the tree before and after the fire	(9) the tree before and after the fire（火前火後的樹）	draft	填字提示，中英並列
 msg:MSG.TBL:139:body	(10) conditions important when walking less than twelve inches	(10) conditions important when walking less than twelve inches	draft	填字提示，寫不下中文
 msg:MSG.TBL:140:body	(11) gives up a short recess to get a word in	(11) gives up a short recess to get a word in	draft	填字提示，寫不下中文
@@ -168,9 +168,9 @@ msg:MSG.TBL:149:body	 the deep voice of Uukrul echoes from above, mocking sarcas
 msg:MSG.TBL:150:body	 behind the grate is a mystical urn built of gray stone. you cannot reach the urn or see inside it, and the lock in the grate has been fused by some immense heat so that no key could possibly fit into it	鐵柵後面是一只灰石砌成的神祕的甕。你們搆不到它，也看不見裡面。柵門的鎖被極高的溫度熔住了，什麼鑰匙都插不進去。	draft	
 msg:MSG.TBL:151:body	 the door closes behind you with a click	門在你們身後喀嗒一聲關上。	draft	
 msg:MSG.TBL:152:body	 as you step onto the intersection, the floor rotates beneath you	你們踏上岔路口時，腳下的地板轉動起來。	draft	
-msg:MSG.TBL:153:body	 the torches in this passage have gone out. there is a strong smell of bat guano in the air, carried on a thick cloud of dust that swirls about as you walk through it	這條通道的火炬都熄滅了。空氣中有很濃的蝙蝠糞味，你們走過時揚起一團濃濃的灰塵。	draft	
+msg:MSG.TBL:153:body	 the torches in this passage have gone out. there is a strong smell of bat guano in the air, carried on a thick cloud of dust that swirls about as you walk through it	這條通道的火把都熄滅了。空氣中有很濃的蝙蝠糞味，你們走過時揚起一團濃濃的灰塵。	draft	
 msg:MSG.TBL:154:title	 the mosaic room of the Ancients	先民的馬賽克廳	draft	
-msg:MSG.TBL:154:body	 this room has a large mosaic of the Ancients on the floor.} remarks that it looks as though it was once a reception area	這個房間的地板上有一大幅先民的馬賽克畫。}說這裡以前看起來像是接待廳。	draft	
+msg:MSG.TBL:154:body	 this room has a large mosaic of the Ancients on the floor.} remarks that it looks as though it was once a reception area	這個房間的地板上有一大幅先民的馬賽克畫。}說這裡看起來以前是接待廳。	draft	
 msg:MSG.TBL:155:body	 the hinges of this door are made of brass and have been buckled outwards as though they have restrained a great force.} senses an aura of danger	這扇門的鉸鏈是黃銅做的，向外彎曲變形，好像曾經擋住一股巨大的力量。}感覺到危險的氣息。	draft	
 msg:MSG.TBL:156:body	 there is a thin wire stretched across the passage which\x7f breaks as[ passes. nearby you hear a bell toll: someone has been alerted to your presence	通道上橫著一條細線，\x7f走過時把它扯斷了。附近傳來一聲鐘響：有人知道你們來了。	draft	
 msg:MSG.TBL:157:body	 ahead, you see a frail old man dressed in an ancient robe, now dirty and threadbare. he glances at} keenly, and beckons you to follow him as he walks around the corner	前方有一位瘦弱的老人，穿著古老的長袍，如今又髒又破。他銳利地看了}一眼，招手要你們跟著他走過轉角。	draft	
@@ -227,14 +227,14 @@ msg:MSG.TBL:203:body	 a panel slides down behind you, hiding the door. you reali
 msg:MSG.TBL:204:title	 you try to climb the mud slide, but can't	你們想爬上泥坡，但是爬不上去。	draft	
 msg:MSG.TBL:204:body	 the floor is covered with mud and is very unstable. as you walk forward it collapses, sending you down a mud slide	地板滿是泥巴，非常不穩固。你們往前走時地板塌陷，全隊滑下一道泥坡。	draft	
 msg:MSG.TBL:206:body	 the passage seems to be growing quite warm	通道似乎越來越熱。	draft	
-msg:MSG.TBL:207:body	 this door is very warm. you hear something large breathing behind it	這扇門很燙。你們聽見門後有某種巨大的東西在呼吸。	draft	
+msg:MSG.TBL:207:body	 this door is very warm. you hear something large breathing behind it	這扇門很熱。你們聽見門後有某種巨大的東西在呼吸。	draft	
 msg:MSG.TBL:208:body	 this passage is well constructed and has clearly been designed as a secret path past the unstable clay passage to the north	這條通道蓋得很好，顯然是祕密通路，用來繞過北邊那條不穩固的黏土通道。	draft	
 msg:MSG.TBL:209:body	 the door closes behind you with a click	門在你們身後喀嗒一聲關上。	draft	
 msg:MSG.TBL:210:title	 you emerge in the marshalling yard. it has new footprints across the floor	你們走進集結場，地上有新的腳印。	draft	
 msg:MSG.TBL:210:body	 you emerge in a marshalling yard. the floor is rough-hewn stone that has worn down considerably. in the distance you hear gruff voices	你們走進一座集結場。地板是粗鑿的石頭，已經磨損得很厲害。遠處傳來粗啞的說話聲。	draft	
-msg:MSG.TBL:211:body	 a black rune appears in the air. it reads "The heart in the hollow in the hammer in the hall will not heed to your hailing while my hordes hear your call." it fades and the air grows cold	空中浮現一個黑色符文，上面寫著：「大廳裡鎚子裡空洞裡的心，在我的大軍聽見你們的呼喚時，不會理會你們的叫喊。」符文消失，空氣變冷了。	draft	
+msg:MSG.TBL:211:body	 a black rune appears in the air. it reads "The heart in the hollow in the hammer in the hall will not heed to your hailing while my hordes hear your call." it fades and the air grows cold	空中浮現一個黑色符文，上面寫著：「只要我的大軍還聽得見你們呼喚，大廳中、鎚子裡、空洞內的那顆心，就不會理會你們的叫喊。」符文消失，空氣變冷了。	draft	
 msg:MSG.TBL:212:body	 there is a message written in a glowing golden script on the floor. it reads:/ "The second may break stone, as its word unveils secrets."	地上有一行發光的金字：/ "The second may break stone, as its word unveils secrets."/（第二個能擊碎石頭，因為它的字揭開祕密。）	draft	每個字的第二個字母拼成 HEARTSTONE，英文要保留
-msg:MSG.TBL:213:body	 there is a message written in a glowing golden script on the floor which burns brighter as you approach. it reads:/ "First inspect runes, each letter is given however taken."	地上有一行發光的金字，你們靠近時燃燒得更亮：/ "First inspect runes, each letter is given however taken."/（先察看符文，每個字母都已給出。）	draft	每個字的第一個字母拼成 FIRELIGHT，英文要保留
+msg:MSG.TBL:213:body	 there is a message written in a glowing golden script on the floor which burns brighter as you approach. it reads:/ "First inspect runes, each letter is given however taken."	地上有一行發光的金字，你們靠近時燃燒得更亮：/ "First inspect runes, each letter is given however taken."/（第一，察看符文：不論怎麼取，每個字母都已給出。）	draft	每個字的第一個字母拼成 FIRELIGHT，英文要保留
 msg:MSG.TBL:214:body	 there is a message written in a glowing golden script on the floor. it gives a brindled light as you approach:/ "Like prayers, your strong third sign allows travel past mysteries."	地上有一行發光的金字，靠近時閃著斑斕的光：/ "Like prayers, your strong third sign allows travel past mysteries."/（如同禱文，第三個記號帶你們穿越謎團。）	draft	每個字的第三個字母拼成 KAURIGLASS，英文要保留
 msg:MSG.TBL:215:body	 there is a message written in a glowing golden script on the floor. it burns brightly, and reads:/ "Though thou seekest, four, thou failst."	地上有一行發光的金字，燃燒得很明亮：/ "Though thou seekest, four, thou failst."/（四者啊，你們雖尋找，終將失敗。）	draft	每個字的第四個字母拼成 UUKRUL，英文要保留
 msg:MSG.TBL:216:body	 as you enter, you can feel a great power pulsing in the ether	你們走進來時，感覺到空中有一股強大的力量在脈動。	draft	
@@ -248,7 +248,7 @@ msg:MSG.TBL:222:body	 this area looks like a service area. in the distance, you 
 msg:MSG.TBL:223:body	 the light in this area is dim. there is a feeling of magic about the place, of evil emanating from all around you. you are in a place of death and Uukrul's taint is strong	這一帶光線昏暗，有種魔法的感覺，邪惡從四面八方散發出來。你們身在死亡之地，烏克魯的汙染非常強烈。	draft	
 msg:MSG.TBL:224:body	 this area contains officer's quarters. the rooms are richly decorated, but strangely quiet	這一帶是軍官的住處。房間裝飾華麗，卻安靜得出奇。	draft	
 msg:MSG.TBL:225:body	 behind this grate is a square floor panel of dark blue tiles. the lock in the grate has been battered out of shape, and there is no way that a key could fit into it. the damage is recent, Uukrul's rune is scratched beside it	這道鐵柵後面是一塊鋪著深藍色磁磚的方形地板。柵門的鎖被敲得變形，沒有鑰匙插得進去。損壞是最近的事，旁邊刻著烏克魯的符文。	draft	
-msg:MSG.TBL:226:body	 behind this grate are the dark blue tiles that mark the eighth conveyance port. the grate is locked, but unlike the one below, it has not been vandalized. a sign on the door to your left says "Service Access."	這道鐵柵後面是標示第八傳送口的深藍色磁磚。柵門鎖著，不過和下面那道不同，沒有遭到破壞。左邊門上的牌子寫著「維修通道」。	draft	
+msg:MSG.TBL:226:body	 behind this grate are the dark blue tiles that mark the eighth conveyance port. the grate is locked, but unlike the one below, it has not been vandalized. a sign on the door to your left says "Service Access."	這道鐵柵後面是標示第八運輸口的深藍色磁磚。柵門鎖著，不過和下面那道不同，沒有遭到破壞。左邊門上的牌子寫著「維修通道」。	draft	
 msg:MSG.TBL:227:body	 as you enter, the room lurches sideways. a few seconds later, it stops	你們進來時，房間往旁邊猛然一晃，幾秒後停了下來。	draft	
 msg:MSG.TBL:228:title	 you can't open the door	你們打不開這扇門。	draft	
 msg:MSG.TBL:228:body	 heavy metal bars are clamped across this door, locking it securely. they look like they can be moved by some remote mechanism	沉重的金屬桿橫在門上，把它牢牢鎖住。看起來可以由某種遠端裝置移開。	draft	
@@ -309,9 +309,9 @@ msg:MSG.TBL:281:body	 empty brackets and mountings suggest machinery has been re
 msg:MSG.TBL:282:body	 this chamber has not been disturbed by Uukrul. it contains a number of readouts	這間廳室沒有被烏克魯動過，裡面有幾部顯示器。	draft	
 msg:MSG.TBL:283:body	 a readout here shows:/ "Beacon Arming Sequence: use code machine and enter Code, Command, Key."	這裡的顯示器寫著：/「烽火臺啟動序列：使用密碼機，依序輸入 Code、Command、Key。」	draft	
 msg:MSG.TBL:284:body	 a readout here shows:/ "Beacon Arming Mechanism: enter arming sequence for each quadrant."	這裡的顯示器寫著：/「烽火臺啟動裝置：輸入每個象限的啟動序列。」	draft	
-msg:MSG.TBL:285:body	 a readout here shows:/ "Alternate Arming Sequence: use code book, translate Code, then apply Command with Key."	這裡的顯示器寫著：/「替代的啟動序列：用密碼本轉換 Code，再把 Command 和 Key 套上去。」	draft	
+msg:MSG.TBL:285:body	 a readout here shows:/ "Alternate Arming Sequence: use code book, translate Code, then apply Command with Key."	這裡的顯示器寫著：/「替代的啟動序列：用密碼本轉換 Code，再配合 Key 執行 Command。」	draft	
 msg:MSG.TBL:286:body	 you are in the reception halls of the palace. this chamber has heavy silk hangings fastened to the roof. some have been slashed and others burned	你們在宮殿的接待廳裡。這間廳室的屋頂垂掛著厚重的絲綢，有些被割破，有些被燒毀。	draft	
-msg:MSG.TBL:287:body	 suddenly, the old sage Sagaris appears before you. he whispers "We must talk, but not here. follow me, there are still places Uukrul does not know." he speaks his name to a secret door ahead, and passes quickly through it	老賢者薩加里斯突然出現在你們面前，低聲說：「我們得談談，但不能在這裡。跟我來，還有烏克魯不知道的地方。」他對前方的暗門說出自己的名字，快步穿了過去。	draft	
+msg:MSG.TBL:287:body	 suddenly, the old sage Sagaris appears before you. he whispers "We must talk, but not here. follow me, there are still places Uukrul does not know." he speaks his name to a secret door ahead, and passes quickly through it	老賢者薩加里斯突然出現在你們面前，低聲說：「我們得談談，但不能在這裡。跟我來，還有烏克魯不知道的地方。」他對前方的暗門說出自己的名字（Sagaris），快步穿了過去。	draft	
 msg:MSG.TBL:288:body	Sagaris walks around the corner ahead of you	薩加里斯走過你們前方的轉角。	draft	
 msg:MSG.TBL:289:body	 Sagaris stands by the door, beckoning you in. "You have reached the palace at last. come inside, I will explain what you must do."	薩加里斯站在門邊，招手要你們進去。「你們終於來到宮殿了。進來吧，我來說明你們該做什麼。」	draft	
 msg:MSG.TBL:290:body	 inexplicably, you walk straight through a wall and escape!	不知道為什麼，你們直接穿過一面牆，逃了出來！	draft	
@@ -362,9 +362,9 @@ msg:MSG.TBL:328:body	 you don't have a high enough ring to cast that spell	你�
 msg:MSG.TBL:329:title	Ufthu does not answer	Ufthu 沒有回應。	draft	
 msg:MSG.TBL:329:body	Ufthu smites^ in retribution	Ufthu 降下懲罰，擊中了^。	draft	
 msg:MSG.TBL:330:title	Drutho pays no regard to your call	Drutho 不理會你們的呼喚。	draft	
-msg:MSG.TBL:330:body	Drutho punishes^ for disturbing him	Drutho 懲罰^打擾了他。	draft	
+msg:MSG.TBL:330:body	Drutho punishes^ for disturbing him	^打擾了 Drutho，因此受到懲罰。	draft	
 msg:MSG.TBL:331:title	Golthur does not heed your prayer	Golthur 沒有理會你們的禱告。	draft	
-msg:MSG.TBL:331:body	Golthur strikes^ down for outreaching] station	Golthur 擊倒^，懲罰]逾越本分。	draft	
+msg:MSG.TBL:331:body	Golthur strikes^ down for outreaching] station	Golthur 擊倒^，懲罰]僭越之舉。	draft	
 msg:MSG.TBL:332:title	 your prayer to Fshofth goes unanswered	你們對 Fshofth 的禱告沒有得到回應。	draft	
 msg:MSG.TBL:332:body	^ is struck by a thunderbolt cast down by Fshofth	Fshofth 降下雷電，擊中了^。	draft	
 msg:MSG.TBL:333:title	... but the door is completely unaffected	⋯⋯可是門完全不受影響。	draft	
@@ -373,7 +373,7 @@ msg:MSG.TBL:334:body	 the door shudders slightly	門微微震了一下。	draft
 msg:MSG.TBL:335:title	 the door vibrates briefly	門短暫地震動了一下。	draft	
 msg:MSG.TBL:335:body	 it gives a little	門稍微鬆動了一點。	draft	
 msg:MSG.TBL:336:title	 the door throbs in and out, but remains closed	門一鼓一縮地顫動，但是還關著。	draft	
-msg:MSG.TBL:336:body	 it yields a bit and seems weaker	門退讓了一點，似乎沒那麼牢固了。	draft	
+msg:MSG.TBL:336:body	 it yields a bit and seems weaker	門鬆動了一點，似乎沒那麼牢固了。	draft	
 msg:MSG.TBL:337:title	 the door shakes wildly, but remains closed	門劇烈搖晃，但是還關著。	draft	
 msg:MSG.TBL:337:body	 it rattles and seems quite loose, but it's still closed	門喀喀作響，似乎很鬆了，但是還關著。	draft	
 msg:MSG.TBL:338:title	 the door shakes violently and swings open far enough to pass!	門猛烈搖晃，打開到可以通過的寬度！	draft	
@@ -407,8 +407,8 @@ msg:MSG.TBL:358:title	 your answer is incorrect	你們的答案不正確。	draf
 msg:MSG.TBL:358:body	 you have found a new Sanctuary. consult your Soul Amulets to activate it	你們發現了一座新的聖所。使用魂符就能啟用它。	draft	
 msg:MSG.TBL:359:body	 the glass heart shatters violently and its fragments dissolve into a thick vapor. Uukrul emits a cry of terror, realizing he must fight to the death. press $	玻璃心臟猛烈碎裂，碎片化成濃濃的蒸氣。烏克魯發出驚恐的叫喊，明白自己必須決一死戰。按 $	draft	
 msg:MSG.TBL:360:body	 the mists in the globe clear and you can see two figures engaged in combat. one is shrouded in darkness. the other is clad in white and is swinging a black hammer, which fractures as it strikes the dark one	圓球裡的霧氣散開，你們看見兩個人正在搏鬥。一個籠罩在黑暗中，另一個身穿白衣，揮舞著黑色的鎚子。鎚子擊中黑暗之主時碎裂了。	draft	
-msg:MSG.TBL:361:body	 the globe's swirling mists reveal a young man in flowing robes laying pyramid shaped tiles of crystal to make a floor. behind him several artists are painting fine murals	圓球裡翻騰的霧氣中，出現一名身穿飄逸長袍的年輕人，正用角錐形的水晶磚鋪地板。他身後有幾位畫家在畫精緻的壁畫。	draft	
-msg:MSG.TBL:362:body	 the globe darkens. you squint and make out the face of an old man. as you watch, blackness seems to gather in his eyes and his face becomes subtly twisted	圓球暗了下來。你們瞇起眼睛，認出一位老人的臉。你們看著看著，黑暗似乎聚集在他的眼中，他的臉漸漸扭曲。	draft	
+msg:MSG.TBL:361:body	 the globe's swirling mists reveal a young man in flowing robes laying pyramid shaped tiles of crystal to make a floor. behind him several artists are painting fine murals	圓球裡翻騰的霧氣中，出現一名身穿飄逸長袍的年輕人，正用金字塔形的水晶磚鋪地板。他身後有幾位畫家在畫精緻的壁畫。	draft	
+msg:MSG.TBL:362:body	 the globe darkens. you squint and make out the face of an old man. as you watch, blackness seems to gather in his eyes and his face becomes subtly twisted	圓球暗了下來。你們瞇起眼睛，看出一位老人的臉。看著看著，黑暗似乎聚集在他的眼中，他的臉也微微扭曲了。	draft	
 msg:MSG.TBL:363:body	 in the globe you see a tall figure swathed in black standing before a mirror with a kauri frame. he touches the mirror and sparks fly out. the globe darkens	你們在圓球裡看見一個高大的黑衣人，站在一面貝殼杉木框的鏡子前。他碰觸鏡子，火花四射。圓球暗了下來。	draft	
 msg:MSG.TBL:364:body	 in the globe you see an old man walk slowly through a passage. he stops to pick up something from the floor, looks at it keenly, then bites it and throws it away as if it had failed some test	你們在圓球裡看見一位老人慢慢走過通道。他停下來從地上撿起什麼，仔細看了看，咬了一口，又丟掉，好像那東西沒通過某種測試。	draft	
 msg:MSG.TBL:365:body	 the mists is the globe clear to show the mountain range that Eriosthe is built into. the ground shakes with a severe quake and the entrance to the citadel collapses	圓球裡的霧氣散開，現出埃里奧斯所在的山脈。大地劇烈震動，城塞的入口崩塌了。	draft	
@@ -428,13 +428,13 @@ msg:MSG.TBL:378:body	 the mirror shows a wild, chaotic place with no reason to i
 msg:MSG.TBL:379:body	 the mirror reflects your faces, but they are brightly lit as if by the light from a great beacon. suddenly, everything in the mirror vanishes	鏡子映出你們的臉，卻被照得通亮，彷彿籠罩在巨大烽火的光芒之中。忽然間，鏡中的一切都消失了。	draft	
 msg:MSG.TBL:380:body	 the great mystic Cyqie harnessed his own soul to create the spell which destroyed him. cyqiekun shall draw forth flames of the hell in which he is now imprisoned. so perish all who outreach their station	偉大的祕術師希奎駕馭自己的靈魂，創造出毀滅他自己的咒語。cyqiekun 會喚來地獄之火，他如今就囚禁在那裡。凡是逾越本分的人都會如此滅亡。	draft	cyqiekun 是咒語名
 msg:MSG.TBL:381:body	 your mirror may scry visions of the future, your globe may show the past, but you are now, and forever, slave to the present	你們的鏡子可以窺見未來，圓球可以顯示過去，但是你們永遠都是現在的奴隸。	draft	
-msg:MSG.TBL:382:body	 the great mystic Cyqie created the spell of ceaseless healing. cyqietur shall form a pure blue globe. those within shall be continually refreshed and restored	偉大的祕術師希奎創造了不斷治癒的咒語。cyqietur 會形成純淨的藍色圓球，在裡面的人會持續恢復、復原。	draft	cyqietur 是咒語名
+msg:MSG.TBL:382:body	 the great mystic Cyqie created the spell of ceaseless healing. cyqietur shall form a pure blue globe. those within shall be continually refreshed and restored	偉大的祕術師希奎創造了不斷治癒的咒語。cyqietur 會形成純淨的藍色圓球，在裡面的人會不斷恢復元氣、治好傷勢。	draft	cyqietur 是咒語名
 msg:MSG.TBL:383:body	 the halls of the great palace, which once thronged with life, are silent now. adron, why did you not smite the darkness? but the beacon remains, and the darkness shall be swallowed by its light	大宮殿的廳堂曾經熙熙攘攘，如今一片寂靜。阿德隆，你為什麼沒有擊倒黑暗？可是烽火臺還在，黑暗終將被它的光吞沒。	draft	
 msg:MSG.TBL:384:body	 one from the past shall return./ one who is captive shall be freed./ one who was once of the light shall be returned to the greatest light	來自過去的一人將會歸來。/被囚禁的一人將獲得自由。/曾屬於光明的一人，將回到最偉大的光明。	draft	
 msg:MSG.TBL:385:body	qadios is a mighty spell. it forms around those of pure heart the womb of infinite safety. focus your minds on great things and no harm may pass	qadios 是強大的咒語，會在心地純潔的人四周形成無限安全之繭。專心想著偉大的事物，就沒有傷害能穿過。	draft	qadios 是咒語名
 msg:MSG.TBL:386:body	 the obsidian crystal survives in a solemn artifact. the hammer lies broken, yet it alone shall break the darkness	黑曜石水晶留存在一件莊嚴的寶物裡。鎚子已經斷裂，卻只有它能擊碎黑暗。	draft	
 msg:MSG.TBL:387:body	 behold the greatest of spells. muzaq shall call forth a black trumpet. when the trumpet sounds, the cries of all the damned souls in hell shall burst forth in a maelstrom of oblivion	看啊，最偉大的咒語。muzaq 會喚來一支黑色號角。號角響起時，地獄裡所有受詛咒的靈魂的哭喊，會在毀滅的漩渦中爆發。	draft	muzaq 是咒語名
-msg:MSG.TBL:388:body	 the kauri plaque is broken, the waking vision now sleeps. areth: you will never rule	貝殼杉木牌已經碎裂，清醒的幻象如今沉睡。阿瑞斯，你永遠無法統治。	draft	
+msg:MSG.TBL:388:body	 the kauri plaque is broken, the waking vision now sleeps. areth: you will never rule	貝殼杉木牌已經碎裂，清醒的幻象（Waking Vision）如今沉睡。阿瑞斯，你永遠無法統治。	draft	
 msg:MSG.TBL:389:body	 behold the mirror that foretells the future. pray that the dark tower may crumble. pray that the vision can be dispelled. the dark heart of Uukrul must be shattered, it has been foretold	看啊，這面預言未來的鏡子。祈禱黑塔崩塌，祈禱幻象破除。烏克魯的黑暗之心必須粉碎，這是早已預言的事。	draft	
 msg:MSG.TBL:390:body	 a large wheel is mounted on a dome on the floor here. on the facing wall is a readout	這裡的地板有一座圓頂，上面裝著一個大輪子。對面牆上有一部顯示器。	draft	
 msg:MSG.TBL:391:body	 you turn the heavy wheel fully clockwise. there is the sound of a huge body of water being released far below, and you hear a turbine start to turn	你們把沉重的輪子順時針轉到底。下方深處傳來大量的水被放出的聲音，接著聽見一具渦輪開始轉動。	draft	
@@ -492,18 +492,18 @@ msg:MSG.TBL:442:body	 you enter the levitation shaft and feel your bodies sink d
 msg:MSG.TBL:443:body	 as you wave the card, you feel your bodies float and the surroundings blur. you reappear standing inside a copper hoop set into the floor	你們揮動卡片，只覺得身體飄浮起來，四周一片模糊。再次現身時，你們站在地板上的一個銅圈裡。	draft	
 msg:MSG.TBL:444:body	 set into a panel on the western wall are eight levers. they are numbered, but there are no other markings to indicate their function	西面牆上的面板裝著八根拉桿，標有編號，但是沒有其他記號說明用途。	draft	
 msg:MSG.TBL:445:body	 a metallic clank comes from the room beside you	旁邊的房間傳來金屬撞擊的聲音。	draft	
-msg:MSG.TBL:446:body	 this is an ornate urn of gray stone built into the floor. foul runes adorn the base, and the insignia of a hammer is carved on the stem. the whole structure emanates an aura of great evil. (More)	這是一只華麗的灰石甕，固定在地板上。底座刻滿邪惡的符文，甕柄刻著鎚子的徽記。整座甕散發出強烈的邪氣。（續）	draft	
-msg:MSG.TBL:447:body	 deep inside the urn lies a heart of black glass. holding it securely in place is a mechanism of six arms which clamp down on the glass heart. around the rim are six sockets the shape of guardian stone hearts. (More)	甕的深處有一顆黑玻璃心臟，由六支機械臂牢牢夾住。甕口邊緣有六個凹槽，形狀和守護石心一模一樣。（續）	draft	
+msg:MSG.TBL:446:body	 this is an ornate urn of gray stone built into the floor. foul runes adorn the base, and the insignia of a hammer is carved on the stem. the whole structure emanates an aura of great evil. (More)	這是一只華麗的灰石甕，固定在地板上。底座刻滿邪惡的符文，上方的細柱刻著鎚子的徽記。整座甕散發出強烈的邪氣。（續）	draft	
+msg:MSG.TBL:447:body	 deep inside the urn lies a heart of black glass. holding it securely in place is a mechanism of six arms which clamp down on the glass heart. around the rim are six sockets the shape of guardian stone hearts. (More)	甕的深處有一顆黑玻璃心臟，由六支夾臂牢牢夾住。甕口邊緣有六個凹槽，形狀和守護石心一模一樣。（續）	draft	
 msg:MSG.TBL:448:body	 all the sockets are empty and all the clamps are in place	所有的凹槽都是空的，所有的夾臂都在原位。	draft	
 msg:MSG.TBL:449:body	 the urn which held the glass heart is empty now	原本放著玻璃心臟的甕，現在是空的。	draft	
-msg:MSG.TBL:450:body	^ pushes a stone heart into one of the sockets. it fits securely and locks into place. with a click, one of the clamps holding the glass heart springs free. instantly, a shriek of terror cuts the air	^把一顆石心推進其中一個凹槽，正好卡緊固定。喀嗒一聲，夾住玻璃心臟的一支機械臂彈開了。一聲驚恐的尖叫隨即劃破空氣。	draft	
+msg:MSG.TBL:450:body	^ pushes a stone heart into one of the sockets. it fits securely and locks into place. with a click, one of the clamps holding the glass heart springs free. instantly, a shriek of terror cuts the air	^把一顆石心推進其中一個凹槽，正好卡緊固定。喀嗒一聲，夾住玻璃心臟的一支夾臂彈開了。一聲驚恐的尖叫隨即劃破空氣。	draft	
 msg:MSG.TBL:451:body	^ pushes a stone heart into the last socket. the final clamp springs up, leaving the glass heart free. you expect to hear a cry of terror, but instead a low sinister laugh comes from close by. (More)	^把石心推進最後一個凹槽。最後一支夾臂彈起，玻璃心臟鬆開了。你們以為會聽到驚恐的叫聲，近處卻傳來低沉陰險的笑聲。（續）	draft	
 msg:MSG.TBL:452:body	 you look up to see a projection of Uukrul forming on the other side of the grate. he speaks arrogantly: "So, children, it seems you may indeed be more worthy than those who came before." (More)	你們抬頭一看，鐵柵另一邊浮現出烏克魯的影像。他傲慢地說：「孩子們，看來你們或許真的比前人更有資格。」（續）	draft	
 msg:MSG.TBL:453:body	"But know that this trifling test cannot compare with what is yet to come: the final battle and the Chaos. i shall await your arrival keenly." the projection fades	「可是要知道，這點小考驗根本不能和接下來的相比：最後的決戰，還有混沌。我熱切等候你們的到來。」影像漸漸消失。	draft	
-msg:MSG.TBL:454:body	 before you, a vision of an aged and weary enchantress forms. she speaks: "Welcome friends, I am Mara. i am weak but will help as I can. you must find the frozen hearts, but take great care always." the vision fades	眼前浮現一位年邁疲憊的女術士的幻影。她說：「歡迎，朋友們，我是瑪拉。我很虛弱，但會盡力幫助你們。你們必須找到冰凍的心臟，千萬要小心。」幻影漸漸消失。	draft	
+msg:MSG.TBL:454:body	 before you, a vision of an aged and weary enchantress forms. she speaks: "Welcome friends, I am Mara. i am weak but will help as I can. you must find the frozen hearts, but take great care always." the vision fades	眼前浮現一位年邁疲憊的女術士的幻影。她說：「歡迎，朋友們，我是瑪拉。我很虛弱，但會盡力幫助你們。你們必須找到石化的心臟，千萬要小心。」幻影漸漸消失。	draft	
 msg:MSG.TBL:455:body	 a vision of Mara appears. she speaks: "Trust the old man. his worth is greater than it will seem, for he is one of the remaining few who know the light." the vision fades	瑪拉的幻影出現了。她說：「相信那位老人。他的價值超乎外表，認識光明的人所剩無幾，他是其中之一。」幻影漸漸消失。	draft	
 msg:MSG.TBL:456:body	 a vision of Mara appears. "These passages carry an evil curse. objects of great importance are hidden here. my allies left signs. follow them when you can." the vision fades	瑪拉的幻影出現了。「這些通道帶有邪惡的詛咒，藏著非常重要的東西。我的同伴留下了記號，可以的話，跟著記號走。」幻影漸漸消失。	draft	
-msg:MSG.TBL:457:body	 a vision of Mara appears. she speaks: "The large kauri mirror is most significant. it is essential you discover its meaning. i could not, and the dark lord would not fall." the vision fades	瑪拉的幻影出現了。她說：「那面貝殼杉大鏡子極為重要，你們一定要弄清楚它的意義。我沒能做到，黑暗之主也就不會倒下。」幻影漸漸消失。	draft	
+msg:MSG.TBL:457:body	 a vision of Mara appears. she speaks: "The large kauri mirror is most significant. it is essential you discover its meaning. i could not, and the dark lord would not fall." the vision fades	瑪拉的幻影出現了。她說：「那面貝殼杉大鏡子極為重要，你們一定要弄清楚它的意義。我沒能做到，所以黑暗之主才沒有倒下。」幻影漸漸消失。	draft	
 msg:MSG.TBL:458:body	 a vision of Mara appears. she says: "Uukrul has prepared traps here and destroyed much. you must restart the carriage and fetch the black hammer from the lower depths before his power grows." the vision fades	瑪拉的幻影出現了。她說：「烏克魯在這裡設了陷阱，也毀掉許多東西。你們必須讓載具重新運轉，趁他的力量壯大之前，從底層取回黑鎚。」幻影漸漸消失。	draft	
 msg:MSG.TBL:459:body	 a vision of Mara appears. "You have done well to get here. now cry Darnuth to pass the door before you, and take from the demon Uukrul's bane. when you face him wield it and he shall know fear." the vision fades	瑪拉的幻影出現了。「你們能來到這裡很了不起。現在喊出 Darnuth，穿過面前的門，從惡魔手中奪下烏克魯的剋星。面對他時揮動它，他就會嘗到恐懼。」幻影漸漸消失。	draft	Darnuth 要輸入
 msg:MSG.TBL:460:body	 a vision of Mara appears. "Uukrul's hordes are camped here. they use the words Drasz and Salunh to pass hidden doors. penetrate the HeartHall if you can: the dark one has hidden the way within golden words."	瑪拉的幻影出現了。「烏克魯的大軍在這裡紮營。他們用 Drasz 和 Salunh 這兩個字通過暗門。可以的話，闖進 HeartHall：黑暗之主把路藏在金色的文字裡。」	draft	專有字要輸入
@@ -515,14 +515,14 @@ msg:MSG.TBL:465:body	 a huge black trumpet appears suspended above~.[ blocks] ea
 msg:MSG.TBL:466:title	^ gasps a last feeble breath as[ falls. your party lies dead and time slowly passes...	^吐出最後一口微弱的氣息，倒了下去。全隊都已陣亡，時間緩緩流逝⋯⋯	draft	
 msg:MSG.TBL:466:body	^ drops down, lifeless./ your party has been slain. as time passes, the corpses slowly decay...	^倒了下去，沒了氣息。/全隊都已陣亡。隨著時間過去，屍體慢慢腐朽⋯⋯	draft	
 msg:MSG.TBL:467:body	eventually, an unknown ally finds your bodies and takes them back to the mausoleum. press $ to play on	最後，一位不知名的盟友發現了你們的遺體，把你們帶回陵墓。按 $ 繼續	draft	
-msg:MSG.TBL:468:body	 this disk is faulty or has been tampered with. you cannot play with it. use a backup instead	這張磁片損壞或遭到竄改，無法用來遊玩。請改用備份磁片	draft	
+msg:MSG.TBL:468:body	 this disk is faulty or has been tampered with. you cannot play with it. use a backup instead	這張磁片損壞或遭到竄改，無法用來遊玩。請改用備份磁片。	draft	
 msg:MSG.TBL:469:body	 this is the mausoleum, a dimly lit chamber where the high priests of the white order provide services for the dead. a cremation furnace is built into the far wall. as nobody in your party is dead, the priests ignore you	這裡是陵墓，一間燈光昏暗的廳室，白袍教團的大祭司在此為亡者服務。對面的牆上嵌著火葬爐。因為隊伍裡沒有人死去，祭司們沒有理會你們。	draft	
 msg:MSG.TBL:470:body	 the mausoleum is dimly lit, the air hot from the cremation furnace and heavy with incense. one of the high priests looks up. seeing your dead, he approaches to offer the funeral sacrament	陵墓裡燈光昏暗，火葬爐讓空氣灼熱，瀰漫著濃濃的焚香味。一位大祭司抬起頭，看到你們的死者，便走過來準備主持喪禮。	draft	
 msg:MSG.TBL:471:body	^ recovers to find\\self in the mausoleum.[ has been raised to life by the high priests of the white order, the fee paid by an unknown ally. the bodies of the others in the party lie beside\\	^在陵墓裡醒了過來。白袍教團的大祭司讓[復活，費用由一位不知名的盟友支付。其他隊員的遺體就躺在旁邊。	draft	
 msg:MSG.TBL:472:title	 the high priest examines^'s body...	大祭司檢查^的遺體⋯⋯	draft	
 msg:MSG.TBL:472:body	"I see[ has not been dead for long. there is a good chance I can raise\\ to life again	「看來[剛死不久。我很有機會讓\\復活。	draft	
 msg:MSG.TBL:473:title	 the high priest takes^'s corpse...	大祭司接過^的遺體⋯⋯	draft	
-msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail	「唉，[已經死了一段時間。復活很可能會失敗。	draft	
+msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail	「唉，[已經死了一段時間。復活失敗的機會不小。	draft	
 msg:MSG.TBL:474:title	 the high priest examines^...	大祭司檢查^⋯⋯	draft	
 msg:MSG.TBL:474:body	"I see[ is long dead. there is only a small chance I can raise\\ to life again	「看來[死去已久。我只有很小的機會能讓\\復活。	draft	
 msg:MSG.TBL:475:body	 the high priest kneels by the altar. making arcane signs and utterances, he supplicates the god Adron to breathe new life into^'s body	大祭司跪在祭壇前，比出神祕的手勢，唸著禱詞，懇求阿德隆神把新的生命吹進^的身體。	draft	
@@ -539,7 +539,7 @@ msg:MSG.TBL:485:body	 there is a brief, blurred sensation, then you find yoursel
 msg:MSG.TBL:486:body	 you are standing over a trapdoor. a handle painted with a rune hangs from the ceiling	你們站在一扇活板門上方。天花板垂下一支畫著符文的把手。	draft	
 msg:MSG.TBL:487:body	 the trapdoor falls open, dumping you down to the next level	活板門打開，把你們摔到下一層。	draft	
 msg:MSG.TBL:488:body	 there is a silent flash as your party is moved to another place	一道無聲的閃光過後，隊伍被移到了另一個地方。	draft	
-msg:MSG.TBL:489:body	 the die falls showing 1 on its face	骰子落下，朝上的一面是 1。	draft	
+msg:MSG.TBL:489:body	 the die falls showing 1 on its face	骰子落地，朝上的是 1 點。	draft	
 msg:MSG.TBL:490:body	 the die falls showing 2 on its face	骰子落地，朝上的是 2 點。	draft	
 msg:MSG.TBL:491:body	 the die falls showing 3 on its face	骰子落地，朝上的是 3 點。	draft	
 msg:MSG.TBL:492:body	 the die falls showing 4 on its face	骰子落地，朝上的是 4 點。	draft	
@@ -550,17 +550,17 @@ msg:MSG.TBL:495:body	 the floor here has a square carved on it, with 2 stars inl
 msg:MSG.TBL:496:body	 as~ crosses the centre of the room, a fleeting image of a single twinkling star appears in] mind	~走過房間中央時，腦海裡閃過一顆孤星閃爍的影像。	draft	
 msg:MSG.TBL:497:body	Sagaris looks at you keenly, saying: "There can be no stopping now. if you have not Uukrul's dark heart, find the stone hearts. you will also need the obsidian hammer. only with these can you vanquish him." (More)	薩加里斯目光銳利地看著你們，說：「現在不能停下來了。如果還沒拿到烏克魯的黑暗之心，就去找石心。你們還需要黑曜石鎚。有了這些才能打敗他。」（續）	draft	
 msg:MSG.TBL:498:body	"But there is more. once the dark one is destroyed we must light the beacon. you must arm all its quadrants; then seek Mara in the Chaos to free her. together we three shall end all evil." (More)	「事情還沒完。消滅黑暗之主後，我們必須點燃烽火臺。你們要啟動它的四個象限，再到混沌裡找到瑪拉，救她出來。我們三個會一起終結所有的邪惡。」（續）	draft	
-msg:MSG.TBL:499:body	"Now I must fly, Uukrul senses me here." he rushes to the door, then pauses. "Avoid Uukrul's runes. if you cannot, use Tapu. now fare forward: we shall meet again to fire the beacon and kill the darkness forever."	「我得走了，烏克魯察覺到我在這裡。」他衝到門口又停下來。「避開烏克魯的符文。避不開的話，就用 Tapu。向前走吧：我們會再見面，一起點燃烽火臺，永遠消滅黑暗。」	draft	Tapu 是聖所名
+msg:MSG.TBL:499:body	"Now I must fly, Uukrul senses me here." he rushes to the door, then pauses. "Avoid Uukrul's runes. if you cannot, use Tapu. now fare forward: we shall meet again to fire the beacon and kill the darkness forever."	「我得走了，烏克魯察覺到我在這裡。」他衝到門口又停下來。「避開烏克魯的符文。避不開的話，就誦念 Tapu。向前走吧：我們會再見面，一起點燃烽火臺，永遠消滅黑暗。」	draft	Tapu 是禱文名（手冊第 59 頁），要輸入
 msg:MSG.TBL:500:body	Sagaris appears before you, smiling. "You have done what the most powerful of the Council could not. you have vanquished the lord of evil. but one painful duty remains: we must destroy Eriosthe." (More)	薩加里斯出現在你們面前，面帶微笑。「議會最強大的人都辦不到的事，你們辦到了。你們打敗了邪惡之王。但還有一件痛苦的責任：我們必須毀掉埃里奧斯。」（續）	draft	
 msg:MSG.TBL:501:body	"Uukrul's taint remains, as do countless of his minions. we must fire the beacon to destroy Eriosthe, lest it becomes once more a citadel of darkness. only the three of us: you, Mara and myself, together can do this." (More)	「烏克魯的汙染還在，他還有無數的爪牙。我們必須點燃烽火臺毀掉埃里奧斯，免得它又變成黑暗的堡壘。這件事只有你們、瑪拉和我三方一起才辦得到。」（續）	draft	
-msg:MSG.TBL:502:body	"Mara is frozen in the Chaos, an area warped with dark magic. go there now and release her; then we shall meet at the beacon. use the teleporters named "Chaos" and "Beacon". i must leave now to prepare!"	「瑪拉被冰封在混沌，那是一片被黑暗魔法扭曲的地方。現在就去救她，然後我們在烽火臺會合。用名為「Chaos」和「Beacon」的傳送站。我得先走一步去準備！」	draft	站名要輸入
+msg:MSG.TBL:502:body	"Mara is frozen in the Chaos, an area warped with dark magic. go there now and release her; then we shall meet at the beacon. use the teleporters named "Chaos" and "Beacon". i must leave now to prepare!"	「瑪拉在混沌動彈不得，那是一片被黑暗魔法扭曲的地方。現在就去救她，然後我們在烽火臺會合。用名為『Chaos』和『Beacon』的傳送站。我得先走一步去準備！」	draft	站名要輸入
 msg:MSG.TBL:503:body	 you stand on the edge of a lost lake. the wind is strong with magic and carries haunting voices and sounds. the lake sparkles with a faint golden light, and you realize that this is the fabled Whispering Lake. (More)	你們站在一座失落之湖的湖邊。風中充滿魔力，帶來縈繞不去的人聲與聲響。湖面閃著淡淡的金光，你們明白這就是傳說中的低語湖。（續）	draft	
 msg:MSG.TBL:504:body	 the wind here has a memory. it has kept utterances and secrets of Eriosthe, to repeat them till the end of time	這裡的風有記憶。它保存著埃里奧斯的話語和祕密，要不斷重複到時間的盡頭。	draft	
 msg:MSG.TBL:505:title	 a voice whispers "When a mirror carries dark mirages, the future is no longer sure."	有個聲音低語：「當鏡子映出黑暗的幻影，未來就不再確定。」	draft	
 msg:MSG.TBL:505:body	 the wind carries the sounds of moaning and suffering, but you cannot make out any words	風中傳來呻吟和受苦的聲音，但聽不出在說什麼。	draft	
 msg:MSG.TBL:506:title	 a thin high voice calls mockingly "Unless your vision is better than mine, I fear your works are in vain."	一個又細又高的聲音嘲弄地喊：「除非你的眼光比我好，恐怕你做的一切都是白費。」	draft	
 msg:MSG.TBL:506:body	 a sharp cold breeze strikes your faces. an indistinct voice seems to cry for help	一陣刺骨的冷風打在你們臉上。似乎有個模糊的聲音在呼救。	draft	
-msg:MSG.TBL:507:title	 a mote of darkness forms. someone hisses "I have scattered the keys. you will never shatter the one true one."	一粒黑暗的微塵浮現，有人嘶聲說：「我已經把鑰匙散落各處。真正的那一把，你永遠毀不掉。」	draft	
+msg:MSG.TBL:507:title	 a mote of darkness forms. someone hisses "I have scattered the keys. you will never shatter the one true one."	一粒黑暗的微塵浮現，有人嘶聲說：「我已經把鑰匙分散到各處。真正的那一個，你永遠打不碎。」	draft	
 msg:MSG.TBL:507:body	 the wind blows strongly and makes a roaring sound in some distant caves across the lake	強風吹來，在湖對岸遠處的洞穴裡發出呼嘯。	draft	
 msg:MSG.TBL:508:title	 a voice speaks quietly. "Eight were made and six seal the one. if you have not these your task has not begun."	一個聲音輕輕說：「造了八個，六個封住那一個。如果你沒有這些，任務就還沒開始。」	draft	
 msg:MSG.TBL:508:body	 a fresh breeze wafts down from above. for an instant,\x7f glimpses a shaft of sunlight, then it is gone	一陣清風從上方飄下。有那麼一瞬間，\x7f瞥見一道陽光，隨即消失了。	draft	
@@ -589,7 +589,7 @@ msg:MSG.TBL:527:body	 this is very heavy. i hope you are stronger than I am!	這
 msg:MSG.TBL:528:body	 it tingles! hmmm... unless I'm mistaken this is>, forged by the mystic armorer Bobdoran. it has great power	它會讓人發麻！嗯⋯⋯如果我沒弄錯，這是>，由神祕的甲冑師博多蘭打造，威力強大。	draft	
 msg:MSG.TBL:529:body	 this> is just so powerful. i mean it's awesome. i can't begin to describe its powers	這頂>實在太厲害了。我是說，太驚人了，我沒辦法形容它的力量。	draft	
 msg:MSG.TBL:530:body	 this looks like a typical>, available from any reputable magick shoppe	這看起來是常見的>，任何像樣的魔法店都買得到。	draft	
-msg:MSG.TBL:531:body	 let's see now... this< has some sort of magic about it, but I can't tell for certain. it seems very powerful	我看看⋯⋯這件<帶有某種魔法，但我不敢確定。好像非常強大。	draft	
+msg:MSG.TBL:531:body	 let's see now... this< has some sort of magic about it, but I can't tell for certain. it seems very powerful	我看看⋯⋯這頂<帶有某種魔法，但我不敢確定。好像非常強大。	draft	
 msg:MSG.TBL:532:body	 a pudding bowl! don't tell me you wear this on your head!	布丁碗！別告訴我你把這個戴在頭上！	draft	
 msg:MSG.TBL:533:body	 let's see now... this is just an ordinary>, but it looks well made	我看看⋯⋯這只是普通的>，不過做工不錯。	draft	
 msg:MSG.TBL:534:body	 this looks like a typical<, worth about %300	這看起來是常見的<，大概值 %300。	draft	
@@ -598,7 +598,7 @@ msg:MSG.TBL:536:body	 these boots were made for walking, and that's just what th
 msg:MSG.TBL:537:body	 hmmm... these are>, made by elves long ago: very light and suitable even for magicians	嗯⋯⋯這是>，很久以前精靈做的：非常輕，連法師都能穿。	draft	
 msg:MSG.TBL:538:body	 hmmm... let's see now... these lace up> look pretty plain to me	嗯⋯⋯我看看⋯⋯這雙綁帶的>在我看來很普通。	draft	
 msg:MSG.TBL:539:body	 hmmm...> don't really differ much you know. these look fairly typical	嗯⋯⋯>其實都差不多。這雙看起來很普通。	draft	
-msg:MSG.TBL:540:body	 very useful for orc squashing, but hard to dance in	拿來踩扁獸人很好用，要穿著跳舞就難了。	draft	
+msg:MSG.TBL:540:body	 very useful for orc squashing, but hard to dance in	拿來壓扁獸人很好用，不過跳舞時就礙事了。	draft	
 msg:MSG.TBL:541:body	 ah,> made by the mystic armorer Bobdoran. very good if you can stand the smell... put them away!	啊，>，神祕的甲冑師博多蘭做的。受得了那股味道的話，非常好用⋯⋯快收起來！	draft	
 msg:MSG.TBL:542:body	 they are just>, what more can I say?	就只是>，還能說什麼呢？	draft	
 msg:MSG.TBL:543:body	 it's a plain<, studded for strength	這是普通的<，釘了鉚釘，比較堅固。	draft	
@@ -624,20 +624,20 @@ msg:MSG.TBL:562:body	wow! this looks like a great sword!!!	哇！這把劍看起
 msg:MSG.TBL:563:body	 ah, I see the blade is made of silver, the bane of the undead. use this< to rest the lifeless ones	啊，我看劍身是銀做的，不死生物的剋星。用這把<讓那些亡者安息吧。	draft	
 msg:MSG.TBL:564:body	 this is a>. this< is particularly useful against an enemy of human form	這是>。這把<對付人形的敵人特別有用。	draft	
 msg:MSG.TBL:565:body	 hmmm... I sense sacred powers in this<. beings of great evil will have reason to fear it	嗯⋯⋯我感覺這把<裡有神聖的力量。極度邪惡的東西都該怕它。	draft	
-msg:MSG.TBL:566:body	 this< is a>. it will release a crushing bolt upon those you strike with it; but the stress of the discharge soon shatters the blade itself, so use it sparingly	這把<是>。擊中敵人時會放出毀滅性的電光，但是放電的壓力很快就會震碎劍身，所以要省著用。	draft	
+msg:MSG.TBL:566:body	 this< is a>. it will release a crushing bolt upon those you strike with it; but the stress of the discharge soon shatters the blade itself, so use it sparingly	這把<是>。擊中敵人時會放出毀滅性的電光，但是放電的衝擊很快就會震碎劍身，所以要省著用。	draft	
 msg:MSG.TBL:567:body	 this is a>, a fine weapon forged by the mystic armorer Bobdoran for fighting the great snakes	這是>，由神祕的甲冑師博多蘭打造的好武器，專門對付巨蛇。	draft	
 msg:MSG.TBL:568:body	 let's see now... this> looks fairly typical, the long reach makes it useful against large animals	我看看⋯⋯這把>看起來很普通，不過夠長，對付大型野獸很有用。	draft	
 msg:MSG.TBL:569:body	 oh wow, very interesting, very interesting indeed	哇，非常有趣，真的非常有趣。	draft	
 msg:MSG.TBL:570:body	 this looks like a>, not a bad weapon	這看起來是>，算是不錯的武器。	draft	
 msg:MSG.TBL:571:body	 hmmm... this looks like a>, a sentient blade which craves the blood of those who use magic for evil ends	嗯⋯⋯這看起來是>，一把有知覺的劍，渴望著拿魔法作惡的人的血。	draft	
 msg:MSG.TBL:572:body	 this> is a< to be carried by your priest. possessing this cross when you turn the undead ones will increase your power over them	這個>是祭司攜帶的<。驅逐不死生物時帶著它，能增強對它們的力量。	draft	
-msg:MSG.TBL:573:body	 this< is a>	這個<是>。	draft	
+msg:MSG.TBL:573:body	 this< is a>	這<是>。	draft	
 msg:MSG.TBL:574:body	 ah, this smells like>. now, if only I could figure out what it does...	啊，聞起來像>。現在只差弄清楚它有什麼用了⋯⋯	draft	
 msg:MSG.TBL:575:body	 this excellent tonic can restore the energies of your mage or priest	這種絕佳的補藥可以恢復法師或祭司的能量。	draft	
 msg:MSG.TBL:576:body	 hmmm... I wouldn't advise drinking this!	嗯⋯⋯我勸你們別喝這個！	draft	
 msg:MSG.TBL:577:body	 this> has been sanctified for use against the undead ones	這瓶>已經祝聖過，可以用來對付不死生物。	draft	
 msg:MSG.TBL:578:body	 this> contains fennic acid. cast it upon the ground to release its numbing vapours	這個>裝著芬尼克酸。丟在地上，就會冒出使人麻痺的氣體。	draft	
-msg:MSG.TBL:579:body	 you can take this< to boost your strength for a while	吃下這顆<，力氣會增強一陣子。	draft	
+msg:MSG.TBL:579:body	 you can take this< to boost your strength for a while	吃下這顆<，力量會增強一陣子。	draft	
 msg:MSG.TBL:580:body	 i have no idea what this> is for	我完全不知道這顆>有什麼用。	draft	
 msg:MSG.TBL:581:body	 this is a>, a rare herb with powers to heal and cure any disease	這是>，一種稀有的藥草，能療傷，也能治好任何疾病。	draft	
 msg:MSG.TBL:582:body	 this pouch contains a strong>. use it against your enemy but be careful	這個小袋裝著強烈的>。可以用來對付敵人，但要小心。	draft	
@@ -645,7 +645,7 @@ msg:MSG.TBL:583:body	 let's see now... when read aloud, this< will release a spe
 msg:MSG.TBL:584:body	 let's see now... when read aloud, this< will release a spell of frost	我看看⋯⋯大聲唸出這張<，就會放出寒霜咒語。	draft	
 msg:MSG.TBL:585:body	 this< will protect you from the magic of your enemy	這張<能保護你們，不受敵人的魔法傷害。	draft	
 msg:MSG.TBL:586:body	 this< can free you from the effects of stunning	這張<能解除昏迷。	draft	
-msg:MSG.TBL:587:body	 this< contains words of chaos which may be uttered to damn your enemy	這張<寫著混沌的話語，唸出來可以詛咒敵人。	draft	
+msg:MSG.TBL:587:body	 this< contains words of chaos which may be uttered to damn your enemy	這本<寫著混沌的話語，唸出來可以詛咒敵人。	draft	
 msg:MSG.TBL:588:body	 this book has powers so terrible that I dare not touch it nor probe its secrets. take it from my presence	這本書的力量太可怕了，我不敢碰，也不敢探究它的祕密。快把它拿走。	draft	
 msg:MSG.TBL:589:body	 apply this> to minor wounds	把這捲>敷在小傷口上。	draft	
 msg:MSG.TBL:590:body	 oh, that's a>. i already have several of them. you can use it to help translate inscriptions and open hidden doors	喔，那是>，我已經有好幾根了。它可以幫忙解讀銘文，也能打開暗門。	draft	
@@ -666,7 +666,7 @@ msg:MSG.TBL:604:body	 hmmm... the jewel here is a ruby. valuable, but without an
 msg:MSG.TBL:605:body	 hmmm... this looks like a>, but the stone is very plain	嗯⋯⋯這看起來是>，不過寶石很普通。	draft	
 msg:MSG.TBL:606:body	 hmmm... an ornate< set with a small diamond, quite valuable	嗯⋯⋯華麗的<，鑲著小鑽石，相當值錢。	draft	
 msg:MSG.TBL:607:body	 well, it's just a simple trinket, not worth much at all	嗯，只是個簡單的小飾品，不值什麼錢。	draft	
-msg:MSG.TBL:608:body	 it is a simple> set in bronze, worth only %40	這是鑲在青銅上的簡單>，只值 %40。	draft	
+msg:MSG.TBL:608:body	 it is a simple> set in bronze, worth only %40	這是青銅底座的簡單>，只值 %40。	draft	
 msg:MSG.TBL:609:body	 hmmm... a fine, ornate>. it could be worth %1500, but there is no magic about it	嗯⋯⋯精緻華麗的>。可能值 %1500，但是沒有魔法。	draft	
 msg:MSG.TBL:610:body	 this< is a> of rare metals set with small gems, very fine indeed	這個<是稀有金屬打造、鑲著小寶石的>，真的非常精緻。	draft	
 msg:MSG.TBL:611:body	thinking of ending it all?	想一了百了嗎？	draft	
@@ -680,7 +680,7 @@ msg:MSG.TBL:618:body	 this is a>. it has a special function in the hands of a ma
 msg:MSG.TBL:619:body	 hmmm... I remember seeing this< before, long ago. it bears a prophecy from Areth. he wished to be ruler of Eriosthe and enter the throne room of Adron's palace	嗯⋯⋯我記得很久以前見過這塊<。上面有阿瑞斯的預言。他想當埃里奧斯的統治者，走進阿德隆宮殿的王座廳。	draft	
 msg:MSG.TBL:620:body	 i can't make anything out of it. try taking it to a lawyer	我看不出個所以然。拿去問律師吧。	draft	
 msg:MSG.TBL:621:body	 this< is a>, which contains utterances to damn the godless	這本<是>，裡面寫著詛咒不信神之人的話語。	draft	
-msg:MSG.TBL:629:body	 reach every latch else another sleeps eternally		skip	每個字的首字母拼成 RELEASE，中文會失去線索，保留英文
+msg:MSG.TBL:629:body	 reach every latch else another sleeps eternally	走到每一道門閂，否則另一人將永遠沉睡。	draft	銘文，每個字的首字母拼成 RELEASE。英文原樣留在下方（規格 013）
 msg:MSG.TBL:630:body	 if a path is a key then set mara free	若道路就是鑰匙，就讓瑪拉自由。	draft	
 msg:MSG.TBL:631:body	 if a card heeds your call then pass through the wall	若卡片回應呼喚，就穿過那道牆。	draft	
 msg:MSG.TBL:632:body	 if the path's too long then the spell stays strong	若道路太漫長，咒語就依然強大。	draft	
@@ -702,7 +702,7 @@ msg:MSG.TBL:647:body	 subterranean sports iron rations last longer	地底運動�
 msg:MSG.TBL:648:body	 not used		skip	
 msg:MSG.TBL:649:body	 hospice of the white order- cut price leeches to regular clients	白袍教團療養院：老主顧享水蛭特價。	draft	銘文
 msg:MSG.TBL:650:body	eriosthe service level- access to temples and magic circle	埃里奧斯服務層：通往神殿與魔法圈。	draft	銘文
-msg:MSG.TBL:651:body	shop at sildar's supply shop soon	希達補給店即將開張，歡迎選購。	draft	銘文
+msg:MSG.TBL:651:body	shop at sildar's supply shop soon	歡迎盡快光臨希達補給店。	draft	銘文
 msg:MSG.TBL:652:body	 upper auxiliary plant room- breathing apparatus required	上層輔助機房：必須配戴呼吸裝置。	draft	銘文
 msg:MSG.TBL:653:body	next meeting postponed until further notice	下次會議延期，時間另行通知。	draft	銘文
 msg:MSG.TBL:654:body	 the inner circle of magicians and spell casters	法師與施咒者的內圈。	draft	銘文
@@ -722,10 +722,10 @@ msg:MSG.TBL:667:body	follow the drum toll of ufthu	跟隨 Ufthu 的鼓聲。	dra
 msg:MSG.TBL:668:body	 when all else has failed- use your force	當一切都失敗，就用武力。	draft	銘文
 msg:MSG.TBL:669:body	war is the servant of night	戰爭是黑夜的僕人。	draft	銘文
 msg:MSG.TBL:670:body	 all hail drutho- keeper of the portals	讚美 Drutho，門戶的守護者。	draft	銘文
-msg:MSG.TBL:671:body	 drutho- divine goddess- judge us worthy	Drutho，神聖的女神，請判定我們值得。	draft	銘文
+msg:MSG.TBL:671:body	 drutho- divine goddess- judge us worthy	Drutho，神聖的女神，請認定我們有資格。	draft	銘文
 msg:MSG.TBL:672:body	 when all else has failed- cheat	當一切都失敗，就作弊。	draft	銘文
 msg:MSG.TBL:673:body	 silence is the servant of decay	寂靜是腐朽的僕人。	draft	銘文
-msg:MSG.TBL:674:body	golthur- give us the wisdom of your ages	Golthur，賜給我們你歷代的智慧。	draft	銘文
+msg:MSG.TBL:674:body	golthur- give us the wisdom of your ages	Golthur，把你歷代的智慧賜給我們。	draft	銘文
 msg:MSG.TBL:675:body	golthur- your candles will shed eternal light	Golthur，你的燭火將永遠照耀。	draft	銘文
 msg:MSG.TBL:676:body	 when all else has failed- expect defeat	當一切都失敗，就等著落敗。	draft	銘文
 msg:MSG.TBL:677:body	 life is the servant of time	生命是時間的僕人。	draft	銘文
@@ -748,7 +748,7 @@ msg:MSG.TBL:693:body	 no left turn	禁止左轉。	draft	銘文
 msg:MSG.TBL:694:body	 no right turn	禁止右轉。	draft	銘文
 msg:MSG.TBL:695:body	 no u turn	禁止迴轉。	draft	銘文
 msg:MSG.TBL:696:body	 disbelieve your eyes- these passages veil many lies	別相信眼睛：這些通道掩蓋許多謊言。	draft	銘文
-msg:MSG.TBL:697:body	 here lies kiriya- bold defender of the light	基莉雅長眠於此，英勇的光明守護者。	draft	銘文
+msg:MSG.TBL:697:body	 here lies kiriya- bold defender of the light	基里亞長眠於此，英勇的光明守護者。	draft	銘文
 msg:MSG.TBL:698:body	welcome my children to the real world- uukrul	孩子們，歡迎來到真實世界。烏克魯	draft	銘文
 msg:MSG.TBL:700:body	 take heart- remember you who read this are not his playthings- mara	振作起來，記住：讀到這段話的你們不是他的玩物。瑪拉	draft	銘文
 msg:MSG.TBL:701:body	 you are leaving the halls of the blood noble	你們正離開高貴血統的廳堂。	draft	銘文
@@ -766,7 +766,7 @@ msg:MSG.TBL:713:body	even with her help fools cannot walk on water	就算有她�
 msg:MSG.TBL:714:body	fools walk on where wise men dare not tread	傻瓜走上智者不敢踏足之處。	draft	銘文
 msg:MSG.TBL:715:body	 retrieve uukrul's hammer but take with you the medal- mara	取回烏克魯的鎚子，但要帶著勳章。瑪拉	draft	銘文
 msg:MSG.TBL:716:body	 like ether take the easiest route shown	像乙太一樣，走標示中最容易的路。	draft	銘文
-msg:MSG.TBL:717:body	 direct access to adron's legions- use this conveyance port	直達阿德隆的軍團：請用這個傳送口。	draft	銘文
+msg:MSG.TBL:717:body	 direct access to adron's legions- use this conveyance port	直達阿德隆的軍團：請用這個運輸口。	draft	銘文
 msg:MSG.TBL:718:body	 service access code- qolaris	維修通道密碼：qolaris	draft	銘文，密碼要輸入
 msg:MSG.TBL:719:body	four codes in a ring for four keys truth bring	環中四組代碼，配四把鑰匙，帶來真相。	draft	銘文
 msg:MSG.TBL:720:body	four commands are evil's scorn- four armed for a new clear dawn	四道指令是邪惡的嘲笑，四方啟動迎接清朗的新黎明。	draft	銘文
@@ -819,6 +819,7 @@ msg:MSG.TBL:749:body	 there is a horrid belching sound from some foul creature	�
 msg:MSG.TBL:750:title	 from the deathly silence erupts a terrifying scream	死寂之中爆出一聲駭人的尖叫。	draft	
 msg:MSG.TBL:750:body	 for a moment there is nothing, then deep, sinister laughter bursts forth	有一瞬間什麼聲音也沒有，接著爆出低沉陰險的笑聲。	draft	
 msg:MSG.TBL:751:body	 heavy footsteps cause the ground to shake	沉重的腳步聲讓地面震動。	draft	
+msg:MSG.TBL:752:title	 one miserable copper coin	一枚寒酸的銅幣。	draft	
 msg:MSG.TBL:753:title	 a few meagre groats	寥寥幾枚小銅板。	draft	
 msg:MSG.TBL:753:body	lying on the floor here, you find	你們在這裡的地上發現	draft	
 msg:MSG.TBL:754:title	 a few small coins	幾枚小硬幣。	draft	
@@ -875,7 +876,7 @@ msg:MSG.TBL:784:body	{ slashes through the corpse's chest, grinning insanely. th
 msg:MSG.TBL:785:title	 you see a massive sarcophagus ahead	你們看見前方有一座巨大的石棺。	draft	
 msg:MSG.TBL:785:body	 it appears to be the tomb of a king. a richly decorated statue of a warrior is set onto the lid; around its neck glitters a gold necklace. as you approach, a pall of deathly silence falls	這看來是一位國王的墳墓。棺蓋上立著裝飾華麗的戰士雕像，脖子上的金項鍊閃閃發光。你們走近時，四周陷入死一般的寂靜。	draft	
 msg:MSG.TBL:786:body	 take the necklace/ lever the lid off/ lift the lid/ slide the lid	拿走項鍊/ 撬開棺蓋/ 抬起棺蓋/ 推開棺蓋	draft	
-msg:MSG.TBL:787:title	 the lid is far too heavy to move	棺蓋太重，根本推不動。	draft	
+msg:MSG.TBL:787:title	 the lid is far too heavy to move	棺蓋太重，根本移不動。	draft	
 msg:MSG.TBL:787:body	 as\x7f touches the necklace, a deep groan emanates from inside the sarcophagus. you find the necklace is securely fastened and cannot be removed	\x7f碰到項鍊時，石棺裡傳出低沉的呻吟。你們發現項鍊固定得很牢，拿不下來。	draft	
 msg:MSG.TBL:788:title	 there is a painting on the wall ahead	前方的牆上有一幅畫。	draft	
 msg:MSG.TBL:788:body	 painted on the wall here is a mural. the paint has faded and deteriorated badly, but you can make out trees and birds	這裡的牆上畫著壁畫。顏料褪色剝落得很嚴重，不過還看得出樹木和鳥。	draft	
@@ -900,7 +901,7 @@ msg:MSG.TBL:801:title	 you manage to pull free of the plant and step back	你們
 msg:MSG.TBL:801:body	 try to continue ahead/ retreat the way you came/ strike the hairs/ call for help	試著繼續前進/ 從原路退回/ 攻擊細毛/ 呼救	draft	
 msg:MSG.TBL:802:title	 the plant strikes back, releasing an acidic gas which scalds your lungs	植物反擊，噴出酸性氣體，灼傷了你們的肺。	draft	
 msg:MSG.TBL:802:body	progress across the cave-dew plant is very difficult. many times you have to struggle to pull yourself free, and your flesh grazes against the acidic digestive hairs	要穿過洞穴毛氈苔非常困難。你們好幾次得用力掙脫，皮肉擦過帶酸的消化毛。	draft	
-msg:MSG.TBL:803:body	 you enter the room and startle a small gnome-like creature hiding behind the door. he looks exceedingly guilty.{ lifts him by the neck, growling menacingly	你們走進房間，嚇到了躲在門後的一隻矮小、像地精的生物。他看起來心虛得很。{揪著脖子把他提起來，兇狠地低吼。	draft	
+msg:MSG.TBL:803:body	 you enter the room and startle a small gnome-like creature hiding behind the door. he looks exceedingly guilty.{ lifts him by the neck, growling menacingly	你們走進房間，嚇到了躲在門後的一個像地精的小傢伙。他看起來心虛得很。{揪著脖子把他提起來，兇狠地低吼。	draft	
 msg:MSG.TBL:804:title	 he flees out the door and is gone	他逃出門外，不見了。	draft	
 msg:MSG.TBL:804:body	give him a good shaking/ let him go/ kill him/ threaten to kill him	用力搖晃他/ 放他走/ 殺了他/ 威脅要殺他	draft	
 msg:MSG.TBL:805:title	 somehow he manages to twist free and run across the room	他不知怎麼地掙脫了，跑到房間另一頭。	draft	
@@ -915,7 +916,7 @@ msg:MSG.TBL:810:body	 there is a raised panel on the floor here, designed to ble
 msg:MSG.TBL:811:body	 step around the panel/ touch it gently/ press it with a staff/ stand on it	繞過石板/ 輕輕碰它/ 用法杖壓它/ 站上去	draft	
 msg:MSG.TBL:812:title	 you edge past the panel	你們小心地從石板旁邊繞過去。	draft	
 msg:MSG.TBL:812:body	 there is a faint smell of bromine, slightly dizzying	有一絲溴的氣味，讓人有點頭暈。	draft	
-msg:MSG.TBL:813:body	 there is a simple tomb here. on the lid are carved runes that spell out the name Kiriya	這裡有一座簡樸的墳墓。棺蓋上刻著符文，拼出來是基莉雅（Kiriya）的名字。	draft	
+msg:MSG.TBL:813:body	 there is a simple tomb here. on the lid are carved runes that spell out the name Kiriya	這裡有一座簡樸的墳墓。棺蓋上刻著符文，拼出來是基里亞（Kiriya）的名字。	draft	
 msg:MSG.TBL:814:body	 lever the lid off/ lift the lid off/ slide the lid off	撬開棺蓋/ 抬起棺蓋/ 推開棺蓋	draft	
 msg:MSG.TBL:815:body	 the lid comes off easily to reveal a long dead corpse. at its side you see a glint of light.} looks closer and discovers a strange hand mirror	棺蓋輕易就打開了，裡面是一具死去已久的屍體。你們看見它身旁閃著光。}仔細一看，發現一面奇怪的手鏡。	draft	
 msg:MSG.TBL:816:title	 you see a chain hanging from the roof ahead	你們看見前方的屋頂垂著一條鏈子。	draft	
@@ -928,7 +929,7 @@ msg:MSG.TBL:820:body	 a projection of Uukrul appears beyond the grate. his deep 
 msg:MSG.TBL:821:body	plead sincerely/ grovel facetiously/ shout an insult at him	誠懇地哀求/ 油嘴滑舌地討好/ 大聲辱罵他	draft	
 msg:MSG.TBL:822:title	 he says "Very well, be like that if you wish."	他說：「好吧，隨你們的便。」	draft	
 msg:MSG.TBL:822:body	 he continues "You can see you are at my mercy, can't you? tell me, are you afraid?"	他接著說：「你們看得出來，自己任我宰割，對吧？告訴我，你們怕嗎？」	draft	
-msg:MSG.TBL:823:body	 say "no"/ say "yes"/ threaten him	說「不」/ 說「是」/ 威脅他	draft	
+msg:MSG.TBL:823:body	 say "no"/ say "yes"/ threaten him	否認/ 承認/ 威脅他	draft	
 msg:MSG.TBL:824:title	 he replies "Foolish children, you will learn humility", and releases a bolt of flame	他回答：「愚蠢的孩子，你們會學到什麼叫謙卑。」隨即射出一道火焰。	draft	
 msg:MSG.TBL:824:body	 he replies "Good, you should fear my power. i will let you pass." with a clank, the grate opens	他回答：「很好，你們應該害怕我的力量。我讓你們過去。」鐵柵哐啷一聲打開了。	draft	
 msg:MSG.TBL:828:title	 there is a large black rhombus on the wall ahead	前方的牆上有一個大大的黑色菱形。	draft	
@@ -947,13 +948,13 @@ msg:MSG.TBL:838:body	 beat a hasty retreat/ talk to the dragon/ fight the dragon
 msg:MSG.TBL:839:title	 you slip discretely out the door	你們小心地溜出門外。	draft	
 msg:MSG.TBL:839:body	 the dragon looks rather bored. "Oh dear, looks like I'll have to kill you after all."	龍看起來很無聊。「唉呀，看來還是得殺了你們。」	draft	
 msg:MSG.TBL:842:body	\x7f notices that the wall to the east is loose	\x7f注意到東邊的牆是鬆的。	draft	
-msg:MSG.TBL:843:title	 you notice that the wall pivots at its center	你們注意到牆以中心為軸轉動。	draft	
+msg:MSG.TBL:843:title	 you notice that the wall pivots at its center	你們注意到這面牆可以繞著中心轉動。	draft	
 msg:MSG.TBL:843:body	examine the wall/ prod it with a staff/ push one side of it by hand	檢查牆/ 用法杖戳/ 用手推一邊	draft	
 msg:MSG.TBL:844:title	 the wall moves slightly around a pivot at its center	牆繞著中心的軸稍微轉動了一下。	draft	
 msg:MSG.TBL:844:body	 the wall turns around its center and you walk through to the room behind	牆繞著中心轉開，你們走進後面的房間。	draft	
 msg:MSG.TBL:845:body	 the old man blocks your passage to the door ahead. he speaks in a tense, hushed voice. "Have any of the dark one's spies been watching you?"	老人擋住通往前方那扇門的路。他緊張地壓低聲音說：「黑暗之主的密探有沒有在監視你們？」	draft	
 msg:MSG.TBL:846:title	 the old man waits for your reply	老人等著你們回答。	draft	
-msg:MSG.TBL:846:body	 say "yes"/ say "no"	說「是」/ 說「不」	draft	
+msg:MSG.TBL:846:body	 say "yes"/ say "no"	承認/ 否認	draft	
 msg:MSG.TBL:847:title	"It is good to see that you can be honest. we need to trust each other."	「很高興你們能誠實以對。我們必須互相信任。」	draft	
 msg:MSG.TBL:847:body	"I don't believe you. you could not have come this far without arousing suspicion. return when you decide to trust me with the truth." he slips out the door, uttering an incantation. instantly, the door vanishes!	「我不相信。你們不可能走到這裡都沒引起懷疑。等你們決定對我說實話，再回來吧。」他溜出門外，唸了一句咒語，門立刻消失了！	draft	
 msg:MSG.TBL:848:body	"Now, I need your help to retrieve a small object of great importance. it lies hidden under the pool of testing, where only a priest can go." he gestures to}. "I will repay you well if you do this."	「現在，我需要你們幫忙取回一件非常重要的小東西。它藏在試煉之池底下，只有祭司能去。」他指了指}。「辦成的話，我會好好報答你們。」	draft	
@@ -961,7 +962,7 @@ msg:MSG.TBL:849:title	 the old man waits	老人等待著。	draft
 msg:MSG.TBL:849:body	 offer to help him/ reply cautiously	答應幫忙/ 謹慎地回答	draft	
 msg:MSG.TBL:850:title	"You can decide later. meanwhile come through to my study." he slips out the door	「可以晚點再決定。先到我的書房來吧。」他溜出門外。	draft	
 msg:MSG.TBL:850:body	"Good. i will explain what you must do when you have found the pool of testing. meanwhile come through to my study." he slips out the door	「很好。等你們找到試煉之池，我再說明該怎麼做。先到我的書房來吧。」他溜出門外。	draft	
-msg:MSG.TBL:851:body	 a sign on the wall says "Security Movement Cards". underneath is some fine print which has faded into illegibility. there is a lever with a small slot below it	牆上的牌子寫著「安全通行卡」。底下有些小字已經褪色，看不清楚。旁邊有一根拉桿，下方有個小插槽。	draft	
+msg:MSG.TBL:851:body	 a sign on the wall says "Security Movement Cards". underneath is some fine print which has faded into illegibility. there is a lever with a small slot below it	牆上的牌子寫著「安全移動卡」。底下有些小字已經褪色，看不清楚。旁邊有一根拉桿，下方有個小插槽。	draft	
 msg:MSG.TBL:852:title	 something small is stuck inside the slot	插槽裡卡著某個小東西。	draft	
 msg:MSG.TBL:852:body	 pull the lever/ explore the slot with a sword/ look into the slot	拉下拉桿/ 用劍探查插槽/ 往插槽裡看	draft	
 msg:MSG.TBL:853:title	 the sword goes in a little way and touches something flat	劍伸進去一點，碰到某個扁平的東西。	draft	
@@ -974,7 +975,7 @@ msg:MSG.TBL:856:body	 the button clicks and you hear a metallic clank from above
 msg:MSG.TBL:857:body	 the button clicks and you hear a metallic clank from above	按鈕喀嗒一響，你們聽見上方傳來金屬撞擊聲。	draft	
 msg:MSG.TBL:858:body	 a sign on the wall reads "Interrogation Rooms". underneath are two horizontal panels, each with two jewelled studs set into it	牆上的牌子寫著「審訊室」。底下有兩塊橫向的面板，各鑲著兩顆寶石按鈕。	draft	
 msg:MSG.TBL:859:title	 there is a brief, low pitched buzz	傳來一陣短促低沉的嗡嗡聲。	draft	
-msg:MSG.TBL:859:body	 touch the upper panel/ touch the lower panel/ press the studs	碰上面的面板/ 碰下面的面板/ 按寶石按鈕	draft	
+msg:MSG.TBL:859:body	 touch the upper panel/ touch the lower panel/ press the studs	觸碰上方的面板/ 觸碰下方的面板/ 按寶石按鈕	draft	
 msg:MSG.TBL:860:body	~ touches the panel	~碰了面板。	draft	
 msg:MSG.TBL:861:body	 a hum starts, rising in pitch. the upper panel lights up, and the two studs on it start flashing	響起一陣嗡嗡聲，音調越來越高。上面的面板亮了，兩顆按鈕開始閃爍。	draft	
 msg:MSG.TBL:862:body	 a hum starts, rising in pitch. the lower panel lights up, and the two studs on it start flashing	響起一陣嗡嗡聲，音調越來越高。下面的面板亮了，兩顆按鈕開始閃爍。	draft	
@@ -989,7 +990,7 @@ msg:MSG.TBL:867:title	 the chains cannot be broken	鏈子打不斷。	draft
 msg:MSG.TBL:867:body	 offer to heal him/ offer him water/ try to break the chains	提議替他療傷/ 給他水喝/ 試著打斷鏈子	draft	
 msg:MSG.TBL:868:title	 he takes some and stops coughing	他喝了一點，不再咳嗽。	draft	
 msg:MSG.TBL:868:body	 he says "No, I am ready for my end."	他說：「不用了，我已經準備好面對死亡。」	draft	
-msg:MSG.TBL:869:body	 he continues "You must set Mara free: only she can complete Eriosthe's destruction. look for her in the Chaos, beyond his palaces." he takes}'s hand and closes it over his own	他接著說：「你們一定要救出瑪拉，只有她能完成摧毀埃里奧斯的任務。到混沌去找她，就在他的宮殿後面。」他拉起}的手，用自己的手緊緊握住。	draft	
+msg:MSG.TBL:869:body	 he continues "You must set Mara free: only she can complete Eriosthe's destruction. look for her in the Chaos, beyond his palaces." he takes}'s hand and closes it over his own	他接著說：「你們一定要救出瑪拉，只有她能完成摧毀埃里奧斯的任務。到混沌去找她，就在他的宮殿後面。」他拉起}的手，覆在自己的手上。	draft	
 msg:MSG.TBL:870:title	 you wait to be told more	你們等他繼續說下去。	draft	
 msg:MSG.TBL:870:body	 offer him more water/ make him more comfortable	再給他一點水/ 讓他舒服一點	draft	
 msg:MSG.TBL:871:title	 he shakes his head	他搖搖頭。	draft	
@@ -997,14 +998,14 @@ msg:MSG.TBL:871:body	 you notice how emaciated his broken body is	你們注意�
 msg:MSG.TBL:872:body	 he coughs, then speaks again "This is one of the guardian hearts. you must use it to gain the black heart, then shatter it in his presence. kill him for what he has done to us."	他咳了幾聲，又說：「這是其中一顆守護之心。你們必須用它取得黑心，然後在他面前打碎。為了他對我們做的一切，殺了他。」	draft	
 msg:MSG.TBL:873:body	wait to be told more	等他繼續說下去	draft	
 msg:MSG.TBL:874:body	 as you watch aghast, he is shaken by one final tremor and dies. his hand opens slowly to reveal a stone heart	你們驚駭地看著他最後一陣顫抖，然後死去。他的手慢慢張開，露出一顆石心。	draft	
-msg:MSG.TBL:875:body	 as you enter, a shape slowly forms from the darkness.} realizes you are in the presence of a supremely evil demon conjured forth by Uukrul	你們進來時，黑暗中慢慢浮現一個形體。}明白面前是烏克魯召喚出來的極惡魔物。	draft	
+msg:MSG.TBL:875:body	 as you enter, a shape slowly forms from the darkness.} realizes you are in the presence of a supremely evil demon conjured forth by Uukrul	你們進來時，黑暗中慢慢浮現一個形體。}明白面前是烏克魯召喚出來的惡魔，邪惡至極。	draft	
 msg:MSG.TBL:876:title	 the demon just laughs at you	惡魔只是嘲笑你們。	draft	
 msg:MSG.TBL:876:body	 attack/ retreat/ try to bargain	攻擊/ 撤退/ 試著談條件	draft	
 msg:MSG.TBL:877:title	 you slip discretely out the door	你們小心地溜出門外。	draft	
 msg:MSG.TBL:877:body	 the demon emits a sinister laugh and attacks	惡魔發出陰險的笑聲，發動攻擊。	draft	
 msg:MSG.TBL:878:title	 a dais of pink marble extends from the wall before you	面前的牆邊伸出一座粉紅色大理石臺。	draft	
 msg:MSG.TBL:878:body	 you step on the dais and feel a jolt as you are thrown through space to a new location	你們踏上石臺，猛然一震，被拋過空間，來到一個新的地方。	draft	
-msg:MSG.TBL:879:body	 there is an intense flash of black, and the passage whirls around your heads. when it stops, you find yourselves transported to some far place	一道強烈的黑光閃過，通道在你們頭上旋轉。停下來時，你們發現自己被送到了遙遠的地方。	draft	
+msg:MSG.TBL:879:body	 there is an intense flash of black, and the passage whirls around your heads. when it stops, you find yourselves transported to some far place	一道強烈的黑光閃過，通道繞著你們旋轉。停下來時，你們發現自己被送到了遙遠的地方。	draft	
 msg:MSG.TBL:880:body	 the wall before you seems to pulsate. it looks almost fluid	面前的牆似乎在脈動，看起來幾乎像是液體。	draft	
 msg:MSG.TBL:881:title	~ pushes the end of] staff into the wall, and it passes right through	~把]法杖的一端推進牆裡，它直接穿了過去。	draft	
 msg:MSG.TBL:881:body	examine the wall/ prod the wall with a staff/ walk into the wall	檢查牆/ 用法杖戳牆/ 走進牆裡	draft	
@@ -1061,7 +1062,7 @@ msg:MSG.TBL:913:body	 the cube now has three silver diamonds on its black surfac
 msg:MSG.TBL:914:body	 the cube now has four silver diamonds on its black surface	立方體的黑色表面現在有四個銀色菱形。	draft	
 msg:MSG.TBL:915:body	 the cube now has five silver diamonds on its black surface	立方體的黑色表面現在有五個銀色菱形。	draft	
 msg:MSG.TBL:916:body	 the cube now has six silver diamonds on its black surface	立方體的黑色表面現在有六個銀色菱形。	draft	
-msg:MSG.TBL:917:title	 behind the grate you see Mara frozen on an obsidian slab	你們看見鐵柵後面，瑪拉被冰封在一塊黑曜石板上。	draft	
+msg:MSG.TBL:917:title	 behind the grate you see Mara frozen on an obsidian slab	你們看見鐵柵後面，瑪拉一動也不動地躺在一塊黑曜石板上。	draft	
 msg:MSG.TBL:917:body	Mara lies on a black sacrificial table. she is dressed in a black robe and her hands clasp an obsidian amulet to her breast	瑪拉躺在黑色的祭臺上，身穿黑袍，雙手在胸前緊握著一個黑曜石護符。	draft	
 msg:MSG.TBL:918:title	 the robe is woven with runes	袍子上織滿了符文。	draft	
 msg:MSG.TBL:918:body	call her name/ touch her forehead/ look at the amulet/ look at her robe	呼喚她的名字/ 摸她的額頭/ 看護符/ 看她的袍子	draft	
@@ -1074,34 +1075,34 @@ msg:MSG.TBL:922:title	 the runes woven into the robe have vanished	織在袍子�
 msg:MSG.TBL:922:body	call her name/ touch her forehead/ look at her robe	呼喚她的名字/ 摸她的額頭/ 看她的袍子	draft	
 msg:MSG.TBL:923:title	 her skin is warmer, but she does not respond	她的皮膚比較溫暖了，但是還沒有反應。	draft	
 msg:MSG.TBL:923:body	 her eyes open slowly. she looks up and smiles, saying "You have come. our final task now awaits. I must warn those in the western lands. go now to the beacon, I will meet you there." she disappears	她慢慢睜開眼睛，抬頭微笑說：「你們來了。最後的任務在等著我們。我必須去警告西方諸國的人。現在就到烽火臺去，我會在那裡和你們會合。」她消失了。	draft	
-msg:MSG.TBL:930:body	 a hideous gargoyle is fixed to a pedestal which blocks your passage. as you approach, it becomes animated with a loud crack. its fiery eyes fix on you as it speaks. (More)	一尊醜惡的石像鬼固定在底座上，擋住了去路。你們走近時，它喀啦一聲活了過來，火紅的眼睛盯著你們，開口說話。（續）	draft	
+msg:MSG.TBL:930:body	 a hideous gargoyle is fixed to a pedestal which blocks your passage. as you approach, it becomes animated with a loud crack. its fiery eyes fix on you as it speaks. (More)	一尊醜惡的石像鬼固定在底座上，擋住了去路。你們走近時，牠喀啦一聲活了過來，火紅的眼睛盯著你們，開口說話。（續）	draft	
 msg:MSG.TBL:931:body	 a statue of a phoenix risen from ashes stands here. its talons are dark with blood, and as you draw near its eyes snap open to glare at you. with a deep voice, it speaks. (More)	這裡立著一尊浴火重生的鳳凰雕像，爪子沾著深色的血。你們走近時，牠的眼睛猛然睜開，瞪著你們，用低沉的聲音說話。（續）	draft	
 msg:MSG.TBL:932:body	 the gargoyle crumbles to dust, leaving you free to proceed	石像鬼化為塵土，你們可以繼續前進了。	draft	
 msg:MSG.TBL:933:body	 the phoenix bursts into flame then crumbles to ashes. as it crumbles, the wall behind vanishes	鳳凰燃起火焰，隨即化為灰燼。牠崩塌的同時，後面的牆消失了。	draft	
 msg:MSG.TBL:934:body	 the gargoyle roars and lifts a giant paw. as its claws rake the air, dark magic seizes you and flings you away to a forgotten oubliette	石像鬼怒吼一聲，舉起巨爪。牠的爪子劃破空氣，黑暗的魔法抓住你們，把你們拋進一座被遺忘的地牢。	draft	
 msg:MSG.TBL:935:body	 hearing the wrong answer, the eyes of the phoenix snap shut	聽到錯誤的答案，鳳凰的眼睛猛然閉上。	draft	
 msg:MSG.TBL:936:title	 i will rule/"i will rule"/		skip	謎語的答案，供程式比對
-msg:MSG.TBL:936:body	pity poor Areth, the last of the fools/ who saw his own image in the deepest of pools/ as the waking vision spoke the last light died/ as the kauri plaque broke, what did he cry?	可憐的阿瑞斯，最後的愚人，/ 在最深的水池看見自己的倒影。/ 清醒的幻象說話時，最後的光也熄滅，/ 貝殼杉木牌碎裂時，他喊了什麼？	draft	答案要輸入英文
+msg:MSG.TBL:936:body	pity poor Areth, the last of the fools/ who saw his own image in the deepest of pools/ as the waking vision spoke the last light died/ as the kauri plaque broke, what did he cry?	可憐的阿瑞斯，最後的愚人，/ 在最深的水池看見自己的倒影。/ 清醒的幻象（Waking Vision）說話時，最後的光也熄滅，/ 貝殼杉木牌碎裂時，他喊了什麼？	draft	答案要輸入英文
 msg:MSG.TBL:937:title	Uukrul/		skip	謎語的答案，供程式比對
 msg:MSG.TBL:937:body	 i am one of the darkness, once of the light/ i am holding the beacon, holding the night/ and if one of the darkness has won over light/ the pure shall be slaughtered in eternal night	我屬於黑暗，曾經屬於光明，/ 我掌握烽火，也掌握黑夜。/ 若黑暗的一人勝過光明，/ 純潔的人將在永夜中遭到屠殺。	draft	答案要輸入英文
 msg:MSG.TBL:938:title	 hammer/		skip	謎語的答案，供程式比對
 msg:MSG.TBL:938:body	 two fates were joined when I was forged/ to face the darkness and Uukrul's horde/ and though I am broken, I am also restored/ and lo I will break him before he has gorged	我被鑄造時，兩種命運合而為一，/ 要面對黑暗與烏克魯的大軍。/ 我雖然斷裂，卻也已經復原，/ 看啊，在他飽餐之前，我會擊碎他。	draft	答案要輸入英文
 msg:MSG.TBL:939:title	 Sagaris/sage/suraqis/		skip	謎語的答案，供程式比對
-msg:MSG.TBL:939:body	three hands hold the beacon: evil will cease/ words toll in sequence: there will be peace/ i am the Patriarch, in ancient guise/ a fool's age misleads evil's eyes	三雙手握住烽火，邪惡就會終止，/ 字句依序敲響，和平就會來臨。/ 我是族長，披著古老的偽裝，/ 愚人的年紀騙過邪惡的眼睛。	draft	答案要輸入英文
+msg:MSG.TBL:939:body	three hands hold the beacon: evil will cease/ words toll in sequence: there will be peace/ i am the Patriarch, in ancient guise/ a fool's age misleads evil's eyes	三雙手握住烽火，邪惡就會終止，/ 字句依序敲響，和平就會來臨。/ 我是族長，扮成老人的模樣，/ 愚人的年紀騙過邪惡的眼睛。	draft	答案要輸入英文
 msg:MSG.TBL:940:title	}/priest/		skip	謎語的答案，供程式比對
 msg:MSG.TBL:940:body	four gods are joined in my supreme skill:/ lord, Lover, Lamp and Thief./ four keys unlocked after the kill:/ evil falls like Autumn's leaf	四位神祇結合在我至高的技藝：/ 主宰、戀人、明燈與盜賊。/ 殺戮之後，四把鑰匙開啟，/ 邪惡有如秋葉飄落。	draft	答案要輸入英文
 msg:MSG.TBL:941:title	~/magician/		skip	謎語的答案，供程式比對
 msg:MSG.TBL:941:body	five of the Arcana are now in my hand/ five skills focused in five metal bands/ i am one from the four of the Western lands/ i am joined in your party against evil's stand	五種奧術如今在我手中，/ 五種技能凝聚於五只金屬環。/ 我是西方諸國四人中的一位，/ 與你們同隊，對抗邪惡。	draft	答案要輸入英文
 msg:MSG.TBL:942:title	 adron/		skip	謎語的答案，供程式比對
-msg:MSG.TBL:942:body	 six faces are bound in my solitary form/ twenty-one marks show where you are borne/ six grim forms to these portals are bound/ you have but my die to move in the ground	六張臉束縛在我孤單的形體，/ 二十一個記號指出你們的去處。/ 六個陰森的形體束縛在這些門上，/ 你們只能擲我的骰子移動。	draft	答案要輸入英文
+msg:MSG.TBL:942:body	 six faces are bound in my solitary form/ twenty-one marks show where you are borne/ six grim forms to these portals are bound/ you have but my die to move in the ground	六個面束縛在我孤單的形體，/ 二十一個記號指出你們的去處。/ 六個陰森的形體束縛在這些門上，/ 你們只能擲我的骰子移動。	draft	答案要輸入英文
 msg:MSG.TBL:943:body	 a dark copper cabinet decorated with crescents and circles is built here. it bears the legend "Code Machine." there is a strange keyboard, and a moon shaped display with space for three inputs	這裡有一座深色的銅櫃，飾有新月和圓圈，上面寫著「密碼機」。有一個奇怪的鍵盤，還有一個月亮形的顯示器，留有三個輸入欄。	draft	
 msg:MSG.TBL:944:body	 a plaque made of dark copper bears the legend "Beacon Arming Mechanism." there is a readout, and a small keyboard for inputting arming sequences	一塊深色的銅牌上寫著「烽火臺啟動裝置」。有一個顯示器，還有輸入啟動序列用的小鍵盤。	draft	
 msg:MSG.TBL:945:body	 the readout says "All quadrants now armed. beacon ready for detonation. proceed to beacon control area."	顯示器寫著：「所有象限均已啟動。烽火臺隨時可以引爆。請前往烽火臺控制區。」	draft	
-msg:MSG.TBL:946:body	 the readout says "Paradox: Incorrect sequence. all quadrants disarmed."	顯示器寫著：「矛盾：序列錯誤。所有象限已解除。」	draft	
+msg:MSG.TBL:946:body	 the readout says "Paradox: Incorrect sequence. all quadrants disarmed."	顯示器寫著：「矛盾：序列錯誤。所有象限均已停用。」	draft	
 msg:MSG.TBL:947:body	 you have entered Uukrul's prison, the Chaos. it carries an aura, a wild, unpredictable magic, as though the very laws of nature were perverted here. the air shimmers, and nothing seems quite as it should be. (More)	你們走進烏克魯的監獄，混沌。這裡帶著一股狂野難測的魔法氣息，彷彿連自然法則都扭曲了。空氣閃爍，一切都不太對勁。（續）	draft	
 msg:MSG.TBL:948:body	 it is deathly quiet. the feeling of lethargy and despair that pervades seems to come from directly ahead. you peer into the darkness trying to locate its source. (More)	四周死一般寂靜。瀰漫的倦怠與絕望，似乎來自正前方。你們凝視黑暗，想找出它的源頭。（續）	draft	
-msg:MSG.TBL:949:body	 the magic seems concentrated behind a cage. you can make out a slab behind the bars, and a figure lying on the slab, motionless, frozen in a magical sleep	魔法似乎集中在一座籠子後面。你們隱約看見柵欄後面有一塊石板，上面躺著一個人，一動也不動，凍結在魔法的沉睡中。	draft	
-msg:MSG.TBL:950:body	 a metallic voice speaks from above:/ "All latches reached. cage now open."	上方傳來金屬般的聲音：/「所有門閂都已到達。籠子已開啟。」	draft	
+msg:MSG.TBL:949:body	 the magic seems concentrated behind a cage. you can make out a slab behind the bars, and a figure lying on the slab, motionless, frozen in a magical sleep	魔法似乎集中在一座籠子後面。你們隱約看見柵欄後面有一塊石板，上面躺著一個人，陷入魔法的沉睡，一動也不動。	draft	
+msg:MSG.TBL:950:body	 a metallic voice speaks from above:/ "All latches reached. cage now open."	上方傳來金屬般的聲音：/「已抵達所有門閂。籠子已開啟。」	draft	
 msg:MSG.TBL:951:body	 you step from the teleporter into the beacon control area. the room is brightly lit, the air still and silent. ornate tiles cover the floor and walls. ahead of you Sagaris waits. (More)	你們走出傳送站，來到烽火臺控制區。房間燈火通明，空氣靜止無聲。地板和牆壁鋪滿華麗的磁磚。薩加里斯在前方等著。（續）	draft	
 msg:MSG.TBL:952:body	 he speaks. "We cannot light the beacon without Mara's help, her knowledge is vital. she is held under a curse, with Uukrul vanquished it may now be broken. go into the Chaos and free her."	他說：「沒有瑪拉幫忙，我們沒辦法點燃烽火臺，她的知識不可或缺。她被詛咒困住，既然烏克魯已經敗亡，現在應該可以破除了。到混沌去救她。」	draft	
 msg:MSG.TBL:953:body	"You have freed Mara and she has gone to warn the western lands. she will meet us here soon, but before we can light the beacon, the four quadrants in the palace must be armed. do this while I guard the beacon room."	「你們救出了瑪拉，她去警告西方諸國了，很快就會來會合。不過點燃烽火臺之前，必須先啟動宮殿裡的四個象限。你們去辦，我來守住烽火臺。」	draft	
@@ -1162,7 +1163,7 @@ msg:MSG.TBL:1016:body	 several insane monks rush at you	幾名發狂的武僧向
 msg:MSG.TBL:1017:body	 you enter Uukrul's throne room. the dark lord himself stands before you	你們走進烏克魯的王座廳。黑暗之主本人就站在你們面前。	draft	
 msg:MSG.TBL:1018:body	 some slimy moss falls as you pass	你們經過時，一些黏滑的苔蘚掉了下來。	draft	
 msg:MSG.TBL:1024:body	 angernuth places his dagger on the table as you approach. "Take my blade and I will serve you to my death." on the dagger you notice the emblem of a dragon rampant	你們走近時，Angernuth 把匕首放在桌上。「收下我的刀，我會為你們效力到死。」你們注意到匕首上有一條躍立之龍的紋章。	draft	
-msg:MSG.TBL:1025:body	 lasnu turns away. "I do not like the nature of your struggle. the dark lord is beyond our power, evil as he is. but for my share of the spoils I may consider lending you my arm."	Lasnu 轉過頭去。「我不喜歡你們這場戰鬥的性質。黑暗之主那麼邪惡，我們對付不了。不過若是戰利品有我一份，我可以考慮出手相助。」	draft	
+msg:MSG.TBL:1025:body	 lasnu turns away. "I do not like the nature of your struggle. the dark lord is beyond our power, evil as he is. but for my share of the spoils I may consider lending you my arm."	Lasnu 轉過頭去。「我不喜歡你們這場戰鬥的性質。黑暗之主雖然邪惡，卻不是我們對付得了的。不過若是戰利品有我一份，我可以考慮出手相助。」	draft	
 msg:MSG.TBL:1026:body	 aldrych gestures from the shadows. as you go to him you notice his body is lithe and agile. he stands suddenly, grasping\x7f's shoulder, saying "Take me into your party. this madman's reign must cease!"	Aldrych 從暗處招手。你們走過去，注意到他身形輕巧靈活。他忽然站起來，抓住\x7f的肩膀說：「讓我加入隊伍。那個瘋子的統治必須終結！」	draft	
 msg:MSG.TBL:1027:body	chelen the barbarian knocks a tankard over and slaps you on the arm, almost knocking you over. "You need a fighter? i am she! my blade is sharp and is as thirsty for blood as I am for more beer!!!" She belches loudly	野蠻人 Chelen 撞翻酒杯，一掌拍在你們手臂上，差點把人拍倒。「需要戰士？就是我！我的刀很利，它渴望鮮血，就像我渴望更多啤酒！！！」她大聲打了個嗝。	draft	
 msg:MSG.TBL:1028:body	 dugh-Lazpal continues sharpening his sword as he talks. "I understand you may require a fighter. i wish to advance my skills in the service of good. let me join your struggle."	Dugh-Lazpal 一邊說話，一邊繼續磨劍。「我知道你們可能需要一名戰士。我希望為正義效力，磨練自己的本領。讓我加入你們的戰鬥。」	draft	
@@ -1177,13 +1178,13 @@ msg:MSG.TBL:1036:body	 dasaq rises ominously. he is large and muscular. he grabs
 msg:MSG.TBL:1037:body	maeve is a tall and elegant warrior. she calmly says "Let me join your party. i want to destroy these servants of evil who have oppressed us for so long. i am skilled with the sword and know these passages well."	Maeve 是一位高挑優雅的戰士。她平靜地說：「讓我加入隊伍。這些邪惡的爪牙壓迫我們太久了，我要消滅他們。我劍術精湛，對這些通道也很熟。」	draft	
 msg:MSG.TBL:1038:body	 bellsh is a fat man who looks at you warily. his eyes seem violent and dangerous. "Give me an axe", he wheezes, "and I will show you how things should be done around here." he wipes some sweat from his brow	Bellsh 是個胖子，警戒地看著你們，眼神兇狠危險。「給我一把斧頭，」他喘著氣說：「我就讓你們看看這裡該怎麼辦事。」他擦了擦額頭的汗。	draft	
 msg:MSG.TBL:1039:body	qwelha looks up. she removes her coif to reveal a beautiful face, scarred by a savage scar. "His Orcs did this to me, and worse", she hisses. "I live now only for revenge. give me the chance to make him pay."	Qwelha 抬起頭，摘下頭巾，露出美麗的臉龐，上面有一道猙獰的疤。「這是他的獸人幹的，還有更糟的。」她咬牙說：「我現在只為復仇而活。給我機會讓他付出代價。」	draft	
-msg:MSG.TBL:1040:body	 haral looks old and frail. "I know you think I'm past it, youngster, but put some armor on me and I'll outstay anyone half my age!" He looks as though putting some armor on him would probably crush him	Haral 看起來又老又虛弱。「小夥子，我知道你覺得我不行了。給我穿上盔甲，年紀只有我一半的人都撐不過我！」看來給他穿上盔甲，恐怕會把他壓垮。	draft	
+msg:MSG.TBL:1040:body	 haral looks old and frail. "I know you think I'm past it, youngster, but put some armor on me and I'll outstay anyone half my age!" He looks as though putting some armor on him would probably crush him	Haral 看起來又老又虛弱。「年輕人，我知道你覺得我不行了。給我穿上盔甲，年紀只有我一半的人都撐不過我！」看來給他穿上盔甲，恐怕會把他壓垮。	draft	
 msg:MSG.TBL:1041:body	 spalasroth sneezes as you approach, and her helmet falls to the floor. bending to get it she knocks a tankard over\x7f. apologizing, she wipes beer off\\ clumsily, then grins at\\, embarassed	你們走近時，Spalasroth 打了個噴嚏，頭盔掉到地上。她彎腰去撿，又把一杯酒打翻在\x7f身上。她連聲道歉，笨手笨腳地把啤酒擦掉，尷尬地咧嘴一笑。	draft	
 msg:MSG.TBL:1042:body	grok chews on a bone. he doesn't remove it as he speaks. "So you want me to fight. i don't like magic users." he points angrily at~. "If I fight for you,[ stays away from me."	Grok 啃著骨頭，說話時也不拿開。「你們要我打架。我不喜歡用魔法的人。」他生氣地指著~。「要我替你們打，就叫[離我遠一點。」	draft	
 msg:MSG.TBL:1043:body	pargassa is a slim fighter, with fine features. she approaches, moving as in a fluid dance. "I would wish to join you, for I have heard what you seek to do, and feel it is my destiny also."	Pargassa 是一位身材苗條、五官細緻的戰士，走過來的樣子像在跳舞。「我想加入你們。我聽說了你們要做的事，覺得這也是我的命運。」	draft	
 msg:MSG.TBL:1044:body	 alris looks up from his simple meal. his voice is clear and trustworthy. "I have been waiting all my life for this fight against evil. it will be my death, but I give my soul to your hands."	Alris 從簡單的餐點抬起頭來，聲音清晰可靠。「我一輩子都在等待這場對抗邪惡的戰鬥。這會要了我的命，但是我把靈魂交到你們手上。」	draft	
 msg:MSG.TBL:1045:body	 del'fine looks young, but her eyes burn with conviction. "I sense death in your path into evil's lair, but it is a path that I would willingly choose. take me into your campaign." she looks at you expectantly	Del'fine 看起來很年輕，眼中卻燃燒著信念。「我感覺到，走進邪惡巢穴的路上有死亡，但那是我心甘情願選擇的路。讓我加入你們的征途。」她期待地看著你們。	draft	
-msg:MSG.TBL:1046:body	pirus toasts you as you approach. "I would like to help you, and my current work is quite dull: a change would be good." you can see considerable skill behind his laughing eyes	你們走近時，Pirus 舉杯致意。「我想幫助你們。我現在的工作很無聊，換一換也好。」你們看得出來，在他帶笑的眼睛後面有不凡的本領。	draft	
+msg:MSG.TBL:1046:body	pirus toasts you as you approach. "I would like to help you, and my current work is quite dull: a change would be good." you can see considerable skill behind his laughing eyes	你們走近時，Pirus 舉杯致意。「我想幫助你們。我現在的工作很無聊，換一換也好。」你們看得出來，他那雙帶笑的眼睛背後藏著不凡的本領。	draft	
 msg:MSG.TBL:1047:body	caran is a strong, heavy set woman. "Any true paladin would follow you. your quest is a great battle between good and evil. take me with you against the dark lord."	Caran 是一位強壯結實的女子。「真正的聖騎士都會追隨你們。你們的使命是正與邪的大戰。帶我一起去對抗黑暗之主。」	draft	
 msg:MSG.TBL:1048:body	 abjal-Dorr ignores you until you cough. he looks up and says mockingly, "You seek another paladin for Orc fodder do you? well, if you choose me you may get more than you bargained for."	Abjal-Dorr 不理你們，直到你們咳了一聲。他抬起頭，嘲弄地說：「又想找個聖騎士去餵獸人嗎？嗯，選了我，你們得到的可能比想像的更多。」	draft	
 msg:MSG.TBL:1049:body	 suras touches~'s robe. she speaks in a whisper, saying "I feel as the sun must feel when the moon is eclipsed. surely you must know what I mean." you are not at all sure what she means	Suras 摸了摸~的袍子，低聲說：「我的感覺，就像月亮被遮蔽時太陽的感覺。你一定明白我的意思。」你們完全不確定她是什麼意思。	draft	
@@ -1202,13 +1203,13 @@ msg:MSG.TBL:1061:body	remi is practicing knife throws expertly. she motions you 
 msg:MSG.TBL:1062:body	kalid undoes his cowl and you are struck by his fine countenance. "I seek the dark one," he says, "for I am abhorred of all this evil."	Kalid 解開兜帽，端正的容貌令你們眼睛一亮。「我在找黑暗之主，」他說：「因為我痛恨這一切邪惡。」	draft	
 msg:MSG.TBL:1063:body	 theldenn reaches into her light armor and pulls out a lock of hair. "Six years ago Uukrul killed my brother; all that remains is this keepsake. let me join you to avenge my brother's death."	Theldenn 從輕甲裡掏出一綹頭髮。「六年前烏克魯殺了我哥哥，只留下這個紀念物。讓我加入，替我哥哥報仇。」	draft	
 msg:MSG.TBL:1064:body	blumar steps forward, knocking a chair over. "I hear you may require a priest to fight the dark lord. well, Uukrul is no friend of mine, and I have a score or two to settle." his gruff voice belies his smile	Blumar 走上前，撞倒了一張椅子。「聽說你們需要一位祭司對抗黑暗之主。嗯，烏克魯不是我的朋友，我還有一兩筆帳要跟他算。」他聲音粗啞，臉上卻帶著微笑。	draft	
-msg:MSG.TBL:1065:body	shead'eth puts down her glass and speaks. "The gods obey my every beck and call. they are vassals to my skill. join me and we will make the dark lord grovel before we claim his power."	Shead'eth 放下杯子說：「眾神聽從我的一舉一動，祂們是我本領的僕從。跟我聯手，我們會讓黑暗之主卑躬屈膝，再奪走他的力量。」	draft	
-msg:MSG.TBL:1066:body	 omed swings his mace, crashing it into the table. he says "Give me the chance to crush Uukrul. the dark lord has soiled my honor, and no man, be he Ancient or otherwise, does that. ever."	Omed 揮動釘頭錘，砸在桌上，說：「給我機會粉碎烏克魯。黑暗之主玷汙了我的名譽，不管是先民還是誰，都不准這樣做，絕對不准。」	draft	
+msg:MSG.TBL:1065:body	shead'eth puts down her glass and speaks. "The gods obey my every beck and call. they are vassals to my skill. join me and we will make the dark lord grovel before we claim his power."	Shead'eth 放下杯子說：「眾神任我呼喚差遣，祂們是我本領的僕從。跟我聯手，我們會讓黑暗之主卑躬屈膝，再奪走他的力量。」	draft	
+msg:MSG.TBL:1066:body	 omed swings his mace, crashing it into the table. he says "Give me the chance to crush Uukrul. the dark lord has soiled my honor, and no man, be he Ancient or otherwise, does that. ever."	Omed 揮動釘錘，砸在桌上，說：「給我機會粉碎烏克魯。黑暗之主玷汙了我的名譽，不管是先民還是誰，都不准這樣做，絕對不准。」	draft	
 msg:MSG.TBL:1067:body	 ari looks strong and assured. she hides her prayer book as you approach. "I will join you if you will give me your priest's prayer book." she stands and looks down on you, waiting for you to choose her	Ari 看起來強壯而自信。你們走近時，她把禱文書藏了起來。「把你們祭司的禱文書給我，我就加入。」她站著俯視你們，等你們選她。	draft	
 msg:MSG.TBL:1068:body	 noqnanthur is young. he answers your call, leaping to his feet. "Noqnanthur at your service: priest and warrior, lord of elements, bane of the undead." as he bows, his cowl falls over his head. he tosses it back, embarassed	年輕的 Noqnanthur 聽到呼喚，立刻跳了起來。「Noqnanthur 聽候差遣：祭司兼戰士，元素之主，不死生物的剋星。」他一鞠躬，兜帽就蓋住了頭，他尷尬地把它甩開。	draft	
 msg:MSG.TBL:1069:body	shuzan holds out her ring and says, "If you call this a ring, you oppose its reality. if you do not call it a ring, you ignore the fact. now, what do you want to call it?" She looks at you as though you have missed something	Shuzan 遞出她的戒指說：「如果你說這是戒指，就違背了它的真實；如果你說這不是戒指，就忽視了事實。那麼，你要叫它什麼？」她看著你們，好像你們漏掉了什麼。	draft	
 msg:MSG.TBL:1070:body	 darn'tal looks at you carefully. "Your task is a long one, your passage barely begun. it seems you have not grasped the enormity of your task. nonetheless if you would continue on, I would support you."	Darn'tal 仔細地看著你們。「你們的任務漫長，旅程才剛開始，看來你們還沒明白這任務有多艱鉅。即使如此，如果你們要繼續，我願意支持。」	draft	
-msg:MSG.TBL:1071:body	cardrona has a face showing wisdom and experience behind her sorrowful eyes. "In this life of mine I have seen much sadness", she says in a deep voice. "I want to end the evil that grows within Eriosthe."	Cardrona 哀傷的眼睛背後，是一張充滿智慧和閱歷的臉。「我這一生看過太多悲傷，」她用低沉的聲音說：「我想終結埃里奧斯裡滋長的邪惡。」	draft	
+msg:MSG.TBL:1071:body	cardrona has a face showing wisdom and experience behind her sorrowful eyes. "In this life of mine I have seen much sadness", she says in a deep voice. "I want to end the evil that grows within Eriosthe."	Cardrona 眼神哀傷，臉上透著智慧和閱歷。「我這一生看過太多悲傷，」她用低沉的聲音說：「我想終結埃里奧斯裡滋長的邪惡。」	draft	
 msg:MSG.TBL:1072:body	eriad smiles capriciously as he approaches, saying "A priest is required, A priest shall be sought, To walk through the darkness, To evil's fort. happily I am a better priest than poet." you agree readily	Eriad 走過來，淘氣地笑著說：「需要一名祭司，就去找一名祭司，走過重重黑暗，直到邪惡的城池。幸好我當祭司比當詩人強。」你們立刻同意。	draft	
 msg:MSG.TBL:1073:body	 distu-Nur steps from the shadows and pulls back her black cowl. "I am Distu-Nur", she says, "and there are few secrets the darkness can keep from my eyes." her very presence seems somehow threatening	Distu-Nur 從陰影中走出來，掀開黑色的兜帽。「我是 Distu-Nur，」她說：「黑暗沒有什麼祕密瞞得過我的眼睛。」光是她在場，就讓人感到威脅。	draft	
 msg:MSG.TBL:1074:body	garf nods to you, a lone figure at a far table. you approach and talk to him. he claims to have escaped from torture in Uukrul's prisons several months ago. it seems that he is well recovered from his imprisonment	Garf 獨自坐在遠處的桌邊，向你們點點頭。你們過去和他說話。他說自己幾個月前從烏克魯監獄的酷刑中逃出來。看來他已經復原得很好。	draft	
@@ -1239,20 +1240,20 @@ msg:MSG.TBL:1098:body	 arthelemiss appears from the darkness and speaks in a sib
 msg:MSG.TBL:1099:body	 amiliaf speaks softly. "It was foretold that darkness would end at the hands of four sworn companions. i can see the present rushing into the prophecy, and I cannot stand back."	Amiliaf 輕聲說：「預言說，黑暗會在四位立誓的同伴手中終結。我看見現在正奔向預言，我不能袖手旁觀。」	draft	
 msg:MSG.TBL:1100:body	chel-Leth is a gaunt, pitiful figure. "I have led an ascetic life for my art. i have devoted my life to good works, but Uukrul has destroyed all I stood for. now, with nothing, I seek to collect full repayment from him."	Chel-Leth 是個憔悴可憐的人。「我為了技藝過著苦行的生活，一生行善，可是烏克魯毀了我珍視的一切。如今我一無所有，我要他加倍償還。」	draft	
 msg:MSG.TBL:1101:body	elani opens one of her magic books and quotes aloud. "Qanak sel dasoro, Qanak sel arminarq, Wur qanak minqarn, Wur nass." she gestures wildly to the ceiling and a spark flies from her finger, dislodging a piece of masonry	Elani 打開她的一本魔法書，高聲唸道：「Qanak sel dasoro, Qanak sel arminarq, Wur qanak minqarn, Wur nass.」她朝天花板狂亂地比劃，指尖飛出一點火花，打落了一塊磚石。	draft	
-msg:MSG.TBL:1102:body	 dranuth wipes the wine from his lips. "Uukrul is powerful, granted, but is he really that evil? in a way, you have to admire him. oh, I'll come if you need me, but I hope you realize it's a forlorn task."	Dranuth 擦掉嘴邊的酒。「烏克魯確實強大，但他真的那麼邪惡嗎？從某方面來說，你不得不佩服他。喔，需要我的話我會去，不過希望你們明白，這是一場沒有希望的任務。」	draft	
-msg:MSG.TBL:1103:body	jylbyrra looks up from her books of magical writings. "If you would put your trust in me, I would join the fight against darkness. none can hope to vanquish the evil one alone."	Jylbyrra 從魔法典籍中抬起頭來。「如果你們願意信任我，我就加入對抗黑暗的戰鬥。沒有人能夠單獨打敗那個惡魔。」	draft	
+msg:MSG.TBL:1102:body	 dranuth wipes the wine from his lips. "Uukrul is powerful, granted, but is he really that evil? in a way, you have to admire him. oh, I'll come if you need me, but I hope you realize it's a forlorn task."	Dranuth 擦掉嘴邊的酒。「烏克魯確實強大，但他真的那麼邪惡嗎？從某方面來說，你不得不佩服他。喔，需要我的話我會去，不過希望你們明白，這是個沒有希望的任務。」	draft	
+msg:MSG.TBL:1103:body	jylbyrra looks up from her books of magical writings. "If you would put your trust in me, I would join the fight against darkness. none can hope to vanquish the evil one alone."	Jylbyrra 從魔法典籍中抬起頭來。「如果你們願意信任我，我就加入對抗黑暗的戰鬥。沒有人能夠單獨打敗那個邪惡之徒。」	draft	
 msg:MSG.TBL:1204:body	 i, Suraqis, have here created a log of the wonders and perils of this mountain city Eriosthe. in it I have left my thoughts and reflections which may be of help to you who now read this	我，蘇拉奇斯，在此記錄這座山城埃里奧斯的奇觀與險境。我留下自己的想法與省思，或許能幫助正在閱讀的你。	draft	
 msg:MSG.TBL:1205:body	 the lord Uukrul has cast a pall of darkness across our land. it shames me to think he was once of our calling. now, twisted and ruined by promises of corruption, he mocks at us; but his arrogance will be his downfall	烏克魯領主讓黑暗籠罩了我們的土地。想到他曾是我們的同道，我深感羞愧。如今他被墮落的承諾扭曲摧毀，反過來嘲笑我們。但是他的傲慢終將使他敗亡。	draft	
 msg:MSG.TBL:1206:body	 Uukrul, fearing another attack by the Council, has hidden his black heart in a magical chalice, protected by six locks. each may be opened only by a petrified human heart	烏克魯害怕議會再次進攻，把他的黑心藏在一只魔法聖杯裡，由六道鎖守護。每一道鎖都只能用石化的人類心臟打開。	draft	
 msg:MSG.TBL:1207:body	 in the caverns hidden by a web of teleporters is a pool: a pool of tears. within the pool lies a small black rod. if that rod is taken to the beacon, the beacon can be lit	洞窟被層層傳送站遮掩，裡面有一座池子，一座淚之池。池裡有一根小小的黑棒。只要把黑棒帶到烽火臺，就能點燃烽火臺。	draft	
 msg:MSG.TBL:1208:body	 Uukrul's agents have hidden two hearts west of the caverns. i know not where they are, but have heard tell that one lies with the dead	烏克魯的手下在洞窟西邊藏了兩顆心。我不知道在哪裡，但是聽說其中一顆與死者同在。	draft	
-msg:MSG.TBL:1209:body	 the dark lord has warped the passages where he finally defeated the valiant Mara. she was forced to flee to the west and these passages, cursed and corrupted, now hide another heart	黑暗之主扭曲了他最後打敗英勇的瑪拉的那些通道。她被迫逃往西邊，那些受詛咒而腐化的通道，如今藏著另一顆心。	draft	
-msg:MSG.TBL:1210:body	 Uukrul commanded a dragon to guard one of the hearts, but the drake of the diamond took the dark lord's words and twisted them into a game of his own choosing	烏克魯命令一條龍守護其中一顆心。但是那條鑽石之龍把黑暗之主的話，扭曲成牠自己選的遊戲。	draft	
+msg:MSG.TBL:1209:body	 the dark lord has warped the passages where he finally defeated the valiant Mara. she was forced to flee to the west and these passages, cursed and corrupted, now hide another heart	英勇的瑪拉最後敗在黑暗之主手下，那一帶的通道也被他扭曲。她被迫逃往西邊，那些受詛咒而腐化的通道，如今藏著另一顆心。	draft	
+msg:MSG.TBL:1210:body	 Uukrul commanded a dragon to guard one of the hearts, but the drake of the diamond took the dark lord's words and twisted them into a game of his own choosing	烏克魯命令一條龍守護其中一顆心。但是那條菱形之龍曲解了黑暗之主的話，把它變成一場自己選定的遊戲。	draft	
 msg:MSG.TBL:1211:body	 the mirror within the diamond carries the promise of Eriosthe's future. Uukrul has cast a dark vision upon it which portends only doom. the fair image must be awakened, though I know not how	菱形中的鏡子承載著埃里奧斯未來的希望。烏克魯在上面投下黑暗的幻象，只預示毀滅。必須喚醒美好的影像，但我不知道該怎麼做。	draft	
-msg:MSG.TBL:1212:body	 the urn that hides the black heart lies behind an accursed maze of shifting walls. the heart holds the magic that lets the dark lord leave this plane: he can appear and vanish at will	藏著黑心的甕，在一座牆壁會移動的受詛迷宮後面。這顆心所含的魔法，讓黑暗之主能離開這個位面，隨意出現和消失。	draft	
-msg:MSG.TBL:1213:body	 Uukrul constructed a prison from the pyramid. only those possessing magical cards could move between its levels. the warders held and tortured many of Eriosthe's truest hearts. some who were with Mara fell here	烏克魯把角錐改建成監獄，只有持魔法卡的人才能在各層之間移動。獄卒囚禁並折磨了許多埃里奧斯最忠誠的人。瑪拉的一些同伴就死在這裡。	draft	
+msg:MSG.TBL:1212:body	 the urn that hides the black heart lies behind an accursed maze of shifting walls. the heart holds the magic that lets the dark lord leave this plane: he can appear and vanish at will	藏著黑心的甕，在一座受詛咒的迷宮後面，迷宮的牆壁會移動。這顆心所含的魔法，讓黑暗之主能離開這個位面，隨意出現和消失。	draft	
+msg:MSG.TBL:1213:body	 Uukrul constructed a prison from the pyramid. only those possessing magical cards could move between its levels. the warders held and tortured many of Eriosthe's truest hearts. some who were with Mara fell here	烏克魯把金字塔改建成監獄，只有持魔法卡的人才能在各層之間移動。獄卒囚禁並折磨了許多埃里奧斯最忠誠的人。瑪拉的一些同伴就死在這裡。	draft	
 msg:MSG.TBL:1214:body	 there are control rooms above the great underground river. these regulate the machines of Eriosthe. if they were ever destroyed Eriosthe could be crippled	地下大河的上方有幾間控制室，控制著埃里奧斯的機器。如果它們遭到摧毀，埃里奧斯可能就會癱瘓。	draft	
-msg:MSG.TBL:1215:body	 the carriageway which spans the mountain range is powered by the river. it is the only passage connecting east to west, and can be operated by a single spoken word	橫貫山脈的車道由河水提供動力。它是連接東西的唯一通路，只要說出一個字就能啟動。	draft	
+msg:MSG.TBL:1215:body	 the carriageway which spans the mountain range is powered by the river. it is the only passage connecting east to west, and can be operated by a single spoken word	橫貫山脈的車道由河水提供動力。它是連接東西的唯一通路，只要說出一個單字就能啟動。	draft	
 msg:MSG.TBL:1216:body	 Uukrul and his minions now occupy the great palace of the god Adron that lies at the eastern side of Eriosthe. he has twisted its purpose to his own dark ends, and laid chaos beyond its halls	烏克魯和他的爪牙，如今占據了埃里奧斯東邊阿德隆神的大宮殿。他把宮殿扭曲成自己黑暗目的的工具，又在廳堂後方布下混沌。	draft	
 msg:MSG.TBL:1217:body	 far below the palace is the machine that controls the beacon. the beacon draws energy from a rare and refined stone. with its blue cooling waters, it can burn undiminished for millenia, to serve Eriosthe	宮殿下方深處，有控制烽火臺的機器。烽火臺從一種稀有的精煉礦石汲取能量。有了藍色的冷卻水，它能持續燃燒數千年，為埃里奧斯服務。	draft	
 msg:MSG.TBL:1218:body	 if ever the dark lord should harness the power of the beacon he will terrorize the western lands. the beacon can be destroyed by releasing all its energies at once. it must never again become evil's servant	黑暗之主若是駕馭了烽火臺的力量，就會威脅西方諸國。一次釋放所有能量，就能摧毀烽火臺。絕對不能讓它再次成為邪惡的僕人。	draft	
@@ -1263,7 +1264,7 @@ msg:MSG.TBL:1257:body	Sagaris takes a small black cylinder from his robe. you re
 msg:MSG.TBL:1258:body	Mara smiles, but you can see her hands trembling. "I know your souls and ours will fly to join the Heroes above. to light the beacon you four must speak the last line of the prayer of lighting." (More)	瑪拉微笑著，但是你們看見她的手在顫抖。「我知道你們和我們的靈魂都會飛到天上，加入英雄的行列。要點燃烽火臺，你們四人必須說出點火禱文的最後一句。」（續）	draft	
 msg:MSG.TBL:1259:body	"I dare not myself complete the prayer. the final act must be yours alone." Mara closes her eyes, then turns, raises her arms and begins to chant the prayer of lighting. (More)	「我不敢自己唸完禱文，最後的行動必須由你們完成。」瑪拉閉上眼睛，然後轉過身，舉起雙臂，開始吟誦點火禱文。（續）	draft	
 msg:MSG.TBL:1260:body	umhir deln Fshofth, Du saq mishallfen/ ersan su stramanlisa du saq verhallfen/ itor ka skirian, thror qastura taras...		skip	虛構語言的禱文，玩家要接著輸入最後一句，保留原樣
-msg:MSG.TBL:1261:body	 as you intone the last words of Lairian, there is a deep rumbling sound. a beam of blinding light pierces the slot in the roof. the last thing you are aware of is a peaceful smile on the faces of Mara and Sagaris. (More)	你們吟誦完最後幾個萊里安文字時，響起一陣低沉的隆隆聲。一道刺眼的光束射穿頂上的插槽。你們最後意識到的，是瑪拉和薩加里斯臉上安詳的微笑。（續）	draft	
+msg:MSG.TBL:1261:body	 as you intone the last words of Lairian, there is a deep rumbling sound. a beam of blinding light pierces the slot in the roof. the last thing you are aware of is a peaceful smile on the faces of Mara and Sagaris. (More)	你們吟誦完 Lairian 禱文的最後一句時，響起一陣低沉的隆隆聲。一道刺眼的光束射穿頂上的插槽。你們最後意識到的，是瑪拉和薩加里斯臉上安詳的微笑。（續）	draft	
 msg:MSG.TBL:1264:body	 as if in a dream, your souls are drawn from your bodies. you are somehow aware of an immense explosion, yet you cannot feel anything. slowly your surroundings become more distinct. you realize that you are floating high into the sky. (More)	如夢似幻，你們的靈魂離開了身體。你們隱約知道發生了一場巨大的爆炸，卻什麼也感覺不到。四周漸漸清晰，你們發現自己正飄向高空。（續）	draft	
 msg:MSG.TBL:1265:body	 you look down on Eriosthe. as if in slow motion, you see the great Mountain City bathed in a brilliant light, brighter than a thousand suns. you keep ascending, and you notice the stars around you now, no longer high above. (More)	你們俯瞰埃里奧斯。彷彿慢動作一般，你們看見偉大的山城沐浴在耀眼的光芒中，比一千個太陽還要明亮。你們繼續上升，注意到星星就在身旁，不再高掛天際。（續）	draft	
 msg:CGMSG.TBL:0:body	 this utility lets you generate a novice party of four characters to explore through the mountain citadel of Eriosthe	這個工具可以建立一支四人的新手隊伍，去探索山中城塞埃里奧斯。	draft	
@@ -1289,9 +1290,9 @@ msg:CGMSG.TBL:34:body	 the ability to prophesy and scry visions of the future	�
 msg:CGMSG.TBL:40:body	 at the time of your apprenticeship, your tutor shows you four curious objects with mysterious powers. without explaining their functions, he says you may select just one. which do you choose?	你還是學徒的時候，導師給你看四件帶有神祕力量的奇物。他沒有說明用途，只說你可以選一件。你選哪一件？	draft	
 msg:CGMSG.TBL:41:body	 an amulet of brass with eight different colored stones set in it	一個黃銅護符，鑲著八顆不同顏色的石頭。	draft	
 msg:CGMSG.TBL:42:body	 an ancient book with a gilt cover, but in which every page appears to be blank	一本古書，有燙金的封面，但是每一頁似乎都是空白的。	draft	
-msg:CGMSG.TBL:43:body	 a scalloped dagger with a glowing blood red haft	一把扇貝紋的匕首，刀柄發出血紅色的光。	draft	
+msg:CGMSG.TBL:43:body	 a scalloped dagger with a glowing blood red haft	一把刃緣呈波浪狀的匕首，刀柄發出血紅色的光。	draft	
 msg:CGMSG.TBL:44:body	 a small plain looking wand with a glyph shaped like an eye carved into it	一根外表樸素的小魔杖，刻著眼睛形狀的符號。	draft	
-msg:CGMSG.TBL:48:body	 you push the door open, revealing a dark passage. after walking for a while you confront a nasty troll clutching a tempting sack. you are more interested in the sack than the troll. what would you be most likely to do?	你推開門，露出一條黑暗的通道。走了一會兒，你遇上一隻兇惡的巨魔，緊抓著一個誘人的袋子。比起巨魔，你對袋子更有興趣。你最可能怎麼做？	draft	
+msg:CGMSG.TBL:48:body	 you push the door open, revealing a dark passage. after walking for a while you confront a nasty troll clutching a tempting sack. you are more interested in the sack than the troll. what would you be most likely to do?	你推開門，眼前是一條黑暗的通道。走了一會兒，你遇上一隻兇惡的巨魔，緊抓著一個誘人的袋子。比起巨魔，你對袋子更有興趣。你最可能怎麼做？	draft	
 msg:CGMSG.TBL:49:body	 try to kill the troll to get the sack	試著殺死巨魔，搶走袋子。	draft	
 msg:CGMSG.TBL:50:body	 try to knock the troll out with a blunt weapon	試著用鈍器把巨魔打昏。	draft	
 msg:CGMSG.TBL:51:body	use your cunning to put the troll off guard, then snatch the sack	用計讓巨魔放鬆戒備，再搶走袋子。	draft	
@@ -1308,13 +1309,14 @@ msg:CGMSG.TBL:74:body	brace the walls and push them apart	撐住牆壁，把它�
 msg:CGMSG.TBL:75:body	 search for an exit	尋找出口。	draft	
 msg:CGMSG.TBL:76:body	call out for help	大聲呼救。	draft	
 msg:CGMSG.TBL:80:body	 at a tourney, an evil looking fighter with a heavy club calls you a contemptible blackguard. what do you do?	在一場比武大會上，一名面目可憎、拿著沉重木棒的戰士，罵你是卑鄙的無賴。你會怎麼做？	draft	
-msg:CGMSG.TBL:81:body	challenge his honor	為名譽向他挑戰。	draft	
+msg:CGMSG.TBL:81:body	challenge his honor	質疑他的名譽。	draft	
 msg:CGMSG.TBL:82:body	 insult him back again	罵回去。	draft	
 msg:CGMSG.TBL:83:body	congratulate him on his good judgement of character	恭喜他看人的眼光真準。	draft	
 msg:CGMSG.TBL:88:body	 you have broken into an enemy fortress. it's time for the victor to enjoy the spoils. do you...	你攻進了敵人的堡壘，該是勝利者享受戰利品的時候了。你會⋯⋯	draft	
 msg:CGMSG.TBL:89:body	pillage	洗劫	draft	
 msg:CGMSG.TBL:90:body	plunder	掠奪	draft	
 msg:CGMSG.TBL:91:body	rape	姦淫	draft	
+msg:CGMSG.TBL:92:body	burn	放火	draft	戰鬥動詞 burn 另有片段譯文
 msg:CGMSG.TBL:96:body	 you are exploring with two fighters. you disturb a fierce monster and a combat ensues. the fighters attack at once. what are you most likely to do initially?	你和兩名戰士一起探險，驚動了一隻兇猛的怪物，戰鬥開始。兩名戰士立刻進攻。你一開始最可能怎麼做？	draft	
 msg:CGMSG.TBL:97:body	 attack also	也一起進攻。	draft	
 msg:CGMSG.TBL:98:body	call for divine assistance	呼喚神的幫助。	draft	
@@ -1324,7 +1326,7 @@ msg:CGMSG.TBL:105:body	give the tablet to a prophet, or...	把石板交給先知
 msg:CGMSG.TBL:106:body	 sell the tablet for a profit?	賣掉石板換現金？	draft	
 msg:CGMSG.TBL:112:body	 you are forced to choose between your own life and the preservation of your deity's shrine from defilement by a hoard of marauding orcs. what do you do?	一群劫掠的獸人要褻瀆你所信奉神祇的神龕，你被迫在自己的性命和保護神龕之間選擇。你會怎麼做？	draft	
 msg:CGMSG.TBL:113:body	protect your skin and face eternal damnation in the afterlife	保住小命，死後面對永恆的詛咒。	draft	
-msg:CGMSG.TBL:114:body	protect the shrine and meet the afterlife rather sooner than you had hoped	保護神龕，比預期更早去見死後的世界。	draft	
+msg:CGMSG.TBL:114:body	protect the shrine and meet the afterlife rather sooner than you had hoped	保護神龕，比自己希望的更早踏進死後的世界。	draft	
 msg:CGMSG.TBL:115:body	flip a coin	擲硬幣決定。	draft	
 msg:CGMSG.TBL:116:body	 become an agnostic	改當不可知論者。	draft	
 msg:CGMSG.TBL:120:body	 during a difficult combat, your psychic powers become dangerously low. a fighter sustains a severe wound and is left near death. you can only manage one more spell, which will either heal the fighter or finish off the monster. which do you choose?	在一場艱苦的戰鬥中，你的靈力所剩無幾。一名戰士身受重傷，瀕臨死亡。你只能再施一道咒語，不是治好戰士，就是解決怪物。你選哪一個？	draft	
@@ -1339,7 +1341,7 @@ msg:CGMSG.TBL:137:body	eye of worm	蟲的眼睛	draft
 msg:CGMSG.TBL:138:body	 hair of newt	蠑螈的毛	draft	
 msg:CGMSG.TBL:139:body	 toe of snake	蛇的腳趾	draft	
 msg:CGMSG.TBL:140:body	 tail of frog	青蛙的尾巴	draft	
-msg:CGMSG.TBL:144:body	 you push the door open, revealing a dark passage. after walking for a while you surprise an old bearded man who hurriedly conceals a small flask in his gown. what would you be most likely to do?	你推開門，露出一條黑暗的通道。走了一會兒，你撞見一位留鬍子的老人，他急忙把一個小瓶子藏進袍子裡。你最可能怎麼做？	draft	
+msg:CGMSG.TBL:144:body	 you push the door open, revealing a dark passage. after walking for a while you surprise an old bearded man who hurriedly conceals a small flask in his gown. what would you be most likely to do?	你推開門，眼前是一條黑暗的通道。走了一會兒，你撞見一位留鬍子的老人，他急忙把一個小瓶子藏進袍子裡。你最可能怎麼做？	draft	
 msg:CGMSG.TBL:145:body	 kill him and take the flask	殺了他，拿走瓶子。	draft	
 msg:CGMSG.TBL:146:body	threaten to kill him if he doesn't give the flask to you	威脅他，不交出瓶子就殺了他。	draft	
 msg:CGMSG.TBL:147:body	use your cunning to put him off guard, then grab the flask	用計讓他放鬆戒備，再搶走瓶子。	draft	
@@ -1373,9 +1375,9 @@ msg:CGMSG.TBL:201:body	yes	敢	draft
 msg:CGMSG.TBL:202:body	 no	不敢	draft	
 msg:ENDMSG.TBL:0:body	 your journey slows, and you find yourselves in a huge palace, like the one within Eriosthe, yet much more regal. nearby, you see Mara and Sagaris. they approach, and their forms are now more whole and real than their bodies ever were. (More)	旅程慢了下來，你們來到一座巨大的宮殿，很像埃里奧斯裡的那一座，卻莊嚴得多。你們看見瑪拉和薩加里斯就在附近。他們走過來，形體比從前的肉身更完整、更真實。（續）	draft	
 msg:ENDMSG.TBL:1:body	Sagaris raises his hand in greeting. "You four,{,|,},~, have wrought a great victory. in Eriosthe, the end has come, the beacon has been lit. we are now with the gods, immortal and everliving." (More)	薩加里斯舉手致意。「你們四位，{、|、}、~，贏得了偉大的勝利。埃里奧斯走到了終點，烽火臺已經點燃。如今我們與眾神同在，不朽而永生。」（續）	draft	
-msg:ENDMSG.TBL:2:body	 he continues, "You may now know my true name: Suraqis, first of the Ancient kings. I was able to use arcane magic and the psychic will of the enchantress Mara to return from the past, to aid your party in your quest against darkness." (More)	他接著說：「現在你們可以知道我的真名了：蘇拉奇斯，先民的第一位國王。靠著祕法，以及女術士瑪拉的意志，我從過去歸來，幫助你們對抗黑暗。」（續）	draft	
+msg:ENDMSG.TBL:2:body	 he continues, "You may now know my true name: Suraqis, first of the Ancient kings. I was able to use arcane magic and the psychic will of the enchantress Mara to return from the past, to aid your party in your quest against darkness." (More)	他接著說：「現在你們可以知道我的真名了：蘇拉奇斯，先民的第一位國王。靠著祕法，以及女術士瑪拉的靈力與意志，我從過去歸來，幫助你們對抗黑暗。」（續）	draft	
 msg:ENDMSG.TBL:3:body	"But I could not reveal myself to you until the last moment, lest the knowledge should have passed also to Uukrul. even so, images of Suraqis tormented his dreams, and he would soon have known I was there. but that is all in the past." (More)	「可是不到最後一刻，我不能向你們透露身分，免得烏克魯也知道。即使如此，蘇拉奇斯的影像仍然折磨著他的夢，他遲早會發現我在那裡。不過，這都過去了。」（續）	draft	
-msg:ENDMSG.TBL:4:body	 Mara looks at last fulfilled, her features no longer wearied. she speaks, "We are now Heroes, to be sung of in taverns and blessed in temples, but greater things lie ahead. come, let us meet Adron, he has long been awaiting your arrival." (More)	瑪拉看起來終於圓滿了，臉上不再疲憊。她說：「我們現在是英雄了，會在酒館被歌頌，在神殿受祝福，但是還有更偉大的事在前方。來，我們去見阿德隆，他等候你們已久。」（續）	draft	
+msg:ENDMSG.TBL:4:body	 Mara looks at last fulfilled, her features no longer wearied. she speaks, "We are now Heroes, to be sung of in taverns and blessed in temples, but greater things lie ahead. come, let us meet Adron, he has long been awaiting your arrival." (More)	瑪拉似乎終於了卻心願，臉上不再疲憊。她說：「我們現在是英雄了，人們會在酒館歌頌我們，在神殿祝福我們，但是前方還有更偉大的事。來，我們去見阿德隆，他等候你們已久。」（續）	draft	
 msg:ENDMSG.TBL:5:body	Suraqis and Mara guide you through the palaces, past magnificent towering pillars towards a huge throne. in a blaze of light shining before you, you can make out the form of the great god Adron. (More)	蘇拉奇斯和瑪拉帶領你們穿過宮殿，走過高聳壯麗的柱子，來到巨大的王座前。在眼前閃耀的光芒中，你們看出偉大的神阿德隆的身影。（續）	draft	
 msg:ENDMSG.TBL:6:body	 as you approach the throne, you realize that your task is indeed complete, Uukrul has been destroyed, evil will never again dwell in Eriosthe. (More)	你們走近王座，明白自己的任務真的完成了。烏克魯已經消滅，邪惡再也不會盤據埃里奧斯。（續）	draft	
 msg:ENDMSG.TBL:7:body	 you gaze upward, and wonder if the rest of eternity is going to be this exciting...	你們抬頭仰望，心想：接下來的永恆，會不會也這麼刺激⋯⋯	draft	

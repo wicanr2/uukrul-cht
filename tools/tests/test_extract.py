@@ -73,7 +73,7 @@ class Extraction(unittest.TestCase):
         self.assertEqual(got.get("msg:MSG.TBL:21:title"), " the market place")
         self.assertEqual(got.get("code:UUKRUL.EXE:4B6C"), "~Play the game")
         self.assertEqual(len(got), len(rows), "key 重複")
-        self.assertIn("msg:MSG.TBL:752", unresolved)
+        self.assertIn("msg:MSG.TBL:1266", unresolved)
 
     def test_library_strings(self):
         # 執行期在撿拾物品、傳送站、遊戲選單看到的句子。期望值是直接在檔案裡找到的位置。

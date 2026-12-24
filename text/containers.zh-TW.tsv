@@ -7,7 +7,7 @@ code:UUKRUL.EXE:3359	  Ufthu DruthoGolthurFshofth		skip	由 slice: 的各段代�
 code:UUKRUL.EXE:3376	      Fire     FrostProtection   Healing Knowledge		skip	由 slice: 的各段代替
 code:UUKRUL.LIB:1850	|| 		skip	由 join: 的整句代替，或只是框線
 code:UUKRUL.LIB:1854	 ||		skip	由 join: 的整句代替，或只是框線
-code:UUKRUL.LIB:189B	it		skip	由 join: 的整句代替，或只是框線
+code:UUKRUL.LIB:189B	it	鈕	draft	傳送站只有一個按鈕時，接在「Press 」後面
 code:UUKRUL.LIB:1DD0	there is an 		skip	由 join: 的整句代替，或只是框線
 code:UUKRUL.LIB:1DDD	there is some 		skip	由 join: 的整句代替，或只是框線
 code:UUKRUL.LIB:1DEC	there are some 		skip	由 join: 的整句代替，或只是框線

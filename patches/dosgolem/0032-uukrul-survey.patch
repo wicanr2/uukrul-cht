@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 23:54:09 +0800
+Subject: [PATCH 32/32] =?UTF-8?q?uukrul-survey=EF=BC=9A=E5=8F=AF=E4=BB=A5?=
+ =?UTF-8?q?=E7=94=A8=E5=85=A8=E6=96=B0=E9=9A=8A=E4=BC=8D=E3=80=81=E5=BE=9E?=
+ =?UTF-8?q?=E6=AF=8F=E5=80=8B=E6=96=B9=E5=90=91=E8=B5=B0=E9=80=B2=E4=BA=8B?=
+ =?UTF-8?q?=E4=BB=B6=E6=A0=BC?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+附贈的隊伍去過一些地方，第一次進去才有的描述不會再出現；有些描述又和從哪一邊進來有關。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmd/uukrul-survey/main.go | 25 ++++++++++++++++++++++---
+ 1 file changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index a464c19a..ab307f6d 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -72,6 +72,8 @@ type survey struct {
+ 	kinds                       []int        // 只走這幾種事件；空的是全部
+ 	set                         map[int]byte // 開局前改的存檔位元組，例如劇情旗標
+ 	where                       bool         // 每一步都印出位置
++	unplayed                    bool         // 用全新隊伍的狀態
++	sides                       bool         // 每一格從所有走得進去的方向各走一次
+ 	font                        *xlate.Font
+ 	product                     *uukrul.Live // 產品用的設定：賢者的引號與圖形標籤由這裡抄
+ 	catalog                     uukrul.Catalog
+@@ -141,6 +143,11 @@ func (s *survey) boot() error {
+ 	if s.fresh, err = os.ReadFile(s.image); err != nil {
+ 		return err
+ 	}
++	if s.unplayed {
++		if s.fresh, err = os.ReadFile(filepath.Join(s.original, strings.ToUpper(s.party)+".GMI")); err != nil {
++			return err
++		}
++	}
+ 	g := s.machine()
+ 	g.configure(s.save)
+ 	if err := g.m.SetClockPercent(play.DefaultClock); err != nil {
+@@ -269,15 +276,25 @@ func (s *survey) jobs(level int) ([]job, error) {
+ 			seen[record] = true
+ 			j := job{spot: spot{level, x, y, 0}, cell: fmt.Sprintf("%d:%d:%d", level, x, y),
+ 				name: fmt.Sprintf("%d\t%d,%d\t%d/%d", level, x, y, kind, record>>6)}
++			var ways []job
+ 			for _, open := range []uint16{0, 3} { // 先找通的，再找有門的
+ 				for dir, d := range [4][2]int{{0, 1}, {1, 0}, {0, -1}, {-1, 0}} {
+ 					px, py := x+d[0], y+d[1]
+-					if !j.walk && px >= 0 && px < columns && py >= 0 && py < rows && cell>>(2*dir)&3 == open {
+-						j.spot, j.walk = spot{level, px, py, (dir + 2) % 4}, true
++					if px >= 0 && px < columns && py >= 0 && py < rows && cell>>(2*dir)&3 == open {
++						way := j
++						way.spot, way.walk = spot{level, px, py, (dir + 2) % 4}, true
++						ways = append(ways, way)
+ 					}
+ 				}
+ 			}
+-			out = append(out, j)
++			switch {
++			case len(ways) == 0:
++				out = append(out, j)
++			case s.sides:
++				out = append(out, ways...)
++			default:
++				out = append(out, ways[0])
++			}
+ 		}
+ 	}
+ 	return out, nil
+@@ -344,6 +361,8 @@ func run() (left int, err error) {
+ 	flag.BoolVar(&s.where, "where", false, "每一步都印出 關卡:x:y:朝向")
+ 	kind := flag.String("messages", "", "改成讓原版逐則印出訊息：story（主訊息）、sage（賢者的鑑定）、quiz（建立隊伍的問答）")
+ 	branches := flag.Int("tree", 0, "改成把事件裡的每個選擇都試過，印出英文與中文對照；數字是每個事件最多試幾次")
++	flag.BoolVar(&s.sides, "sides", false, "每一格從所有走得進去的方向各走一次；有些描述和從哪一邊進來有關")
++	flag.BoolVar(&s.unplayed, "new", false, "從全新隊伍（.GMI）的狀態走；附贈的 .IMG 去過一些地方，第一次進去才有的描述不會再出現")
+ 	flag.StringVar(&s.shots, "shots", "", "-tree 時把每一步的畫面存成 PNG 的目錄")
+ 	limit := flag.Duration("limit", 0, "超過這段時間就停；0 是不限")
+ 	flag.Parse()

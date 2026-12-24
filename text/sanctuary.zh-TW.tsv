@@ -1,7 +1,7 @@
 key	source	translation	status	note
 code:UUKRUL.OVR:BD95	^ is dead	^已經死了。	draft	
 code:UUKRUL.OVR:BD9F	^ picks it up	^拿走了。	draft	
-code:UUKRUL.OVR:DF92	Resting...	休息中...	draft	
+code:UUKRUL.OVR:DF92	Resting...	休息中⋯⋯	draft	
 code:UUKRUL.OVR:DF9D	Any key to stop	按任意鍵停止	draft	
 code:UUKRUL.OVR:E515	 advances to level 	升到等級	draft	
 code:UUKRUL.OVR:E529	is dead	已死亡	draft	
@@ -19,7 +19,7 @@ code:UUKRUL.OVR:EA26	Stored here:	存放於此：	draft
 code:UUKRUL.OVR:EA33	Stored at 	存放在	draft	
 code:UUKRUL.OVR:EA40	nothing	沒有東西	draft	
 code:UUKRUL.OVR:EA48	Arrow keys. ~$ exits.	方向鍵。~$ 離開	draft	
-code:UUKRUL.OVR:F0BE	~Rest to recuperate	~R 休息恢復體力	draft	
+code:UUKRUL.OVR:F0BE	~Rest to recuperate	~R 休息養傷	draft	
 code:UUKRUL.OVR:F0D2	~Skill levels	~S 技能等級	draft	
 code:UUKRUL.OVR:F0E0	~Open cache	~O 打開儲物箱	draft	
 code:UUKRUL.OVR:F0FB	~Leave sanctuary	~L 離開聖所	draft	

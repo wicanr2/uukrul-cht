@@ -29,7 +29,7 @@
     {"id": "loose-messages", "title": "改寫過才印的訊息：選項、數字、代號、兩則相接", "status": "done", "priority": "P0", "docs": "docs/spec/007-messages.md", "acceptance": "走訪各關時沒有留下英文訊息"},
     {"id": "review-3", "title": "第三輪獨立審查（2026-12-23）：中文輸入、銘文、標籤", "status": "done", "priority": "P0", "docs": "docs/spec/012-chinese-input.md", "acceptance": "十二項發現都有紅燈測試，修正後轉綠"},
     {"id": "ime-host", "title": "用新酷音、拼音、倉頡打中文名", "status": "done", "priority": "P1", "docs": "docs/spec/012-chinese-input.md", "acceptance": "使用者桌面是 Ubuntu 24.04 的 ibus 新酷音。同版本套件在虛擬顯示器打出中文名並存檔，送字的 Enter 不會進遊戲；倉頡、拼音也各一次"},
-    {"id": "proofread", "title": "從頭玩到結局，校對上下文", "status": "open", "priority": "P2", "acceptance": "每則訊息都由原版印過，結局以改存檔走完。剩下的是照正常流程玩一遍，看句子在當下的場合通不通順"},
+    {"id": "proofread", "title": "從頭玩到結局，校對上下文", "status": "open", "priority": "P2", "acceptance": "已通篇校對：訊息譯文由沒參與翻譯的 AI 代理讀過，有選擇的 239 處事件每個選擇都試過，全新隊伍從每個方向走過 20 關。1,257 則主訊息有 667 則在現場看過。剩下的要符合條件才觸發（戰利品、鑑定、公會人選、神諭、後段劇情），等照正常流程玩一遍"},
     {"id": "composed-more", "title": "驗證其餘拼接句：暗門、按鈕、頒發戒指、復活、牆上圖案", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每一種句型都拼得出中文。汙漬、按鈕、容器、門閂、復活、奧術戒指在現場看過；暗門、神殿戒指、牆上圖案、夾臂以組句測試驗證"},
     {"id": "sound", "title": "確認原版有沒有聲音", "status": "done", "priority": "P2", "acceptance": "有證據說明原版沒有聲音，視窗程式不需要音訊裝置", "docs": "docs/re/006-sound.md"},
     {"id": "symbols", "title": "查證 ^ \\x7f [ \\ ] { | } ~ / ` 的執行期意義", "status": "done", "priority": "P1", "docs": "docs/spec/007-messages.md", "acceptance": "每個符號有原版呼叫點與畫面證據"},

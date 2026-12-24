@@ -1,0 +1,767 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 23:48:16 +0800
+Subject: [PATCH 31/32] =?UTF-8?q?uukrul=EF=BC=9A=E7=B5=84=E5=8F=A5?=
+ =?UTF-8?q?=E5=8F=AF=E4=BB=A5=E6=8A=8A=E5=9C=B0=E9=BB=9E=E7=A7=BB=E5=88=B0?=
+ =?UTF-8?q?=E5=8F=A5=E9=A6=96=EF=BC=8C=E6=95=B4=E5=8F=A5=E5=BE=8C=E9=9D=A2?=
+ =?UTF-8?q?=E5=8F=AF=E4=BB=A5=E6=8E=A5=E6=8B=BC=E5=87=BA=E4=BE=86=E7=9A=84?=
+ =?UTF-8?q?=E5=8D=8A=E5=8F=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+豎井的句子照英文順序拼，畫面上是「一片漆黑在下面」。譯文以 ← 開頭的片段移到句首。
+難易說明後面接上「這裡有石頭可以綁繩子」時查不到譯文，整句留英文，現在前後分開查。
+uukrul-survey 加上 -tree：從讀鍵程序讀出這時收哪些鍵，把事件的每個選擇都試過，印出英中對照。
+它的覆繪設定改成和產品相同，賢者的話不再誤報成英文。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go             |  17 +-
+ apps/uukrul/combat_test.go         |  30 +++
+ apps/uukrul/loose.go               |  11 +
+ apps/uukrul/loose_test.go          |  25 ++
+ apps/uukrul/play/character_test.go |   4 +-
+ apps/uukrul/play/lang_test.go      |   2 +-
+ apps/uukrul/play/places_test.go    |   2 +-
+ apps/uukrul/play/play.go           |   6 +-
+ apps/uukrul/play/sentences_test.go |  42 ++--
+ cmd/uukrul-survey/main.go          |  24 +-
+ cmd/uukrul-survey/tree.go          | 368 +++++++++++++++++++++++++++++
+ 11 files changed, 503 insertions(+), 28 deletions(-)
+ create mode 100644 cmd/uukrul-survey/tree.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index 0d8fbffb..c4d01322 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -56,6 +56,9 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 				if len(source) > maxPart {
+ 					return nil, fmt.Errorf("uukrul: %s 的片段有 %d 字，上限是 %d", f[0], len(source), maxPart)
+ 				}
++				if front, ok := strings.CutPrefix(zh, frontMark); ok && (front == "" || strings.ContainsAny(front, "^{|}~\x7f[\\]")) {
++					return nil, fmt.Errorf("uukrul: %s 移到句首的片段不能是空的，也不能有隊員符號：%q", f[0], zh)
++				}
+ 				source = partMark + source
+ 			case kind == "join":
+ 				source = joinMark + source
+@@ -106,12 +109,15 @@ func (c Catalog) FindMessage(text string) (string, bool) {
+ // maxPart 比最長的片段、怪物名與物品名都長。
+ const maxPart = 64
+ 
++// frontMark 開頭的片段譯文移到句首：英文把地點放在句尾，中文要放前面（規格 010 §2）。
++const frontMark = "←"
++
+ // compose 把整句拆成片段、怪物名、物品名、數字與隊員符號，照原文順序接起來。有拆不掉的字就放棄。
+ // 取片段最少的拆法；一樣少時，前面的片段較長的優先。
+ func (c Catalog) compose(text string) (string, bool) {
+ 	type plan struct {
+-		parts int // 0 表示這裡之後拆不完
+-		zh    string
++		parts     int // 0 表示這裡之後拆不完
++		front, zh string
+ 	}
+ 	best := make([]plan, len(text)+1)
+ 	best[len(text)] = plan{parts: 1}
+@@ -122,11 +128,14 @@ func (c Catalog) compose(text string) (string, bool) {
+ 				continue
+ 			}
+ 			if zh, ok := c.piece(text[i : i+n]); ok {
+-				best[i] = plan{rest.parts + 1, zh + rest.zh}
++				best[i] = plan{rest.parts + 1, rest.front, zh + rest.zh}
++				if front, ok := strings.CutPrefix(zh, frontMark); ok {
++					best[i].front, best[i].zh = front+rest.front, rest.zh
++				}
+ 			}
+ 		}
+ 	}
+-	zh := best[0].zh
++	zh := best[0].front + best[0].zh
+ 	if best[0].parts == 0 || zh == "" {
+ 		return "", false
+ 	}
+diff --git a/apps/uukrul/combat_test.go b/apps/uukrul/combat_test.go
+index 544bdb22..ade2b2db 100644
+--- a/apps/uukrul/combat_test.go
++++ b/apps/uukrul/combat_test.go
+@@ -53,6 +53,36 @@ func TestComposeCombatSentence(t *testing.T) {
+ 	}
+ }
+ 
++// TestFrontedPart：譯文以 `←` 開頭的片段移到句首，英文放在句尾的地點才接得通順（規格 010 §2）。
++func TestFrontedPart(t *testing.T) {
++	c, err := LoadCatalog([]byte(header +
++		"code:A:1\tthere is a\t有\tpart\t\n" +
++		"code:A:2\t passage \t通道\tpart\t\n" +
++		"code:A:3\tbelow\t←下面\tpart\t\n" +
++		"code:A:4\tit is pitch black \t一片漆黑\tpart\t\n" +
++		"code:A:5\t, now\t←現在，\tpart\t\n"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for text, want := range map[string]string{
++		"there is a passage below":      "下面有通道。",
++		"it is pitch black below":       "下面一片漆黑。",
++		"there is a passage below, now": "下面現在，有通道。", // 兩個都要移時，照原文的先後
++		"there is a passage ":           "有通道。",
++		"there is a passage above":      "",
++	} {
++		if zh, _ := c.FindMessage(text); zh != want {
++			t.Errorf("%q：%q，預期 %q", text, zh, want)
++		}
++	}
++	// 移到前面會打亂「第幾個符號」的對應，所以不准帶隊員符號。
++	for _, zh := range []string{"←", "←^的下面", "←\\x7f"} {
++		if _, err := LoadCatalog([]byte(header + "code:A:1\t at^\x7f\t" + zh + "\tpart\t\n")); err == nil {
++			t.Errorf("片段譯文 %q 應該被拒絕", zh)
++		}
++	}
++}
++
+ // TestMonsterList：敵人清單在 x=206，每列 10 點；別處的同名文字不翻，與隊員同名也不翻。
+ func TestMonsterList(t *testing.T) {
+ 	for _, c := range []struct {
+diff --git a/apps/uukrul/loose.go b/apps/uukrul/loose.go
+index e9124d01..60e7be88 100644
+--- a/apps/uukrul/loose.go
++++ b/apps/uukrul/loose.go
+@@ -90,5 +90,16 @@ func (c Catalog) loose(text string) (string, bool) {
+ 			return a + b, true
+ 		}
+ 	}
++	// 整句後面接上拼出來的半句，例如「…, but there is a rock here that you could tie a rope to」。
++	for i := range text {
++		if text[i] != ',' {
++			continue
++		}
++		if head := c[looseMark+text[:i]]; head != "" {
++			if tail, ok := c.compose(text[i:]); ok {
++				return strings.TrimSuffix(head, "。") + tail, true
++			}
++		}
++	}
+ 	return "", false
+ }
+diff --git a/apps/uukrul/loose_test.go b/apps/uukrul/loose_test.go
+index b086ff7f..c1c7c8d3 100644
+--- a/apps/uukrul/loose_test.go
++++ b/apps/uukrul/loose_test.go
+@@ -50,3 +50,28 @@ func TestLooseMessages(t *testing.T) {
+ 		t.Errorf("單獨印的文字不用寬鬆比對，卻得到 %q", zh)
+ 	}
+ }
++
++// TestMessageWithComposedTail：豎井的難易說明後面，原版會接上「這裡有東西可以綁繩子」（規格 007 §8）。
++// 前半是訊息表的整句，後半由片段拼成。英文取自第 2 關 (0,8) 往下看。
++func TestMessageWithComposedTail(t *testing.T) {
++	c, err := LoadCatalog([]byte(header +
++		"msg:A:1:body\t there are only a few good handholds\t可以抓的地方不多。\tdraft\t\n" +
++		"msg:A:2:body\t it is a difficult climb, with few handholds\t很難爬。\tdraft\t\n" +
++		"code:B:1\t, but there is a \t，但是這裡有\tpart\t\n" +
++		"slice:B:2:0\trock\t石頭\tpart\t\n" +
++		"code:B:3\t here that you could tie a rope to\t可以綁繩子\tpart\t\n"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for text, want := range map[string]string{
++		"There are only a few good handholds, but there is a rock here that you could tie a rope to":          "可以抓的地方不多，但是這裡有石頭可以綁繩子。",
++		"It is a difficult climb, with few handholds, but there is a rock here that you could tie a rope to.": "很難爬，但是這裡有石頭可以綁繩子。",
++		// 有一半對不上就留英文
++		"There are only a few good handholds, but there is a tree here that you could tie a rope to": "",
++		"There are no handholds, but there is a rock here that you could tie a rope to":              "",
++	} {
++		if zh, ok := c.FindMessage(text); zh != want || ok != (want != "") {
++			t.Errorf("%q：%q %v，預期 %q", text, zh, ok, want)
++		}
++	}
++}
+diff --git a/apps/uukrul/play/character_test.go b/apps/uukrul/play/character_test.go
+index d3a8298f..2be1f957 100644
+--- a/apps/uukrul/play/character_test.go
++++ b/apps/uukrul/play/character_test.go
+@@ -12,7 +12,7 @@ func TestCharacterAndSanctuaryInChinese(t *testing.T) {
+ 	t.Parallel()
+ 	const boot = "60:Space,150:Space,270:Space,560:p"
+ 	items := func(first ...string) []string {
+-		return append([]string{"長衫與斗篷", "皮斗篷", "便帽", "短靴", "小盾", "木棒", "釘頭錘", "藥膏（已用完）", "黃寶石"}, first...)
++		return append([]string{"長衫與斗篷", "皮斗篷", "便帽", "短靴", "小盾", "木棒", "釘錘", "藥膏（已用完）", "黃寶石"}, first...)
+ 	}
+ 	runs := []struct {
+ 		party, script string
+@@ -30,7 +30,7 @@ func TestCharacterAndSanctuaryInChinese(t *testing.T) {
+ 		}},
+ 		{"hobbit", boot + ",760:d,800:d,840:w,930:l,990:Enter", 1040, []screen{
+ 			{frame: 825, since: 565, name: "門前", want: []string{"C 施法  I 祈禱  U 使用", "S 搜尋牆壁  M 地圖", "H 查看方位", "E 檢視隊伍", "L 傾聽門後"}},
+-			{frame: 920, since: 841, name: "聖所", want: []string{"聖所 URLASAR：", "C 施法  I 祈禱  U 使用", "R 休息恢復體力", "S 技能等級",
++			{frame: 920, since: 841, name: "聖所", want: []string{"聖所 URLASAR：", "C 施法  I 祈禱  U 使用", "R 休息養傷", "S 技能等級",
+ 				"O 打開儲物箱", "E 檢視隊伍", "L 離開聖所"}},
+ 			{frame: 980, since: 930, name: "離開聖所", want: []string{"離開聖所的方式：", "E 東側出口", "W 西側出口", "T 傳送裝置", "↵ 不離開"}},
+ 		}},
+diff --git a/apps/uukrul/play/lang_test.go b/apps/uukrul/play/lang_test.go
+index 7a8b0246..f25ebcf9 100644
+--- a/apps/uukrul/play/lang_test.go
++++ b/apps/uukrul/play/lang_test.go
+@@ -54,7 +54,7 @@ func TestSimplifiedSage(t *testing.T) {
+ 		other <- result{d, err}
+ 	}()
+ 	digest, problems, err := run("/text-zh-CN", "zh-CN", []screen{{frame: 1285, since: 1034, name: "鑑定結果", typed: ".%-?", want: []string{
+-		"短靴：", "贤者正在检视你们的物品...", "“嗯⋯⋯我看看⋯⋯这双绑带的短靴在我看来很普通。”"}}})
++		"短靴：", "贤者正在检视你们的物品⋯⋯", "“嗯⋯⋯我看看⋯⋯这双绑带的短靴在我看来很普通。”"}}})
+ 	tw := <-other
+ 	if err != nil || tw.err != nil {
+ 		t.Fatal(err, tw.err)
+diff --git a/apps/uukrul/play/places_test.go b/apps/uukrul/play/places_test.go
+index b6f54aeb..af8bf110 100644
+--- a/apps/uukrul/play/places_test.go
++++ b/apps/uukrul/play/places_test.go
+@@ -80,7 +80,7 @@ func TestPlacesInChinese(t *testing.T) {
+ 		{"賢者", ",884:Enter,954:1,1034:c,1114:y", 3, 12, 14, south, 1290, []screen{
+ 			{frame: 1100, since: 1034, name: "鑑定的費用", typed: labels, want: []string{"短靴：", "這件", "要花你們", "來鑑定。", "要付錢嗎 (y/n)？"}},
+ 			{frame: 1285, since: 1034, name: "鑑定結果", typed: labels, want: []string{"短靴：",
+-				"賢者正在檢視你們的物品...", "「嗯⋯⋯我看看⋯⋯這雙綁帶的短靴在我看來很普通。」"}},
++				"賢者正在檢視你們的物品⋯⋯", "「嗯⋯⋯我看看⋯⋯這雙綁帶的短靴在我看來很普通。」"}},
+ 		}},
+ 		{"撿拾", ",884:1", 1, 7, 14, east, 960, []screen{
+ 			{frame: 875, since: 791, name: "地上的東西", want: []string{"這裡有東西：", "(1-4) 由誰撿起來", "↵ 留在這裡", "這裡的地上有骨頭。"}},
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index e1a0c8c2..41a63835 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -178,7 +178,7 @@ func open(cfg Config) (*Session, error) {
+ 	}
+ 	lives := map[string]*uukrul.Live{}
+ 	for lang, dir := range texts {
+-		if lives[lang], err = newLive(font, dir, lang); err != nil {
++		if lives[lang], err = NewLive(font, dir, lang); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+@@ -243,8 +243,8 @@ func siblings(text, lang string) map[string]string {
+ 	return out
+ }
+ 
+-// newLive 載入一種語言的譯文與標籤。
+-func newLive(font *xlate.Font, dir, lang string) (*uukrul.Live, error) {
++// NewLive 載入一種語言的譯文與標籤。
++func NewLive(font *xlate.Font, dir, lang string) (*uukrul.Live, error) {
+ 	catalog, err := loadText(dir, lang)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/apps/uukrul/play/sentences_test.go b/apps/uukrul/play/sentences_test.go
+index 91afc737..585b8f2f 100644
+--- a/apps/uukrul/play/sentences_test.go
++++ b/apps/uukrul/play/sentences_test.go
+@@ -11,23 +11,29 @@ func TestComposedSentences(t *testing.T) {
+ 	}
+ 	for text, want := range map[string]string{
+ 		"There is a secret door in the North wall":                                                              "這裡有一扇暗門，就在北面的牆上。",
+-		"\x7f discovers`evidence of a secret door in the East wall":                                             "\x7f發現了跡象，有一扇暗門在東面的牆上。",
+-		"\x7f finds`the outline of a secret door in the South wall":                                             "\x7f找到了輪廓，有一扇暗門在南面的牆上。",
+-		"\x7f discovers a secret door in the West wall":                                                         "\x7f發現了有一扇暗門在西面的牆上。",
++		"\x7f discovers`evidence of a secret door in the East wall":                                             "\x7f發現了蛛絲馬跡：一扇暗門，就在東面的牆上。",
++		"\x7f finds`the outline of a secret door in the South wall":                                             "\x7f找到了輪廓：一扇暗門，就在南面的牆上。",
++		"\x7f discovers a secret door in the West wall":                                                         "\x7f發現了一扇暗門，就在西面的牆上。",
+ 		"The North wall glows, and you can detect the shape of a secret door there":                             "北面的牆發光，你們可以看出那裡有一扇暗門的形狀。",
+ 		"There is a`crimson stain on the floor here, covering two small indentations":                           "這裡的地板上有一片深紅色汙漬，蓋住兩個小凹痕。",
+ 		"There is an`ochre stain on the floor here, covering seven small indentations":                          "這裡的地板上有一片赭黃色汙漬，蓋住七個小凹痕。",
+ 		"It reads \"Turbine Gate C: Closed\"":                                                                   "上面寫著：「渦輪閘門 C：關閉」",
+ 		"Latch L":                                                                                               "門閂 L",
+-		"6 latches left":                                                                                        "6 道門閂未開。",
++		"6 latches left":                                                                                        "6 道門閂未到。",
+ 		"There is a cache in the wall which opens easily. It contains a huge sum of money.":                     "牆上有個暗格，很容易就打開了，裡面有好大一筆錢。",
+ 		"The floor here has a square carved on it, with 5 stars inlaid in silver.":                              "這裡的地板刻著一個方形，裡面用銀鑲著 5 顆星。",
+ 		"a die face marked IV is carved here":                                                                   "這裡刻著骰子的一面，標著 IV。",
+ 		"the resurrection succeeds,^ is alive again.[ has lost 250 experience points":                           "復活成功，^活過來了。[失去了 250 點經驗。",
+ 		"the resurrection succeeds,^ is alive again.[ has lost 250 experience points, and] Strength has fallen": "復活成功，^活過來了。[失去了 250 點經驗，]力量下降了。",
+-		"~ is awarded a ring of Copper in the arkana of Fire":                                                   "~獲頒銅戒指，奧術是火焰。",
+-		"} is awarded an anointed Silver ring from the god Ufthu":                                               "}獲頒銀戒指，由神祇祝聖：Ufthu。",
++		"~ is awarded a ring of Copper in the arkana of Fire":                                                   "~獲頒銅戒指，所屬的奧術是火焰。",
++		"} is awarded an anointed Silver ring from the god Ufthu":                                               "}獲頒銀戒指，祝聖的神祇是 Ufthu。",
+ 		"On the wall here is a painted pattern showing two squares above three diamonds":                        "這裡的牆上畫著圖案：兩個方形，下方是三個菱形。",
++		"there is a well lit area above":                                                                        "上面有一處明亮的地方。",
++		"you can see a passage at the far end":                                                                  "另一頭可以看見一條通道。",
++		"it is pitch black down there":                                                                          "下面一片漆黑。",
++		"you can't make out anything at the bottom":                                                             "底部什麼也看不清。",
++		"something moves in the shadows up there":                                                               "上面的陰影裡有東西在動。",
++		"There are only a few good handholds, but there is a hook here that you could tie a rope to":            "只有少數幾個可以抓牢的地方，但是這裡有鉤子可以綁繩子。",
+ 		"You have released two of the clamps already":                                                           "你們已經鬆開兩個夾臂。",
+ 	} {
+ 		if zh, _ := c.FindMessage(text); zh != want {
+@@ -36,18 +42,26 @@ func TestComposedSentences(t *testing.T) {
+ 	}
+ }
+ 
+-// TestStationButtons：傳送站的按鈕提示是逐段印的。
++// TestStationButtons：傳送站的按鈕提示是逐段印的。只有一個按鈕時，「one」換成「it」。
+ func TestStationButtons(t *testing.T) {
+ 	c, err := loadText("/text", "")
+ 	if err != nil {
+ 		t.Skip("沒有譯文")
+ 	}
+-	got := ""
+-	for _, text := range []string{"It has ", "three", " buttons:", "Press ", "one", ", or", "~$ to leave"} {
+-		zh, _ := c.Find(text)
+-		got += zh + "|"
+-	}
+-	if got != "這裡共有|  三個|按鈕：|任意按下|一個|，或|~$ 離開|" {
+-		t.Error(got)
++	for _, x := range []struct {
++		texts []string
++		want  string
++	}{
++		{[]string{"It has ", "three", " buttons:", "Press ", "one", ", or", "~$ to leave"}, "這裡共有|  三個|按鈕：|按上面的|一個|，或|~$ 離開|"},
++		{[]string{"It has ", "one", " button:", "Press ", "it", ", or", "~$ to leave"}, "這裡共有|一個|按鈕：|按上面的|鈕|，或|~$ 離開|"},
++	} {
++		got := ""
++		for _, text := range x.texts {
++			zh, _ := c.Find(text)
++			got += zh + "|"
++		}
++		if got != x.want {
++			t.Errorf("%q，預期 %q", got, x.want)
++		}
+ 	}
+ }
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index ef182db6..a464c19a 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -73,9 +73,11 @@ type survey struct {
+ 	set                         map[int]byte // 開局前改的存檔位元組，例如劇情旗標
+ 	where                       bool         // 每一步都印出位置
+ 	font                        *xlate.Font
++	product                     *uukrul.Live // 產品用的設定：賢者的引號與圖形標籤由這裡抄
+ 	catalog                     uukrul.Catalog
+ 	skipped                     map[string]bool // 標成 skip 的原文，供程式比對，不顯示
+ 
++	shots       string // -tree 每一步的畫面存在這裡；空的是不存
+ 	image, menu string // 存檔與選單快照的路徑
+ 	fresh       []byte // 沒改過的存檔
+ 	english     map[string]string
+@@ -175,7 +177,7 @@ func (s *survey) visit(j job) error {
+ 		return err
+ 	}
+ 	g.configure(s.save)
+-	g.live = uukrul.NewLive(s.font, s.catalog)
++	g.live = s.live()
+ 	g.live.Record = true
+ 	prints, messages := 0, 0
+ 	menu, quiet := map[string]bool{}, true // 進關時印的是探索選單；之後只看到選單就是沒有反應
+@@ -306,10 +308,20 @@ func (s *survey) load(font string) (err error) {
+ 			}
+ 		}
+ 	}
+-	s.catalog, err = uukrul.LoadCatalog(files...)
++	if s.catalog, err = uukrul.LoadCatalog(files...); err != nil {
++		return err
++	}
++	s.product, err = play.NewLive(s.font, s.text, "")
+ 	return err
+ }
+ 
++// live 是新的覆繪，設定與產品相同。
++func (s *survey) live() *uukrul.Live {
++	l := uukrul.NewLive(s.font, s.catalog)
++	l.Quotes, l.Labels = s.product.Quotes, s.product.Labels
++	return l
++}
++
+ func parseSpot(text string) (spot, error) {
+ 	p, err := play.ParsePlacement(text)
+ 	return spot{p.Level, p.X, p.Y, p.Facing}, err
+@@ -331,6 +343,8 @@ func run() (left int, err error) {
+ 	set := flag.String("set", "", "開局前改存檔的位元組，十六進位 位移=值[,…]；用來跳到後段劇情（docs/re/005 列出旗標）")
+ 	flag.BoolVar(&s.where, "where", false, "每一步都印出 關卡:x:y:朝向")
+ 	kind := flag.String("messages", "", "改成讓原版逐則印出訊息：story（主訊息）、sage（賢者的鑑定）、quiz（建立隊伍的問答）")
++	branches := flag.Int("tree", 0, "改成把事件裡的每個選擇都試過，印出英文與中文對照；數字是每個事件最多試幾次")
++	flag.StringVar(&s.shots, "shots", "", "-tree 時把每一步的畫面存成 PNG 的目錄")
+ 	limit := flag.Duration("limit", 0, "超過這段時間就停；0 是不限")
+ 	flag.Parse()
+ 	if s.original == "" || s.save == "" || s.text == "" || *font == "" {
+@@ -414,7 +428,11 @@ func run() (left int, err error) {
+ 			faults++
+ 			break
+ 		}
+-		if err := s.visit(j); err != nil {
++		walk := s.visit
++		if *branches > 0 {
++			walk = func(j job) error { return s.explore(j, *branches) }
++		}
++		if err := walk(j); err != nil {
+ 			fmt.Printf("%s\t\t失敗\t%v\n", j.name, err)
+ 			faults++
+ 		}
+diff --git a/cmd/uukrul-survey/tree.go b/cmd/uukrul-survey/tree.go
+new file mode 100644
+index 00000000..c03a28c9
+--- /dev/null
++++ b/cmd/uukrul-survey/tree.go
+@@ -0,0 +1,368 @@
++package main
++
++import (
++	"bytes"
++	"cmp"
++	"encoding/json"
++	"fmt"
++	"hash/fnv"
++	"image"
++	"image/png"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"unicode"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/apps/uukrul/play"
++	"github.com/wicanr2/dosgolem/internal/state"
++)
++
++// -tree：走進事件格之後，把每個選擇都試過，印出每一步的英文訊息與畫面上的中文，供校對上下文。
++//
++// 原版讀鍵的程序（UUKRUL.LIB 檔內段 103D 的 069E）只收允許集合裡的鍵。停在那裡等鍵時，
++// 集合在它堆疊框的 [bp-20h]，32 bytes；068B 不挑鍵，用在打字和「按任意鍵」。
++const (
++	setReturn = 0x711 // 069E 呼叫 0A71 的返回位址
++	anyReturn = 0x692 // 068B 的
++	waitAt    = 0xA73 // 停住的 int 16h
++	settle    = 6     // 停在讀鍵幾個畫格才算印完
++	patience  = 1500  // 等這麼多畫格還沒停就不等了
++)
++
++// moment 是一次等鍵時的全部狀態。
++type moment struct {
++	machine, dos []byte
++	live         []byte
++}
++
++type tree struct {
++	s     *survey
++	j     job
++	g     *game
++	seen  map[string]bool // 走過的畫面與允許集合
++	lines map[string]bool // 上一步畫面上的中文
++	quiet bool            // 走進去之後還沒有任何訊息
++	said  string          // 這一步的英文訊息
++	nodes int
++	shot  int
++	limit int
++}
++
++func (t *tree) save() (moment, error) {
++	var m, d bytes.Buffer
++	if err := t.g.m.SaveState(&m); err != nil {
++		return moment{}, err
++	}
++	if err := t.g.d.SaveState(&d); err != nil {
++		return moment{}, err
++	}
++	live, err := json.Marshal(t.g.live.Snapshot())
++	return moment{m.Bytes(), d.Bytes(), live}, err
++}
++
++func (t *tree) restore(o moment) error {
++	t.g = t.s.machine()
++	if err := t.g.m.LoadState(bytes.NewReader(o.machine)); err != nil {
++		return err
++	}
++	if err := t.g.d.LoadState(bytes.NewReader(o.dos)); err != nil {
++		return err
++	}
++	t.g.configure(t.s.save)
++	var shot uukrul.Snapshot
++	if err := json.Unmarshal(o.live, &shot); err != nil {
++		return err
++	}
++	t.g.live = t.s.live()
++	t.g.live.Record = true
++	t.g.live.Restore(shot)
++	return nil
++}
++
++// allowed 回停在讀鍵時收哪些鍵；空字串是沒有停在讀鍵。"any" 是不挑鍵。
++func (t *tree) allowed() string {
++	if !t.g.d.Blocked {
++		return ""
++	}
++	c := stepCPU{t.g.m}
++	stack := uint32(c.SS()) << 4
++	switch c.Read16(stack + uint32(c.SP())) {
++	case anyReturn:
++		return "any"
++	case setReturn:
++		var keys []byte
++		at := stack + uint32(c.BP()-0x20)
++		for i := range 256 {
++			if c.Read8(at+uint32(i/8))>>(i%8)&1 == 1 {
++				keys = append(keys, byte(i))
++			}
++		}
++		return string(keys)
++	}
++	return fmt.Sprintf("any@%04X:%04X", c.CS(), c.IP())
++}
++
++// exploring 判斷是不是回到探索：六個指令都收。移動鍵依當下的地形增減，不拿來比。
++func exploring(set string) bool {
++	for _, k := range "CIUSMHE" {
++		if !strings.ContainsRune(set, k) {
++			return false
++		}
++	}
++	return true
++}
++
++type shown struct {
++	x, y int
++	text string
++}
++
++// step 按鍵，跑到下一次等鍵，印出這一步的英文與中文。
++func (t *tree) step(indent int, label string, keys ...string) error {
++	fresh, found := map[string]bool{}, []shown{}
++	look := func() {
++		for _, l := range t.g.live.Snapshot().Lines {
++			text := strings.TrimSpace(string(slices.DeleteFunc(slices.Clone(l.Text), func(r rune) bool { return r >= 0xF0000 })))
++			id := fmt.Sprintf("%d,%d,%s", l.Print.X0, l.Print.Y, text)
++			if text != "" && !fresh[id] {
++				fresh[id] = true
++				if !t.lines[id] {
++					found = append(found, shown{l.Print.X0, l.Print.Y, text})
++				}
++			}
++		}
++	}
++	if len(keys) == 0 {
++		keys = []string{""}
++	}
++	for _, k := range keys {
++		if err := t.g.run(2, k); err != nil {
++			return err
++		}
++		for quiet, n := 0, 0; quiet < settle && n < patience && !t.g.d.Exited; n += 2 {
++			if err := t.g.run(2, ""); err != nil {
++				return err
++			}
++			t.g.live.Frame(t.g.m.Indexed(), t.g.m.FramePalette())
++			look()
++			if t.g.d.Blocked && len(t.g.d.Keys) == 0 {
++				quiet += 2
++			} else {
++				quiet = 0
++			}
++		}
++	}
++	for n := 0; t.g.d.Blocked && (stepCPU{t.g.m}).IP() != waitAt && n < 5000; n++ { // 走出計時中斷，堆疊才是讀鍵程序的
++		if err := t.g.m.Step(); err != nil {
++			return err
++		}
++	}
++	t.lines = maps.Clone(fresh)
++	pad := strings.Repeat("  ", indent)
++	fmt.Printf("%s- %s\t%q\n", pad, label, t.allowed())
++	t.said = ""
++	for _, m := range t.g.live.Messages {
++		if text := strings.TrimSpace(m.Text); text != "" {
++			t.quiet = false
++			t.said += text + "\n"
++			t.s.messages[m.Text] = true
++			mark := ""
++			if !m.Chinese {
++				mark = "（還是英文）"
++				if t.s.skipped[m.Text] {
++					mark = "（謎題答案）"
++				}
++			}
++			fmt.Printf("%s  E %s%s\n", pad, text, mark)
++		}
++	}
++	slices.SortStableFunc(found, func(a, b shown) int { return cmp.Compare(a.y, b.y) })
++	if label == "進關" && exploring(t.allowed()) { // 選單每次都一樣，不印
++		found = nil
++	}
++	for _, f := range found {
++		fmt.Printf("%s  C %d,%d %s\n", pad, f.x, f.y, f.text)
++	}
++	for _, p := range t.g.live.Prints {
++		if !p.Chinese && strings.ContainsFunc(p.Text, unicode.IsLetter) {
++			fmt.Printf("%s  印英 %d,%d %s\n", pad, p.X0, p.Y, p.Text)
++		}
++	}
++	if t.s.shots != "" {
++		t.shot++
++		name := fmt.Sprintf("%s-%03d.png", strings.ReplaceAll(t.j.cell, ":", "-"), t.shot)
++		fmt.Printf("%s  圖 %s\n", pad, name)
++		if err := shoot(t.g, filepath.Join(t.s.shots, name)); err != nil {
++			return err
++		}
++	}
++	t.g.live.Messages, t.g.live.Prints = nil, nil
++	return nil
++}
++
++// keyName 把允許集合裡的一個字元換成送得進去的鍵名。128 以上是掃描碼加 80h。
++func keyName(b byte) string {
++	switch b {
++	case 13:
++		return "Enter"
++	case 27:
++		return "Esc"
++	case 32:
++		return "Space"
++	case 0x80 + 0x48:
++		return "Up"
++	case 0x80 + 0x50:
++		return "Down"
++	case 0x80 + 0x4B:
++		return "Left"
++	case 0x80 + 0x4D:
++		return "Right"
++	}
++	if b > 32 && b < 127 {
++		return string(rune(b))
++	}
++	return ""
++}
++
++func (t *tree) print() string {
++	h := fnv.New64a()
++	h.Write(t.g.m.Indexed())
++	return fmt.Sprintf("%x|%s", h.Sum64(), t.allowed())
++}
++
++// grow 從現在的等鍵處往下試每一個鍵。
++func (t *tree) grow(depth int) error {
++	pad := strings.Repeat("  ", depth)
++	set := t.allowed()
++	switch {
++	case t.g.d.Exited:
++		fmt.Printf("%s= 程式結束\n", pad)
++		return nil
++	case set == "":
++		fmt.Printf("%s= 沒有停在讀鍵\n", pad)
++		return nil
++	case strings.Contains(set, "?"):
++		fmt.Printf("%s= 進入戰鬥\n", pad)
++		return nil
++	case exploring(set):
++		// 這一格多出來的指令，例如 O 打開柵欄、L 傾聽門後，也要試。
++		if set = strings.Trim(strings.Map(func(r rune) rune {
++			if strings.ContainsRune("ACDEHIMSUW", r) || r < 'A' || r > 'Z' {
++				return -1
++			}
++			return r
++		}, set), ""); set == "" {
++			fmt.Printf("%s= 回到探索\n", pad)
++			return nil
++		}
++	}
++	id, said := t.print(), set+"|"+t.said // 換一位隊員做同樣的事，訊息一樣就不再往下
++	if t.seen[id] || t.said != "" && t.seen[said] {
++		fmt.Printf("%s= 走過了\n", pad)
++		return nil
++	}
++	t.seen[id], t.seen[said] = true, t.said != ""
++	if depth > 12 || t.nodes >= t.limit {
++		fmt.Printf("%s= 不再往下，允許 %q\n", pad, set)
++		return nil
++	}
++	var tries [][]string
++	if strings.HasPrefix(set, "any") || len(set) > 40 { // 幾乎整個鍵盤都收的是打字欄
++		tries = [][]string{{"Enter"}, {"x", "Enter"}}
++	} else {
++		used := map[string]bool{}
++		for _, b := range []byte(set) {
++			if b >= 'a' && b <= 'z' {
++				b -= 32
++			}
++			if k := keyName(b); k != "" && !used[k] {
++				used[k] = true
++				tries = append(tries, []string{k})
++			}
++		}
++		if len(tries) > 2 { // 檢視隊伍到處都一樣
++			tries = slices.DeleteFunc(tries, func(k []string) bool { return k[0] == "E" })
++		}
++	}
++	here, err := t.save()
++	if err != nil {
++		return err
++	}
++	lines := t.lines
++	for i, keys := range tries {
++		if i > 0 {
++			if err := t.restore(here); err != nil {
++				return err
++			}
++			t.lines = lines
++		}
++		t.nodes++
++		if err := t.step(depth, strings.Join(keys, " "), keys...); err != nil {
++			fmt.Printf("%s  失敗 %v\n", pad, err)
++			continue
++		}
++		if err := t.grow(depth + 1); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// explore 走進一個事件格，把整棵樹印出來。
++func (s *survey) explore(j job, limit int) error {
++	b := bytes.Clone(s.fresh)
++	if err := (play.Placement{Level: j.level, X: j.x, Y: j.y, Facing: j.facing, Set: s.set}).Apply(b); err != nil {
++		return err
++	}
++	if err := os.WriteFile(s.image, b, 0o644); err != nil {
++		return err
++	}
++	t := &tree{s: s, j: j, g: s.machine(), seen: map[string]bool{}, limit: limit}
++	if err := state.Load(s.menu, t.g.m, t.g.d); err != nil {
++		return err
++	}
++	t.g.configure(s.save)
++	t.g.live = s.live()
++	t.g.live.Record = true
++	fmt.Printf("\n## %s %s\n", levels[j.level], strings.ReplaceAll(j.name, "\t", " "))
++	if err := t.step(0, "進關", "p"); err != nil {
++		return err
++	}
++	if !exploring(t.allowed()) { // 一進關就有事件
++		return t.grow(1)
++	}
++	t.quiet = true
++	keys := []string{"w"}
++	if !j.walk {
++		keys = nil
++	}
++	if err := t.step(0, "走進", keys...); err != nil {
++		return err
++	}
++	for i := 0; i < 3 && exploring(t.allowed()) && t.quiet; i++ {
++		if err := t.step(0, "右轉", "d"); err != nil {
++			return err
++		}
++	}
++	return t.grow(1)
++}
++
++func shoot(g *game, path string) error {
++	indexed, palette := g.m.Indexed(), g.m.FramePalette()
++	g.live.Frame(indexed, palette)
++	out := make([]uint8, 640*400*4)
++	for i := range 640 * 400 {
++		c := palette[indexed[i/640/2*320+i%640/2]]
++		copy(out[i*4:], []uint8{c[0], c[1], c[2], 0xFF})
++	}
++	g.live.Layer.Draw(out, 2, nil)
++	f, err := os.Create(path)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	return png.Encode(f, &image.RGBA{Pix: out, Stride: 640 * 4, Rect: image.Rect(0, 0, 640, 400)})
++}

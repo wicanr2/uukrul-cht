@@ -9,6 +9,7 @@
 #   tools/probe.sh survey [參數…]          走過各關的事件格，列出還是英文的訊息，輸出在 workplace/survey/
 #                                          三個容器並行，全部關卡約半小時；例：survey -levels 1,3
 #                                          -messages story|sage|quiz 改成讓原版逐則印出訊息表
+#                                          -tree 25 -only 0:12:4 改成把事件的每個選擇都試過，印出英中對照
 # 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

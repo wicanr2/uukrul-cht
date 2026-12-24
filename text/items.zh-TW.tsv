@@ -116,8 +116,8 @@ item:44:desc	there is a religious symbol carved on it	上面刻著宗教符號�
 item:45:base	short club	短棒	draft	
 item:45:name	bludgeon	大頭棒	draft	
 item:45:desc	this is a nasty looking weapon	看起來很兇狠的武器。	draft	
-item:46:base	mace	釘頭錘	draft	
-item:46:desc	it is a sturdy, well made mace	一把堅固、做工精良的釘頭錘。	draft	
+item:46:base	mace	釘錘	draft	
+item:46:desc	it is a sturdy, well made mace	一把堅固、做工精良的釘錘。	draft	
 item:47:base	flail	連枷	draft	
 item:47:desc	it is well made, but unremarkable	做工不錯，但沒什麼特別。	draft	
 item:48:base	morning star	流星錘	draft	
@@ -147,7 +147,7 @@ item:56:base	sword	劍	draft
 item:56:name	scimitar	彎刀	draft	
 item:56:desc	it has a broad, curved blade	刀刃寬而彎曲。	draft	
 item:57:base	sword	劍	draft	
-item:57:name	soul cleaver	裂魂刀	draft	
+item:57:name	soul cleaver	裂魂劍	draft	
 item:57:desc	it looks like a normal sword	看起來是把普通的劍。	draft	
 item:58:base	sword	劍	draft	
 item:58:name	killer blade	殺手之刃	draft	

@@ -97,7 +97,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 - `text/authority.tsv` 是唯一譯名表。人名、地名、神祇、咒語、物品先入表再翻譯。
 - 控制碼與佔位符號的種類和數量要與原文一致。
 - 中文不需要的片段（例如複數的 `s`）標 `blank`，不是給玩家看的字串標 `skip`，兩者譯文都留空（`docs/spec/006`）。
-  拼句子用的片段標 `part`，譯文可以是空的（`docs/spec/010`）。
+  拼句子用的片段標 `part`，譯文可以是空的；要移到句首的以 `←` 開頭（`docs/spec/010`）。
 - 藏字謎題（每個字的第幾個字母）與填字提示要中英並列，`note` 寫明原因。
 - 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 產生，收錄全部漢字，不因缺字改譯。
   hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。

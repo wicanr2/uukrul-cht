@@ -38,8 +38,8 @@ code:UUKRUL.EXE:7CD8	Couldn't load SERIF.FNT		skip
 code:UUKRUL.LIB:274	Screens.CSC		skip	
 code:UUKRUL.LIB:B9F	     		skip	
 code:UUKRUL.LIB:D44	The poison affecting^ has worn off	^身上的毒已經消退。	draft	
-code:UUKRUL.LIB:D67	^ has returned to] normal strength	^恢復了原本的力氣。	draft	
-code:UUKRUL.LIB:D8A	Your vitality has returned to normal	你們的活力恢復正常了。	draft	
+code:UUKRUL.LIB:D67	^ has returned to] normal strength	^恢復了原本的力量。	draft	
+code:UUKRUL.LIB:D8A	Your vitality has returned to normal	你們的體力恢復正常了。	draft	
 code:UUKRUL.LIB:DAF	The light spell begins to fade	照明咒語開始減弱。	draft	
 code:UUKRUL.LIB:DCE	The passage of time returns to normal	時間的流動恢復正常了。	draft	
 code:UUKRUL.LIB:11AE	Keyed.Tbl		skip	
@@ -107,7 +107,7 @@ code:UUKRUL.OVR:1EEB	^ defends	^採取防禦。	draft
 code:UUKRUL.OVR:5BD0	ITEMS.Tbl		skip	
 code:UUKRUL.OVR:735E	ITEMS.Tbl		skip	
 code:UUKRUL.OVR:9765	The poison affecting^ has worn off	^身上的毒已經消退。	draft	
-code:UUKRUL.OVR:979F	^ has returned to] normal strength	^恢復了原本的力氣。	draft	
+code:UUKRUL.OVR:979F	^ has returned to] normal strength	^恢復了原本的力量。	draft	
 code:UUKRUL.OVR:97DC	The passage of time returns to normal	時間的流動恢復正常了。	draft	
 code:UUKRUL.OVR:AFCD	Stream.Tbl		skip	
 code:UUKRUL.OVR:B21C	Keyed.Tbl		skip	

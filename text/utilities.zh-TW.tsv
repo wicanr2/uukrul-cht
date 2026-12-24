@@ -50,7 +50,7 @@ code:UUKRUL.EXE:2808	| Restore Game from Backup Position |	| 從備份點恢復�
 code:UUKRUL.EXE:282E	This utility will start your game again from the	這個工具會讓遊戲回到你上次	draft	
 code:UUKRUL.EXE:285F	point where you last backed up in a Sanctuary.	在聖所備份的地方重新開始。	draft	
 code:UUKRUL.EXE:288E	Are you sure you want to reset the game (~y/~n) ?	確定要恢復到備份點嗎 (~y/~n)？	draft	
-code:UUKRUL.EXE:28C0	Resetting game...	正在重設遊戲...	draft	
+code:UUKRUL.EXE:28C0	Resetting game...	正在重設遊戲⋯⋯	draft	
 code:UUKRUL.EXE:2A03	| Restart Whole Game with a New Party |	| 用新隊伍重新開始遊戲 |	draft	
 code:UUKRUL.EXE:2A2B	This utility will reset your game completely to	這個工具會把遊戲完全重設到	draft	
 code:UUKRUL.EXE:2A5B	the beginning. A preset party will be created.	最初的狀態，並建立預設隊伍。	draft	
@@ -59,7 +59,7 @@ code:UUKRUL.EXE:2AB9	generate a fresh party of your own. All play	也可以自�
 code:UUKRUL.EXE:2AE6	with your current party will be lost.	目前隊伍的進度將會全部消失。	draft	
 code:UUKRUL.EXE:2B0C	Are you sure you want to restart the game (~y/~n) ?	確定要重新開始遊戲嗎 (~y/~n)？	draft	
 code:UUKRUL.EXE:2B40	Please reconfirm (~y/~n) ?	請再確認一次 (~y/~n)？	draft	
-code:UUKRUL.EXE:2B5B	Resetting game...	正在重設遊戲...	draft	
+code:UUKRUL.EXE:2B5B	Resetting game...	正在重設遊戲⋯⋯	draft	
 code:UUKRUL.EXE:2B6D	Freshimg.Tbl		skip	
 code:UUKRUL.EXE:2D3F	|| UTILITIES ||	|| 工具程式 ||	draft	
 code:UUKRUL.EXE:2D4F	[~1]		skip	選項編號
@@ -80,7 +80,7 @@ code:UUKRUL.EXE:3BF7	Paladin.	聖騎士。	draft
 code:UUKRUL.EXE:3C00	Priest.	祭司。	draft	
 code:UUKRUL.EXE:3C08	Magician.	法師。	draft	
 code:UUKRUL.EXE:3C12	CG.Tbl		skip	
-code:UUKRUL.EXE:3C19	Press ~$ to proceed...	按 ~$ 繼續...	draft	
+code:UUKRUL.EXE:3C19	Press ~$ to proceed...	按 ~$ 繼續⋯⋯	draft	
 code:UUKRUL.EXE:3C30	that's all the questions for^. this is how[ will start...	^的問題都問完了。[一開始會是這樣⋯⋯	draft	
 code:UUKRUL.EXE:3E43	Character #	             第	draft	
 code:UUKRUL.EXE:3E4F	 is a 	位是	draft	
@@ -102,7 +102,7 @@ code:UUKRUL.EXE:4412	Magician :	法師：	draft
 code:UUKRUL.EXE:4428	 on this disk	在這張磁片上	draft	
 code:UUKRUL.EXE:4436	 with that name	使用這個名稱	draft	
 code:UUKRUL.EXE:4446	If you wish to play with multiple parties, you can	如果想用好幾支隊伍來玩，	draft	
-code:UUKRUL.EXE:4479	give this party a specific name (up to 7 characters).	可以替這支隊伍取名（最多 7 個英文字）。	draft	
+code:UUKRUL.EXE:4479	give this party a specific name (up to 7 characters).	可以替這支隊伍取名（最多 7 個英文字母）。	draft	
 code:UUKRUL.EXE:44AF	The standard name for a party is "GAME". Use this	隊伍的預設名稱是「GAME」。	draft	
 code:UUKRUL.EXE:44E1	if you will only be playing with one party.	只玩一支隊伍的話，用這個名稱即可。	draft	
 code:UUKRUL.EXE:450D	Type the new party name, or ~$ for the standard name.	請輸入新的隊伍名稱，按 ~$ 使用預設名稱。	draft	

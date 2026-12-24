@@ -31,11 +31,11 @@ code:UUKRUL.OVR:4A21	 heals its wounds	治好了自己的傷	part
 code:UUKRUL.OVR:4B45	 stretches the passage of time	延緩了時間的流動	part	
 code:UUKRUL.OVR:4E3A	, and drains^'s energy	，吸走^的能量	part	
 code:UUKRUL.OVR:4E51	 to silence~	，讓~無法出聲	part	
-code:UUKRUL.OVR:4E5E	 lowering your vitality	，降低你們的活力	part	
+code:UUKRUL.OVR:4E5E	 lowering your vitality	，降低你們的體力	part	
 code:UUKRUL.OVR:4E76	 lowering your dexterity	，降低你們的敏捷	part	
 code:UUKRUL.OVR:509A	 to weaken^'s hit maximum	，削弱^的生命上限	part	
 code:UUKRUL.OVR:50B4	 to silence}	，讓}無法出聲	part	
-code:UUKRUL.OVR:50C1	 to sap^'s strength	，耗損^的力氣	part	
+code:UUKRUL.OVR:50C1	 to sap^'s strength	，耗損^的力量	part	
 code:UUKRUL.OVR:50D5	 to stretch time	，延緩時間	part	
 code:UUKRUL.OVR:52A0	 casts a pall of silence	施放寂靜之幕	part	
 code:UUKRUL.OVR:530B	, but it has no effect	，但是沒有作用	part	
@@ -126,7 +126,7 @@ code:UUKRUL.OVR:8F9E	~Run from combat	~R 逃離戰鬥	draft
 code:UUKRUL.OVR:8FAF	Run away (~y/~n) ?	要逃跑嗎 (~y/~n)？	draft	
 code:UUKRUL.OVR:9495	??:88		skip	
 code:UUKRUL.OVR:9788	^ is no longer stunned	^從昏迷中恢復了。	draft	
-code:UUKRUL.OVR:97C2	Your vitality is restored	你們的活力恢復了。	draft	
+code:UUKRUL.OVR:97C2	Your vitality is restored	你們的體力恢復了。	draft	
 code:UUKRUL.OVR:9802	You are no longer protected from magic	你們不再受到魔法防護。	draft	
 code:UUKRUL.OVR:9829	The silken shroud vanishes	絲幕消失了。	draft	
 code:UUKRUL.OVR:9844	The shell around~ dissipates	~周圍的護殼消散了。	draft	
@@ -165,7 +165,6 @@ code:UUKRUL.OVR:19675	The 		part
 code:UUKRUL.OVR:1A764	KEYED.Tbl		skip	
 code:UUKRUL.OVR:1A8E2	MONSTERS.Tbl		skip	
 code:UUKRUL.OVR:1D245	 		part	
-msg:CGMSG.TBL:92:body	burn	灼燒	part	
 slice:UUKRUL.OVR:6A5E:0	attack	攻擊	part	
 slice:UUKRUL.OVR:6A5E:7	strike	擊打	part	
 slice:UUKRUL.OVR:6A5E:14	scald	燙傷	part	

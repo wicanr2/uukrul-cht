@@ -104,13 +104,16 @@ def _record(data, pos, dictionary):
     parts = []
     if title:
         raw = data[pos + 1 : body]
-        if raw.find(0) != title - 1:
+        if 0 not in raw and data[body : body + 1] == b"\0":
+            raw += b"\0"  # MSG.TBL 752 的長度沒算進結尾的 00。標題完整，本文是空的
+        if raw.find(0) != len(raw) - 1:
             raise TextError(f"{pos:X} 的標題長度 {title} 沒有落在第一個 00")
         parts.append(("title", dictionary.expand(raw[:-1], context)))
     end = data.find(0, body)
     if end < 0:
         raise TextError(f"{pos:X} 沒有結尾 00")
-    parts.append(("body", dictionary.expand(data[body:end], context)))
+    if end > body or not parts:
+        parts.append(("body", dictionary.expand(data[body:end], context)))
     return parts
 
 

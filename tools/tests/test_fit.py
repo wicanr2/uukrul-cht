@@ -42,6 +42,16 @@ class Fit(unittest.TestCase):
         self.assertEqual([e.split("：")[0] for e in uukcheck.overflow(rows("食物糧草"), self.serif, wide)], ["第 2 行 放不下"])
         self.assertEqual(uukcheck.overflow(HEAD + "a\ts\t\tblank\t\n", self.serif, wide), [])
 
+    def test_names_in_lists(self):
+        # 清單裡的物品名與怪物名照英文寬度排，放不下會整個留英文。mace 寬 23 點，可放 5 格。首字大寫時也要放得下。
+        wide = lambda ch: ch > "\u2fff"
+        errors = lambda key, en, zh: [e.split("：")[0] for e in uukcheck.overflow(HEAD + f"{key}\t{en}\t{zh}\tdraft\t\n", self.serif, wide)]
+        self.assertEqual(errors("item:46:base", "mace", "釘頭錘"), ["第 2 行 放不下"])
+        self.assertEqual(errors("item:46:name", "mace", "釘頭錘"), ["第 2 行 放不下"])
+        self.assertEqual(errors("item:46:base", "mace", "釘錘"), [])
+        self.assertEqual(errors("monster:5", "Bat", "大蝙蝠"), ["第 2 行 放不下"])
+        self.assertEqual(errors("item:46:desc", "it is", "描述印在整行，不受英文寬度限制"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -119,8 +119,8 @@ def overflow(text, serif, wide):
         cells = line.split("\t")
         if len(cells) != len(HEADER) or cells[3] in EMPTY | {"part"}:
             continue
-        if cells[0].startswith(("item:", "join:")):
-            continue  # 會嵌進別的句子或印在有固定寬度的清單，不以原文寬度為準
+        if cells[0].startswith("join:") or cells[0].startswith("item:") and cells[0].endswith(":desc"):
+            continue  # 會嵌進別的句子，或自己印一整行，不以原文寬度為準
         if is_message(cells[0], unescape(cells[1])):
             english, chinese = (names(unescape(c)) for c in cells[1:3])
             for width in MESSAGE_WIDTHS:
@@ -129,7 +129,10 @@ def overflow(text, serif, wide):
                     errors.append(f"第 {n} 行 行數太多：{cells[0]} 寬 {width} 時中文 {need} 行，英文 {room} 行")
                     break
             continue
-        room = text_width(serif, unescape(cells[1])) // CELL
+        english = unescape(cells[1])
+        room = text_width(serif, english) // CELL
+        if cells[0].startswith("item:"):  # 清單與標題裡首字可能是大寫
+            room = min(room, text_width(serif, english[:1].upper() + english[1:]) // CELL)
         need = sum(1 + wide(ch) for ch in unescape(cells[2]).replace("~", ""))
         if need > room:
             errors.append(f"第 {n} 行 放不下：{cells[0]} 要 {need} 格，只有 {room} 格")
