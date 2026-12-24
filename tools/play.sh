@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 開繁中版視窗。程式在容器內執行，畫面透過主機的 X11 顯示。
 #   tools/play.sh [uukrul-play 的參數…]     例：tools/play.sh -party hobbit
-#   tools/play.sh -lang zh-CN …             簡體中文，要先跑 tools/run.sh simplify
+#   tools/play.sh -lang zh-CN …             一開始就用簡體；不給就用上次在工具列選的
 #   tools/play.sh locale                    備妥 zh_TW 語系資料，才能用主機的輸入法打中文名（只需一次）
 #   tools/play.sh smoke                     在虛擬顯示器跑一遍，截圖放 workplace/play/smoke/
 # 存檔在 workplace/play/save/，第一次由原版複製，之後沿用。截圖在 workplace/play/screenshots/。
-# F12 中文／原版，F11 全螢幕，F10 截圖。原版沒有聲音。
+# 上方的工具列可以換語言、開作弊選項。有簡體譯文（tools/run.sh simplify）才會出現簡體。F12 中文／原版，F11 全螢幕，F10 截圖。原版沒有聲音。
 # 先跑 tools/probe.sh setup、tools/run.sh font、tools/probe.sh build。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,18 +21,19 @@ if [[ "${1:-}" == locale ]]; then # ibus 的 X 服務不接受 C.UTF-8；資料�
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -v "$work/locale:/out" --entrypoint cp \
         uukrul-ime:r2 -r /locale/zh_TW.UTF-8 /out/
 fi
-text="$root/text"
-for ((i = 1; i < $#; i++)); do # 語言決定掛哪一個譯文目錄，參數照樣交給 uukrul-play
+text=/text cn=()
+if [[ -d "$work/text-zh-CN" ]]; then cn=(-v "$work/text-zh-CN:/text-zh-CN:ro"); fi
+for ((i = 1; i < $#; i++)); do # 語言決定從哪一個譯文目錄開始，參數照樣交給 uukrul-play
     next=$((i + 1))
-    if [[ "${!i}" == -lang && "${!next}" == zh-CN ]]; then text="$work/text-zh-CN"; fi
+    if [[ "${!i}" == -lang && "${!next}" == zh-CN ]]; then text=/text-zh-CN; fi
 done
-ls "$text"/*.tsv >/dev/null 2>&1 || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
+[[ "$text" == /text || ${#cn[@]} -gt 0 ]] || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
 base=(--rm --init --pull=never --network none --memory 2g --cpus 2 --pids-limit 256
     --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp
-    -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$text:/text:ro"
+    -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$root/text:/text:ro" "${cn[@]}"
     -v "$work/font:/font:ro" -v "$work/play:/data")
 image=dosgolem-go-ebiten:1.24-r1
-game=(/app/uukrul-play -original /orig -text /text -font /font/uukrul-zh-TW.golemfnt -audio=false)
+game=(/app/uukrul-play -original /orig -text "$text" -font /font/uukrul-zh-TW.golemfnt -audio=false)
 
 if [[ "${1:-}" == smoke ]]; then
     rm -rf "$work/play/smoke" && mkdir -p "$work/play/smoke"

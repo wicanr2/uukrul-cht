@@ -1,0 +1,494 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 14:31:45 +0800
+Subject: [PATCH 29/30] =?UTF-8?q?uukrul=EF=BC=9A=E4=BD=9C=E5=BC=8A?=
+ =?UTF-8?q?=E9=81=B8=E9=A0=85=E7=9A=84=E6=A0=B8=E5=BF=83?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+在原版改生命與狀態的程序入口改參數，或插入一次原版自己的呼叫；點數、食物與金錢在印字時補。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/cheat.go      | 218 +++++++++++++++++++++++++++++++++
+ apps/uukrul/cheat_test.go | 245 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 463 insertions(+)
+ create mode 100644 apps/uukrul/cheat.go
+ create mode 100644 apps/uukrul/cheat_test.go
+
+diff --git a/apps/uukrul/cheat.go b/apps/uukrul/cheat.go
+new file mode 100644
+index 00000000..85d1aef5
+--- /dev/null
++++ b/apps/uukrul/cheat.go
+@@ -0,0 +1,218 @@
++package uukrul
++
++// Cheats 是玩家打開的作弊選項（規格 020）。零值是全部關著。
++type Cheats struct {
++	Unhurt bool `json:"unhurt"` // 不會受傷
++	Points bool `json:"points"` // 德行與靈力用不完
++	Food   bool `json:"food"`   // 食物全滿
++}
++
++// Machine 是作弊要用的機器：讀得到，也寫得進去。
++type Machine interface {
++	CPU
++	Write8(linear uint32, v uint8)
++	Write16(linear uint32, v uint16)
++	// FarCall 先執行 seg:off 那支程序，再回到目前這道指令。連續呼叫時，後插入的先執行。
++	FarCall(seg, off uint16, args ...uint16)
++}
++
++// Cheater 照選項改原版的狀態。全部關著時不寫入。
++type Cheater struct {
++	Cheats
++	Give  int // 還沒給的錢
++	Money int // 最近看到的金錢；-1 是還沒載入隊伍
++
++	resting uint32 // 已經在這個堆疊位置插入過呼叫，回來時要放行
++}
++
++// UUKRUL.LIB 的程序（uukrul-cht docs/re/007），都在同一段。
++const (
++	addHPEntry  = 0x0B22 // 隊員、增減量
++	statusEntry = 0x08A4 // 隊員、狀態、開關
++	redrawEntry = 0x13F3 // 隊員、y
++	timeEntry   = 0x137D
++)
++
++var (
++	addHPSig  = []uint8{0x55, 0x89, 0xE5, 0x83, 0xEC, 0x50, 0x8B, 0x46, 0x08, 0xBA, 0x60, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x81, 0xC7, 0xA2, 0x33}
++	statusSig = []uint8{0x55, 0x89, 0xE5, 0x83, 0xEC, 0x67, 0x8B, 0x46, 0x0A, 0xBA, 0x60, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x81, 0xC7, 0xA2, 0x33}
++	timeSig   = []uint8{0x55, 0x89, 0xE5, 0xA1, 0xC3, 0x77, 0x03, 0x06, 0x42, 0x33}
++)
++
++// 主遊戲資料段的位址，與隊員紀錄裡的位移。
++const (
++	mainFont = 0x8817
++	foodAt   = 0x3326
++	moneyAt  = 0x3328
++
++	worstAt  = 0x0C
++	hpAt     = 0x12
++	maxHPAt  = 0x14
++	pointsAt = 0x1C
++	statesAt = 0x5A
++)
++
++const (
++	pointsFull = 99 // 比自然回復的上限高；喝藥水本來就可以超過上限
++	foodLimit  = 480
++	moneyLimit = 99999
++	fullHeal   = 1999 // 原版自己補滿生命時給的增減量
++	dead       = 8
++)
++
++// Total 是目前的金錢，連同還沒入帳的；還沒載入隊伍時是 -1。
++func (c *Cheater) Total() int {
++	if c.Money < 0 {
++		return -1
++	}
++	return max(c.Money, min(c.Money+c.Give, moneyLimit))
++}
++
++// ailments 是各選項擋掉的狀態。虛弱與瀕死由生命決定，不必擋。
++func (c *Cheater) ailments() (out []uint16) {
++	if c.Unhurt {
++		out = append(out, 3, 5, 6, dead) // 中毒、染疫、昏迷、死亡
++	}
++	if c.Food {
++		out = append(out, 2, 4) // 飢餓、挨餓
++	}
++	return out
++}
++
++// Wants 回報要不要在這個 IP 呼叫 Step。
++func (c *Cheater) Wants(ip uint16) bool {
++	return ip == printEntry || ip == addHPEntry || ip == statusEntry || ip == timeEntry
++}
++
++// Step 在每道指令前呼叫，要先問過 Wants。
++func (c *Cheater) Step(m Machine) {
++	switch m.IP() {
++	case printEntry:
++		c.supply(m)
++	case addHPEntry:
++		delta := linear(m.SS(), m.SP()+4)
++		if c.Unhurt && matches(m, addHPSig) && int16(m.Read16(delta)) < 0 {
++			m.Write16(delta, fullHeal)
++		}
++	case statusEntry:
++		on, state := linear(m.SS(), m.SP()+4), uint16(m.Read8(linear(m.SS(), m.SP()+6)))
++		if m.Read8(on) == 0 || !matches(m, statusSig) {
++			return
++		}
++		for _, bad := range c.ailments() {
++			if state == bad {
++				m.Write8(on, 0)
++			}
++		}
++	case timeEntry:
++		c.recover(m)
++	}
++}
++
++// matches 比對目前位置的程式位元組。
++func matches(m CPU, sig []uint8) bool {
++	for i, b := range sig {
++		if m.Read8(linear(m.CS(), m.IP()+uint16(i))) != b {
++			return false
++		}
++	}
++	return true
++}
++
++func member(m CPU, i, off uint16) uint32 {
++	return linear(m.DS(), memberRecords[mainFont]+i*memberSize+off)
++}
++
++// partyLoaded 回報資料段裡有沒有一支合理的隊伍。
++func partyLoaded(m CPU) bool {
++	for i := uint16(0); i < 4; i++ {
++		name, limit := m.Read8(member(m, i, 0)), int16(m.Read16(member(m, i, maxHPAt)))
++		if name == 0 || name > 11 || limit <= 0 || limit > 2000 || m.Read8(member(m, i, worstAt)) > dead {
++			return false
++		}
++	}
++	return true
++}
++
++// supply 在主遊戲印字時補點數、食物與金錢。這時不會在加減的中途。
++func (c *Cheater) supply(m Machine) {
++	code := linear(m.CS(), printEntry)
++	for i, b := range printSig {
++		if b >= 0 && m.Read8(code+uint32(i)) != uint8(b) {
++			return
++		}
++	}
++	if m.Read16(code+sigFontAt) != mainFont || !partyLoaded(m) {
++		c.Money = -1
++		return
++	}
++	if c.Points {
++		for i := uint16(2); i < 4; i++ {
++			if at := member(m, i, pointsAt); m.Read8(member(m, i, worstAt)) < dead && m.Read16(at) < pointsFull {
++				m.Write16(at, pointsFull)
++			}
++		}
++	}
++	if at := linear(m.DS(), foodAt); c.Food && m.Read16(at) < foodLimit {
++		m.Write16(at, foodLimit)
++	}
++	c.Money = readBCD(m, linear(m.DS(), moneyAt))
++	if total := c.Total(); total > c.Money {
++		writeBCD(m, linear(m.DS(), moneyAt), total)
++		c.Money = total
++	}
++	c.Give = 0
++}
++
++// recover 在時間前進時請原版補滿生命、解除狀態、重畫那一行。
++func (c *Cheater) recover(m Machine) {
++	bad := c.ailments()
++	if len(bad) == 0 || !matches(m, timeSig) || !partyLoaded(m) {
++		return
++	}
++	here := linear(m.SS(), m.SP()) + 1
++	if c.resting == here { // 插入的呼叫都跑完了
++		c.resting = 0
++		return
++	}
++	for i := uint16(0); i < 4; i++ {
++		if m.Read8(member(m, i, worstAt)) >= dead {
++			continue
++		}
++		if c.Unhurt && int16(m.Read16(member(m, i, hpAt))) < int16(m.Read16(member(m, i, maxHPAt))) {
++			m.FarCall(m.CS(), addHPEntry, i, fullHeal)
++			c.resting = here
++		}
++		states := m.Read16(member(m, i, statesAt))
++		cured := false
++		for _, s := range bad {
++			cured = cured || states>>s&1 != 0
++		}
++		if !cured {
++			continue
++		}
++		m.FarCall(m.CS(), redrawEntry, i, 0)
++		for _, s := range bad {
++			if states>>s&1 != 0 {
++				m.FarCall(m.CS(), statusEntry, i, s, 0)
++			}
++		}
++		c.resting = here
++	}
++}
++
++// readBCD 讀 4 bytes 的 BCD，低位在前。
++func readBCD(m CPU, at uint32) (v int) {
++	for i := uint32(4); i > 0; i-- {
++		b := int(m.Read8(at + i - 1))
++		v = v*100 + b>>4*10 + b&15
++	}
++	return v
++}
++
++func writeBCD(m Machine, at uint32, v int) {
++	for i := uint32(0); i < 4; i++ {
++		m.Write8(at+i, uint8(v/10%10<<4|v%10))
++		v /= 100
++	}
++}
+diff --git a/apps/uukrul/cheat_test.go b/apps/uukrul/cheat_test.go
+new file mode 100644
+index 00000000..b1393ebe
+--- /dev/null
++++ b/apps/uukrul/cheat_test.go
+@@ -0,0 +1,245 @@
++package uukrul
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++	"testing"
++)
++
++// 主遊戲的字型編號位址與各程序的位置（uukrul-cht docs/re/007）。
++const (
++	tMain    = 0x8817
++	tLibCode = 0x1C8B
++)
++
++// partyMachine 是手工排的主遊戲：四位隊員、點數上限、食物與金錢，加上三支程序開頭的位元組。
++type partyMachine struct {
++	*fakeCPU
++	writes int
++	calls  []string
++}
++
++func (p *partyMachine) Write8(a uint32, v uint8) { p.writes++; p.mem[a] = v }
++func (p *partyMachine) Write16(a uint32, v uint16) {
++	p.writes++
++	p.mem[a], p.mem[a+1] = uint8(v), uint8(v>>8)
++}
++func (p *partyMachine) FarCall(seg, off uint16, args ...uint16) {
++	p.calls = append([]string{fmt.Sprintf("%04X:%04X%v", seg, off, args)}, p.calls...) // 後插入的先執行
++}
++
++func (p *partyMachine) member(i uint16) uint16 { return 0x33A2 + 0x60*i }
++
++func newParty() *partyMachine {
++	p := &partyMachine{fakeCPU: newPrintCall("Go", 40, 95)}
++	// 印字程序改成主遊戲那一份
++	p.put(tCode, 0x6A+9, 0x17, 0x88)
++	p.put(tCode, 0x6A+18, 0x17, 0x88)
++	p.put(tCode, 0x6A+29, 0x18, 0x88)
++	p.word(tData, tMain, 1)
++	for i, name := range []string{"Frodo", "Sam", "Argorn", "Gandalf"} {
++		at := p.member(uint16(i))
++		p.put(tData, at, uint8(len(name)))
++		p.put(tData, at+1, []uint8(name)...)
++		p.word(tData, at+0x12, 20)
++		p.word(tData, at+0x14, 30)
++		p.word(tData, at+0x5A, 1) // 健康
++	}
++	p.word(tData, p.member(2)+0x1C, 4)
++	p.word(tData, p.member(3)+0x1C, 120) // 喝過藥水，本來就更多
++	p.word(tData, 0x3326, 55)
++	p.put(tData, 0x3328, 0x09, 0x01, 0, 0) // 109 元
++	p.put(tLibCode, 0x0B22, 0x55, 0x89, 0xE5, 0x83, 0xEC, 0x50, 0x8B, 0x46, 0x08, 0xBA, 0x60, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x81, 0xC7, 0xA2, 0x33)
++	p.put(tLibCode, 0x08A4, 0x55, 0x89, 0xE5, 0x83, 0xEC, 0x67, 0x8B, 0x46, 0x0A, 0xBA, 0x60, 0x00, 0xF7, 0xE2, 0x8B, 0xF8, 0x81, 0xC7, 0xA2, 0x33)
++	p.put(tLibCode, 0x137D, 0x55, 0x89, 0xE5, 0xA1, 0xC3, 0x77, 0x03, 0x06, 0x42, 0x33)
++	return p
++}
++
++// enter 走到 0C67 段的某支程序，參數由左到右推入。
++func (p *partyMachine) enter(ip uint16, args ...uint16) {
++	p.cs, p.ip, p.sp = tLibCode, ip, 0x0700
++	p.word(tStack, 0x0700, 0x1234)
++	p.word(tStack, 0x0702, 0x2222)
++	for i, a := range args {
++		p.word(tStack, 0x0704+2*uint16(len(args)-1-i), a)
++	}
++	p.writes, p.calls = 0, nil
++}
++
++func (p *partyMachine) arg(fromTop uint16) uint16 { return p.Read16(linear(tStack, 0x0704+2*fromTop)) }
++
++func step(c *Cheater, p *partyMachine) {
++	if c.Wants(p.IP()) {
++		c.Step(p)
++	}
++}
++
++// TestCheatsOffWriteNothing：全部關著時不寫入；標題程式、還沒載入隊伍、特徵不符也不寫入（規格 020）。
++func TestCheatsOffWriteNothing(t *testing.T) {
++	all := Cheats{Unhurt: true, Points: true, Food: true}
++	for name, c := range map[string]struct {
++		cheats Cheats
++		change func(*partyMachine)
++		writes bool
++	}{
++		"全部關著":    {Cheats{}, func(*partyMachine) {}, false},
++		"標題程式":    {all, func(p *partyMachine) { p.fakeCPU = newPrintCall("Go", 40, 95) }, false},
++		"還沒載入隊伍":  {all, func(p *partyMachine) { p.put(tData, p.member(3), 0) }, false},
++		"生命上限不合理": {all, func(p *partyMachine) { p.word(tData, p.member(1)+0x14, 0) }, false},
++		"對照":      {all, func(*partyMachine) {}, true},
++	} {
++		p := newParty()
++		c.change(p)
++		step(&Cheater{Cheats: c.cheats}, p)
++		if (p.writes > 0) != c.writes {
++			t.Errorf("%s：印字時寫入 %d 次", name, p.writes)
++		}
++	}
++	for _, ip := range []uint16{0x0B22, 0x08A4, 0x137D} {
++		for name, c := range map[string]struct {
++			cheats Cheats
++			broken bool
++		}{"關著": {Cheats{}, false}, "特徵不符": {all, true}} {
++			p := newParty()
++			p.word(tData, p.member(0)+0x5A, 1<<3)
++			p.enter(ip, 0, 3, 0xFFFF)
++			if c.broken {
++				p.put(tLibCode, ip+4, 0x77)
++			}
++			step(&Cheater{Cheats: c.cheats}, p)
++			if p.writes > 0 || len(p.calls) > 0 {
++				t.Errorf("%04X %s：寫入 %d 次，呼叫 %q", ip, name, p.writes, p.calls)
++			}
++		}
++	}
++}
++
++// TestCheatUnhurt：傷害改成補滿，壞的狀態不讓它發生，其他照舊（規格 020）。
++func TestCheatUnhurt(t *testing.T) {
++	c := &Cheater{Cheats: Cheats{Unhurt: true}}
++	for _, v := range []struct{ delta, want int16 }{{-2, 1999}, {-300, 1999}, {1, 1}, {0, 0}} {
++		p := newParty()
++		p.enter(0x0B22, 1, uint16(v.delta))
++		step(c, p)
++		if got := int16(p.arg(0)); got != v.want || p.arg(1) != 1 {
++			t.Errorf("增減 %d：變成 %d（隊員 %d），預期 %d", v.delta, got, p.arg(1), v.want)
++		}
++	}
++	food := &Cheater{Cheats: Cheats{Food: true}}
++	for _, v := range []struct {
++		state, on    uint16
++		unhurt, full uint16 // 兩種選項各自留下的開關
++	}{{1, 1, 1, 1}, {2, 1, 1, 0}, {3, 1, 0, 1}, {4, 1, 1, 0}, {5, 1, 0, 1}, {6, 1, 0, 1}, {7, 1, 1, 1}, {8, 1, 0, 1}, {3, 0, 0, 0}} {
++		for _, who := range []struct {
++			c    *Cheater
++			want uint16
++		}{{c, v.unhurt}, {food, v.full}} {
++			p := newParty()
++			p.enter(0x08A4, 2, v.state, v.on)
++			step(who.c, p)
++			if got := p.arg(0) & 0xFF; got != who.want {
++				t.Errorf("狀態 %d 開關 %d，%+v：變成 %d，預期 %d", v.state, v.on, who.c.Cheats, got, who.want)
++			}
++		}
++	}
++}
++
++// TestCheatRecovery：時間前進時補滿生命、解除狀態、重畫那一行；死亡的不動；同一次只插入一回（規格 020）。
++func TestCheatRecovery(t *testing.T) {
++	p := newParty()
++	p.word(tData, p.member(0)+0x12, 30) // 健康而且滿的，不必動
++	p.word(tData, p.member(1)+0x5A, 1<<1|1<<2|1<<3|1<<6)
++	p.word(tData, p.member(2)+0x5A, 1<<8) // 死亡
++	p.put(tData, p.member(2)+0x0C, 8)
++	p.word(tData, p.member(3)+0x5A, 1<<4)
++	run := func(c *Cheater) string {
++		p.enter(0x137D)
++		step(c, p)
++		return strings.Join(p.calls, " ")
++	}
++	const heal, state, redraw = "1C8B:0B22", "1C8B:08A4", "1C8B:13F3"
++	unhurt := &Cheater{Cheats: Cheats{Unhurt: true}}
++	run(unhurt)
++	calls := slices.Clone(p.calls)
++	index := func(want string) int { return slices.Index(calls, want) }
++	for _, want := range []string{state + "[1 3 0]", state + "[1 6 0]", heal + "[1 1999]", redraw + "[1 0]", heal + "[3 1999]"} {
++		if index(want) < 0 {
++			t.Errorf("不會受傷：沒有 %s，只有 %q", want, calls)
++		}
++	}
++	if index(state+"[1 3 0]") > index(redraw+"[1 0]") {
++		t.Errorf("先重畫才解除狀態：%q", calls)
++	}
++	for _, call := range calls {
++		if strings.Contains(call, "[0 ") || strings.Contains(call, "[2 ") || strings.Contains(call, "[1 2 0]") || strings.Contains(call, "[3 4 0]") {
++			t.Errorf("不該有的呼叫 %s", call)
++		}
++	}
++	step(unhurt, p) // 插入的程序跑完，回到同一道指令
++	if len(p.calls) != len(calls) {
++		t.Errorf("回到原處又插入一次：%q", p.calls)
++	}
++	if again := run(unhurt); again == "" {
++		t.Error("下一次時間前進時沒有再檢查")
++	}
++	run(&Cheater{Cheats: Cheats{Food: true}})
++	if want := []string{state + "[1 2 0]", state + "[3 4 0]"}; !slices.Contains(p.calls, want[0]) || !slices.Contains(p.calls, want[1]) || strings.Contains(strings.Join(p.calls, ""), heal) {
++		t.Errorf("食物全滿：%q，預期有 %q，不補生命", p.calls, want)
++	}
++}
++
++// TestCheatSupplies：點數補到 99，食物補到上限，金錢照 BCD 加，標題程式裡先記著（規格 020）。
++func TestCheatSupplies(t *testing.T) {
++	word := func(p *partyMachine, off uint16) uint16 { return p.Read16(linear(tData, off)) }
++	p := newParty()
++	c := &Cheater{Cheats: Cheats{Points: true}}
++	step(c, p)
++	if a, b, food := word(p, p.member(2)+0x1C), word(p, p.member(3)+0x1C), word(p, 0x3326); a != 99 || b != 120 || food != 55 {
++		t.Errorf("點數 %d、%d，食物 %d，預期 99、120、55", a, b, food)
++	}
++	if a, b := word(p, p.member(0)+0x1C), word(p, p.member(1)+0x1C); a != 0 || b != 0 {
++		t.Errorf("戰士與聖騎士的點數變成 %d、%d", a, b)
++	}
++	p = newParty()
++	p.put(tData, p.member(2)+0x0C, 8)
++	step(c, p)
++	if got := word(p, p.member(2)+0x1C); got != 4 {
++		t.Errorf("死亡的祭司點數變成 %d", got)
++	}
++	p = newParty()
++	step(&Cheater{Cheats: Cheats{Food: true}}, p)
++	if got := word(p, 0x3326); got != 480 {
++		t.Errorf("食物 %d，預期 480", got)
++	}
++	for _, v := range []struct {
++		have [4]uint8
++		give int
++		want [4]uint8
++		say  int
++	}{
++		{[4]uint8{0x09, 0x01}, 2000, [4]uint8{0x09, 0x21}, 2109},
++		{[4]uint8{0x99, 0x99, 0x00}, 1000, [4]uint8{0x99, 0x09, 0x01}, 10999},
++		{[4]uint8{0x00, 0x95, 0x09}, 1000, [4]uint8{0x99, 0x99, 0x09}, 99999},
++		{[4]uint8{0x00, 0x00, 0x20}, 1000, [4]uint8{0x00, 0x00, 0x20}, 200000}, // 本來就超過，不動
++		{[4]uint8{0x36, 0x00}, 0, [4]uint8{0x36, 0x00}, 36},
++	} {
++		p := newParty()
++		p.put(tData, 0x3328, v.have[:]...)
++		c := &Cheater{Give: v.give}
++		step(c, p)
++		var got [4]uint8
++		for i := range got {
++			got[i] = p.Read8(linear(tData, 0x3328+uint16(i)))
++		}
++		if got != v.want || c.Money != v.say || c.Give != 0 || v.give == 0 && p.writes > 0 {
++			t.Errorf("% X 加 %d：% X，回報 %d，預期 % X、%d", v.have, v.give, got, c.Money, v.want, v.say)
++		}
++	}
++	title := &partyMachine{fakeCPU: newPrintCall("Go", 40, 95)}
++	c = &Cheater{Give: 1000}
++	step(c, title)
++	if c.Give != 1000 || title.writes > 0 {
++		t.Errorf("在標題程式裡就給了錢：剩 %d，寫入 %d 次", c.Give, title.writes)
++	}
++}

@@ -17,7 +17,8 @@ fi
 os=$2 pack=$3
 mkdir -p /tmp/home /tmp/x && cd /tmp/x
 export DISPLAY=:9
-Xvfb :9 -screen 0 1300x850x24 >/dev/null 2>&1 &
+mkdir -p /tmp/fb
+Xvfb :9 -screen 0 1300x850x24 -fbdir /tmp/fb >/dev/null 2>&1 &
 sleep 1
 keys="60:Space,150:Space,270:Space"
 if [[ $os == linux ]]; then
@@ -42,4 +43,17 @@ run -lang zh-CN -frames 1060 -script "$keys,640:p,800:w,860:Escape,920:s" -shot 
 run -frames 900 -script "$keys,640:p,800:e" -shot "$(shot party)"
 if [[ "$(cksum "$save/HOBBIT.IMG")" == "$(cat /tmp/before)" ]]; then echo "失敗：存檔沒有寫進 $save" >&2; exit 1; fi
 for n in title saved party; do test -s "/out/$n.png" || { echo "失敗：沒有 $n.png" >&2; exit 1; }; done
-echo "$os 冷開機通過，存檔在 $save"
+# 照玩家的方式開視窗，用滑鼠在工具列切到簡體，選擇要寫進設定檔（docs/spec/019）
+prefs="$(dirname "$save")/settings.json"
+(run >/dev/null 2>&1 || true) &
+for _ in $(seq 100); do win="$(xdotool search --name Uukrul 2>/dev/null | head -1 || true)"; [[ -n "$win" ]] && break; sleep 0.5; done
+[[ -n "$win" ]] || { echo "失敗：視窗沒有開起來" >&2; exit 1; }
+for _ in $(seq 20); do # 剛開時還在載入，按到有反應為止
+    sleep 1
+    xdotool mousemove --window "$win" 120 16 mousedown 1; sleep 0.3; xdotool mouseup 1
+    grep -q '"lang": "zh-CN"' "$prefs" 2>/dev/null && break
+done
+grep -q '"lang": "zh-CN"' "$prefs" || { echo "失敗：工具列沒有作用" >&2; exit 1; }
+sleep 1; [[ "$(xdotool getwindowname "$win")" == *简体中文版 ]] || { echo "失敗：視窗標題是 $(xdotool getwindowname "$win")" >&2; exit 1; }
+cp /tmp/fb/Xvfb_screen0 /out/toolbar.xwd # Wine 的映像沒有截圖工具，直接存畫面記憶體
+echo "$os 冷開機與工具列通過，存檔在 $save"

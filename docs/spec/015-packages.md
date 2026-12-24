@@ -20,7 +20,7 @@
    目錄裡要有 `UUKRUL.EXE`，檔名不分大小寫。都找不到就說明該放在哪裡，不留下空白視窗。
 3. 玩家資料目錄：Windows 是 `%AppData%\uukrul-cht`，macOS 是 `~/Library/Application Support/uukrul-cht`，
    Linux 是 `$XDG_DATA_HOME/uukrul-cht`，沒有設定時用 `~/.local/share/uukrul-cht`。
-   存檔在裡面的 `save/`，截圖在 `screenshots/`。程式所在的目錄一律當成唯讀。
+   存檔在裡面的 `save/`，截圖在 `screenshots/`，介面上選的語言與作弊在 `settings.json`（規格 019）。程式所在的目錄一律當成唯讀。
 4. 沒有給 `-party` 時接續上次玩的隊伍：存檔目錄裡和原版附的內容不同、最近寫過的 `.IMG`。
    還沒存過就用 `HOBBIT`。壓縮檔附的 `GAME` 是玩到一半的進度，四人中三人已死，不當預設。
 5. 完整版內含原版，檔名帶 `-with-data`，只留本機 `dist-all/`，不進 Git，不上傳。

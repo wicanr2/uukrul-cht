@@ -4,7 +4,8 @@
 
 以 dosgolem 執行原版，在執行期攔截文字輸出，於覆繪層畫上中文。這個專案不做 remake，也不改 EXE。
 
-- 原版 EXE、overlay、資料檔、存檔、規則、比較、檔名保持原樣，原版記憶體與畫面緩衝一律不寫入。
+- 原版 EXE、overlay、資料檔、存檔、規則、比較、檔名保持原樣，原版記憶體與畫面緩衝不寫入。
+  唯一的例外是玩家自己打開的作弊選項（使用者要求，2026-12-24，`docs/spec/020`）。全部關著時一個位元組都不寫。
 - 英文原文是穩定比對鍵。譯文只影響顯示，不得進入比較、查找、存檔、檔名。
 - 找不到譯文、原文不符、缺字、譯文檔損壞時，一律顯示英文。
 - 送進遊戲的一律是英文，例如隊伍名、咒語名與 Sanctuary 的五字母英文名（`DHU.TXT` 第 185 至 189 行）。
@@ -33,7 +34,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
   再用 `tools/probe.sh export` 匯出到 `patches/dosgolem/`。
   通用能力放通用層，遊戲專屬位址與攔截點只放 `apps/uukrul/`。
 - 走訪、錄影與驗收可以改存檔副本，把隊伍放到指定的地方或打開劇情旗標（使用者同意，2026-12-23）。
-  研究工具可以改執行中的記憶體，產品程式不行。
+  研究工具可以改執行中的記憶體，產品程式只有作弊選項可以，而且要經過 `session.Config.Edits`。
 - 不改 `~/cht/dosgolem` 主工作樹，不 push。要併回上游先問使用者。
 - dosgolem 沒涵蓋的 DOS 行為，依 `~/cht/DOSBox-X-MCP-Debugger/dosbox-src/` 補進去。
 
@@ -52,6 +53,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
 | 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示，`%` 是英鎊符號 |
 | 畫成圖的字 | 隊員狀態、`Movement`、`Fighting`、`Auto`、`FOOD` 不經過印字入口，以圖形雜湊辨識，見 `docs/spec/014`。標題畫面、片頭、羅盤與 `SEARCH` 見 `docs/spec/018` |
+| 隊伍狀態 | 生命、點數、狀態、食物、金錢的位址，與原版改它們的程序，見 `docs/re/007` |
 | 聲音 | 原版沒有聲音（強推論），見 `docs/re/006` |
 | 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |
 | 訊息單元 | 印整段訊息都經過同一支程序，展開字典、代入隊員名與代名詞後才斷行，見 `docs/spec/007` |

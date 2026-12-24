@@ -44,8 +44,8 @@
     {
       "id": "locale_cn",
       "title": "簡體中文",
-      "steps": "先正常存檔離開。Windows 用 uukrul-zh-CN.bat，Mac 用 uukrul-zh-CN.command；Android 系統主要語言改簡體中文後重開。",
-      "expected": "同一隊伍與位置，選單顯示簡體（例如 储存游戏）。不是按 F12。",
+      "steps": "先正常存檔離開。Windows 用 uukrul-zh-CN.bat，Mac 用 uukrul-zh-CN.command；Android 系統主要語言改簡體中文後重開（要還沒在 App 的設定裡選過語言）。另外在工具列或設定視窗切換一次。",
+      "expected": "兩種方法都是同一隊伍與位置，選單顯示簡體（例如 储存游戏）。不是按 F12。",
       "platforms": [
         "windows",
         "macos",
@@ -57,7 +57,7 @@
     {
       "id": "locale_return",
       "title": "切回繁體",
-      "steps": "存檔並正常離開；回到繁體啟動方式／系統語言，重開同一隊伍。",
+      "steps": "在工具列或設定視窗選回繁體，存檔並正常離開；用繁體啟動方式／系統語言重開同一隊伍。",
       "expected": "同一進度與名字仍正確，選單恢復繁體。",
       "platforms": [
         "windows",

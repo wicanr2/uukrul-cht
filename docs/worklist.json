@@ -51,6 +51,8 @@
     {"id": "touch", "title": "觸控操作", "status": "done", "priority": "P1", "docs": "docs/spec/016-touch.md", "acceptance": "點畫面上的字、方向盤、按鈕與螢幕鍵盤可以玩完規格 016 的驗收路徑"},
     {"id": "promo", "title": "推廣影片", "status": "done", "priority": "P1", "acceptance": "實機錄影，復古電腦拍攝手法，1280x720，逐段看過接觸表；不含謎題答案與結局"},
     {"id": "picture-text", "title": "圖裡的英文字換成中文", "status": "done", "priority": "P2", "needs_user": false, "docs": "docs/spec/018-pictures.md", "acceptance": "標題畫面、片頭、羅盤四個方向、SEARCH 在原版畫面上是中文，範圍以外的像素不變，簡體也相同"},
+    {"id": "settings-ui", "title": "工具列：在介面上選語言", "status": "done", "priority": "P1", "docs": "docs/spec/019-settings-ui.md", "acceptance": "遊戲中切換繁簡與原版，畫面與一開始就用那個語言逐點相同，原版狀態不變；重開後沿用；手機在設定視窗切換"},
+    {"id": "cheats", "title": "作弊選項", "status": "done", "priority": "P1", "docs": "docs/spec/020-cheats.md", "acceptance": "不會受傷、食物全滿、點數用不完、加錢都在原版上生效並存檔；全部關著時原版狀態不變"},
     {"id": "real-devices", "title": "在實機上測 Windows、macOS、Android", "status": "open", "priority": "P1", "needs_user": true, "docs": "docs/spec/017-real-devices.md", "acceptance": "保留 P1/open。依規格 017 收 Windows、macOS、Android 原生實機 JSON 收據；啟動、繁簡切換、存檔續玩、桌面中文 IME、手機觸控與背景快照分項記錄。Wine、靜態與模擬器結果不能替代；Android 中文 IME 既有限制與公開版原版資料匯入阻礙明列，由獨立審核後決定結案。"}
   ]
 }

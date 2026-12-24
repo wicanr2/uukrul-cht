@@ -5,6 +5,7 @@
 #   tools/keytest.sh ime [chewing|libpinyin|table:cangjie5]
 #                               改測中文隊員名，截圖在 workplace/keytest-<輸入法>/。
 #                               由真正的 ibus 打字，不指定就是新酷音，要先建 tools/docker/ime.Dockerfile 的映像
+#   tools/keytest.sh ui         改測工具列：用滑鼠切換語言、開作弊選項，重開後沿用。截圖在 workplace/keytest-ui/
 # 全部通過才回 0。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,6 +16,11 @@ if [[ "${1:-}" == ime ]]; then # ibus 的 X 服務不接受 C.UTF-8
     case "$engine" in chewing | libpinyin | table:cangjie5) ;; *) echo "沒有測試 $engine 的打法" >&2; exit 2 ;; esac
     mode="ime $engine" out="keytest-${engine#table:}" image=uukrul-ime:r2 lang=(-e LOCPATH=/locale -e LC_ALL=zh_TW.UTF-8)
     shift $#
+elif [[ "${1:-}" == ui ]]; then
+    mode=ui out=keytest-ui
+    test -d "$work/text-zh-CN" || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
+    lang+=(-v "$work/text-zh-CN:/text-zh-CN:ro")
+    shift
 fi
 if [[ "${1:-}" != inside ]]; then
     test -x "$work/bin/uukrul-play" && test -f "$work/font/uukrul-zh-TW.golemfnt" && test -d "$work/original/drkhrtuu"
@@ -43,20 +49,31 @@ if [[ "${2:-}" == ime ]]; then # 開輸入法
     for _ in $(seq 60); do xprop -root XIM_SERVERS 2>/dev/null | grep -q ibus && break; sleep 0.25; done
     xprop -root XIM_SERVERS | grep -q ibus || { echo "失敗：ibus 的 X 服務沒有起來" >&2; exit 1; }
 fi
-/app/uukrul-play -original /orig -text /text -font /font/uukrul-zh-TW.golemfnt -audio=false -save /out/save -party hobbit 2>/out/play.log &
-game=$!
+launch() {
+    /app/uukrul-play -original /orig -text /text -font /font/uukrul-zh-TW.golemfnt -audio=false -save /out/save -party hobbit 2>>/out/play.log &
+    game=$! win=""
+    for _ in $(seq 60); do win="$(xdotool search --name Uukrul 2>/dev/null | head -1 || true)"; [[ -n "$win" ]] && break; sleep 0.3; done
+    xdotool windowfocus "$win"
+}
 save=/out/save/HOBBIT.IMG
-for _ in $(seq 60); do win="$(xdotool search --name Uukrul 2>/dev/null | head -1 || true)"; [[ -n "$win" ]] && break; sleep 0.3; done
-xdotool windowfocus "$win"
+launch
 fail() { echo "失敗：$1" >&2; import -window root /out/fail.png; exit 1; }
 sum() { cksum </tmp/fb/Xvfb_screen0; } # 直接讀畫面記憶體；用截圖工具取樣，機器忙時一次要將近一秒
 shot() { import -window "$win" "/out/$1.png"; }
+# act：送一個鍵，或 @x,y 用滑鼠點視窗裡的一點。游標點完就移開
+act() {
+    if [[ "$1" != @* ]]; then xdotool key "$1"; return; fi
+    local at=${1:1}
+    xdotool mousemove --window "$win" "${at%,*}" "${at#*,}" mousedown 1
+    sleep 0.2 # 引擎每次更新才看一次滑鼠，按下與放開要隔開
+    xdotool mouseup 1
+}
 # changes <鍵> <取樣次數>：按一次，等畫面改變，而且連續四次取樣都相同。一直沒變就回 1。
 # 機器忙時，載入中的空白畫面會停一陣子，所以不能一變就算數。
 changes() {
     local before now last="" same=0
     before="$(sum)"
-    xdotool key "$1"
+    act "$1"
     for _ in $(seq "$2"); do
         sleep 0.25
         now="$(sum)"
@@ -133,6 +150,39 @@ if [[ "${2:-}" == ime ]]; then
     [[ "$(sum)" == "$maze" ]] || fail "按 e、Enter 沒有回到原來的畫面，可能沒走到迷宮"
     [[ "$(dd if="$save" bs=1 skip=129 count=${#alias} 2>/dev/null)" == "$alias" ]] || fail "存檔裡的名字不是 $alias"
     echo "中文名試玩通過：以 $3 打出 $(cut -f2 "$names")，進迷宮，對照檔與存檔正確"
+    exit
+fi
+if [[ "${2:-}" == ui ]]; then
+    # 位置照 1280×832 的視窗（docs/spec/019）
+    tw=@40,16 cn=@120,16 original=@200,16 cheat=@272,16 unhurt=@553,386 food=@727,386 points=@640,426 money=@640,466 close=@640,506
+    name() { xdotool getwindowname "$win"; }
+    first="$(sum)"
+    press $cn "切到簡體"; shot 2-simplified
+    [[ "$(name)" == *简体中文版 ]] || fail "視窗標題是 $(name)"
+    press $original "切到英文原版"; shot 2-original
+    press $tw "切回繁體"
+    [[ "$(sum)" == "$first" && "$(name)" == *繁體中文版 ]] || fail "切回繁體之後畫面不同，或標題是 $(name)"
+    press p "開始遊戲"; settle; maze="$(sum)"
+    press $cheat "打開作弊"; shot 3-cheats
+    press Escape "Esc 關掉視窗"
+    [[ "$(sum)" == "$maze" ]] || fail "Esc 送進了遊戲，或視窗沒有關乾淨"
+    press $cheat "再打開"
+    press $unhurt "不會受傷"; press $food "食物全滿"; press $points "德行與靈力"; press $money "加錢"; shot 4-on
+    press $close "關閉"
+    press e "隊伍資料"; settle; shot 5-party
+    press $cn "在隊伍資料切到簡體"; shot 6-party-simplified
+    press Return "離開隊伍資料"
+    press Escape "遊戲選單"
+    xdotool key s
+    for _ in $(seq 120); do [[ "$(at 4)" == 224 ]] && break; sleep 0.25; done # 480 的低位元組
+    [[ "$(at 4) $(at 5)" == "224 1" ]] || fail "存檔裡的食物是 $(at 4) $(at 5)"
+    [[ "$(od -An -tx1 -j6 -N2 "$save" | tr -d ' ')" == 0911 ]] || fail "存檔裡的錢是 $(od -An -tx1 -j6 -N2 "$save")，109 加 1000 應為 09 11"
+    press Return "回到遊戲"
+    kill "$game"; wait "$game" 2>/dev/null || true
+    launch; sleep 3; title; shot 7-again
+    [[ "$(name)" == *简体中文版 ]] || fail "重開之後視窗標題是 $(name)"
+    grep -q '"unhurt": true' /out/settings.json && grep -q '"lang": "zh-CN"' /out/settings.json || fail "設定檔是 $(cat /out/settings.json)"
+    echo "工具列通過：滑鼠切換繁體、簡體、原版，作弊選項生效並存檔，重開後沿用"
     exit
 fi
 press F12 "切到原版"; shot 2-english

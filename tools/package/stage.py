@@ -19,10 +19,13 @@ README = '''《The Dark Heart of Uukrul》繁體中文化　{version}
 
 開始玩
 ------
-Windows：把整個資料夾解開，按兩下 uukrul-cht.exe。要簡體中文就按兩下 uukrul-zh-CN.bat。
-Linux：把 AppImage 設成可執行再開。簡體中文在後面加 -lang zh-CN。
-macOS：解開後在 uukrul.app 上按右鍵選「打開」，第一次要這樣才放行。簡體中文用 uukrul-zh-CN.command。
-Android：安裝 APK。系統語言是簡體中文時用簡體，其他用繁體。
+Windows：把整個資料夾解開，按兩下 uukrul-cht.exe。
+Linux：把 AppImage 設成可執行再開。
+macOS：解開後在 uukrul.app 上按右鍵選「打開」，第一次要這樣才放行。
+Android：安裝 APK。
+
+語言：在視窗上方的工具列選繁體中文、简体中文或英文原版，手機版按「設定」。選過的中文會記住。
+想一開始就用簡體，Windows 可以開 uukrul-zh-CN.bat，macOS 開 uukrul-zh-CN.command，Linux 加 -lang zh-CN。
 
 第一次會用附贈的 HOBBIT 隊伍開始，之後接續上次存檔的隊伍。
 要開別的隊伍，在命令列加 -party 隊伍名，例如 uukrul-cht -party zorros。
@@ -34,9 +37,15 @@ Q W E A S D Z X C 或數字鍵盤　戰鬥移動
 畫面上的黃色字母　選該項目
 Esc　存檔與離開的選單
 F12 中文與原版切換　F11 全螢幕　F10 截圖
+全螢幕時工具列會收起來，滑鼠移到最上緣就出現。
 隊員的名字可以用輸入法打中文，最多 5 個字。手機版只能打英文。
 
-手機版直接點畫面上的字就會選，左邊是方向盤，右邊是確定、選單與鍵盤。
+手機版直接點畫面上的字就會選，左邊是方向盤，右邊是確定、選單、鍵盤與設定。
+
+作弊選項
+--------
+工具列的「作弊」，手機版在「設定」裡。預設全部關著，選擇會記住。
+不會受傷、食物全滿、德行與靈力用不完，另外可以加錢。改掉的數值會跟著存檔，關掉不會還原。
 
 存檔
 ----

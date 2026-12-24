@@ -1,0 +1,188 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 14:31:45 +0800
+Subject: [PATCH 28/30] =?UTF-8?q?session=EF=BC=9AConfig.Edits=20=E9=96=8B?=
+ =?UTF-8?q?=E8=91=97=E6=99=82=EF=BC=8C=E8=A7=80=E6=B8=AC=E5=99=A8=E5=8F=AF?=
+ =?UTF-8?q?=E4=BB=A5=E5=AF=AB=E8=A8=98=E6=86=B6=E9=AB=94=E8=88=87=E6=8F=92?=
+ =?UTF-8?q?=E5=85=A5=E9=81=A0=E5=91=BC=E5=8F=AB?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+預設關著，其他觀測器照舊唯讀。給玩家自己打開的作弊用。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ session/edit.go      | 44 ++++++++++++++++++++++++
+ session/edit_test.go | 80 ++++++++++++++++++++++++++++++++++++++++++++
+ session/owner.go     |  5 ++-
+ 3 files changed, 128 insertions(+), 1 deletion(-)
+ create mode 100644 session/edit.go
+ create mode 100644 session/edit_test.go
+
+diff --git a/session/edit.go b/session/edit.go
+new file mode 100644
+index 00000000..791c40a3
+--- /dev/null
++++ b/session/edit.go
+@@ -0,0 +1,44 @@
++package session
++
++import "github.com/wicanr2/dosgolem/internal/cpu"
++
++// Editor 是可以改機器狀態的視圖，只在同一次 BeforeStep 裡有效。
++type Editor struct{ StepView }
++
++// Edit 回可以寫入的視圖。只有開機時給了 Config.Edits 才有；其他觀測器一律唯讀。
++func (v StepView) Edit() (Editor, bool) {
++	if !v.live() || !v.o.edits {
++		return Editor{}, false
++	}
++	return Editor{v}, true
++}
++
++// Write8 寫一個位元組。
++func (e Editor) Write8(a uint32, x uint8) {
++	if e.live() {
++		e.o.machine.Write8(a, x)
++	}
++}
++
++// Write16 寫一個字。
++func (e Editor) Write16(a uint32, x uint16) {
++	if e.live() {
++		e.o.machine.Write16(a, x)
++	}
++}
++
++// FarCall 讓機器先執行 seg:off 那支程序，再回到目前這道指令。args 由左到右推入堆疊，
++// 程序要自己清掉（retf n）。連續呼叫時，後插入的先執行。
++//
++// 被呼叫的程序會改暫存器，所以只能插在不靠暫存器傳值的地方，例如程序的入口。
++func (e Editor) FarCall(seg, off uint16, args ...uint16) {
++	if !e.live() {
++		return
++	}
++	m := e.o.machine
++	for _, x := range args {
++		m.CPU.R[cpu.SP] -= 2
++		m.Write16(cpu.Addr(m.CPU.Seg[cpu.SS], m.CPU.R[cpu.SP]), x)
++	}
++	m.CPU.FarCall(seg, off)
++}
+diff --git a/session/edit_test.go b/session/edit_test.go
+new file mode 100644
+index 00000000..9782023c
+--- /dev/null
++++ b/session/edit_test.go
+@@ -0,0 +1,80 @@
++package session
++
++import (
++	"testing"
++
++	"github.com/wicanr2/dosgolem/internal/cpu"
++	"github.com/wicanr2/dosgolem/internal/machine"
++)
++
++// 主程式把 AX 存到 [200] 就停在原地；0110 是減法程序：回 [bp+8]-[bp+6]，自己清兩個參數。
++var editCOM = append(append([]byte{0xB8, 0x00, 0x00, 0x90, 0xA3, 0x00, 0x02, 0xEB, 0xFE}, make([]byte, 7)...),
++	0x55, 0x89, 0xE5, 0x8B, 0x46, 0x08, 0x2B, 0x46, 0x06, 0x5D, 0xCA, 0x04, 0x00)
++
++// editingObserver 在第一次走到 0103 時改記憶體並插入呼叫。
++type editingObserver struct {
++	granted, done bool
++	kept          Editor
++	late          bool
++}
++
++func (o *editingObserver) BeforeStep(v StepView) error {
++	if o.late {
++		o.kept.Write8(0x500, 1) // 回呼外留下來的視圖不能再用
++	}
++	if v.IP() != 0x103 || o.done {
++		return nil
++	}
++	o.done = true
++	e, ok := v.Edit()
++	if o.granted = ok; !ok {
++		return nil
++	}
++	o.kept = e
++	base := uint32(v.DS()) << 4
++	e.Write8(base+0x210, 0xAB)
++	e.Write16(base+0x212, 0x1234)
++	e.FarCall(v.CS(), 0x110, 7, 5) // 後執行，AX=2
++	e.FarCall(v.CS(), 0x110, 90, 1)
++	return nil
++}
++func (o *editingObserver) VideoWrite(machine.VideoWrite) {}
++func (o *editingObserver) Frame([]byte, [256][3]uint8)   {}
++
++// TestEditorWritesAndCalls：開了 Edits 才能寫記憶體與插入呼叫，呼叫完回到原處，堆疊平衡（uukrul-cht 規格 020）。
++func TestEditorWritesAndCalls(t *testing.T) {
++	run := func(edits bool) (*Owner, *editingObserver) {
++		obs := &editingObserver{}
++		o := startSyntheticOwner(t, editCOM)
++		o.observer = obs
++		o.edits = edits
++		if _, err := runTurn(t, o, 40); err != nil {
++			t.Fatal(err)
++		}
++		return o, obs
++	}
++	o, obs := run(true)
++	base := uint32(o.machine.CPU.Seg[cpu.DS]) << 4
++	if !obs.granted {
++		t.Fatal("開了 Edits 卻拿不到寫入視圖")
++	}
++	for at, want := range map[uint32]uint16{0x200: 2, 0x210: 0xAB, 0x212: 0x1234} {
++		if got := o.machine.Read16(base + at); got != want {
++			t.Errorf("[%03X] 是 %04X，預期 %04X", at, got, want)
++		}
++	}
++	closed, seen := run(false)
++	if seen.granted {
++		t.Error("沒開 Edits 也拿得到寫入視圖")
++	}
++	if got := closed.machine.Read16(base + 0x210); got != 0 {
++		t.Errorf("沒開 Edits 卻寫進了 %04X", got)
++	}
++	if a, b := o.machine.CPU.R[cpu.SP], closed.machine.CPU.R[cpu.SP]; a != b || o.machine.CPU.IP != closed.machine.CPU.IP {
++		t.Errorf("呼叫之後 SP=%04X IP=%04X，沒有呼叫時 SP=%04X IP=%04X", a, o.machine.CPU.IP, b, closed.machine.CPU.IP)
++	}
++	obs.late = true
++	if r, err := runTurn(t, o, 10); err == nil || r.Reason != StopReasonObserverFault {
++		t.Errorf("回呼外寫入沒有被擋下：%+v %v", r, err)
++	}
++}
+diff --git a/session/owner.go b/session/owner.go
+index b62072cb..c7ca745d 100644
+--- a/session/owner.go
++++ b/session/owner.go
+@@ -117,6 +117,8 @@ type Config struct {
+ 	ClockPercent int
+ 	// BlockingBIOSKeys 讓 int 16h AH=00 在沒有鍵時停住，見 dos.DOS 的同名欄位。
+ 	BlockingBIOSKeys bool
++	// Edits 讓觀測器可以經由 StepView.Edit 改機器狀態，給玩家自己打開的作弊用。
++	Edits bool
+ }
+ 
+ // Status is a value-only lifecycle receipt.  It deliberately exposes neither
+@@ -162,6 +164,7 @@ type Owner struct {
+ 	closed         bool
+ 
+ 	observer   StepObserver
++	edits      bool
+ 	viewToken  uint64
+ 	viewOpen   bool
+ 	viewMisuse bool
+@@ -219,7 +222,7 @@ func New(cfg Config) (*Owner, error) {
+ 	if cfg.InitialLayout.Epoch != 0 {
+ 		o.layout, o.layoutSet = cfg.InitialLayout, true
+ 	}
+-	o.observer = cfg.Observer
++	o.observer, o.edits = cfg.Observer, cfg.Edits
+ 	d.BlockingBIOSKeys = cfg.BlockingBIOSKeys
+ 	if cfg.AdLib {
+ 		m.SetAdLib(true)

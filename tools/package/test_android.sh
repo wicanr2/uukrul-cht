@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 在 tools/package/emulator.sh 開好的模擬器上，用手指玩一遍（docs/spec/016 的驗收）。
-#   開機 → 點「開始遊戲」→ 方向盤前進 → 選單 → 點「儲存遊戲」→ 回桌面、收掉程式 → 重開要回到同一個畫面
+#   開機 → 點「開始遊戲」→ 方向盤前進 → 設定裡切到簡體、打開「不會受傷」→ 選單 → 點「儲存遊戲」→ 回桌面、收掉程式 → 重開要回到同一個畫面
 # 座標依 2400×1080、420 dpi 的版面。截圖在 workplace/package/emu/。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)" out="$(cd "$(dirname "$0")/../.." && pwd)/workplace/package/emu"
@@ -46,7 +46,14 @@ done
 game 180 99; after 2-maze 1-title
 before="$(image)"
 tap 325 658; after 3-walk 2-maze          # 方向盤，前進
-tap 2200 768; after 4-menu 3-walk         # 「選單」
+tap 2200 311; after 3-settings 3-walk     # 「設定」
+tap 1263 272; after 3-simplified 3-settings
+tap 1034 409; after 3-cheat 3-simplified  # 「不會受傷」
+tap 1263 818; after 3-closed 3-cheat      # 「關閉」
+(($(same 3-closed 3-walk) > 300)) || fail "切到簡體之後畫面沒有變"
+prefs="$(adb shell "su 0 cat $files/settings.json" | tr -d ' \r\n')"
+[[ "$prefs" == *'"lang":"zh-CN"'*'"unhurt":true'* ]] || fail "設定檔是 $prefs"
+tap 2200 768; after 4-menu 3-closed       # 「選單」
 game 200 78                               # 點「S 儲存遊戲」
 for _ in $(seq 30); do [[ "$(image)" != "$before" ]] && break; sleep 1; done
 [[ "$(image)" != "$before" ]] || fail "點「儲存遊戲」之後存檔沒有變"
@@ -59,4 +66,4 @@ adb logcat -c; start
 for _ in $(seq 20); do sleep 2; shot 6-resumed; drawn 6-resumed && break; done
 d="$(same 5-back 6-resumed)"
 ((d < 300)) || fail "續玩的畫面不同，差 $d 點"
-echo "Android 通過：點字、方向盤、存檔、收掉之後續玩（畫面差 $d 點）"
+echo "Android 通過：點字、方向盤、設定裡切換語言與作弊、存檔、收掉之後續玩（畫面差 $d 點）"

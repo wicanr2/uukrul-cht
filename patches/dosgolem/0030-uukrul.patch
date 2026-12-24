@@ -1,0 +1,1823 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 24 Dec 2026 14:31:45 +0800
+Subject: [PATCH 30/30] =?UTF-8?q?uukrul=EF=BC=9A=E5=B7=A5=E5=85=B7?=
+ =?UTF-8?q?=E5=88=97=E3=80=81=E8=A8=AD=E5=AE=9A=E8=A6=96=E7=AA=97=EF=BC=8C?=
+ =?UTF-8?q?=E9=81=8A=E6=88=B2=E4=B8=AD=E5=88=87=E6=8F=9B=E8=AA=9E=E8=A8=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+兩種語言各一份覆繪同時更新，切換不影響原版。選擇記在 settings.json。顏色換算由各份覆繪共用。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/app/app.go            |  68 +++++++-
+ apps/uukrul/app/touch.go          |  98 +++++++++--
+ apps/uukrul/live.go               |  19 +-
+ apps/uukrul/mobile/mobile.go      |   6 +-
+ apps/uukrul/play/cheat_test.go    | 175 +++++++++++++++++++
+ apps/uukrul/play/input.go         |  11 +-
+ apps/uukrul/play/naming.go        |  41 +++--
+ apps/uukrul/play/panel.go         | 167 ++++++++++++++++++
+ apps/uukrul/play/panel_test.go    | 279 ++++++++++++++++++++++++++++++
+ apps/uukrul/play/play.go          | 118 +++++++++++--
+ apps/uukrul/play/settings.go      |  43 +++++
+ apps/uukrul/play/settings_test.go |  47 +++++
+ apps/uukrul/play/speed_test.go    |   8 +-
+ apps/uukrul/play/suspend.go       |  18 +-
+ apps/uukrul/play/switch_test.go   | 118 +++++++++++++
+ apps/uukrul/play/touch.go         |  41 ++++-
+ cmd/uukrul-play/main.go           |  35 ++--
+ 17 files changed, 1220 insertions(+), 72 deletions(-)
+ create mode 100644 apps/uukrul/play/cheat_test.go
+ create mode 100644 apps/uukrul/play/panel.go
+ create mode 100644 apps/uukrul/play/panel_test.go
+ create mode 100644 apps/uukrul/play/settings.go
+ create mode 100644 apps/uukrul/play/settings_test.go
+ create mode 100644 apps/uukrul/play/switch_test.go
+
+diff --git a/apps/uukrul/app/app.go b/apps/uukrul/app/app.go
+index 8d637fec..19eb62d1 100644
+--- a/apps/uukrul/app/app.go
++++ b/apps/uukrul/app/app.go
+@@ -79,6 +79,9 @@ type Game struct {
+ 	auto    *Auto
+ 	frame   int
+ 	done    bool
++
++	prefs play.Settings
++	saved string // 設定檔；空字串是不記
+ }
+ 
+ // Auto 是供驗收用的自動模式：照腳本送鍵，跑完存視窗實際畫出的內容就結束。
+@@ -104,6 +107,41 @@ func New(s *play.Session, shots string, sound bool, auto *Auto) (*Game, error) {
+ 	return g, nil
+ }
+ 
++// Remember 套用上次的作弊選項，之後在介面上改的語言與作弊存到 path（規格 019 第 6 點）。
++func (g *Game) Remember(path string, prefs play.Settings) {
++	g.saved, g.prefs = path, prefs
++	g.s.SetCheats(prefs.Cheats)
++}
++
++// choose 換設定並存檔。存不進去時照樣能玩。
++func (g *Game) choose(prefs play.Settings) {
++	g.prefs = prefs
++	g.s.SetCheats(prefs.Cheats)
++	if g.saved == "" {
++		return
++	}
++	if err := prefs.Save(g.saved); err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul-play：設定沒有存下來：", err)
++	}
++}
++
++// speak 換語言。
++func (g *Game) speak(lang string) {
++	if !g.s.Use(lang) {
++		return
++	}
++	g.chinese = true
++	ebiten.SetWindowTitle(Titles[lang])
++	prefs := g.prefs
++	prefs.Lang = lang
++	g.choose(prefs)
++}
++
++// Look 是介面要畫的狀態。
++func (g *Game) Look() play.Look {
++	return play.Look{Lang: g.s.Lang(), Langs: g.s.Langs(), Chinese: g.chinese, Cheats: g.s.Cheats(), Money: g.s.Money()}
++}
++
+ // Update 收鍵盤，推進遊戲。
+ func (g *Game) Update() error {
+ 	if g.done {
+@@ -123,6 +161,11 @@ func (g *Game) Update() error {
+ 		return nil
+ 	}
+ 	now := time.Now()
++	return g.feed(now, g.keyboard(now))
++}
++
++// keyboard 收這次更新的鍵盤輸入。
++func (g *Game) keyboard(now time.Time) play.Input {
+ 	var just, down []string
+ 	for _, k := range inpututil.AppendJustPressedKeys(nil) {
+ 		if name, ok := keyNames[k]; ok {
+@@ -134,7 +177,7 @@ func (g *Game) Update() error {
+ 			down = append(down, name)
+ 		}
+ 	}
+-	return g.feed(now, play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down), Down: down, Struck: struck()})
++	return play.Input{Chars: ebiten.AppendInputChars(nil), Keys: g.repeat.Fire(now, just, down), Down: down, Struck: struck()}
+ }
+ 
+ // feed 送一次更新的輸入，再依真實時間推進遊戲。
+@@ -167,8 +210,31 @@ func (g *Game) tick(keys []dos.Key) error {
+ 	return nil
+ }
+ 
++// gift 是按一次給多少錢。
++const gift = 1000
++
+ func (g *Game) act(a play.Action) {
++	prefs := g.prefs
+ 	switch a {
++	case play.ShowTW:
++		g.speak("zh-TW")
++	case play.ShowCN:
++		g.speak("zh-CN")
++	case play.ShowOriginal:
++		g.chinese = false
++	case play.CheatUnhurt:
++		prefs.Cheats.Unhurt = !prefs.Cheats.Unhurt
++		g.choose(prefs)
++	case play.CheatPoints:
++		prefs.Cheats.Points = !prefs.Cheats.Points
++		g.choose(prefs)
++	case play.CheatFood:
++		prefs.Cheats.Food = !prefs.Cheats.Food
++		g.choose(prefs)
++	case play.CheatMoney:
++		if g.s.Money() >= 0 {
++			g.s.GiveMoney(gift)
++		}
+ 	case play.Toggle:
+ 		g.chinese = !g.chinese
+ 	case play.Fullscreen:
+diff --git a/apps/uukrul/app/touch.go b/apps/uukrul/app/touch.go
+index be8ee2a2..2d6350d4 100644
+--- a/apps/uukrul/app/touch.go
++++ b/apps/uukrul/app/touch.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"image/color"
+ 	"math"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/hajimehoshi/ebiten/v2"
+@@ -12,17 +13,19 @@ import (
+ 	"github.com/wicanr2/dosgolem/apps/uukrul/play"
+ )
+ 
+-// Touch 是觸控版：遊戲在中間，兩側是按鈕（規格 016）。
++// Touch 是有按鈕的版面：手機在兩側（規格 016），桌面在上方的工具列（規格 019）。
+ type Touch struct {
+ 	*Game
+ 	Reopen  func() (*play.Session, error) // 遊戲結束後重新開機；nil 表示結束程式
+ 	Fingers *play.Fingers                 // 系統送來的觸控事件，單位 dp；nil 時用滑鼠代替手指，在桌面試版面用
+ 
++	desk   bool
+ 	touch  play.Touch
+ 	labels *labels
+ 	frame  *ebiten.Image
+ 	w, h   float64 // 畫面大小，dp
+-	scale  float64 // 一 dp 是幾個實體點
++	scale  float64 // 版面的一個單位是幾個實體點：手機是 dp，桌面版的版面本來就用實體的點
++	unit   float64 // 桌面版：一個介面單位是幾個實體點
+ 	back   int     // 還沒處理的返回鍵
+ 	dirty  bool    // 上次存快照之後有操作過
+ }
+@@ -36,6 +39,15 @@ func NewTouch(g *Game, fontPath string) (*Touch, error) {
+ 	return &Touch{Game: g, labels: l, frame: ebiten.NewImage(play.Width, play.Height)}, nil
+ }
+ 
++// NewDesk 以同一場遊戲做桌面版：滑鼠按工具列，鍵盤照舊。
++func NewDesk(g *Game, fontPath string) (*Touch, error) {
++	t, err := NewTouch(g, fontPath)
++	if err == nil {
++		t.desk = true
++	}
++	return t, err
++}
++
+ // Dirty 回報上次存快照之後有沒有操作過。
+ func (t *Touch) Dirty() bool { return t.dirty }
+ 
+@@ -50,8 +62,21 @@ func (t *Touch) Back() { t.back++ }
+ 
+ // LayoutF 讓畫布等於實體解析度，按鈕與字才清楚。
+ func (t *Touch) LayoutF(w, h float64) (float64, float64) {
+-	t.w, t.h, t.scale = w, h, ebiten.Monitor().DeviceScaleFactor()
+-	return w * t.scale, h * t.scale
++	k := ebiten.Monitor().DeviceScaleFactor()
++	if t.desk {
++		t.w, t.h, t.scale, t.unit = math.Floor(w*k), math.Floor(h*k), 1, k
++		return t.w, t.h
++	}
++	t.w, t.h, t.scale = w, h, k
++	return w * k, h * k
++}
++
++// pad 是目前的版面。
++func (t *Touch) pad() play.Pad {
++	if t.desk {
++		return t.touch.Desk(t.w, t.h, t.unit)
++	}
++	return t.touch.Layout(t.w, t.h)
+ }
+ 
+ func (t *Touch) fingers() []play.Finger {
+@@ -73,10 +98,24 @@ func (t *Touch) Update() error {
+ 	f := t.s.Live.Field()
+ 	t.touch.Field(f.Open, f.Row())
+ 	now := time.Now()
+-	in, taps := t.touch.Update(now, t.touch.Layout(t.w, t.h), t.fingers())
++	t.touch.Look = t.Look()
++	if t.desk {
++		_, y := ebiten.CursorPosition()
++		t.touch.Point(float64(y), t.unit)
++	}
++	in, taps := t.touch.Update(now, t.pad(), t.fingers())
++	if t.desk { // 滑鼠只按按鈕，不點遊戲畫面
++		k := t.keyboard(now)
++		k.Keys, taps = append(k.Keys, in.Keys...), nil
++		in = k
++	}
+ 	for ; t.back > 0; t.back-- {
+ 		in.Keys = append(in.Keys, play.Press{Name: "Escape", First: true})
+ 	}
++	escape := func(p play.Press) bool { return p.Name == "Escape" }
++	if slices.ContainsFunc(in.Keys, escape) && t.touch.Close() {
++		in.Keys = slices.DeleteFunc(in.Keys, escape) // 這一下只關設定視窗
++	}
+ 	for _, p := range taps {
+ 		if key, ok := t.s.Tap(p.X, p.Y, t.chinese); ok {
+ 			t.keys = append(t.keys, key)
+@@ -89,7 +128,10 @@ func (t *Touch) Update() error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		*t.Game = Game{s: s, chinese: t.chinese, shots: t.shots}
++		old := *t.Game
++		s.Use(old.s.Lang())
++		*t.Game = Game{s: s, chinese: old.chinese, shots: old.shots}
++		t.Remember(old.saved, old.prefs)
+ 		return nil
+ 	}
+ 	return err
+@@ -99,46 +141,74 @@ var (
+ 	stone  = color.RGBA{34, 34, 42, 255}
+ 	edge   = color.RGBA{85, 85, 255, 255}
+ 	bright = color.RGBA{255, 255, 85, 255}
++	white  = color.RGBA{255, 255, 255, 255}
+ )
+ 
+ // Draw 畫遊戲與按鈕。
+ func (t *Touch) Draw(screen *ebiten.Image) {
+-	pad := t.touch.Layout(t.w, t.h)
++	pad := t.pad()
++	u := t.scale * pad.Unit // 字與線條的一個單位
+ 	if rgba := t.s.Compose(t.chinese); rgba != nil {
+ 		t.frame.WritePixels(rgba)
+ 		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterPixelated}
++		if pad.Game.W < play.Width {
++			op.Filter = ebiten.FilterLinear
++		}
+ 		op.GeoM.Scale(pad.Game.W/play.Width, pad.Game.H/play.Height)
+ 		op.GeoM.Translate(pad.Game.X, pad.Game.Y)
+ 		op.GeoM.Scale(t.scale, t.scale)
+ 		screen.DrawImage(t.frame, op)
+ 	}
++	big, small := 1.4*u, 1.2*u
++	if t.desk {
++		big, small = u, u
++		t.fill(screen, pad.Bar, color.Black)
++	}
+ 	for _, b := range pad.Buttons {
+-		t.button(screen, b, 1.4)
++		t.button(screen, b, u, big)
+ 	}
+ 	if n := len(pad.Keys); n > 0 { // 墊一層底色，鍵與鍵之間不透出遊戲畫面
+ 		from, to := pad.Keys[0], pad.Keys[n-1]
+ 		vector.FillRect(screen, float32(from.X*t.scale), float32(from.Y*t.scale), float32((to.X+to.W-from.X)*t.scale), float32((to.Y+to.H-from.Y)*t.scale), color.Black, false)
+ 	}
+ 	for _, b := range pad.Keys {
+-		t.button(screen, b, 1.2)
++		t.button(screen, b, u, small)
++	}
++	if p := pad.Panel; p.W > 0 {
++		t.fill(screen, p, color.Black)
++		vector.StrokeRect(screen, float32(p.X*t.scale), float32(p.Y*t.scale), float32(p.W*t.scale), float32(p.H*t.scale), float32(2*u), bright, false)
++		t.labels.draw(screen, pad.Title, (p.X+p.W/2)*t.scale, p.Y*t.scale+20*u, big, color.White)
++		for _, b := range pad.Items {
++			t.button(screen, b, u, small)
++		}
+ 	}
+ }
+ 
++func (t *Touch) fill(screen *ebiten.Image, a play.Area, c color.Color) {
++	k := t.scale
++	vector.FillRect(screen, float32(a.X*k), float32(a.Y*k), float32(a.W*k), float32(a.H*k), c, false)
++}
++
+ // DrawFinalScreen 照原樣輸出。畫布已經是實體解析度，不用桌面版的整數倍放大。
+ func (t *Touch) DrawFinalScreen(screen ebiten.FinalScreen, offscreen *ebiten.Image, geoM ebiten.GeoM) {
+ 	screen.DrawImage(offscreen, &ebiten.DrawImageOptions{GeoM: geoM})
+ }
+ 
+-func (t *Touch) button(screen *ebiten.Image, b play.Button, size float64) {
++// button 畫一個按鈕。u 是線條的單位，size 是字的倍率，都以實體的點計。
++func (t *Touch) button(screen *ebiten.Image, b play.Button, u, size float64) {
+ 	k := t.scale
+-	x, y, w, h := float32((b.X+2)*k), float32((b.Y+2)*k), float32((b.W-4)*k), float32((b.H-4)*k)
+-	vector.FillRect(screen, x, y, w, h, stone, false)
+-	vector.StrokeRect(screen, x, y, w, h, float32(1.5*k), edge, false)
++	x, y, w, h := float32(b.X*k+2*u), float32(b.Y*k+2*u), float32(b.W*k-4*u), float32(b.H*k-4*u)
++	face, ink := stone, bright
++	if b.On {
++		face, ink = edge, white
++	}
++	vector.FillRect(screen, x, y, w, h, face, false)
++	vector.StrokeRect(screen, x, y, w, h, float32(1.5*u), edge, false)
+ 	if dx, dy, ok := direction(b.Key); ok {
+ 		arrow(screen, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, b.W*k*.24, dx, dy)
+ 		return
+ 	}
+-	t.labels.draw(screen, b.Label, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, size*k, bright)
++	t.labels.draw(screen, b.Label, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, size, ink)
+ }
+ 
+ // direction 是方向盤那一格朝哪裡；數字鍵盤的排法。
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index eeb3de3d..e3964149 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -361,8 +361,23 @@ func (l *Live) put(p Print, x1 int, cells []rune, colors []uint8) *line {
+ 	return ln
+ }
+ 
++// RGB 把色號換成顏色，每點 3 bytes。dst 夠大就沿用，每一格都要做，不重新配置。
++func RGB(dst, indexed []uint8, palette *[256][3]uint8) []uint8 {
++	dst = slices.Grow(dst[:0], len(indexed)*3)[:len(indexed)*3]
++	for i, c := range indexed {
++		p, d := &palette[c], dst[i*3:i*3+3:i*3+3]
++		d[0], d[1], d[2] = p[0], p[1], p[2]
++	}
++	return dst
++}
++
+ // Frame 在每個畫格呼叫；palette 要與 indexed 配對（machine.FramePalette）。
+ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
++	l.FrameRGB(indexed, palette, RGB(nil, indexed, &palette))
++}
++
++// FrameRGB 與 Frame 相同，但顏色由呼叫端算好，幾份覆繪可以共用。
++func (l *Live) FrameRGB(indexed []uint8, palette [256][3]uint8, rgb []uint8) {
+ 	if len(indexed) != l.Layer.W*l.Layer.H {
+ 		return
+ 	}
+@@ -399,10 +414,6 @@ func (l *Live) Frame(indexed []uint8, palette [256][3]uint8) {
+ 		kept = append(kept, ln)
+ 	}
+ 	l.lines = kept
+-	rgb := make([]uint8, len(indexed)*3)
+-	for i, c := range indexed {
+-		copy(rgb[i*3:], palette[c][:])
+-	}
+ 	l.Layer.Frame(indexed, rgb)
+ 	alive := make(map[*xlate.Stamp]bool, len(l.Layer.Stamps))
+ 	for _, s := range l.Layer.Stamps {
+diff --git a/apps/uukrul/mobile/mobile.go b/apps/uukrul/mobile/mobile.go
+index 1432dbb9..d818bd97 100644
+--- a/apps/uukrul/mobile/mobile.go
++++ b/apps/uukrul/mobile/mobile.go
+@@ -87,7 +87,7 @@ func (s *shell) open() (*app.Touch, error) {
+ 	}
+ 	s.suspend = filepath.Join(s.dir, "suspend-"+filepath.Base(root)) // 更新 App 之後不沿用
+ 	boot := func(resume string) (*play.Session, error) {
+-		return play.Open(play.Config{Original: at.Original, Save: at.Save, Text: at.Text, Lang: s.lang, Font: at.Font, Resume: resume,
++		return play.Open(play.Config{Original: at.Original, Save: at.Save, Text: at.Text, Lang: s.lang, Switch: true, Font: at.Font, Resume: resume,
+ 			Party: play.LastParty(at.Save, at.Original, firstParty)})
+ 	}
+ 	if err := os.MkdirAll(filepath.Dir(at.Save), 0o700); err != nil {
+@@ -101,6 +101,10 @@ func (s *shell) open() (*app.Touch, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	path := filepath.Join(s.dir, "settings.json")
++	prefs := play.LoadSettings(path)
++	session.Use(prefs.Lang) // 玩家在介面上選過，就不再跟著系統語言
++	g.Remember(path, prefs)
+ 	t, err := app.NewTouch(g, at.Font)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/apps/uukrul/play/cheat_test.go b/apps/uukrul/play/cheat_test.go
+new file mode 100644
+index 00000000..446da2a0
+--- /dev/null
++++ b/apps/uukrul/play/cheat_test.go
+@@ -0,0 +1,175 @@
++package play
++
++import (
++	"encoding/binary"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// peek 讀原版記憶體裡的隊伍（docs/re/007），每次主遊戲印字時更新。
++type peek struct {
++	hp, limit, points, states [4]int
++	food                      int
++}
++
++func (p *peek) watch(first string) func(uukrul.CPU, uukrul.Print) {
++	return func(c uukrul.CPU, _ uukrul.Print) {
++		base := uint32(c.DS()) << 4
++		name := make([]byte, len(first))
++		for i := range name {
++			name[i] = c.Read8(base + 0x33A3 + uint32(i))
++		}
++		if string(name) != first {
++			return
++		}
++		for i := range uint32(4) {
++			at := base + 0x33A2 + 0x60*i
++			p.hp[i], p.limit[i] = int(int16(c.Read16(at+0x12))), int(c.Read16(at+0x14))
++			p.points[i], p.states[i] = int(c.Read16(at+0x1C)), int(c.Read16(at+0x5A))
++		}
++		p.food = int(c.Read16(base + 0x3326))
++	}
++}
++
++// adventure 照腳本玩一場，回最後看到的隊伍、原版狀態與這一場。change 可以先改存檔。
++func adventure(t *testing.T, party, first, script string, frames int, change func(b []byte), cheats uukrul.Cheats, act map[int]func(*Session)) (*peek, string, *Session, string) {
++	t.Helper()
++	save := filepath.Join(t.TempDir(), "save")
++	if _, err := PrepareSave(origDir, save); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(save, party+".IMG")
++	if change != nil {
++		b, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		change(b)
++		binary.LittleEndian.PutUint16(b[sumAt:], saveSum(b))
++		if err := os.WriteFile(path, b, 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	s, err := Open(Config{Original: origDir, Save: save, Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: party})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { s.Close() })
++	keys, err := ParseScript("60:Space,150:Space,270:Space,560:p" + script)
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := &peek{}
++	s.Live.OnPrint = p.watch(first)
++	s.Live.Record = true
++	s.SetCheats(cheats)
++	for frame := 1; frame <= frames; frame++ {
++		if f := act[frame]; f != nil {
++			f(s)
++		}
++		if _, err := s.Tick(keys[frame]); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return p, digestOf(t, s), s, path
++}
++
++// TestCheatInCombat：蝙蝠戰裡對照組會受傷，打開「不會受傷」後四人都是滿的（規格 020）。
++func TestCheatInCombat(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const bats = ",720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter,1080:s,1116:Enter,1152:Enter,1188:Enter"
++	start, _, _, _ := adventure(t, "TORNADO", "Kittiara", "", 700, nil, uukrul.Cheats{}, nil)
++	hurt, _, _, _ := adventure(t, "TORNADO", "Kittiara", bats, 1230, nil, uukrul.Cheats{}, nil)
++	safe, _, s, _ := adventure(t, "TORNADO", "Kittiara", bats, 1230, nil, uukrul.Cheats{Unhurt: true}, nil)
++	sum := func(p *peek) (n int) { return p.hp[0] + p.hp[1] + p.hp[2] + p.hp[3] }
++	if sum(hurt) >= sum(start) {
++		t.Fatalf("對照組沒有受傷：開場 %v，之後 %v", start.hp, hurt.hp)
++	}
++	for i := range 4 {
++		if hurt.hp[i] < start.hp[i] && safe.hp[i] != safe.limit[i] {
++			t.Errorf("第 %d 位隊員生命 %d，上限 %d", i+1, safe.hp[i], safe.limit[i])
++		}
++		if safe.hp[i] < start.hp[i] {
++			t.Errorf("第 %d 位隊員由 %d 掉到 %d", i+1, start.hp[i], safe.hp[i])
++		}
++	}
++	if s.Cheats() != (uukrul.Cheats{Unhurt: true}) {
++		t.Errorf("作弊選項是 %+v", s.Cheats())
++	}
++}
++
++// TestCheatRecoversParty：中毒、飢餓、虛弱的隊伍走一步就恢復，死亡的不變，畫面上的狀態由原版重畫（規格 020）。
++func TestCheatRecoversParty(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	sick := func(b []byte) {
++		for i, v := range []struct {
++			hp     int16
++			states uint16
++			worst  byte
++		}{{20, 1 << 3, 3}, {5, 1<<1 | 1<<2, 2}, {9, 1 << 8, 8}, {12, 1<<4 | 1<<6, 6}} {
++			at := 0x80 + 0x60*i
++			binary.LittleEndian.PutUint16(b[at+0x12:], uint16(v.hp))
++			binary.LittleEndian.PutUint16(b[at+0x5A:], v.states)
++			b[at+0x0C] = v.worst
++		}
++		b[0x04] = 0 // 沒有食物
++	}
++	_, _, before, _ := adventure(t, "HOBBIT", "Frodo", "", 740, sick, uukrul.Cheats{}, nil)
++	if got := labelRows(before.Live); !slices.Equal(got[:4], []string{"中毒", "飢餓", "死亡", "昏迷"}) {
++		t.Fatalf("開場的狀態 %q", got)
++	}
++	p, _, s, _ := adventure(t, "HOBBIT", "Frodo", ",780:w,860:w", 940, sick, uukrul.Cheats{Unhurt: true, Food: true}, nil)
++	if got := labelRows(s.Live); len(got) < 4 || !slices.Equal(got[:4], []string{"健康", "健康", "死亡", "健康"}) {
++		t.Errorf("走一步之後畫面上的狀態 %q", got)
++	}
++	for i := range 4 {
++		if i != 2 && (p.hp[i] != p.limit[i] || p.states[i] != 1) {
++			t.Errorf("第 %d 位隊員生命 %d／%d，狀態 %b", i+1, p.hp[i], p.limit[i], p.states[i])
++		}
++	}
++	if p.states[2] != 1<<8 {
++		t.Errorf("死亡的隊員狀態變成 %b", p.states[2])
++	}
++	if p.food != 480 {
++		t.Errorf("食物 %d，預期 480", p.food)
++	}
++}
++
++// TestCheatSuppliesInGame：施法的點數、隊伍資料的食物與金錢、存檔都是新的數目；關著時原版狀態不變（規格 020）。
++func TestCheatSuppliesInGame(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	tired := func(b []byte) { b[0x80+0x60*2+0x1C], b[0x80+0x60*3+0x1C] = 3, 2 }
++	const script = ",780:e,900:Enter,960:Escape,1040:s"
++	give := func(s *Session) { s.GiveMoney(1000) }
++	p, _, s, path := adventure(t, "HOBBIT", "Frodo", script, 1240, tired, uukrul.Cheats{Points: true, Food: true}, map[int]func(*Session){760: give, 765: give})
++	printed := func(text string) bool {
++		return slices.ContainsFunc(s.Live.Prints, func(p uukrul.Print) bool { return p.Text == text })
++	}
++	b, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if p.points[2] != 99 || p.points[3] != 99 || p.points[0] != 0 {
++		t.Errorf("點數 %v，預期祭司與法師都是 99", p.points)
++	}
++	if !printed("2109") || !printed("480") || s.Money() != 2109 {
++		t.Errorf("隊伍資料沒有印出 2109 元與 480 份食物；目前的錢 %d", s.Money())
++	}
++	if got := binary.LittleEndian.Uint32(b[6:]); got != 0x2109 || binary.LittleEndian.Uint16(b[4:]) != 480 {
++		t.Errorf("存檔裡金錢 %X、食物 %d", got, binary.LittleEndian.Uint16(b[4:]))
++	}
++	_, off, _, _ := adventure(t, "HOBBIT", "Frodo", script, 1240, tired, uukrul.Cheats{}, nil)
++	_, toggled, _, _ := adventure(t, "HOBBIT", "Frodo", script, 1240, tired, uukrul.Cheats{}, map[int]func(*Session){
++		300: func(s *Session) { s.SetCheats(uukrul.Cheats{Unhurt: true, Points: true, Food: true}); s.GiveMoney(0) },
++		500: func(s *Session) { s.SetCheats(uukrul.Cheats{}) }}) // 只在標題選單打開過
++	if off != toggled {
++		t.Errorf("只在標題選單打開過，原版狀態卻不同：%s、%s", off, toggled)
++	}
++}
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+index 0a51359b..548173dc 100644
+--- a/apps/uukrul/play/input.go
++++ b/apps/uukrul/play/input.go
+@@ -17,9 +17,18 @@ const (
+ 	Mute                         // F3
+ 	Shot                         // F10
+ 	Fullscreen                   // F11
++	ShowTW                       // 以下只有介面上的按鈕（規格 019、020）
++	ShowCN
++	ShowOriginal
++	CheatUnhurt
++	CheatPoints
++	CheatFood
++	CheatMoney
+ )
+ 
+-var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11": Fullscreen}
++var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11": Fullscreen,
++	"Lang:zh-TW": ShowTW, "Lang:zh-CN": ShowCN, "Lang:original": ShowOriginal,
++	"Cheat:unhurt": CheatUnhurt, "Cheat:points": CheatPoints, "Cheat:food": CheatFood, "Cheat:money": CheatMoney}
+ 
+ // Input 是一次更新的主機鍵盤輸入。Keys 由 Repeater 產生；字元的連發由作業系統負責。
+ type Input struct {
+diff --git a/apps/uukrul/play/naming.go b/apps/uukrul/play/naming.go
+index 6b86daa8..4475bd7d 100644
+--- a/apps/uukrul/play/naming.go
++++ b/apps/uukrul/play/naming.go
+@@ -235,36 +235,49 @@ func memberNames(save string) (out []string) {
+ 	return out
+ }
+ 
+-// loadNames 讀隊員名與可以用中文輸入的詞，接好 editor。
+-func (s *Session) loadNames(save, text string) error {
++// loadNames 讀隊員名與可以用中文輸入的詞，接好 editor。texts 是各語言的譯文目錄，詞都收，不管目前顯示哪一種。
++func (s *Session) loadNames(save string, texts map[string]string) error {
+ 	var sources []byte
+-	paths, err := filepath.Glob(filepath.Join(text, "*.zh-*.tsv"))
+-	if err != nil {
+-		return err
+-	}
+-	for _, path := range paths {
+-		b, err := os.ReadFile(path)
++	words := map[string]string{}
++	for _, text := range texts {
++		paths, err := filepath.Glob(filepath.Join(text, "*.zh-*.tsv"))
+ 		if err != nil {
+ 			return err
+ 		}
+-		sources = append(append(sources, b...), '\n')
++		for _, path := range paths {
++			b, err := os.ReadFile(path)
++			if err != nil {
++				return err
++			}
++			sources = append(append(sources, b...), '\n')
++		}
++		more, err := loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isHan([]rune(zh + " ")[0]) && en != "" })
++		if err != nil {
++			return err
++		}
++		maps.Copy(words, more)
+ 	}
+ 	names, err := loadNameBook(filepath.Join(save, namesFile), reservedWords(sources, memberNames(save)))
+ 	if err != nil {
+ 		return err
+ 	}
+-	words, err := loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isHan([]rune(zh + " ")[0]) && en != "" })
+-	if err != nil {
+-		return err
++	for _, l := range s.lives {
++		l.Names = names.known
+ 	}
+-	s.Live.Names = names.known
+ 	s.editor = editor{names: names, words: words, warn: func(err error) { fmt.Fprintln(os.Stderr, "uukrul：", err) }}
+ 	return nil
+ }
+ 
++// setDraft 把打到一半的中文蓋到輸入欄上。
++func (s *Session) setDraft() {
++	for _, l := range s.lives {
++		l.SetDraft(s.editor.draft())
++	}
++}
++
+ // Edit 處理輸入欄裡的打字，回傳其餘要照常處理的輸入。在 MapKeys 之前呼叫。
+ func (s *Session) Edit(in Input) Input {
+ 	in = s.editor.edit(in, s.Live.Field())
+-	s.Live.SetDraft(s.editor.draft())
++	s.setDraft()
+ 	return in
+ }
+diff --git a/apps/uukrul/play/panel.go b/apps/uukrul/play/panel.go
+new file mode 100644
+index 00000000..521281c4
+--- /dev/null
++++ b/apps/uukrul/play/panel.go
+@@ -0,0 +1,167 @@
++package play
++
++import (
++	"fmt"
++	"math"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// PanelButton 開關設定視窗。
++const PanelButton = "Panel"
++
++// Look 是畫介面時要知道的狀態。
++type Look struct {
++	Lang    string   // 目前的中文
++	Langs   []string // 可以切換的中文
++	Chinese bool     // 顯示中文，還是原版
++	Cheats  uukrul.Cheats
++	Money   int // -1 是還沒載入隊伍
++}
++
++// simplified 是介面用字的簡體。
++var simplified = map[string]string{
++	"設定": "设置", "截圖": "截图", "全螢幕": "全屏", "確定": "确定", "選單": "菜单", "鍵盤": "键盘", "刪除": "删除", "空白": "空格",
++	"不會受傷": "不会受伤", "食物全滿": "食物全满", "德行與靈力用不完": "德行与灵力用不完", "關閉": "关闭", "開": "开", "關": "关",
++	"金錢 +1000（現有 %d）": "金钱 +1000（现有 %d）", "金錢 +1000（遊戲中可用）": "金钱 +1000（游戏中可用）",
++}
++
++// say 回介面用字，跟著目前的語言。
++func (l Look) say(text string) string {
++	if zh := simplified[text]; l.Lang == "zh-CN" && zh != "" {
++		return zh
++	}
++	return text
++}
++
++// languages 是切換語言的按鈕，還沒有位置。
++func (l Look) languages() (out []Button) {
++	names := map[string]string{"zh-TW": "繁體中文", "zh-CN": "简体中文"} // 各用自己的字，看得懂的人才找得到
++	for _, lang := range l.Langs {
++		out = append(out, Button{Label: names[lang], Key: "Lang:" + lang, On: l.Chinese && lang == l.Lang})
++	}
++	return append(out, Button{Label: "英文原版", Key: "Lang:original", On: !l.Chinese})
++}
++
++func (l Look) toggle(name, key string, on bool) Button {
++	state := l.say("關")
++	if on {
++		state = l.say("開")
++	}
++	return Button{Label: l.say(name) + "：" + state, Key: key, On: on}
++}
++
++// BarHeight 是工具列的高度，介面單位。
++const BarHeight = 32
++
++const (
++	barPad  = 8
++	frameH  = 8      // 工具列最多蓋住遊戲上緣多少
++	hintFor = 4 * 60 // 收起來之前先顯示幾次更新
++	panelW  = 360
++)
++
++// labelW 是一行字的寬度，介面單位；全形字佔兩格。
++func labelW(text string) (w float64) {
++	for _, r := range text {
++		if w += 8; r > 0x7E {
++			w += 8
++		}
++	}
++	return w
++}
++
++// Desk 排出桌面版的版面，單位是實體的點；unit 是一個介面單位有幾點。
++//
++// 遊戲畫面用整數倍，不因為工具列縮小一級。差一點點時工具列蓋住遊戲最上緣的石框；
++// 差得更多時先顯示一下再收起來，游標移到最上緣才蓋在畫面上。
++func (t *Touch) Desk(w, h, unit float64) Pad {
++	unit = min(unit, w/500) // 視窗很窄時整列縮小
++	bar := BarHeight * unit
++	k, full := min(w/Width, (h-bar)/Height), min(w/Width, h/Height)
++	if full >= 1 {
++		k = math.Floor(full)
++	}
++	top := min(bar, h-Height*k) // 遊戲可以用的最上緣
++	t.tight = bar-top > frameH*unit
++	if t.tight {
++		top = 0
++	}
++	p := Pad{Unit: unit, Game: Area{W: Width * k, H: Height * k}}
++	p.Game.X, p.Game.Y = math.Floor((w-p.Game.W)/2), top+math.Floor((h-top-p.Game.H)/2)
++	if !t.tight || t.over || t.panel || t.shown < hintFor {
++		p.Bar = Area{W: w, H: bar}
++		left := append(t.Look.languages(), Button{Label: "作弊", Key: PanelButton, On: t.Look.Cheats != uukrul.Cheats{}})
++		x := 0.0
++		for i, b := range left {
++			if b.Key == PanelButton {
++				x += barPad * unit
++			}
++			b.Area = Area{X: x, W: (labelW(b.Label) + 2*barPad) * unit, H: bar}
++			x += b.W
++			left[i] = b
++		}
++		right := []Button{{Label: t.Look.say("截圖"), Key: "F10"}, {Label: t.Look.say("全螢幕"), Key: "F11"}}
++		x = w
++		for i := len(right) - 1; i >= 0; i-- {
++			b := &right[i]
++			b.W = (labelW(b.Label) + 2*barPad) * unit
++			x -= b.W
++			b.Area = Area{X: x, W: b.W, H: bar}
++		}
++		p.Buttons = append(left, right...)
++	}
++	if t.panel {
++		t.addPanel(&p, "作弊", Area{0, bar, w, h - bar}, w, unit, 36, nil)
++	}
++	return p
++}
++
++// addPanel 在 screen 中間加上設定視窗，最寬 limit。rowH 是一列的高度，first 是最上面那一列。
++func (t *Touch) addPanel(p *Pad, title string, screen Area, limit, unit, rowH float64, first []Button) {
++	const gap, edge, head = 4, 8, 28
++	l := t.Look
++	money := l.say("金錢 +1000（遊戲中可用）")
++	if l.Money >= 0 {
++		money = fmt.Sprintf(l.say("金錢 +1000（現有 %d）"), l.Money)
++	}
++	rows := [][]Button{first,
++		{l.toggle("不會受傷", "Cheat:unhurt", l.Cheats.Unhurt), l.toggle("食物全滿", "Cheat:food", l.Cheats.Food)},
++		{l.toggle("德行與靈力用不完", "Cheat:points", l.Cheats.Points)},
++		{{Label: money, Key: "Cheat:money"}},
++		{{Label: l.say("關閉"), Key: PanelButton}},
++	}
++	if len(first) == 0 {
++		rows = rows[1:]
++	}
++	n := float64(len(rows))
++	w, h := min(limit, panelW*unit), (head+2*edge+n*rowH+(n-1)*gap)*unit
++	p.Title = title
++	p.Panel = Area{X: screen.X + (screen.W-w)/2, Y: screen.Y + (screen.H-h)/2, W: w, H: h}
++	y := p.Panel.Y + (head+edge)*unit
++	for _, row := range rows {
++		m := float64(len(row))
++		cw := (w - (2*edge+(m-1)*gap)*unit) / m
++		for i, b := range row {
++			b.Area = Area{X: p.Panel.X + edge*unit + float64(i)*(cw+gap*unit), Y: y, W: cw, H: rowH * unit}
++			p.Items = append(p.Items, b)
++		}
++		y += (rowH + gap) * unit
++	}
++}
++
++// Point 告訴桌面版游標在哪一列，單位與 Desk 相同。
++func (t *Touch) Point(y, unit float64) {
++	const hot = 8 // 最上緣多近才叫出工具列
++	if t.tight {
++		t.shown++
++	}
++	t.over = y >= 0 && (y < hot*unit || t.over && y < BarHeight*unit)
++}
++
++// Close 關掉設定視窗，回報本來是不是開著。
++func (t *Touch) Close() bool {
++	was := t.panel
++	t.panel = false
++	return was
++}
+diff --git a/apps/uukrul/play/panel_test.go b/apps/uukrul/play/panel_test.go
+new file mode 100644
+index 00000000..62f9c3c0
+--- /dev/null
++++ b/apps/uukrul/play/panel_test.go
+@@ -0,0 +1,279 @@
++package play
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++var both = Look{Lang: "zh-TW", Langs: []string{"zh-TW", "zh-CN"}, Chinese: true, Money: 109}
++
++func find(t *testing.T, list []Button, key string) Button {
++	t.Helper()
++	for _, b := range list {
++		if b.Key == key {
++			return b
++		}
++	}
++	t.Fatalf("沒有按鈕 %s", key)
++	return Button{}
++}
++
++func on(list []Button) (keys []string) {
++	for _, b := range list {
++		if b.On {
++			keys = append(keys, b.Key)
++		}
++	}
++	return keys
++}
++
++// tidy 檢查一組按鈕：在 inside 裡、不重疊、至少 minW×minH，字放得下。
++func tidy(t *testing.T, name string, inside Area, list []Button, minW, minH, cell float64) {
++	t.Helper()
++	for i, b := range list {
++		if b.X < inside.X-0.01 || b.Y < inside.Y-0.01 || b.X+b.W > inside.X+inside.W+0.01 || b.Y+b.H > inside.Y+inside.H+0.01 {
++			t.Errorf("%s：%s %+v 超出 %+v", name, b.Label, b.Area, inside)
++		}
++		n := 0
++		for _, r := range b.Label {
++			if n++; r > 0x7E {
++				n++
++			}
++		}
++		if b.W < minW-0.01 || b.H < minH-0.01 || float64(n)*cell > b.W {
++			t.Errorf("%s：%s 只有 %.0f×%.0f，字寬 %.0f", name, b.Label, b.W, b.H, float64(n)*cell)
++		}
++		for _, o := range list[:i] {
++			if overlap(b.Area, o.Area) {
++				t.Errorf("%s：%s 與 %s 重疊", name, b.Label, o.Label)
++			}
++		}
++	}
++}
++
++// TestDeskLayout：工具列在遊戲畫面之外，遊戲仍是整數倍；會讓畫面縮小時改成收起來（規格 019 第 1、3 點）。
++func TestDeskLayout(t *testing.T) {
++	for _, c := range []struct {
++		name          string
++		w, h, unit, k float64
++		hidden        bool
++	}{
++		{"預設視窗", 1280, 832, 1, 2, false},
++		{"最小的一倍", 640, 432, 1, 1, false},
++		{"1080p 全螢幕", 1920, 1080, 1, 2, false},
++		{"標題列佔掉幾點", 1280, 828, 1, 2, false},
++		{"石框剛好蓋住", 1280, 824, 1, 2, false},
++		{"差得更多", 1280, 823, 1, 2, true},
++		{"剛好兩倍的全螢幕", 1280, 800, 1, 2, true},
++		{"高解析度筆電", 2560, 1600, 2, 4, true},
++		{"4K", 3840, 2160, 2, 5, false},
++		{"比原尺寸小", 500, 300, 1, 0, false},
++	} {
++		touch := Touch{Look: both}
++		touch.Point(c.h/2, c.unit)
++		if len(touch.Desk(c.w, c.h, c.unit).Buttons) == 0 {
++			t.Errorf("%s：剛開啟時看不到工具列", c.name)
++		}
++		for range 4 * 60 { // 顯示 4 秒之後才收起來
++			touch.Point(c.h/2, c.unit)
++			touch.Desk(c.w, c.h, c.unit)
++		}
++		p, screen := touch.Desk(c.w, c.h, c.unit), Area{0, 0, c.w, c.h}
++		if k := p.Game.W / Width; c.k > 0 && k != c.k || c.k == 0 && (k >= 1 || k < 0.5) || p.Game.H != p.Game.W*Height/Width {
++			t.Errorf("%s：遊戲畫面 %+v，預期 %v 倍", c.name, p.Game, c.k)
++		}
++		if p.Game.X < 0 || p.Game.Y < 0 || p.Game.X+p.Game.W > c.w || p.Game.Y+p.Game.H > c.h {
++			t.Errorf("%s：遊戲畫面出界 %+v", c.name, p.Game)
++		}
++		if c.hidden != (len(p.Buttons) == 0) || c.hidden != (p.Bar.H == 0) {
++			t.Errorf("%s：工具列有 %d 個按鈕，%+v", c.name, len(p.Buttons), p.Bar)
++		}
++		if c.hidden { // 游標移到最上緣才出現，離開工具列就收起來
++			touch.Point(2, c.unit)
++			if p = touch.Desk(c.w, c.h, c.unit); len(p.Buttons) == 0 {
++				t.Errorf("%s：游標在最上緣，工具列沒有出現", c.name)
++			}
++			touch.Point(20*c.unit, c.unit)
++			if len(touch.Desk(c.w, c.h, c.unit).Buttons) == 0 {
++				t.Errorf("%s：游標還在工具列上就收起來", c.name)
++			}
++			touch.Point(60*c.unit, c.unit)
++			if len(touch.Desk(c.w, c.h, c.unit).Buttons) != 0 {
++				t.Errorf("%s：游標離開之後沒有收起來", c.name)
++			}
++		} else if p.Bar.H-p.Game.Y > 8*c.unit {
++			t.Errorf("%s：工具列蓋住遊戲畫面 %v 點", c.name, p.Bar.H-p.Game.Y)
++		}
++		tidy(t, c.name, p.Bar, p.Buttons, 0, 0, 8*min(c.unit, c.w/500))
++		var keys []string
++		for _, b := range p.Buttons {
++			keys = append(keys, b.Key)
++		}
++		if want := []string{"Lang:zh-TW", "Lang:zh-CN", "Lang:original", PanelButton, "F10", "F11"}; !slices.Equal(keys, want) {
++			t.Errorf("%s：按鈕 %q，預期 %q", c.name, keys, want)
++		}
++		if p.Panel.W != 0 || p.Bar.W > screen.W {
++			t.Errorf("%s：設定視窗 %+v，工具列 %+v", c.name, p.Panel, p.Bar)
++		}
++	}
++}
++
++// TestLookOfButtons：目前的語言與打開的作弊反白，字跟著語言換；只有一種譯文時不出現另一種（規格 019 第 1、7 點）。
++func TestLookOfButtons(t *testing.T) {
++	show := func(l Look) Pad {
++		touch := Touch{Look: l, panel: true}
++		return touch.Desk(1280, 832, 1)
++	}
++	p := show(both)
++	if got := on(p.Buttons); !slices.Equal(got, []string{"Lang:zh-TW"}) {
++		t.Errorf("反白的是 %q", got)
++	}
++	cn := both
++	cn.Lang, cn.Cheats, cn.Money = "zh-CN", uukrul.Cheats{Unhurt: true, Food: true}, 2109
++	p = show(cn)
++	if got := on(p.Buttons); !slices.Equal(got, []string{"Lang:zh-CN", PanelButton}) {
++		t.Errorf("簡體加作弊，反白的是 %q", got)
++	}
++	if got := on(p.Items); !slices.Equal(got, []string{"Cheat:unhurt", "Cheat:food"}) {
++		t.Errorf("設定視窗反白的是 %q", got)
++	}
++	labels := func(l []Button) (out []string) {
++		for _, b := range l {
++			out = append(out, b.Label)
++		}
++		return out
++	}
++	if got, want := strings.Join(labels(p.Buttons), " "), "繁體中文 简体中文 英文原版 作弊 截图 全屏"; got != want {
++		t.Errorf("簡體的工具列 %q，預期 %q", got, want)
++	}
++	if got, want := strings.Join(labels(p.Items), " "), "不会受伤：开 食物全满：开 德行与灵力用不完：关 金钱 +1000（现有 2109） 关闭"; got != want {
++		t.Errorf("簡體的作弊視窗 %q，預期 %q", got, want)
++	}
++	if got, want := strings.Join(labels(show(both).Items), " "), "不會受傷：關 食物全滿：關 德行與靈力用不完：關 金錢 +1000（現有 109） 關閉"; got != want {
++		t.Errorf("繁體的作弊視窗 %q，預期 %q", got, want)
++	}
++	early := both
++	early.Money, early.Chinese = -1, false
++	p = show(early)
++	if got := on(p.Buttons); !slices.Equal(got, []string{"Lang:original"}) {
++		t.Errorf("看原版時反白的是 %q", got)
++	}
++	if got := find(t, p.Items, "Cheat:money").Label; got != "金錢 +1000（遊戲中可用）" {
++		t.Errorf("還沒載入隊伍：%q", got)
++	}
++	single := both
++	single.Langs = []string{"zh-TW"}
++	if slices.Contains(labels(show(single).Buttons), "简体中文") {
++		t.Error("沒有簡體譯文，卻有簡體的按鈕")
++	}
++}
++
++// TestPanel：設定視窗在各種螢幕都放得下；點外面、關閉或 Close 都會關，不送進遊戲（規格 019 第 4、5 點）。
++func TestPanel(t *testing.T) {
++	for _, size := range append(phones, [2]float64{568, 320}) {
++		touch := Touch{Look: both}
++		before := touch.Layout(size[0], size[1])
++		button := find(t, before.Buttons, PanelButton)
++		if button.Label != "設定" || button.W < 48 || button.H < 48 {
++			t.Errorf("%v：設定鈕 %+v", size, button)
++		}
++		now := time.Unix(1000, 0)
++		press := func(x, y float64) (Input, []Tap) {
++			in, _ := touch.Update(now, touch.Layout(size[0], size[1]), []Finger{{1, x, y}})
++			_, taps := touch.Update(now.Add(time.Second/10), touch.Layout(size[0], size[1]), nil)
++			now = now.Add(time.Second)
++			return in, taps
++		}
++		click := func(b Button) (Input, []Tap) { return press(b.X+b.W/2, b.Y+b.H/2) }
++		quiet := func(when string, in Input, taps []Tap) {
++			t.Helper()
++			if keys, _ := MapKeys(in); len(keys) > 0 || len(taps) > 0 {
++				t.Errorf("%v %s：送進遊戲 %v、%v", size, when, keys, taps)
++			}
++		}
++		in, taps := click(button)
++		quiet("按設定", in, taps)
++		p := touch.Layout(size[0], size[1])
++		if p.Panel.W == 0 || p.Title != "設定" {
++			t.Fatalf("%v：設定視窗沒有打開", size)
++		}
++		tidy(t, fmt.Sprint(size, " 視窗在畫面內"), Area{0, 0, size[0], size[1]}, []Button{{Area: p.Panel}}, 0, 0, 0)
++		tidy(t, fmt.Sprint(size), p.Panel, p.Items, 48, 48, 8*1.2)
++		var keys []string
++		for _, b := range p.Items {
++			keys = append(keys, b.Key)
++		}
++		if want := []string{"Lang:zh-TW", "Lang:zh-CN", "Lang:original", "Cheat:unhurt", "Cheat:food", "Cheat:points", "Cheat:money", PanelButton}; !slices.Equal(keys, want) {
++			t.Errorf("%v：按鈕 %q，預期 %q", size, keys, want)
++		}
++		for _, side := range before.Buttons {
++			if overlap(side.Area, p.Panel) {
++				t.Errorf("%v：設定視窗蓋住 %s", size, side.Key)
++			}
++		}
++		for key, want := range map[string]Action{"Lang:zh-CN": ShowCN, "Cheat:unhurt": CheatUnhurt, "Cheat:money": CheatMoney} {
++			in, taps = click(find(t, p.Items, key))
++			quiet(key, in, taps)
++			if _, acts := MapKeys(in); !slices.Equal(acts, []Action{want}) {
++				t.Errorf("%v %s：動作 %v，預期 %v", size, key, acts, want)
++			}
++		}
++		in, taps = press(p.Panel.X+2, p.Panel.Y+2) // 視窗的底，沒有按鈕
++		quiet("點視窗的底", in, taps)
++		if touch.Layout(size[0], size[1]).Panel.W == 0 {
++			t.Errorf("%v：點視窗的底就關掉了", size)
++		}
++		in, taps = click(find(t, p.Items, PanelButton))
++		quiet("關閉", in, taps)
++		if touch.Layout(size[0], size[1]).Panel.W != 0 || touch.Close() {
++			t.Errorf("%v：按關閉沒有關掉", size)
++		}
++		click(button)
++		in, taps = press(size[0]/2, p.Panel.Y/2) // 小螢幕上這裡是黑邊
++		quiet("點外面", in, taps)
++		if touch.Layout(size[0], size[1]).Panel.W != 0 {
++			t.Errorf("%v：點外面沒有關掉", size)
++		}
++		click(button)
++		if !touch.Close() || touch.Layout(size[0], size[1]).Panel.W != 0 {
++			t.Errorf("%v：Close 沒有關掉", size)
++		}
++	}
++}
++
++// TestInterfaceGlyphs：介面上的每個字都在字型裡，缺字會直接不見（規格 019）。
++func TestInterfaceGlyphs(t *testing.T) {
++	font, err := xlate.LoadFont("/font/uukrul-zh-TW.golemfnt")
++	if err != nil {
++		t.Skip("沒有字型，先跑 tools/run.sh font")
++	}
++	seen := 0
++	for _, lang := range both.Langs {
++		for _, money := range []int{-1, 109} {
++			for _, cheats := range []uukrul.Cheats{{}, {Unhurt: true, Points: true, Food: true}} {
++				touch := Touch{Look: Look{Lang: lang, Langs: both.Langs, Chinese: true, Money: money, Cheats: cheats}, panel: true, manual: true}
++				desk, phone := touch.Desk(1280, 832, 1), touch.Layout(914, 411)
++				text := desk.Title + phone.Title
++				for _, b := range slices.Concat(desk.Buttons, desk.Items, phone.Buttons, phone.Items, phone.Keys) {
++					if _, _, arrow := strings.Cut(b.Key, "KP"); !arrow { // 方向盤的箭頭是自己畫的
++						text += b.Label
++					}
++				}
++				for _, r := range text {
++					if seen++; font.Glyphs[r] == nil {
++						t.Errorf("%s：字型沒有 %q", lang, r)
++					}
++				}
++			}
++		}
++	}
++	if seen < 500 {
++		t.Errorf("只檢查了 %d 個字", seen)
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index f1040807..e1a0c8c2 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 
+ 	"github.com/wicanr2/dosgolem/apps/uukrul"
+ 	"github.com/wicanr2/dosgolem/audio/mixer"
+@@ -41,6 +42,7 @@ type Config struct {
+ 	Party    string // 隊伍名，空字串用遊戲預設
+ 	Clock    int    // 機器時脈百分比，0 用預設
+ 	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
++	Switch   bool   // 一併載入旁邊另一種中文的譯文，遊戲中可以用 Use 切換（規格 019）
+ 	Resume   string // Suspend 存的快照，從那裡接著玩；不存在或讀不出來就從頭開機
+ }
+ 
+@@ -106,10 +108,49 @@ type Session struct {
+ 	samples []float32
+ 	indexed []uint8
+ 	palette [256][3]uint8
++	rgb     []uint8 // indexed 的顏色，各份覆繪共用
+ 
+ 	editor editor // 正在打字的輸入欄（規格 012）
++	cheat  uukrul.Cheater
++
++	lang  string
++	lives map[string]*uukrul.Live // 各語言的覆繪，都跟著原版更新；Live 是目前顯示的那一份
++}
++
++// Langs 列出可以切換的語言。
++func (s *Session) Langs() (out []string) {
++	for _, lang := range langs {
++		if s.lives[lang] != nil {
++			out = append(out, lang)
++		}
++	}
++	return out
++}
++
++// Lang 是目前顯示的語言。
++func (s *Session) Lang() string { return s.lang }
++
++// Use 換一種語言顯示，原版不受影響。沒有那種譯文時回 false。
++func (s *Session) Use(lang string) bool {
++	l := s.lives[lang]
++	if l != nil {
++		s.Live, s.lang = l, lang
++	}
++	return l != nil
+ }
+ 
++// Cheats 是打開中的作弊選項（規格 020）。
++func (s *Session) Cheats() uukrul.Cheats { return s.cheat.Cheats }
++
++// SetCheats 換作弊選項。
++func (s *Session) SetCheats(c uukrul.Cheats) { s.cheat.Cheats = c }
++
++// GiveMoney 給錢，下一次印字時入帳。
++func (s *Session) GiveMoney(n int) { s.cheat.Give += n }
++
++// Money 是目前的金錢，連同還沒入帳的；沒有載入隊伍時是 -1。
++func (s *Session) Money() int { return s.cheat.Total() }
++
+ // Open 準備存檔目錄並開機。
+ func Open(cfg Config) (*Session, error) {
+ 	s, err := open(cfg)
+@@ -128,9 +169,18 @@ func open(cfg Config) (*Session, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	catalog, err := loadText(cfg.Text, cfg.Lang)
+-	if err != nil {
+-		return nil, err
++	if cfg.Lang == "" {
++		cfg.Lang = defaultLang
++	}
++	texts := map[string]string{cfg.Lang: cfg.Text}
++	if cfg.Switch {
++		texts = siblings(cfg.Text, cfg.Lang)
++	}
++	lives := map[string]*uukrul.Live{}
++	for lang, dir := range texts {
++		if lives[lang], err = newLive(font, dir, lang); err != nil {
++			return nil, err
++		}
+ 	}
+ 	exe, err := PrepareSave(cfg.Original, cfg.Save)
+ 	if err != nil {
+@@ -141,23 +191,17 @@ func open(cfg Config) (*Session, error) {
+ 	}
+ 	// 每個主機畫格推進 1/60 秒的指令數；DefaultVGAFrameEvery 是 70 Hz 一格。
+ 	budget := machine.ScaleSteps(machine.DefaultVGAFrameEvery, cfg.Clock) * 70 / 60
+-	s := &Session{Live: uukrul.NewLive(font, catalog), budget: budget}
+-	if s.Live.Labels, err = loadPairs(filepath.Join(cfg.Text, "labels.tsv"), func(en, zh string) bool { return en != "english" && zh != "" }); err != nil {
++	s := &Session{Live: lives[cfg.Lang], lang: cfg.Lang, lives: lives, budget: budget, cheat: uukrul.Cheater{Money: -1}}
++	if err := s.loadNames(cfg.Save, texts); err != nil {
+ 		return nil, err
+ 	}
+-	if err := s.loadNames(cfg.Save, cfg.Text); err != nil {
+-		return nil, err
+-	}
+-	if q, ok := quotes[cfg.Lang]; ok {
+-		s.Live.Quotes = q
+-	}
+ 	var watch session.StepObserver = observer{s}
+ 	if cfg.Sound {
+ 		s.mix = mixer.New(budget * 60)
+ 		watch = soundObserver{observer{s}}
+ 	}
+ 	s.owner, err = session.New(session.Config{InitialScale: host.OutputScale2, InitialLayout: layout, ClockPercent: cfg.Clock,
+-		BlockingBIOSKeys: true, Observer: watch})
++		BlockingBIOSKeys: true, Edits: true, Observer: watch})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -180,6 +224,37 @@ var quotes = map[string][2]string{"zh-TW": {"「", "」"}, "zh-CN": {"“", "”
+ 
+ const defaultLang = "zh-TW"
+ 
++// langs 是介面上的順序。
++var langs = []string{"zh-TW", "zh-CN"}
++
++// siblings 找出譯文目錄旁邊的其他語言。繁體的目錄沒有字尾，其他語言加上「-語言」（規格 015）。
++func siblings(text, lang string) map[string]string {
++	out := map[string]string{lang: text}
++	base := strings.TrimSuffix(filepath.Clean(text), "-"+lang)
++	for _, other := range langs {
++		dir := base
++		if other != defaultLang {
++			dir += "-" + other
++		}
++		if found, _ := filepath.Glob(filepath.Join(dir, "*."+other+".tsv")); len(found) > 0 && out[other] == "" {
++			out[other] = dir
++		}
++	}
++	return out
++}
++
++// newLive 載入一種語言的譯文與標籤。
++func newLive(font *xlate.Font, dir, lang string) (*uukrul.Live, error) {
++	catalog, err := loadText(dir, lang)
++	if err != nil {
++		return nil, err
++	}
++	l := uukrul.NewLive(font, catalog)
++	l.Quotes = quotes[lang]
++	l.Labels, err = loadPairs(filepath.Join(dir, "labels.tsv"), func(en, zh string) bool { return en != "english" && zh != "" })
++	return l, err
++}
++
+ func loadText(dir, lang string) (uukrul.Catalog, error) {
+ 	if lang == "" {
+ 		lang = defaultLang
+@@ -208,7 +283,7 @@ func (s *Session) Tick(keys []dos.Key) (running bool, err error) {
+ 	if key, ok := s.editor.next(s.Live.Field()); ok {
+ 		keys = append(keys[:len(keys):len(keys)], key)
+ 	}
+-	s.Live.SetDraft(s.editor.draft())
++	s.setDraft()
+ 	view, err := s.owner.View()
+ 	if err != nil {
+ 		return false, err
+@@ -268,15 +343,26 @@ func (s *Session) Tap(x, y int, chinese bool) (dos.Key, bool) {
+ type observer struct{ s *Session }
+ 
+ func (o observer) BeforeStep(v session.StepView) error {
+-	if uukrul.Wants(v.IP()) {
+-		o.s.Live.BeforeStep(v)
++	ip := v.IP()
++	if o.s.cheat.Wants(ip) { // 要在覆繪之前：補好的數目才會印出來
++		if m, ok := v.Edit(); ok {
++			o.s.cheat.Step(m)
++		}
++	}
++	if uukrul.Wants(ip) {
++		for _, l := range o.s.lives {
++			l.BeforeStep(v)
++		}
+ 	}
+ 	return nil
+ }
+ func (o observer) VideoWrite(machine.VideoWrite) {}
+ func (o observer) Frame(indexed []byte, palette [256][3]uint8) {
+ 	o.s.indexed, o.s.palette = append(o.s.indexed[:0], indexed...), palette
+-	o.s.Live.Frame(indexed, palette)
++	o.s.rgb = uukrul.RGB(o.s.rgb, indexed, &palette)
++	for _, l := range o.s.lives {
++		l.FrameRGB(indexed, palette, o.s.rgb)
++	}
+ }
+ 
+ // soundObserver 另外把聲音事件轉給混音器。session 看到這三個方法才會送聲音事件。
+diff --git a/apps/uukrul/play/settings.go b/apps/uukrul/play/settings.go
+new file mode 100644
+index 00000000..d62e754e
+--- /dev/null
++++ b/apps/uukrul/play/settings.go
+@@ -0,0 +1,43 @@
++package play
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// Settings 是玩家在介面上選的，下次開啟時沿用（規格 019）。
++type Settings struct {
++	Lang   string        `json:"lang"` // 空字串是還沒選過
++	Cheats uukrul.Cheats `json:"cheats"`
++}
++
++// LoadSettings 讀設定檔。沒有檔案、讀不出來或語言不認得時，那一部分是空的。
++func LoadSettings(path string) Settings {
++	var s Settings
++	b, err := os.ReadFile(path)
++	if err != nil || json.Unmarshal(b, &s) != nil {
++		return Settings{}
++	}
++	if _, ok := quotes[s.Lang]; !ok {
++		s.Lang = ""
++	}
++	return s
++}
++
++// Save 寫設定檔。先寫暫存檔再改名，寫到一半被中斷時，前一份還在。
++func (s Settings) Save(path string) error {
++	b, err := json.MarshalIndent(s, "", "  ")
++	if err != nil {
++		return err
++	}
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		return err
++	}
++	if err := os.WriteFile(path+".partial", append(b, '\n'), 0o644); err != nil {
++		return err
++	}
++	return os.Rename(path+".partial", path)
++}
+diff --git a/apps/uukrul/play/settings_test.go b/apps/uukrul/play/settings_test.go
+new file mode 100644
+index 00000000..dd67c29f
+--- /dev/null
++++ b/apps/uukrul/play/settings_test.go
+@@ -0,0 +1,47 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// TestSettings：語言與作弊存得下來；沒有檔案、壞檔、不認得的語言都不影響開啟（規格 019 第 6 點）。
++func TestSettings(t *testing.T) {
++	dir := t.TempDir()
++	path := filepath.Join(dir, "還沒有的目錄", "settings.json")
++	if got := LoadSettings(path); got != (Settings{}) {
++		t.Errorf("沒有檔案：%+v", got)
++	}
++	want := Settings{Lang: "zh-CN", Cheats: uukrul.Cheats{Unhurt: true, Food: true}}
++	if err := want.Save(path); err != nil {
++		t.Fatal(err)
++	}
++	if got := LoadSettings(path); got != want {
++		t.Errorf("讀回 %+v，預期 %+v", got, want)
++	}
++	want.Lang, want.Cheats.Food = "zh-TW", false
++	if err := want.Save(path); err != nil || LoadSettings(path) != want {
++		t.Errorf("第二次存：%v，讀回 %+v", err, LoadSettings(path))
++	}
++	if left, _ := os.ReadDir(filepath.Dir(path)); len(left) != 1 {
++		t.Errorf("目錄裡留下 %d 個檔案", len(left))
++	}
++	for text, want := range map[string]Settings{
++		"{壞掉": {},
++		`{"lang":"../../etc","cheats":{"points":true}}`: {Cheats: uukrul.Cheats{Points: true}},
++		`{"lang":"zh-CN","新欄位":1}`:                      {Lang: "zh-CN"},
++	} {
++		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		if got := LoadSettings(path); got != want {
++			t.Errorf("%s：%+v，預期 %+v", text, got, want)
++		}
++	}
++	if err := want.Save(filepath.Join(path, "x", "settings.json")); err == nil { // path 是檔案，不是目錄
++		t.Error("寫不進去卻沒有回報")
++	}
++}
+diff --git a/apps/uukrul/play/speed_test.go b/apps/uukrul/play/speed_test.go
+index 0635ebdd..9a5d2c30 100644
+--- a/apps/uukrul/play/speed_test.go
++++ b/apps/uukrul/play/speed_test.go
+@@ -8,7 +8,13 @@ import (
+ 
+ // BenchmarkTick 量即時遊玩的餘裕：b.N 個主機畫格，回報每秒百萬道指令。
+ func BenchmarkTick(b *testing.B) {
+-	s, err := Open(Config{Original: origDir, Save: b.TempDir() + "/save", Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit"})
++	for name, both := range map[string]bool{"一種語言": false, "兩種語言": true} {
++		b.Run(name, func(b *testing.B) { benchmarkTick(b, both) })
++	}
++}
++
++func benchmarkTick(b *testing.B, both bool) {
++	s, err := Open(Config{Original: origDir, Save: b.TempDir() + "/save", Text: "/text", Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit", Switch: both})
+ 	if err != nil {
+ 		b.Skip(err)
+ 	}
+diff --git a/apps/uukrul/play/suspend.go b/apps/uukrul/play/suspend.go
+index c4dadc19..b93b50e4 100644
+--- a/apps/uukrul/play/suspend.go
++++ b/apps/uukrul/play/suspend.go
+@@ -14,8 +14,8 @@ import (
+ const overlaySuffix = ".zh"
+ 
+ type overlay struct {
+-	Machine string // 機器快照的雜湊，兩個檔要成對
+-	Live    uukrul.Snapshot
++	Machine string                     // 機器快照的雜湊，兩個檔要成對
++	Lives   map[string]uukrul.Snapshot // 各語言一份
+ }
+ 
+ // Suspend 存一份快照，之後可以用 Config.Resume 接著玩（規格 016「續玩」）。
+@@ -29,7 +29,11 @@ func (s *Session) Suspend(path string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	b, err := json.Marshal(overlay{digest(raw), s.Live.Snapshot()})
++	lives := map[string]uukrul.Snapshot{}
++	for lang, l := range s.lives {
++		lives[lang] = l.Snapshot()
++	}
++	b, err := json.Marshal(overlay{digest(raw), lives})
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -62,7 +66,13 @@ func (s *Session) resume(path string) error {
+ 	if o.Machine != digest(raw) {
+ 		return errors.New("play: 快照的兩個檔案不成對")
+ 	}
+-	s.Live.Restore(o.Live)
++	for lang, l := range s.lives {
++		v, ok := o.Lives[lang]
++		if !ok {
++			return fmt.Errorf("play: 快照裡沒有 %s 的中文", lang)
++		}
++		l.Restore(v)
++	}
+ 	return s.owner.RestoreState(path)
+ }
+ 
+diff --git a/apps/uukrul/play/switch_test.go b/apps/uukrul/play/switch_test.go
+new file mode 100644
+index 00000000..2d2622d6
+--- /dev/null
++++ b/apps/uukrul/play/switch_test.go
+@@ -0,0 +1,118 @@
++package play
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++)
++
++func digestOf(t *testing.T, s *Session) string {
++	t.Helper()
++	d, err := s.Digest()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return fmt.Sprintf("%d %x %x", d.Steps, d.MemorySHA256, d.IndexedSHA256)
++}
++
++// TestSwitchLanguage：遊戲中切換繁簡，畫面與一開始就用那個語言相同，原版狀態不受影響；續玩之後也能切換（規格 019）。
++func TestSwitchLanguage(t *testing.T) {
++	requireOriginal(t)
++	if _, err := os.Stat("/text-zh-CN"); err != nil {
++		t.Skip("沒有簡體譯文，先跑 tools/run.sh simplify")
++	}
++	t.Parallel()
++	const last = 1000
++	keys, err := ParseScript("60:Space,150:Space,270:Space,660:p,860:e,960:Enter")
++	if err != nil {
++		t.Fatal(err)
++	}
++	checks := []int{640, 850, 940, last} // 標題、迷宮、隊伍資料、回到迷宮
++	open := func(t *testing.T, text, lang, resume string, both bool) *Session {
++		t.Helper()
++		s, err := Open(Config{Original: origDir, Save: filepath.Join(t.TempDir(), "save"), Text: text, Lang: lang, Switch: both,
++			Font: "/font/uukrul-zh-TW.golemfnt", Party: "hobbit", Resume: resume})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { s.Close() })
++		return s
++	}
++	type run struct {
++		pictures map[int][]byte
++		digest   string
++	}
++	only := func(t *testing.T, text, lang string) chan run { // 從頭到尾一種語言
++		s, out := open(t, text, lang, "", false), make(chan run, 1)
++		go func() {
++			r := run{pictures: map[int][]byte{}}
++			for frame := 1; frame <= last; frame++ {
++				if _, err := s.Tick(keys[frame]); err != nil {
++					t.Error(err)
++					break
++				}
++				if slices.Contains(checks, frame) {
++					r.pictures[frame] = s.Compose(true)
++				}
++			}
++			r.digest = digestOf(t, s)
++			out <- r
++		}()
++		return out
++	}
++	twRun, cnRun := only(t, "/text", ""), only(t, "/text-zh-CN", "zh-CN")
++	s := open(t, "/text", "", "", true)
++	if got := s.Langs(); !slices.Equal(got, []string{"zh-TW", "zh-CN"}) || s.Lang() != "zh-TW" {
++		t.Fatalf("可以切換的語言 %q，目前 %q", got, s.Lang())
++	}
++	if s.Use("en") || s.Lang() != "zh-TW" {
++		t.Error("沒有的語言也切換了")
++	}
++	path := filepath.Join(t.TempDir(), "快照")
++	seen := map[int]map[string][]byte{}
++	for frame := 1; frame <= last; frame++ {
++		if _, err := s.Tick(keys[frame]); err != nil {
++			t.Fatal(err)
++		}
++		if !slices.Contains(checks, frame) {
++			continue
++		}
++		seen[frame] = map[string][]byte{}
++		for _, lang := range []string{"zh-CN", "zh-TW"} {
++			if !s.Use(lang) || s.Lang() != lang {
++				t.Fatalf("切不到 %s", lang)
++			}
++			seen[frame][lang] = s.Compose(true)
++		}
++		if frame == 940 {
++			if err := s.Suspend(path); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	digest := digestOf(t, s)
++	tw, cn := <-twRun, <-cnRun
++	for _, frame := range checks {
++		if bytes.Equal(tw.pictures[frame], cn.pictures[frame]) {
++			t.Fatalf("第 %d 格的繁簡畫面本來就相同，這個檢查點沒有用", frame)
++		}
++		for lang, want := range map[string][]byte{"zh-TW": tw.pictures[frame], "zh-CN": cn.pictures[frame]} {
++			if !bytes.Equal(seen[frame][lang], want) {
++				t.Errorf("第 %d 格切到 %s，畫面與一開始就用它不同", frame, lang)
++			}
++		}
++	}
++	if digest != tw.digest || digest != cn.digest {
++		t.Errorf("切換語言之後原版狀態不同：%s、%s、%s", digest, tw.digest, cn.digest)
++	}
++	again := open(t, "/text-zh-CN", "zh-CN", path, true)
++	if again.Lang() != "zh-CN" || !bytes.Equal(again.Compose(true), cn.pictures[940]) {
++		t.Errorf("續玩之後用簡體（%s），畫面不同", again.Lang())
++	}
++	if again.Use("zh-TW"); !bytes.Equal(again.Compose(true), tw.pictures[940]) {
++		t.Error("續玩之後切回繁體，畫面不同")
++	}
++}
+diff --git a/apps/uukrul/play/touch.go b/apps/uukrul/play/touch.go
+index d40b88af..03347012 100644
+--- a/apps/uukrul/play/touch.go
++++ b/apps/uukrul/play/touch.go
+@@ -4,6 +4,8 @@ import (
+ 	"math"
+ 	"strings"
+ 	"time"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
+ )
+ 
+ // Area 是畫面上的一塊，單位是 dp。
+@@ -15,6 +17,7 @@ func (a Area) has(x, y float64) bool { return x >= a.X && x < a.X+a.W && y >= a.
+ type Button struct {
+ 	Area
+ 	Label, Key string
++	On         bool // 目前選的，或打開中的
+ }
+ 
+ // KeyboardButton 開關螢幕鍵盤。
+@@ -33,6 +36,12 @@ type Pad struct {
+ 	Game    Area     // 遊戲畫面
+ 	Buttons []Button // 兩側的按鈕
+ 	Keys    []Button // 螢幕鍵盤，沒開時是空的
++
++	Bar   Area     // 桌面版的工具列，收起來時是空的
++	Panel Area     // 設定視窗，沒開時是空的
++	Title string   // 設定視窗的標題
++	Unit  float64  // 一個介面單位是幾個版面單位，字與線條用
++	Items []Button // 設定視窗裡的按鈕
+ }
+ 
+ // Finger 是一根按著的手指，位置的單位是 dp。
+@@ -60,6 +69,12 @@ type Touch struct {
+ 	row       int
+ 	manual    bool // 玩家自己打開鍵盤
+ 	dismissed bool // 玩家收起了這一欄的鍵盤
++
++	Look  Look // 每次更新前由前端填
++	panel bool // 設定視窗開著
++	over  bool // 游標在工具列上
++	tight bool // 放不下工具列，平常收起來
++	shown int  // 放不下時已經顯示了幾次更新
+ }
+ 
+ var arrows = []Button{{Label: "↖", Key: "KP7"}, {Label: "↑", Key: "KP8"}, {Label: "↗", Key: "KP9"},
+@@ -75,14 +90,16 @@ func (t *Touch) showKeys() bool { return t.manual || t.open && !t.dismissed }
+ // Layout 排出 w×h dp 的版面。
+ func (t *Touch) Layout(w, h float64) Pad {
+ 	k := min((w-2*sideW)/Width, h/Height)
+-	p := Pad{Game: Area{X: (w - Width*k) / 2, Y: (h - Height*k) / 2, W: Width * k, H: Height * k}}
++	p := Pad{Unit: 1, Game: Area{X: (w - Width*k) / 2, Y: (h - Height*k) / 2, W: Width * k, H: Height * k}}
+ 	for i, b := range arrows {
+ 		b.Area = Area{X: float64(i % 3 * cell), Y: h - margin - sideW + float64(i/3*cell), W: cell, H: cell}
+ 		p.Buttons = append(p.Buttons, b)
+ 	}
+ 	y := h - margin
+-	for _, b := range []Button{{Label: "確定", Key: "Enter"}, {Label: "選單", Key: "Escape"}, {Label: "鍵盤", Key: KeyboardButton}, {Label: "中/英", Key: "F12"}} {
++	for _, b := range []Button{{Label: "確定", Key: "Enter"}, {Label: "選單", Key: "Escape"}, {Label: "鍵盤", Key: KeyboardButton}, {Label: "中/英", Key: "F12"},
++		{Label: "設定", Key: PanelButton, On: t.Look.Cheats != uukrul.Cheats{}}} {
+ 		y -= cell
++		b.Label = t.Look.say(b.Label)
+ 		b.Area = Area{X: w - sideW + margin, Y: y, W: sideW - 2*margin, H: cell}
+ 		y -= 8
+ 		p.Buttons = append(p.Buttons, b)
+@@ -90,6 +107,9 @@ func (t *Touch) Layout(w, h float64) Pad {
+ 	if t.showKeys() {
+ 		p.Keys = t.keys(w, h, p.Game)
+ 	}
++	if t.panel {
++		t.addPanel(&p, t.Look.say("設定"), Area{W: w, H: h}, min(w-2*sideW, panelW), 1, keyRowH, t.Look.languages())
++	}
+ 	return p
+ }
+ 
+@@ -113,9 +133,9 @@ func (t *Touch) keys(w, h float64, game Area) (out []Button) {
+ 			b := Button{Label: strings.ToUpper(string(r)), Key: string(r), Area: Area{X: float64(j) * cellW, Y: y + float64(i)*rowH, W: cellW, H: rowH}}
+ 			switch r {
+ 			case '<':
+-				b.Label, b.Key = "刪除", "Backspace"
++				b.Label, b.Key = t.Look.say("刪除"), "Backspace"
+ 			case ' ':
+-				b.Label, b.W = "空白", 3*cellW
++				b.Label, b.W = t.Look.say("空白"), 3*cellW
+ 			}
+ 			out = append(out, b)
+ 		}
+@@ -131,14 +151,20 @@ func (t *Touch) Field(open bool, row int) {
+ 	t.open, t.row = open, row
+ }
+ 
+-// at 找手指按著哪個鈕。鍵盤蓋在其他東西上面。
++// at 找手指按著哪個鈕。設定視窗在最上面，再來是鍵盤。空字串是按到視窗的底，沒有作用。
+ func (p Pad) at(x, y float64) (key string, ok bool) {
+-	for _, list := range [][]Button{p.Keys, p.Buttons} {
++	for i, list := range [][]Button{p.Items, p.Keys, p.Buttons} {
+ 		for _, b := range list {
+ 			if b.has(x, y) {
+ 				return b.Key, true
+ 			}
+ 		}
++		if i == 0 && p.Panel.has(x, y) {
++			return "", true
++		}
++	}
++	if p.Panel.W > 0 { // 點視窗外面就關掉，不送進遊戲
++		return PanelButton, true
+ 	}
+ 	return "", false
+ }
+@@ -153,6 +179,9 @@ func (t *Touch) Update(now time.Time, p Pad, fingers []Finger) (in Input, taps [
+ 	var just, down []string
+ 	press := func(key string) {
+ 		switch {
++		case key == "":
++		case key == PanelButton:
++			t.panel = !t.panel
+ 		case key == KeyboardButton:
+ 			t.dismissed = t.showKeys()
+ 			t.manual = !t.dismissed
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index b2dbcc5b..4b023f1b 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -1,7 +1,7 @@
+ // Command uukrul-play 是繁中版《The Dark Heart of Uukrul》的視窗程式（uukrul-cht 規格 004、015）。
+ //
+ // 不給 -original 時當成打包版：資源在執行檔旁邊，存檔在玩家的資料目錄，接續上次玩的隊伍。
+-// F12 切換中文與原版，F11 全螢幕，F10 截圖，F3 靜音，其餘按鍵都送進遊戲。
++// 上方的工具列可以換語言、開作弊選項（規格 019、020）。F12 切換中文與原版，F11 全螢幕，F10 截圖，F3 靜音，其餘按鍵都送進遊戲。
+ //
+ // 自動模式（-frames）供驗收：照 -script 送鍵，結束時把視窗實際畫出的內容存成 PNG。
+ package main
+@@ -44,6 +44,11 @@ func parseScript(s string) (map[int][]dos.Key, map[int]bool, error) {
+ 	return parsed, toggles, err
+ }
+ 
++// prefsPath 是設定檔，放在存檔目錄旁邊。
++func prefsPath(save string) string {
++	return filepath.Join(filepath.Dir(filepath.Clean(save)), "settings.json")
++}
++
+ // packaged 補上打包版自己找得到的路徑。
+ func packaged(cfg *play.Config, shots *string) error {
+ 	exe, err := os.Executable()
+@@ -80,7 +85,7 @@ func run(cfg *play.Config) error {
+ 	flag.StringVar(&cfg.Original, "original", "", "唯讀原版目錄（含 UUKRUL.EXE）；不給就當成打包版，自己找檔案")
+ 	flag.StringVar(&cfg.Save, "save", "", "存檔目錄；第一次會由原版複製")
+ 	flag.StringVar(&cfg.Text, "text", "", "譯文目錄")
+-	flag.StringVar(&cfg.Lang, "lang", "zh-TW", "譯文的語言：zh-TW 或 zh-CN")
++	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW 或 zh-CN；不給就用上次在工具列選的")
+ 	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
+ 	flag.StringVar(&cfg.Party, "party", "", "隊伍名（最多 7 字）")
+ 	flag.IntVar(&cfg.Clock, "clock", 0, fmt.Sprintf("機器時脈百分比 10 至 100（預設 %d）", play.DefaultClock))
+@@ -113,6 +118,7 @@ func run(cfg *play.Config) error {
+ 		auto = &app.Auto{Script: keys, Toggles: toggles, Frames: *frames, Shot: *shot}
+ 	}
+ 	cfg.Sound = *sound && auto == nil
++	cfg.Switch = true
+ 	s, err := play.Open(*cfg)
+ 	if err != nil {
+ 		return err
+@@ -125,21 +131,30 @@ func run(cfg *play.Config) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	window(app.Titles[cfg.Lang])
++	prefs := play.LoadSettings(prefsPath(cfg.Save))
++	if cfg.Lang == "" && auto == nil {
++		s.Use(prefs.Lang)
++	}
++	window(app.Titles[s.Lang()])
+ 	ebiten.SetTPS(ebiten.SyncWithFPS) // 節奏由 play.Pacer 管
++	if auto != nil {
++		return ebiten.RunGame(g)
++	}
++	g.Remember(prefsPath(cfg.Save), prefs)
++	open := app.NewDesk
+ 	if *touch {
+-		t, err := app.NewTouch(g, cfg.Font)
+-		if err != nil {
+-			return err
+-		}
+-		return ebiten.RunGame(t)
++		open = app.NewTouch
++	}
++	t, err := open(g, cfg.Font)
++	if err != nil {
++		return err
+ 	}
+-	return ebiten.RunGame(g)
++	return ebiten.RunGame(t)
+ }
+ 
+ func window(title string) {
+ 	ebiten.SetWindowTitle(title)
+-	ebiten.SetWindowSize(play.Width*2, play.Height*2)
++	ebiten.SetWindowSize(play.Width*2, play.Height*2+play.BarHeight)
+ 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+ }
+ 
