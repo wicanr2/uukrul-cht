@@ -23,6 +23,25 @@ bash tools/package.sh 1.0.0 --with-data ios
 執行檔帶著來源的雜湊（`source.txt`），和目前的程式不同就不打包。
 為什麼不在 Linux 上直接編，見 `docs/re/008-ios-without-mac.md`。
 
+## 本機試編
+
+使用者決定（2026-12-25）：平常先在本機用 osxcross 試編，發行用的執行檔由 GitHub 編。
+
+```bash
+bash tools/ios_local.sh    # 第一次約 5 分鐘，之後約 1 到 2 分鐘
+```
+
+它原封不動地跑 `tools/package/ios.sh device`，把 iOS SDK 換成 macOS SDK 附的 Mac Catalyst。兩者有同一套 UIKit。
+
+| 抓得到 | 抓不到 |
+|---|---|
+| Go 的 iOS 部分編不過 | 只有 iOS SDK 才有的差異，例如 `OpenGLES`、`GLKit` 的宣告（本機是自己寫的） |
+| Go 匯出的函式和外殼對不上 | 模擬器與實機上的行為 |
+| `ios/main.m` 的錯誤與警告 | `ios/test/` 的測試程式 |
+| 少連系統框架 | |
+
+編的是 dosgolem 副本的最後一個提交。做出來的 `uukrul-catalyst` 不能裝到手機，打包時的檢查也不收。
+
 `.ipa` 沒有簽章。使用者用自己的 Apple ID 簽了才能裝，做法見 `docs/IPHONE.zh-TW.md`。
 
 ## 位置
@@ -76,7 +95,7 @@ bash tools/package.sh 1.0.0 --with-data ios
 ## 驗收
 
 - 找原版的四種來源與反例（`save/`、沒有 `UUKRUL.EXE` 的 zip、版本不符、解到一半）以單元測試驗證。
-- 外殼的程式在本機用 Mac Catalyst 的 UIKit 標頭檢查編譯。
+- 本機試編通過，而且抓得到三種故意弄壞的版本：外殼呼叫不存在的方法、少連一個框架、Go 的函式改名。
 - 模擬器，iPhone 與 iPad 各一次：第一次開啟沒有原版時看得到說明；在系統的選檔器裡選 zip、自己放入檔案，都開得起來；
   點按鈕、方向盤有反應；回主畫面、收掉程式之後續玩。再反覆收掉重開 12 次，有用過選檔器與沒用過的都要看得到畫面。
   公開的 runner 上不能有原版，所以用自己寫的小程式代替，只驗 iOS 這一層。遊戲內容由既有測試涵蓋。

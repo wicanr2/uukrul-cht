@@ -22,6 +22,7 @@ bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
 bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打中文隊員名，預設是新酷音
 bash tools/package.sh 1.0.0 [--with-data]    # 打包四個平台，產物在 dist-all/，--with-data 是完整版，不上傳
 bash tools/package/test.sh linux <包>        # 用做好的包冷開機
+bash tools/ios_local.sh                      # 在本機試編 iPhone 版，只抓編譯與連結的錯，推送前先跑
 bash tools/package.sh 1.0.0 ios              # iPhone 的 .ipa，執行檔要先從 CI 取回，見 docs/spec/022
 bash tools/promo/record.sh && bash tools/promo/make.sh   # 錄片段、合成推廣影片
 bash tools/dosbox_oracle.sh [v|e]            # DOSBox 跑原版，供 tools/compare.py 對拍

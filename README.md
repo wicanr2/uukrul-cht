@@ -157,13 +157,15 @@ bash tools/package.sh 1.0.0 --with-data    # 完整版：內含自己的原版�
 
 macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tools/package.sh` 開頭，要自己準備。
 
-iPhone 版的執行檔只能在 Mac 上編，由 [GitHub Actions](.github/workflows/ios.yml) 處理，原版檔案不上傳。編好的執行檔取回本機，再和譯文、原版一起做成 `.ipa`：
+iPhone 版發行用的執行檔要在 Mac 上編，由 [GitHub Actions](.github/workflows/ios.yml) 處理，原版檔案不上傳。編好的執行檔取回本機，再和譯文、原版一起做成 `.ipa`：
 
 ```bash
 rm -rf workplace/package/ios-bin    # gh 不覆蓋舊檔
 gh run download -n iphone-binary -D workplace/package/ios-bin
 bash tools/package.sh 1.0.0 ios            # 加 --with-data 就是完整版
 ```
+
+改 iPhone 版的程式時，推送前先用 `bash tools/ios_local.sh` 在本機試編，它只抓編譯與連結的錯。
 
 `.ipa` 沒有簽章，要用自己的 Apple ID 簽了才能裝，步驟見 [裝到自己的 iPhone 或 iPad](docs/IPHONE.zh-TW.md)。
 
