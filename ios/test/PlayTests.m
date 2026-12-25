@@ -118,6 +118,17 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     XCTAssert([NSFileManager.defaultManager copyItemAtPath:_zip toPath:to error:&error], @"%@", error);
 }
 
+/// 清掉 App 的檔案，像剛裝好一樣。
+- (void)wipe {
+    NSFileManager *files = NSFileManager.defaultManager;
+    for (NSString *dir in @[@"Documents", @"Library/Application Support"]) {
+        NSString *at = [_data stringByAppendingPathComponent:dir];
+        for (NSString *name in [files contentsOfDirectoryAtPath:at error:nil]) {
+            [files removeItemAtPath:[at stringByAppendingPathComponent:name] error:nil];
+        }
+    }
+}
+
 /// 在系統的選檔器裡找名稱以 name 開頭的項目，回報它中間的位置；沒有就是 CGPointZero。
 /// 選檔器是系統另一個行程畫的，元素隨時會讀不到，所以只記位置，不留著元素之後再查。
 - (CGPoint)item:(NSString *)name screen:(CGRect)screen {
@@ -181,12 +192,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     [self expect:blue name:@"2-picked"];
     [_app terminate];
 
-    for (NSString *dir in @[@"Documents", @"Library/Application Support"]) { // 清乾淨，重來一次
-        NSString *at = [_data stringByAppendingPathComponent:dir];
-        for (NSString *name in [files contentsOfDirectoryAtPath:at error:nil]) {
-            [files removeItemAtPath:[at stringByAppendingPathComponent:name] error:nil];
-        }
-    }
+    [self wipe]; // 重來一次
     [_app launch];
     XCTAssert([text waitForExistenceWithTimeout:90], @"重開之後看不到說明");
     [self put:@"game.zip"];
@@ -220,15 +226,10 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     [self expect:blue name:@"11-restarted"];
 }
 
-/// 等到真的看得到：遊戲看左上角的白塊，別的 App 看第一個按得到的項目。
-- (BOOL)seen:(XCUIApplication *)app {
-    NSDate *end = [NSDate dateWithTimeIntervalSinceNow:20];
-    while (end.timeIntervalSinceNow > 0) {
-        if (app == _app) {
-            if (_app.otherElements[@"遊戲"].exists && [self is:[self color:[self at:20 y:20] in:[self shot:nil]] like:white]) {
-                return YES;
-            }
-        } else if (app.cells.firstMatch.exists && app.cells.firstMatch.hittable) {
+/// 等到畫面上真的按得到。
+- (BOOL)shown:(XCUIElement *)mark {
+    for (int i = 0; i < 40; i++) {
+        if (mark.exists && mark.hittable) {
             return YES;
         }
         [NSThread sleepForTimeInterval:0.5];
@@ -236,33 +237,41 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     return NO;
 }
 
-/// 反覆收掉再開，每次都要真的看得到畫面。系統的「設定」照做一遍當對照：兩邊都會出問題，就是模擬器的事。
+/// 反覆從頭來過：收掉、清空、開啟、看到說明、放入 zip、再試一次。每次都要真的看得到畫面。
+/// 系統的「設定」也照樣收掉再開，當對照：兩邊都會出問題，就是模擬器的事。
 - (void)testRelaunch {
-    int times = [NSProcessInfo.processInfo.environment[@"UUKRUL_RELAUNCH"] intValue];
+    int times = [NSProcessInfo.processInfo.environment[@"UUKRUL_RELAUNCH"] intValue], lost = 0;
     XCUIApplication *settings = [[XCUIApplication alloc] initWithBundleIdentifier:@"com.apple.Preferences"];
-    if (![NSFileManager.defaultManager fileExistsAtPath:[_data stringByAppendingPathComponent:@"Documents/game.zip"]]) {
-        [self put:@"game.zip"];
-    }
     NSMutableString *report = [NSMutableString string];
-    int lost = 0;
     for (int i = 1; i <= times; i++) {
         for (XCUIApplication *app in @[_app, settings]) {
             NSString *who = app == _app ? @"遊戲" : @"設定";
             [app terminate];
+            if (app == _app) {
+                [self wipe];
+            }
             NSDate *from = NSDate.date;
             [app launch];
             double launched = -from.timeIntervalSinceNow;
-            BOOL seen = [self seen:app];
-            [report appendFormat:@"%d %@：啟動 %.1f 秒，看得到 %d（%.1f 秒），狀態 %ld", i, who, launched, seen, -from.timeIntervalSinceNow, (long)app.state];
-            if (!seen) {
-                [self shot:[NSString stringWithFormat:@"relaunch-%d-%@", i, who]];
-                [self note:[NSString stringWithFormat:@"relaunch-%d-%@", i, who] text:app.debugDescription];
+            XCUIElement *mark = app == _app ? _app.buttons[@"再試一次"] : settings.cells.firstMatch;
+            BOOL shown = [self shown:mark];
+            [report appendFormat:@"%d %@：啟動 %.1f 秒，看得到 %d（%.1f 秒），狀態 %ld", i, who, launched, shown, -from.timeIntervalSinceNow, (long)app.state];
+            if (!shown) {
+                NSString *name = [NSString stringWithFormat:@"relaunch-%d-%@", i, app == _app ? @"game" : @"settings"];
+                [self shot:name];
+                [self note:name text:app.debugDescription];
                 [app activate];
-                [report appendFormat:@"；再切過去一次，看得到 %d，狀態 %ld", [self seen:app], (long)app.state];
+                shown = [self shown:mark];
+                [report appendFormat:@"；再切過去一次，看得到 %d，狀態 %ld", shown, (long)app.state];
                 lost += app == _app;
             }
             [report appendString:@"\n"];
             [self note:@"relaunch" text:report];
+            if (shown && app == _app) {
+                [self put:@"game.zip"];
+                [mark tap];
+                [self expect:blue name:@"relaunch-started"];
+            }
         }
     }
     XCTAssertEqual(lost, 0, @"%@", report);

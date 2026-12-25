@@ -72,7 +72,7 @@ jobs:
           python3 -IB tools/package/stage.py iosapp stage out/simulator/uukrul out/Uukrul.app 0.0.1 "0.0.1 (${GITHUB_SHA:0:7})" iPhoneSimulator
           codesign --force --sign - out/Uukrul.app
       - name: 在模擬器上玩一遍
-        env: {UUKRUL_RELAUNCH: 20, UUKRUL_LOAD: 4}
+        env: {UUKRUL_RELAUNCH: 25, UUKRUL_LOAD: 8}
         run: bash ios/test/run.sh out/Uukrul.app "$RUNNER_TEMP/fake.zip" out/shots "${{ matrix.model }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
