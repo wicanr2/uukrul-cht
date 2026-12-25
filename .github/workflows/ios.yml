@@ -16,9 +16,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir -p workplace/font
+      - name: 下載 Unifont，核對雜湊；第一個網站給錯東西就改用 GNU 的套件
+        working-directory: workplace/font
+        run: |
+          hex=unifont_t-17.0.05.hex
+          right() { echo "169634258e4037b507beaafad5d72edc2e44b3faeaa856d9669e4657d1eee454  $hex" | sha256sum -c; }
+          curl -fsSL --retry 3 "https://unifoundry.com/pub/unifont/unifont-17.0.05/font-builds/$hex.gz" | gunzip >"$hex" || true
+          right || curl -fsSL --retry 3 https://ftp.gnu.org/gnu/unifont/unifont-17.0.05/unifont-17.0.05.tar.gz | tar -xzO "unifont-17.0.05/font/precompiled/$hex" >"$hex"
+          right
       - run: |
-          mkdir -p workplace/font
-          curl -fsSL --retry 3 https://unifoundry.com/pub/unifont/unifont-17.0.05/font-builds/unifont_t-17.0.05.hex.gz | gunzip >workplace/font/unifont_t-17.0.05.hex
           docker pull -q python:3.12-slim
           bash tools/run.sh check
           bash tools/run.sh simplify
