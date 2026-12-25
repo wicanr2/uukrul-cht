@@ -42,7 +42,7 @@
 - **簡體中文**：由繁體譯文轉換產生，兩岸不同的用詞另有對照表。
 - **工具列**：在畫面上直接切換繁體、簡體與英文原版，不必重開。手機版在「設定」裡。
 - **作弊選項**：不會受傷、食物全滿、德行與靈力用不完、加錢。預設關閉，不給謎題答案。
-- **四個平台**：Windows、Linux、macOS、Android 的打包腳本。手機版點畫面上的字就能選。
+- **五個平台**：Windows、Linux、macOS、Android、iPhone 與 iPad 的打包腳本。手機版點畫面上的字就能選。
 - **驗證**：讓原版把訊息逐則印過一遍，走訪每一關的事件，一路看到結局，並與 DOSBox 跑原版的畫面和存檔逐點比對。
 
 ## 畫面
@@ -157,15 +157,27 @@ bash tools/package.sh 1.0.0 --with-data    # 完整版：內含自己的原版�
 
 macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tools/package.sh` 開頭，要自己準備。
 
+iPhone 版的執行檔只能在 Mac 上編，由 [GitHub Actions](.github/workflows/ios.yml) 處理，原版檔案不上傳。編好的執行檔取回本機，再和譯文、原版一起做成 `.ipa`：
+
+```bash
+gh run download -n iphone-binary -D workplace/package/ios-bin
+bash tools/package.sh 1.0.0 ios            # 加 --with-data 就是完整版
+```
+
+`.ipa` 沒有簽章，要用自己的 Apple ID 簽了才能裝，步驟見 [裝到自己的 iPhone 或 iPad](docs/IPHONE.zh-TW.md)。
+
 Linux 版與 Windows 版用做好的包冷開機測過，Windows 是在 Wine 上。Android 版在模擬器上測過。macOS 版只做過靜態檢查。
+iPhone 版的匯入原版、開機、觸控與續玩，在 iPhone 與 iPad 模擬器上測過。那裡不能放原版，所以用自己寫的小程式代替。Windows、macOS、Android 與 iPhone 都沒有在實機上測過。
 
 ## 協助實機驗收
 
-Windows、macOS 與 Android 的實機驗收仍為 P1／open。目前 Windows 證據來自 Wine、macOS 只有靜態檢查、Android 只有模擬器，不代表實機已通過。
+Windows、macOS、Android 與 iPhone 的實機驗收仍為 P1／open。目前 Windows 證據來自 Wine、macOS 只有靜態檢查、Android 只有模擬器，不代表實機已通過。
 
 依 [玩家操作說明](docs/PLAYER-GUIDE.zh-TW.md) 測試啟動、繁簡切換、存檔續玩、桌面中文輸入與手機觸控。可下載 [離線填報表單](docs/real-devices/player-form.html) 在本機開啟，或使用 [驗收 CLI](tools/real_devices/README.md)，產生 JSON 收據；[規格 017](docs/spec/017-real-devices.md) 列出驗收條件。
 
-Android 目前不支援系統中文輸入法。公開 APK 若無法匯入自己的原版資料，請記錄受阻，不要分享原版檔案或完整版。實機收據、截圖及測試輸出放在不進版控的 `workplace/real-devices/`；工具不會自動上傳。
+驗收表單與 CLI 還沒有 iPhone 的項目，請直接記下機型、iOS 版本與當時的畫面。
+
+Android 與 iPhone 目前不支援系統中文輸入法。公開 APK 若無法匯入自己的原版資料，請記錄受阻，不要分享原版檔案或完整版。實機收據、截圖及測試輸出放在不進版控的 `workplace/real-devices/`；工具不會自動上傳。
 
 ## 開發
 

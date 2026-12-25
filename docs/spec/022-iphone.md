@@ -1,6 +1,6 @@
 # 022 iPhone 與 iPad
 
-狀態：READY（2026-12-25）。作者自審，待獨立驗收。
+狀態：CONFORMED（2026-12-25），限模擬器與本機檢查。作者自審，待獨立驗收，實機未測。
 位置：`apps/uukrul/play/phone.go`（位置、匯入、說明）、`apps/uukrul/mobile`（入口）、`ios/`（外殼）、`tools/package/ios.sh`、`.github/workflows/ios.yml`。
 
 ## 原則
@@ -80,3 +80,6 @@ bash tools/package.sh 1.0.0 --with-data ios
   公開的 runner 上不能有原版，所以用自己寫的小程式代替，只驗 iOS 這一層。遊戲內容由既有測試涵蓋。
 - 完整版 `.ipa` 在本機檢查：架構、最低版本、沒有多餘的程式庫、原版檔案齊全。公開版檢查沒有混進原版。
 - 沒有在實機上測之前，說明裡照實寫。
+
+結果：[CI 第五輪](https://github.com/wicanr2/uukrul-cht/actions/runs/51716085009) 在 iPhone 17 與 iPad (A16) 模擬器（iOS 26.5）上走完上面的路徑。
+`.ipa` 完整版有 80 個原版檔案，公開版 0 個。原版遊戲還沒有在 iOS 上跑過，遊戲內容由桌面與 Android 的測試涵蓋。
