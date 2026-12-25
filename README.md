@@ -160,6 +160,7 @@ macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tool
 iPhone 版的執行檔只能在 Mac 上編，由 [GitHub Actions](.github/workflows/ios.yml) 處理，原版檔案不上傳。編好的執行檔取回本機，再和譯文、原版一起做成 `.ipa`：
 
 ```bash
+rm -rf workplace/package/ios-bin    # gh 不覆蓋舊檔
 gh run download -n iphone-binary -D workplace/package/ios-bin
 bash tools/package.sh 1.0.0 ios            # 加 --with-data 就是完整版
 ```

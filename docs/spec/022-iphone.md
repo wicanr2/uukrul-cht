@@ -15,6 +15,7 @@ iOS 的 SDK 只隨 Xcode 提供，也只准在 Mac 上用。所以分兩段：
 取回執行檔並打包：
 
 ```bash
+rm -rf workplace/package/ios-bin    # gh 不覆蓋舊檔
 gh run download -n iphone-binary -D workplace/package/ios-bin    # 從 iPhone 這個工作流程的最近一次成功執行
 bash tools/package.sh 1.0.0 --with-data ios
 ```
