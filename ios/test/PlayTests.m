@@ -47,6 +47,10 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     return image;
 }
 
+- (void)note:(NSString *)name text:(NSString *)text {
+    [text writeToFile:[_out stringByAppendingPathComponent:[name stringByAppendingString:@".txt"]] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
 /// 遊戲與按鈕的範圍，單位是 pt，相對於 App。
 - (CGRect)field {
     return _app.otherElements[@"遊戲"].frame;
@@ -92,6 +96,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
         [NSThread sleepForTimeInterval:1];
     }
     [self shot:[name stringByAppendingString:@"-failed"]];
+    [self note:[NSString stringWithFormat:@"%@-failed", name] text:[NSString stringWithFormat:@"狀態 %ld\n%@", (long)_app.state, _app.debugDescription]];
     XCTFail(@"%@：中央是 %d,%d,%d，左上是 %d,%d,%d，預期 %d,%d,%d", name, got.r, got.g, got.b, corner.r, corner.g, corner.b, want.r, want.g, want.b);
 }
 
@@ -154,8 +159,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
         [self shot:@"2-picker-failed"];
         NSError *error = nil;
         NSString *tree = [_app snapshotWithError:&error].dictionaryRepresentation.description;
-        NSString *all = [NSString stringWithFormat:@"%@\n畫面 %@，快照錯誤 %@\n%@", _app.debugDescription, NSStringFromCGRect(screen), error, tree];
-        [all writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [self note:@"2-picker" text:[NSString stringWithFormat:@"%@\n畫面 %@，快照錯誤 %@\n%@", _app.debugDescription, NSStringFromCGRect(screen), error, tree]];
         XCTFail(@"選檔器裡找不到 %@", path[next]);
     }
 }
@@ -214,6 +218,54 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     [self expect:pink name:@"10-enter"];
     [self tapX:75 right:YES bottom:95]; // 選單，也就是 Esc：遊戲結束，回到開頭
     [self expect:blue name:@"11-restarted"];
+}
+
+/// 等到真的看得到：遊戲看左上角的白塊，別的 App 看第一個按得到的項目。
+- (BOOL)seen:(XCUIApplication *)app {
+    NSDate *end = [NSDate dateWithTimeIntervalSinceNow:20];
+    while (end.timeIntervalSinceNow > 0) {
+        if (app == _app) {
+            if (_app.otherElements[@"遊戲"].exists && [self is:[self color:[self at:20 y:20] in:[self shot:nil]] like:white]) {
+                return YES;
+            }
+        } else if (app.cells.firstMatch.exists && app.cells.firstMatch.hittable) {
+            return YES;
+        }
+        [NSThread sleepForTimeInterval:0.5];
+    }
+    return NO;
+}
+
+/// 反覆收掉再開，每次都要真的看得到畫面。系統的「設定」照做一遍當對照：兩邊都會出問題，就是模擬器的事。
+- (void)testRelaunch {
+    int times = [NSProcessInfo.processInfo.environment[@"UUKRUL_RELAUNCH"] intValue];
+    XCUIApplication *settings = [[XCUIApplication alloc] initWithBundleIdentifier:@"com.apple.Preferences"];
+    if (![NSFileManager.defaultManager fileExistsAtPath:[_data stringByAppendingPathComponent:@"Documents/game.zip"]]) {
+        [self put:@"game.zip"];
+    }
+    NSMutableString *report = [NSMutableString string];
+    int lost = 0;
+    for (int i = 1; i <= times; i++) {
+        for (XCUIApplication *app in @[_app, settings]) {
+            NSString *who = app == _app ? @"遊戲" : @"設定";
+            [app terminate];
+            NSDate *from = NSDate.date;
+            [app launch];
+            double launched = -from.timeIntervalSinceNow;
+            BOOL seen = [self seen:app];
+            [report appendFormat:@"%d %@：啟動 %.1f 秒，看得到 %d（%.1f 秒），狀態 %ld", i, who, launched, seen, -from.timeIntervalSinceNow, (long)app.state];
+            if (!seen) {
+                [self shot:[NSString stringWithFormat:@"relaunch-%d-%@", i, who]];
+                [self note:[NSString stringWithFormat:@"relaunch-%d-%@", i, who] text:app.debugDescription];
+                [app activate];
+                [report appendFormat:@"；再切過去一次，看得到 %d，狀態 %ld", [self seen:app], (long)app.state];
+                lost += app == _app;
+            }
+            [report appendString:@"\n"];
+            [self note:@"relaunch" text:report];
+        }
+    }
+    XCTAssertEqual(lost, 0, @"%@", report);
 }
 
 @end

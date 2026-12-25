@@ -14,10 +14,16 @@ xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" io.github.wicanr2.uukrulcht data)"
 cp "$here/project.yml" "$here/PlayTests.m" "$work/" && xcodegen generate --quiet --spec "$work/project.yml"
 code=0
-TEST_RUNNER_UUKRUL_DATA=$data TEST_RUNNER_UUKRUL_ZIP=$zip TEST_RUNNER_UUKRUL_OUT=$out xcodebuild test -project "$work/PlayTests.xcodeproj" \
+busy=""
+for ((i = 0; i < ${UUKRUL_LOAD:-0}; i++)); do yes >/dev/null & busy+=" $!"; done # 故意讓機器忙，看啟動慢的時候會不會出問題
+TEST_RUNNER_UUKRUL_RELAUNCH=${UUKRUL_RELAUNCH:-5} TEST_RUNNER_UUKRUL_DATA=$data TEST_RUNNER_UUKRUL_ZIP=$zip TEST_RUNNER_UUKRUL_OUT=$out xcodebuild test -project "$work/PlayTests.xcodeproj" \
     -scheme PlayTests -destination "platform=iOS Simulator,name=$device" -derivedDataPath "$work/derived" >"$out/xcodebuild.txt" 2>&1 || code=$?
+[[ -z $busy ]] || kill $busy
 grep -E 'error:|warning:|Test Case|\*\* ' "$out/xcodebuild.txt" || true
 xcrun simctl spawn "$device" log show --style compact --last 20m --predicate 'process == "uukrul" AND NOT subsystem BEGINSWITH "com.apple"' \
     2>/dev/null | tail -n 200 >"$out/log.txt" || true
+((code == 0)) || xcrun simctl spawn "$device" log show --style compact --last 25m --predicate 'process == "SpringBoard" AND eventMessage CONTAINS "uukrul"' \
+    2>/dev/null | tail -n 5000 >"$out/springboard.txt" || true
+cat "$out/relaunch.txt" 2>/dev/null || true
 ls "$out"
 exit "$code"
