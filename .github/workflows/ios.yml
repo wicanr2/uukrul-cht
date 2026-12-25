@@ -36,13 +36,15 @@ jobs:
   build:
     needs: resources
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: iphone, model: "iPhone 17"}
-          - {name: ipad, model: "iPad (A16)"}
+          - {name: iphone, model: "iPhone 17", load: 0}
+          - {name: ipad, model: "iPad (A16)", load: 0}
+          - {name: iphone-busy, model: "iPhone 17", load: 8} # 查偶發的啟動問題用，查完拿掉
+          - {name: ipad-busy, model: "iPad (A16)", load: 8}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: 先開模擬器，邊編邊等
@@ -72,7 +74,7 @@ jobs:
           python3 -IB tools/package/stage.py iosapp stage out/simulator/uukrul out/Uukrul.app 0.0.1 "0.0.1 (${GITHUB_SHA:0:7})" iPhoneSimulator
           codesign --force --sign - out/Uukrul.app
       - name: 在模擬器上玩一遍
-        env: {UUKRUL_RELAUNCH: 25, UUKRUL_LOAD: 8}
+        env: {UUKRUL_RELAUNCH: 24, UUKRUL_LOAD: "${{ matrix.load }}"}
         run: bash ios/test/run.sh out/Uukrul.app "$RUNNER_TEMP/fake.zip" out/shots "${{ matrix.model }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
