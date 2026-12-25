@@ -106,6 +106,48 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     [[[_app coordinateWithNormalizedOffset:CGVectorMake(0, 0)] coordinateWithOffset:to] tap];
 }
 
+/// 把假原版放到 App 的 Documents 底下。
+- (void)put:(NSString *)name {
+    NSString *to = [[_data stringByAppendingPathComponent:@"Documents"] stringByAppendingPathComponent:name];
+    NSError *error = nil;
+    [NSFileManager.defaultManager createDirectoryAtPath:to.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:&error];
+    XCTAssert([NSFileManager.defaultManager copyItemAtPath:_zip toPath:to error:&error], @"%@", error);
+}
+
+/// 在系統的選檔器裡找名稱以 name 開頭、按得到的項目。
+- (XCUIElement *)item:(NSString *)name {
+    NSPredicate *match = [NSPredicate predicateWithFormat:@"label BEGINSWITH %@", name];
+    for (XCUIElementQuery *query in @[_app.cells, _app.buttons, _app.staticTexts]) {
+        XCUIElement *found = [query matchingPredicate:match].firstMatch;
+        if (found.exists && found.hittable) {
+            return found;
+        }
+    }
+    return nil;
+}
+
+/// 一路點到檔案。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。
+- (void)choose:(NSArray<NSString *> *)path {
+    NSUInteger next = 0;
+    for (int i = 0; i < 40 && next < path.count; i++) {
+        for (NSUInteger k = path.count; k-- > next;) {
+            XCUIElement *found = [self item:path[k]];
+            if (found != nil) {
+                [self shot:[NSString stringWithFormat:@"2-picker-%lu", (unsigned long)k]];
+                [found tap];
+                next = k + 1;
+                break;
+            }
+        }
+        [NSThread sleepForTimeInterval:1];
+    }
+    if (next < path.count) {
+        [self shot:@"2-picker-failed"];
+        [_app.debugDescription writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        XCTFail(@"選檔器裡找不到 %@", path[next]);
+    }
+}
+
 - (void)testPlay {
     NSFileManager *files = NSFileManager.defaultManager;
     [_app launch];
@@ -113,17 +155,24 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     XCTAssert([text waitForExistenceWithTimeout:90], @"沒有原版時看不到說明");
     XCTAssert([text.label containsString:@"原版"], @"說明是 %@", text.label);
     [self shot:@"1-no-original"];
+    [self put:@"zz-pick/zz-game.zip"]; // 放在下一層，遊戲自己找不到，要由玩家選
+    [_app.buttons[@"再試一次"] tap];
+    [NSThread sleepForTimeInterval:3];
+    XCTAssert(text.exists, @"還沒選檔就開起來了");
     [_app.buttons[@"選擇 zip"] tap];
-    [NSThread sleepForTimeInterval:10];
-    [self shot:@"2-picker"];
-    [_app.debugDescription writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [self choose:@[@"Browse", @"On My i", @"Uukrul", @"zz-pick", @"zz-game"]];
+    [self expect:blue name:@"2-picked"];
     [_app terminate];
 
+    for (NSString *dir in @[@"Documents", @"Library/Application Support"]) { // 清乾淨，重來一次
+        NSString *at = [_data stringByAppendingPathComponent:dir];
+        for (NSString *name in [files contentsOfDirectoryAtPath:at error:nil]) {
+            [files removeItemAtPath:[at stringByAppendingPathComponent:name] error:nil];
+        }
+    }
     [_app launch];
     XCTAssert([text waitForExistenceWithTimeout:90], @"重開之後看不到說明");
-    NSError *error = nil;
-    [files copyItemAtPath:_zip toPath:[_data stringByAppendingPathComponent:@"Documents/game.zip"] error:&error];
-    XCTAssertNil(error);
+    [self put:@"game.zip"];
     [_app.buttons[@"再試一次"] tap];
     [self expect:blue name:@"3-started"];
     XCTAssertFalse(text.exists, @"開起來之後說明還在");

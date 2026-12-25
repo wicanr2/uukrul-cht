@@ -25,6 +25,7 @@ Windows：把整個資料夾解開，按兩下 uukrul-cht.exe。
 Linux：把 AppImage 設成可執行再開。
 macOS：解開後在 uukrul.app 上按右鍵選「打開」，第一次要這樣才放行。
 Android：安裝 APK。
+iPhone、iPad：.ipa 要先用自己的 Apple ID 簽章，步驟在專案網址的 docs/IPHONE.zh-TW.md。
 
 語言：在視窗上方的工具列選繁體中文、简体中文或英文原版，手機版按「設定」。選過的中文會記住。
 想一開始就用簡體，Windows 可以開 uukrul-zh-CN.bat，macOS 開 uukrul-zh-CN.command，Linux 加 -lang zh-CN。
@@ -55,6 +56,7 @@ Windows　%AppData%\\uukrul-cht\\save
 macOS　~/Library/Application Support/uukrul-cht/save
 Linux　~/.local/share/uukrul-cht/save
 Android　App 的私有目錄，解除安裝會一起刪掉
+iPhone　「檔案」App 的「我的 iPhone › Uukrul › save」，刪掉 App 會一起刪掉
 按 Esc 再按 S 存檔，按 Q 離開時也會存。直接關視窗或滑掉手機程式不會存。
 
 已知限制
@@ -72,7 +74,7 @@ Windows 版在 Wine 上測過，沒有在實機上測過。手機版只在模擬
 '''
 WITH_DATA = '這是完整版，內含原版遊戲，只供自己使用。請不要上傳或散布。'
 PUBLIC = '''這是公開版，不含原版遊戲。請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）改名為 original，
-放在程式旁邊，或放在下面「存檔」那個目錄的上一層。'''
+放在程式旁邊，或放在下面「存檔」那個目錄的上一層。iPhone 可以在 App 裡直接選 zip。'''
 
 
 def put(path, text, crlf=True):

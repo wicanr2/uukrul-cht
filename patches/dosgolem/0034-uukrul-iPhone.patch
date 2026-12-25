@@ -13,14 +13,14 @@ Content-Transfer-Encoding: 8bit
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- apps/uukrul/mobile/mobile.go   | 126 ++++++++++++++++-----
+ apps/uukrul/mobile/mobile.go   | 126 +++++++++++++++-----
  apps/uukrul/mobile/register.go |   2 +-
  apps/uukrul/play/home.go       |   3 +
  apps/uukrul/play/panel.go      |   5 +-
- apps/uukrul/play/phone.go      | 178 +++++++++++++++++++++++++++++
- apps/uukrul/play/phone_test.go | 199 +++++++++++++++++++++++++++++++++
+ apps/uukrul/play/phone.go      | 179 ++++++++++++++++++++++++++++
+ apps/uukrul/play/phone_test.go | 209 +++++++++++++++++++++++++++++++++
  apps/uukrul/play/play.go       |   6 +-
- 7 files changed, 485 insertions(+), 34 deletions(-)
+ 7 files changed, 496 insertions(+), 34 deletions(-)
  create mode 100644 apps/uukrul/play/phone.go
  create mode 100644 apps/uukrul/play/phone_test.go
 
@@ -284,10 +284,10 @@ index 521281c4..6d796d49 100644
  	if zh := simplified[text]; l.Lang == "zh-CN" && zh != "" {
 diff --git a/apps/uukrul/play/phone.go b/apps/uukrul/play/phone.go
 new file mode 100644
-index 00000000..eee1779f
+index 00000000..1bf60d18
 --- /dev/null
 +++ b/apps/uukrul/play/phone.go
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,179 @@
 +package play
 +
 +import (
@@ -339,11 +339,12 @@ index 00000000..eee1779f
 +	return filepath.Join(p.Support, suspendName+digest([]byte(p.Build))[:12])
 +}
 +
-+// Tidy 刪掉別的版本留下的快照。
++// Tidy 刪掉別的版本留下的快照，這一版的兩個檔都留著。
 +func (p Phone) Tidy() {
++	now := p.Suspend()
 +	old, _ := filepath.Glob(filepath.Join(p.Support, suspendName+"*"))
 +	for _, path := range old {
-+		if path != p.Suspend() {
++		if path != now && path != now+overlaySuffix {
 +			_ = os.Remove(path)
 +		}
 +	}
@@ -468,10 +469,10 @@ index 00000000..eee1779f
 +}
 diff --git a/apps/uukrul/play/phone_test.go b/apps/uukrul/play/phone_test.go
 new file mode 100644
-index 00000000..a4550d3f
+index 00000000..eb969eec
 --- /dev/null
 +++ b/apps/uukrul/play/phone_test.go
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,209 @@
 +package play
 +
 +import (
@@ -480,6 +481,7 @@ index 00000000..a4550d3f
 +	"fmt"
 +	"os"
 +	"path/filepath"
++	"slices"
 +	"strings"
 +	"testing"
 +)
@@ -545,9 +547,18 @@ index 00000000..a4550d3f
 +	if filepath.Dir(now) != p.Support || now == (Phone{Support: p.Support, Build: "1.0.1 (abc1234)"}).Suspend() {
 +		t.Errorf("快照的位置 %q 沒有跟著版本", now)
 +	}
-+	write(t, now, "這一版的快照")
-+	if p.Tidy(); !hasFile(p.Support, filepath.Base(now)) || !hasFile(p.Support, "settings.json") || hasFile(p.Support, "suspend-0123456789ab") {
-+		t.Error("應該只刪掉別的版本的快照")
++	old := filepath.Join(p.Support, "suspend-0123456789ab")
++	for _, path := range []string{now, now + overlaySuffix, old, old + overlaySuffix} { // 快照是成對的兩個檔
++		write(t, path, "快照")
++	}
++	p.Tidy()
++	var left []string
++	files, _ := os.ReadDir(p.Support)
++	for _, f := range files {
++		left = append(left, f.Name())
++	}
++	if keep := []string{"settings.json", filepath.Base(now), filepath.Base(now) + overlaySuffix}; !slices.Equal(left, keep) {
++		t.Errorf("清完剩下 %q，應該只刪掉別的版本的快照，留下 %q", left, keep)
 +	}
 +}
 +
