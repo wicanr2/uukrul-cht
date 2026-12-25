@@ -109,23 +109,23 @@ code:UUKRUL.OVR:1C066	1344		skip
 code:UUKRUL.OVR:1C06B	3325		skip	
 code:UUKRUL.OVR:1C085	the readout says "	顯示器寫著：「	part	
 code:UUKRUL.OVR:1C098	 quadrant now armed."	象限已啟動。」	part	
-code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied	矛盾：序列遭拒	draft	
+code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied	矛盾：序列遭拒	part	嵌在顯示器那一句裡
 code:UUKRUL.OVR:1C288	VGAK		skip	代碼，供比對
 code:UUKRUL.OVR:1C28D	DIVIDE		skip	指令，要玩家輸入
 code:UUKRUL.OVR:1C294	6		skip	
-code:UUKRUL.OVR:1C296	North Quadrant: 1231	北象限：1231	draft	
+code:UUKRUL.OVR:1C296	North Quadrant: 1231	北象限：1231	part	嵌在顯示器那一句裡
 code:UUKRUL.OVR:1C2AB	XBHW		skip	
 code:UUKRUL.OVR:1C2B0	ADD		skip	
 code:UUKRUL.OVR:1C2B4	72		skip	
-code:UUKRUL.OVR:1C2B7	East Quadrant: 3144	東象限：3144	draft	
+code:UUKRUL.OVR:1C2B7	East Quadrant: 3144	東象限：3144	part	嵌在顯示器那一句裡
 code:UUKRUL.OVR:1C2CB	LFPW		skip	
 code:UUKRUL.OVR:1C2D0	SUBTRACT		skip	
 code:UUKRUL.OVR:1C2D9	18		skip	
-code:UUKRUL.OVR:1C2DC	South Quadrant: 1344	南象限：1344	draft	
+code:UUKRUL.OVR:1C2DC	South Quadrant: 1344	南象限：1344	part	嵌在顯示器那一句裡
 code:UUKRUL.OVR:1C2F1	BPKQ		skip	
 code:UUKRUL.OVR:1C2F6	MULTIPLY		skip	
 code:UUKRUL.OVR:1C2FF	5		skip	
-code:UUKRUL.OVR:1C301	West Quadrant: 3325	西象限：3325	draft	
+code:UUKRUL.OVR:1C301	West Quadrant: 3325	西象限：3325	part	嵌在顯示器那一句裡
 code:UUKRUL.OVR:1C315	The display reads "	顯示器寫著：「	part	
 code:UUKRUL.OVR:1CAA3	SSLRROLLLO		skip	
 code:UUKRUL.OVR:1D1C6	*		skip	

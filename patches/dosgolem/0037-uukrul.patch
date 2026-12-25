@@ -1,0 +1,281 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Sat, 26 Dec 2026 03:59:17 +0800
+Subject: [PATCH 37/38] =?UTF-8?q?uukrul=EF=BC=9A=E7=89=86=E4=B8=8A?=
+ =?UTF-8?q?=E5=9C=96=E7=95=AB=E8=A3=A1=E7=9A=84=E5=AD=97=EF=BC=8C=E4=B8=AD?=
+ =?UTF-8?q?=E6=96=87=E5=AF=AB=E5=9C=A8=E5=B7=A6=E4=B8=8B=E8=A7=92?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go           |  2 +
+ apps/uukrul/drawing.go           | 49 ++++++++++++++++++++++
+ apps/uukrul/drawing_test.go      | 72 ++++++++++++++++++++++++++++++++
+ apps/uukrul/inscription.go       | 13 ++++--
+ apps/uukrul/live.go              |  4 +-
+ apps/uukrul/play/drawing_test.go | 32 ++++++++++++++
+ 6 files changed, 167 insertions(+), 5 deletions(-)
+ create mode 100644 apps/uukrul/drawing.go
+ create mode 100644 apps/uukrul/drawing_test.go
+ create mode 100644 apps/uukrul/play/drawing_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index c4d01322..8e816f1b 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -66,6 +66,8 @@ func LoadCatalog(files ...[]byte) (Catalog, error) {
+ 				source = itemMark + source
+ 			case kind == "monster":
+ 				source = monsterMark + source
++			case kind == "draw":
++				source = drawMark + source
+ 			}
+ 			if old, ok := c[source]; ok && old != zh {
+ 				return nil, fmt.Errorf("uukrul: %s 的原文 %q 有兩種譯文：%q、%q", f[0], source, old, zh)
+diff --git a/apps/uukrul/drawing.go b/apps/uukrul/drawing.go
+new file mode 100644
+index 00000000..ed34e330
+--- /dev/null
++++ b/apps/uukrul/drawing.go
+@@ -0,0 +1,49 @@
++package uukrul
++
++import "strings"
++
++// 牆上的地圖與圖畫裡的字（規格 023）。原版用畫圖字元逐行印，英文夾在裡面；圖照原樣留著，中文寫在左下角。
++
++// drawMark 加在圖畫原文前面，和一般句子分開。
++const drawMark = "\x04"
++
++const (
++	drawTop, drawStep                    = 50, 8 // 第一行的 y 與行距
++	captionX, captionY, captionCells int = 24, 184, 55
++)
++
++// drawing 是正在印的一張圖：上一行的位置，與到目前為止的字。
++type drawing struct {
++	x, y  int
++	words string
++}
++
++// drawnWords 取出一行裡的英文字，以一個空白分開。小寫字母畫成字，其餘是線條、空白與符號。
++func drawnWords(row string) string {
++	return strings.Join(strings.FieldsFunc(row, func(r rune) bool { return r < 'a' || r > 'z' }), " ")
++}
++
++// sketch 收集圖的一行。整張圖的字與某一條原文相同時顯示中文；後面又有字，就換成新的比對結果。
++func (l *Live) sketch(p Print) {
++	d := &l.drawing
++	switch {
++	case p.Y == drawTop:
++		*d = drawing{x: p.X0}
++	case d.y == 0 || p.X0 != d.x || p.Y != d.y+drawStep:
++		*d = drawing{}
++		return
++	}
++	d.y = p.Y
++	words := drawnWords(p.Text)
++	if words == "" {
++		return
++	}
++	if d.words != "" {
++		words = d.words + " " + words
++	}
++	d.words = words
++	l.dropNotes(func(*line) bool { return true })
++	if zh := l.catalog[drawMark+words]; zh != "" {
++		l.annotate(p, captionX, captionY, captionCells, []string{zh})
++	}
++}
+diff --git a/apps/uukrul/drawing_test.go b/apps/uukrul/drawing_test.go
+new file mode 100644
+index 00000000..10e327fa
+--- /dev/null
++++ b/apps/uukrul/drawing_test.go
+@@ -0,0 +1,72 @@
++package uukrul
++
++import "testing"
++
++const drawingTSV = header + "draw:A:1\told hall gate\t開門始\tdraft\t\n" + "draw:A:2\told hall gate door\t始\tdraft\t\n"
++
++// drawn 逐行印一張圖，回傳覆繪與畫面。每行在畫面上留下看得出來的像素。
++func drawn(t *testing.T, rows []string, at func(i int) (x, y uint16)) (*Live, []uint8) {
++	t.Helper()
++	c, err := LoadCatalog([]byte(drawingTSV))
++	if err != nil {
++		t.Fatal(err)
++	}
++	live, screen := NewLive(testFont(), c), make([]uint8, 320*200)
++	for i, row := range rows {
++		x, y := at(i)
++		f := newPrintCall(row, x, y)
++		cpu := screenCPU{f, screen}
++		live.BeforeStep(cpu)
++		for n := range 40 {
++			screen[(int(y)+2)*320+int(x)+n] = 15
++		}
++		f.leave(x + 40)
++		live.BeforeStep(cpu)
++	}
++	return live, screen
++}
++
++func straight(i int) (x, y uint16) { return 100, uint16(50 + 8*i) }
++
++// TestDrawingCaption：整張圖的字都印完才在左下角顯示中文，英文留著；圖消失就拿掉（規格 023）。
++func TestDrawingCaption(t *testing.T) {
++	live, screen := drawn(t, []string{"0D222A", "10old0hall1", "0", "0gate", "0C222B"}, straight)
++	if len(live.Layer.Stamps) != 1 || stampText(live) != "開門始" || live.Layer.Stamps[0].X != 24 || live.Layer.Stamps[0].Y != 184 {
++		t.Fatalf("顯示 %q", stampText(live))
++	}
++	var pal [256][3]uint8
++	live.Frame(screen, pal)
++	if len(live.Layer.Stamps) != 1 {
++		t.Fatal("圖還在，中文不該消失")
++	}
++	clear(screen)
++	for range noteGrace + 1 {
++		live.Frame(screen, pal)
++	}
++	if len(live.Layer.Stamps) != 0 {
++		t.Error("圖消失後中文還在")
++	}
++}
++
++func TestDrawingNeedsEveryWordInPlace(t *testing.T) {
++	rows := []string{"0D222A", "10old0hall1", "0gate"}
++	for _, c := range []struct {
++		name string
++		rows []string
++		at   func(i int) (x, y uint16)
++		want string
++	}{
++		{"完整", rows, straight, "開門始"},
++		{"後面還有字，是另一張", append(rows[:3:3], "0door"), straight, "始"},
++		{"後面還有字，沒有譯文", append(rows[:3:3], "0wall"), straight, ""},
++		{"少最後一行", rows[:2], straight, ""},
++		{"少第一行的字", []string{"0D222A", "0gate"}, straight, ""},
++		{"不是從圖的第一行開始", rows, func(i int) (x, y uint16) { return 100, uint16(58 + 8*i) }, ""},
++		{"換了欄", rows, func(i int) (x, y uint16) { return uint16(100 + 10*(i/2)), uint16(50 + 8*i) }, ""},
++		{"行距不同", rows, func(i int) (x, y uint16) { return 100, uint16(50 + 10*i) }, ""},
++	} {
++		if live, _ := drawn(t, c.rows, c.at); stampText(live) != c.want {
++			t.Errorf("%s：顯示 %q，預期 %q", c.name, stampText(live), c.want)
++		}
++	}
++}
+diff --git a/apps/uukrul/inscription.go b/apps/uukrul/inscription.go
+index 17c12f33..f8632031 100644
+--- a/apps/uukrul/inscription.go
++++ b/apps/uukrul/inscription.go
+@@ -140,7 +140,7 @@ func (l *Live) engrave(p Print) bool {
+ 	return true
+ }
+ 
+-// note 在右欄寫上目前讀得出來的中文。p 是剛印的那一行，它從畫面上消失，中文就跟著拿掉。
++// note 在右欄寫上目前讀得出來的中文。
+ func (l *Live) note(p Print) {
+ 	l.dropNotes(func(*line) bool { return true })
+ 	if !slices.Contains(l.stone.known, true) {
+@@ -154,8 +154,13 @@ func (l *Live) note(p Print) {
+ 	if len(rows) > noteLines {
+ 		return
+ 	}
++	l.annotate(p, noteX, noteY, noteCells, rows)
++}
++
++// annotate 在 (x,y) 起逐行寫上中文，原文留著。p 是剛印的那一行，它從畫面上消失，中文就跟著拿掉。有一行放不下就都不寫。
++func (l *Live) annotate(p Print, x, y, cells int, rows []string) {
+ 	at := p
+-	at.X0, at.X1, at.Tilde = noteX, noteX+noteCells*cellW, false
++	at.X0, at.X1, at.Tilde = x, x+cells*cellW, false
+ 	for _, row := range rows {
+ 		if _, _, fits := layout(at, row, l.font); !fits {
+ 			return
+@@ -164,14 +169,14 @@ func (l *Live) note(p Print) {
+ 	for i, row := range rows {
+ 		cells, colors, _ := layout(at, row, l.font)
+ 		ln := &line{Print: p, logic: colors, x1: p.X1, note: true}
+-		ln.text = &xlate.Stamp{Key: p.Text, Owner: "note", X: noteX, Y: noteY + 10*i, Cells: len(cells), CellW: cellW, CellH: glyphH,
++		ln.text = &xlate.Stamp{Key: p.Text, Owner: "note", X: x, Y: y + 10*i, Cells: len(cells), CellW: cellW, CellH: glyphH,
+ 			Font: l.font, GlyphScale: 1, Text: cells, State: xlate.Pending}
+ 		l.Layer.Add(ln.text)
+ 		l.lines = append(l.lines, ln)
+ 	}
+ }
+ 
+-// dropNotes 拿掉符合條件的銘文中文。
++// dropNotes 拿掉符合條件的銘文與圖畫的中文。
+ func (l *Live) dropNotes(match func(*line) bool) {
+ 	for _, ln := range slices.Clone(l.lines) {
+ 		if ln.note && match(ln) {
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index d20c699e..e10506e4 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -39,6 +39,7 @@ type Live struct {
+ 	relay   message        // 上一段訊息，下方訊息框會把它的成品再印一次
+ 	fresh   bool           // relay 之後還沒印過銘文
+ 	stone   *inscription   // 正在看的銘文（規格 013）
++	drawing drawing        // 正在印的圖（規格 023）
+ 	title   itemTitle      // 剛印的選定物品名，等著接冒號
+ 	screen  func() []uint8 // 印字當下的畫面，可為 nil
+ 	traces  []trace        // 點得到的字（規格 016）
+@@ -54,7 +55,7 @@ type line struct {
+ 	index []uint8 // 每格的畫面色號，尚未取得時為 nil
+ 	paper uint8   // 底色，由整個框決定
+ 
+-	note   bool    // 中文在別處，原文留著；原文變了就拿掉（規格 013）
++	note   bool    // 中文在別處，原文留著；原文變了就拿掉（規格 013、023）
+ 	misses int     // 原文那一塊連續空白了幾格
+ 	x1     int     // 原文的右緣；X1 可能因為中文較長而往右延伸
+ 	seen   []uint8 // 印完字當下原文那一塊的色號，CPU 沒有提供畫面時是 nil
+@@ -157,6 +158,7 @@ func (l *Live) show(p Print) bool {
+ 		return false
+ 	}
+ 	l.dropNotes(func(ln *line) bool { return p.X0 < ln.x1 && ln.X0 < p.X1 && p.Y < ln.Y+glyphH && ln.Y < p.Y+glyphH }) // 銘文被別的字蓋掉了
++	l.sketch(p)
+ 	echo := l.typed.echo(p) // 每一筆都要餵，不能放進下面的短路判斷
+ 	if p.Text == ":" && l.title.zh != "" && p.Y == l.title.Y && p.X0 == l.title.X1 {
+ 		title := l.title
+diff --git a/apps/uukrul/play/drawing_test.go b/apps/uukrul/play/drawing_test.go
+new file mode 100644
+index 00000000..a5e4e0bd
+--- /dev/null
++++ b/apps/uukrul/play/drawing_test.go
+@@ -0,0 +1,32 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestDrawingInChinese：讀市集區的路標，圖與英文照原樣，左下角有中文；離開後沒有殘字（規格 023）。
++func TestDrawingInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p,790:r,930:Enter"
++	save := filepath.Join(t.TempDir(), "save")
++	if err := PlaceParty(origDir, save, "hobbit", Placement{Level: 1, X: 19, Y: 0, Facing: south}); err != nil {
++		t.Fatal(err)
++	}
++	// 圖的每一行，由 INSCRIPS.TBL 第 19 張解出。
++	names := []string{"Frodo", "Sam", "Argorn", "Gandalf",
++		"U222222222222V", "10000<22000001", "1market0area01", "100temples0001", "10000000000001",
++		"1000022>000001", "1meeting0hall1", "100storage0001", "V222222222222U"}
++	menu := []string{"地圖或圖畫：", "C 施法  I 祈禱  U 使用", "R 查看地圖", "H 查看方位", "E 檢視隊伍"}
++	_, problems, err := walk("hobbit", "/text", save, script, 1010, []screen{
++		{frame: 920, since: 790, name: "看圖", names: names, want: []string{"← 市集區、神殿  → 會議廳、倉庫", "請按 ↵"}},
++		{frame: 1005, since: 932, name: "離開後", names: names, want: menu},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}

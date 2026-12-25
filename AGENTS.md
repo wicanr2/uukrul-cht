@@ -52,7 +52,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | 字串常數 | EXE 與 OVR 的 code 段內，長度位元組加內容（Pascal 字串） |
 | 訊息表 | `MSG.TBL`、`CGMSG.TBL`、`ENDMSG.TBL` 以 `DICTION.TBL` 壓縮，格式見 `docs/re/002-text-format.md` |
 | 印字入口 | `1F96:006A`，收 Pascal 字串遠指標，游標在 `DS:8807`、`DS:8809`。`UUKRUL.EXE` 另有一份，位移相同、資料位址不同，辨識方法見 `docs/spec/002`。`~` 使下一個字元用強調色，`$` 是 Enter 圖示，`%` 是英鎊符號 |
-| 畫成圖的字 | 隊員狀態、`Movement`、`Fighting`、`Auto`、`FOOD` 不經過印字入口，以圖形雜湊辨識，見 `docs/spec/014`。標題畫面、片頭、羅盤與 `SEARCH` 見 `docs/spec/018` |
+| 畫成圖的字 | 隊員狀態、`Movement`、`Fighting`、`Auto`、`FOOD` 不經過印字入口，以圖形雜湊辨識，見 `docs/spec/014`。標題畫面、片頭、羅盤與 `SEARCH` 見 `docs/spec/018`。牆上地圖與圖畫裡的字見 `docs/spec/023` |
 | 隊伍狀態 | 生命、點數、狀態、食物、金錢的位址，與原版改它們的程序，見 `docs/re/007` |
 | 聲音 | 原版沒有聲音（強推論），見 `docs/re/006` |
 | 模組載入 | 主遊戲以 `INT 21h AX=4B03h` 載入 `PLANE.LIB`。它沒有 MZ 檔頭，開頭是 `E9` 跳躍表 |

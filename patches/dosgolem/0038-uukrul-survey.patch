@@ -1,0 +1,435 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Sat, 26 Dec 2026 03:59:18 +0800
+Subject: [PATCH 38/38] =?UTF-8?q?uukrul-survey=EF=BC=9A=E7=85=A7=E5=8A=87?=
+ =?UTF-8?q?=E6=9C=AC=E8=B5=B0=E3=80=81=E8=AE=80=E6=95=B4=E4=B8=B2=E4=BA=8B?=
+ =?UTF-8?q?=E4=BB=B6=E3=80=81=E8=AA=8D=E5=BE=97=E5=96=AE=E5=90=91=E9=96=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmd/uukrul-survey/cases.go      | 159 ++++++++++++++++++++++++++++++++
+ cmd/uukrul-survey/cases_test.go |  19 ++++
+ cmd/uukrul-survey/jobs_test.go  |  63 +++++++++++++
+ cmd/uukrul-survey/main.go       |  63 ++++++++++---
+ cmd/uukrul-survey/tree.go       |   6 +-
+ 5 files changed, 297 insertions(+), 13 deletions(-)
+ create mode 100644 cmd/uukrul-survey/cases.go
+ create mode 100644 cmd/uukrul-survey/cases_test.go
+ create mode 100644 cmd/uukrul-survey/jobs_test.go
+
+diff --git a/cmd/uukrul-survey/cases.go b/cmd/uukrul-survey/cases.go
+new file mode 100644
+index 00000000..d87727bb
+--- /dev/null
++++ b/cmd/uukrul-survey/cases.go
+@@ -0,0 +1,159 @@
++package main
++
++import (
++	"bufio"
++	"bytes"
++	"fmt"
++	"os"
++	"strconv"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul/play"
++	"github.com/wicanr2/dosgolem/internal/cpu"
++	"github.com/wicanr2/dosgolem/internal/state"
++)
++
++// -cases：照檔案一行一行地走。有些訊息要特定的條件才出現，例如從暗門那一側進來、拿著某件物品、
++// 亂數剛好落在某一段；條件由產生劇本的程式算好（tools/cases.py），這裡只負責照做並印出英中對照。
++//
++// 每行以 Tab 分成五欄：
++//
++//	名稱  關卡:x:y:朝向  存檔位元組  執行中的位元組  按鍵
++//
++// 位元組寫成 位移=值[,…]，十六進位。前者改存檔副本；後者在進關之後改遊戲資料段，只用來驗收。
++// 按鍵以空白分開，每按一個就跑到遊戲再等鍵為止。空的欄位寫 -。
++// 有兩種不是按鍵：@位移=值[,…] 走到那裡才改記憶體；最後一個寫 *N，就從那裡起把每個選擇都試過，最多 N 次。
++
++type scenario struct {
++	name      string
++	at        spot
++	set, poke map[int]byte
++	keys      []string
++}
++
++// parseBytes 讀 位移=值[,…]，位移要小於 limit。
++func parseBytes(text string, limit int) (map[int]byte, error) {
++	out := map[int]byte{}
++	for _, part := range strings.Split(text, ",") {
++		if part == "" || part == "-" {
++			continue
++		}
++		var at, v int
++		if n, _ := fmt.Sscanf(part, "%x=%x", &at, &v); n != 2 || at < 0 || at >= limit || v < 0 || v > 255 {
++			return nil, fmt.Errorf("位元組 %q 不對", part)
++		}
++		out[at] = byte(v)
++	}
++	return out, nil
++}
++
++func parseScenario(line string) (c scenario, err error) {
++	f := strings.Split(line, "\t")
++	if len(f) != 5 {
++		return c, fmt.Errorf("劇本 %q 有 %d 欄，應為 5", line, len(f))
++	}
++	c.name = f[0]
++	if c.at, err = parseSpot(f[1]); err != nil {
++		return c, err
++	}
++	if c.set, err = parseBytes(f[2], 0xA00); err != nil {
++		return c, err
++	}
++	if c.poke, err = parseBytes(f[3], 0x10000); err != nil {
++		return c, err
++	}
++	if f[4] != "-" {
++		c.keys = strings.Fields(f[4])
++	}
++	for i, k := range c.keys {
++		switch k[0] {
++		case '@':
++			if _, err := parseBytes(k[1:], 0x10000); err != nil {
++				return c, err
++			}
++		case '*':
++			if n, err := strconv.Atoi(k[1:]); err != nil || n < 1 || i != len(c.keys)-1 {
++				return c, fmt.Errorf("%q 要放在最後，後面接次數", k)
++			}
++		}
++	}
++	return c, nil
++}
++
++func loadScenarios(path string) (out []scenario, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	lines := bufio.NewScanner(f)
++	for lines.Scan() {
++		if line := lines.Text(); line != "" && line[0] != '#' {
++			c, err := parseScenario(line)
++			if err != nil {
++				return nil, err
++			}
++			out = append(out, c)
++		}
++	}
++	return out, lines.Err()
++}
++
++// randSeed 是原版亂數種子（Turbo Pascal 的 RandSeed，u32）在遊戲資料段的位移：`UUKRUL.LIB` 檔內段 102D 的 0074 寫入。
++const randSeed = 0xB240
++
++// poke 改遊戲資料段。只用來驗收，產品程式不這樣做。
++func (g *game) poke(bytes map[int]byte) {
++	for at, v := range bytes {
++		g.m.WriteBytes(uint32(g.m.CPU.Seg[cpu.DS])<<4+uint32(at), []byte{v})
++	}
++}
++
++// play 走一份劇本。
++func (s *survey) play(c scenario) error {
++	set := map[int]byte{}
++	for _, m := range []map[int]byte{s.set, c.set} {
++		for at, v := range m {
++			set[at] = v
++		}
++	}
++	b := bytes.Clone(s.fresh)
++	if err := (play.Placement{Level: c.at.level, X: c.at.x, Y: c.at.y, Facing: c.at.facing, Set: set}).Apply(b); err != nil {
++		return err
++	}
++	if err := os.WriteFile(s.image, b, 0o644); err != nil {
++		return err
++	}
++	t := &tree{s: s, j: job{spot: c.at, cell: strings.ReplaceAll(c.name, " ", "_")}, g: s.machine(), seen: map[string]bool{}}
++	if err := state.Load(s.menu, t.g.m, t.g.d); err != nil {
++		return err
++	}
++	t.g.configure(s.save)
++	t.g.live = s.live()
++	t.g.live.Record = true
++	fmt.Printf("\n## %s\n", c.name)
++	if err := t.step(0, "進關", "p"); err != nil {
++		return err
++	}
++	t.g.poke(c.poke)
++	for _, k := range c.keys {
++		if t.g.d.Exited {
++			fmt.Println("= 程式結束")
++			break
++		}
++		if k[0] == '@' {
++			bytes, _ := parseBytes(k[1:], 0x10000) // 載入時檢查過
++			t.g.poke(bytes)
++			fmt.Println("-", k)
++			continue
++		}
++		if k[0] == '*' {
++			t.limit, _ = strconv.Atoi(k[1:])
++			return t.grow(1)
++		}
++		if err := t.step(0, k, k); err != nil {
++			return err
++		}
++	}
++	return nil
++}
+diff --git a/cmd/uukrul-survey/cases_test.go b/cmd/uukrul-survey/cases_test.go
+new file mode 100644
+index 00000000..f6737bd9
+--- /dev/null
++++ b/cmd/uukrul-survey/cases_test.go
+@@ -0,0 +1,19 @@
++package main
++
++import (
++	"reflect"
++	"testing"
++)
++
++func TestParseScenario(t *testing.T) {
++	got, err := parseScenario("暗門\t0:18:4:0\t2CE=1,B4=e8\t-\tw @33D6=4C Enter *9")
++	want := scenario{name: "暗門", at: spot{0, 18, 4, 0}, set: map[int]byte{0x2CE: 1, 0xB4: 0xE8}, poke: map[int]byte{}, keys: []string{"w", "@33D6=4C", "Enter", "*9"}}
++	if err != nil || !reflect.DeepEqual(got, want) {
++		t.Errorf("得到 %+v，%v；要 %+v", got, err, want)
++	}
++	for _, bad := range []string{"少一欄\t0:1:1:0\t-\t-", "超出存檔\t0:1:1:0\tA00=1\t-\tw", "值太大\t0:1:1:0\t-\t10=100\tw", "位置\t0:1:1\t-\t-\tw", "中途的位元組\t0:1:1:0\t-\t-\tw @33D6", "星號不在最後\t0:1:1:0\t-\t-\t*9 w", "星號沒有次數\t0:1:1:0\t-\t-\tw *"} {
++		if _, err := parseScenario(bad); err == nil {
++			t.Errorf("%q 應該報錯", bad)
++		}
++	}
++}
+diff --git a/cmd/uukrul-survey/jobs_test.go b/cmd/uukrul-survey/jobs_test.go
+new file mode 100644
+index 00000000..5c1e06c2
+--- /dev/null
++++ b/cmd/uukrul-survey/jobs_test.go
+@@ -0,0 +1,63 @@
++package main
++
++import (
++	"encoding/binary"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestJobsFollowOneWayDoors：單向門在事件格這一面是牆，隔壁那一面是門，要從隔壁走進去；反過來的那一邊不能走。
++func TestJobsFollowOneWayDoors(t *testing.T) {
++	const wall, door = 2, 3
++	b := make([]byte, 1024)
++	put := func(x, y int, north, east, south, west, event uint16) {
++		binary.LittleEndian.PutUint16(b[2*rows*x+2*y:], north|east<<2|south<<4|west<<6|event<<8)
++	}
++	put(5, 5, door, wall, wall, wall, 1) // 事件格：北邊看起來有門，其他都是牆
++	put(5, 6, wall, wall, wall, wall, 0) // 從北邊過來是牆
++	put(4, 5, wall, door, wall, wall, 0) // 從西邊過來是門
++	put(6, 5, wall, wall, wall, wall, 0)
++	put(5, 4, wall, wall, wall, wall, 0)
++	binary.LittleEndian.PutUint16(b[eventsAt+2*(4*5+1):], 7<<1)
++	dir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(dir, "MZINTRO.LEV"), b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	got, err := (&survey{original: dir, sides: true}).jobs(0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(got) != 1 || !got[0].walk || got[0].spot != (spot{0, 4, 5, 1}) {
++		t.Errorf("得到 %+v；應該只有從 (4,5) 朝東走進去", got)
++	}
++}
++
++// TestJobsReadWholeChain：一格可以有好幾筆事件，位元 0 表示後面還有。第一筆相同、後面不同的格子都要走。
++func TestJobsReadWholeChain(t *testing.T) {
++	b := make([]byte, 1024)
++	for _, x := range []int{2, 3, 4} {
++		binary.LittleEndian.PutUint16(b[2*rows*x+2*7:], 1<<8)
++	}
++	put := func(n int, records ...uint16) {
++		for i, r := range records {
++			binary.LittleEndian.PutUint16(b[eventsAt+2*(n+i):], r)
++		}
++	}
++	put(4*2+1, 9<<6|1, 5<<6|11<<1) // 銘文，後面接類型 11
++	put(4*3+1, 9<<6|1, 6<<6|11<<1) // 銘文相同，後面不同
++	put(4*4+1, 9<<6|1, 5<<6|11<<1) // 和第一格完全相同
++	dir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(dir, "MZINTRO.LEV"), b, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	for _, kinds := range [][]int{nil, {11}} {
++		got, err := (&survey{original: dir, kinds: kinds}).jobs(0)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if len(got) != 2 || got[0].name != "0\t2,7\t0/9+11/5" || got[1].name != "0\t3,7\t0/9+11/6" {
++			t.Errorf("類型 %v：得到 %+v", kinds, got)
++		}
++	}
++}
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index 770e5178..bc78030d 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -4,7 +4,7 @@
+ // 位置寫在自己的存檔副本裡，原版檔案與執行中的記憶體都不改。每一格都從同一個選單快照開始，互不影響。
+ // 輸出含遊戲原文，放工作區就好。還有英文訊息時結束碼是 1。
+ //
+-// -messages 改成讓原版把訊息表逐則印一遍（messages.go）。
++// -messages 改成讓原版把訊息表逐則印一遍（messages.go）。-cases 照檔案的劇本走（cases.go）。
+ //
+ //	uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -levels 1,3 -part 0/2
+ package main
+@@ -79,6 +79,7 @@ type survey struct {
+ 	catalog                     uukrul.Catalog
+ 	skipped                     map[string]bool // 標成 skip 的原文，供程式比對，不顯示
+ 
++	seed        int    // 進關之後把亂數種子改成這個值；負的是不改
+ 	shots       string // -tree 每一步的畫面存在這裡；空的是不存
+ 	image, menu string // 存檔與選單快照的路徑
+ 	fresh       []byte // 沒改過的存檔
+@@ -253,14 +254,27 @@ func (s *survey) visit(j job) error {
+ 	return nil
+ }
+ 
+-// jobs 列出一關的事件格，同樣的事件記錄只走一次。從通的或有門的那一邊走進去，都不通就直接站在上面。
++// chainAt 回從第 n 筆起的事件記錄。位元 0 是 1 時，同一格還接著下一筆（docs/re/005）。
++func chainAt(level []byte, n int) []uint16 {
++	var out []uint16
++	for ; n < events; n++ {
++		record := binary.LittleEndian.Uint16(level[eventsAt+2*n:])
++		if out = append(out, record); record&1 == 0 {
++			break
++		}
++	}
++	return out
++}
++
++// jobs 列出一關的事件格，同樣的一串事件只走一次。從通的或有門的那一邊走進去，都不通就直接站在上面。
++// 能不能走進去，要看隔壁那一格朝這裡的牆：單向門在事件格這一面是牆，隔壁那一面卻是通的。
+ func (s *survey) jobs(level int) ([]job, error) {
+ 	b, err := os.ReadFile(filepath.Join(s.original, "MZ"+levels[level]+".LEV"))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	var out []job
+-	seen := map[uint16]bool{}
++	seen := map[string]bool{}
+ 	for x := range columns {
+ 		for y := range rows {
+ 			cell := binary.LittleEndian.Uint16(b[2*rows*x+2*y:])
+@@ -268,21 +282,31 @@ func (s *survey) jobs(level int) ([]job, error) {
+ 			if n == 4*x || n >= events {
+ 				continue
+ 			}
+-			record := binary.LittleEndian.Uint16(b[eventsAt+2*n:])
+-			kind := record >> 1 & 31
+-			if seen[record] || len(s.kinds) > 0 && !slices.Contains(s.kinds, int(kind)) {
++			chain, key := chainAt(b, n), ""
++			for _, record := range chain {
++				key += fmt.Sprintf("%04X", record)
++			}
++			wanted := func(record uint16) bool { return slices.Contains(s.kinds, int(record>>1&31)) }
++			if seen[key] || len(s.kinds) > 0 && !slices.ContainsFunc(chain, wanted) {
+ 				continue
+ 			}
+-			seen[record] = true
++			seen[key] = true
++			names := make([]string, len(chain))
++			for i, record := range chain {
++				names[i] = fmt.Sprintf("%d/%d", record>>1&31, record>>6)
++			}
+ 			j := job{spot: spot{level, x, y, 0}, cell: fmt.Sprintf("%d:%d:%d", level, x, y),
+-				name: fmt.Sprintf("%d\t%d,%d\t%d/%d", level, x, y, kind, record>>6)}
++				name: fmt.Sprintf("%d\t%d,%d\t%s", level, x, y, strings.Join(names, "+"))}
+ 			var ways []job
+ 			for _, open := range []uint16{0, 3} { // 先找通的，再找有門的
+ 				for dir, d := range [4][2]int{{0, 1}, {1, 0}, {0, -1}, {-1, 0}} {
+-					px, py := x+d[0], y+d[1]
+-					if px >= 0 && px < columns && py >= 0 && py < rows && cell>>(2*dir)&3 == open {
++					px, py, facing := x+d[0], y+d[1], (dir+2)%4
++					if px < 0 || px >= columns || py < 0 || py >= rows {
++						continue
++					}
++					if next := binary.LittleEndian.Uint16(b[2*rows*px+2*py:]); next>>(2*facing)&3 == open {
+ 						way := j
+-						way.spot, way.walk = spot{level, px, py, (dir + 2) % 4}, true
++						way.spot, way.walk = spot{level, px, py, facing}, true
+ 						ways = append(ways, way)
+ 					}
+ 				}
+@@ -365,6 +389,8 @@ func run() (left int, err error) {
+ 	flag.BoolVar(&s.sides, "sides", false, "每一格從所有走得進去的方向各走一次；有些描述和從哪一邊進來有關")
+ 	flag.BoolVar(&s.unplayed, "new", false, "從全新隊伍（.GMI）的狀態走；附贈的 .IMG 去過一些地方，第一次進去才有的描述不會再出現")
+ 	flag.StringVar(&s.shots, "shots", "", "-tree 時把每一步的畫面存成 PNG 的目錄")
++	flag.IntVar(&s.seed, "seed", -1, "-tree 進關之後把亂數種子改成這個值；同一個選擇的結果可能有好幾種")
++	cases := flag.String("cases", "", "改成照這個檔案的劇本走（cases.go）")
+ 	limit := flag.Duration("limit", 0, "超過這段時間就停；0 是不限")
+ 	flag.Parse()
+ 	if s.original == "" || s.save == "" || s.text == "" || *font == "" {
+@@ -395,8 +421,18 @@ func run() (left int, err error) {
+ 	if err := s.load(*font); err != nil {
+ 		return 0, err
+ 	}
++	var plays []scenario
++	if *cases != "" {
++		if plays, err = loadScenarios(*cases); err != nil {
++			return 0, err
++		}
++	}
+ 	var all []job
+-	if *spots != "" {
++	if *cases != "" {
++		for _, c := range plays {
++			all = append(all, job{spot: c.at, name: c.name})
++		}
++	} else if *spots != "" {
+ 		for _, text := range strings.Split(*spots, ",") {
+ 			p, err := parseSpot(text)
+ 			if err != nil {
+@@ -452,6 +488,9 @@ func run() (left int, err error) {
+ 		if *branches > 0 {
+ 			walk = func(j job) error { return s.explore(j, *branches) }
+ 		}
++		if *cases != "" {
++			walk = func(job) error { return s.play(plays[i]) }
++		}
+ 		if err := walk(j); err != nil {
+ 			fmt.Printf("%s\t\t失敗\t%v\n", j.name, err)
+ 			faults++
+diff --git a/cmd/uukrul-survey/tree.go b/cmd/uukrul-survey/tree.go
+index c03a28c9..e10aa592 100644
+--- a/cmd/uukrul-survey/tree.go
++++ b/cmd/uukrul-survey/tree.go
+@@ -331,6 +331,9 @@ func (s *survey) explore(j job, limit int) error {
+ 	if err := t.step(0, "進關", "p"); err != nil {
+ 		return err
+ 	}
++	if s.seed >= 0 {
++		t.g.poke(map[int]byte{randSeed: byte(s.seed), randSeed + 1: byte(s.seed >> 8), randSeed + 2: 0, randSeed + 3: 0})
++	}
+ 	if !exploring(t.allowed()) { // 一進關就有事件
+ 		return t.grow(1)
+ 	}
+@@ -342,7 +345,8 @@ func (s *survey) explore(j job, limit int) error {
+ 	if err := t.step(0, "走進", keys...); err != nil {
+ 		return err
+ 	}
+-	for i := 0; i < 3 && exploring(t.allowed()) && t.quiet; i++ {
++	// 牆上的東西要面對那面牆才看得到。面前是暗門時只有選單多出 O，沒有訊息，也要停下來試。
++	for i := 0; i < 3 && exploring(t.allowed()) && t.quiet && !strings.ContainsRune(t.allowed(), 'O'); i++ {
+ 		if err := t.step(0, "右轉", "d"); err != nil {
+ 			return err
+ 		}

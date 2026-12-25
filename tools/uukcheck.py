@@ -86,6 +86,7 @@ def conflicts(files):
 
 WIDTHS = {" ": 4, ".": 4, ",": 4, ":": 4, "%": 7}  # 不合字寬規則的字，由執行期量得
 CELL = 4  # 覆繪一格的寬度，原版像素
+CAPTION = 55  # 圖畫的說明另外放在左下角，不受原文寬度限制（docs/spec/023）
 MESSAGE_WIDTHS = (125, 275, 304)  # 右側欄、下方訊息框、物品畫面底列，執行期量得
 
 
@@ -130,7 +131,7 @@ def overflow(text, serif, wide):
                     break
             continue
         english = unescape(cells[1])
-        room = text_width(serif, english) // CELL
+        room = CAPTION if cells[0].startswith("draw:") else text_width(serif, english) // CELL
         if cells[0].startswith("item:"):  # 清單與標題裡首字可能是大寫
             room = min(room, text_width(serif, english[:1].upper() + english[1:]) // CELL)
         need = sum(1 + wide(ch) for ch in unescape(cells[2]).replace("~", ""))

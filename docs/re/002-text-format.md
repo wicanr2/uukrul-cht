@@ -43,5 +43,6 @@ Turbo Pascal 字串：長度位元組加內容，由 `BF lo hi`（`mov di, imm16
 
 ## 未解
 
-- `ITEMNAME.TBL`、`ITEMS.TBL`、`SPELLS.TBL`、`MONSTERS.TBL`、`INSCRIPS.TBL`、`TPORTS.TBL`、`MSGDIR.TBL`、`STREAM.TBL` 的格式。
+- `ITEMNAME.TBL`、`ITEMS.TBL`、`SPELLS.TBL`、`MONSTERS.TBL`、`INSCRIPS.TBL` 後半的銘文表、`TPORTS.TBL`、`STREAM.TBL` 的格式。
+  `MSGDIR.TBL` 見 `docs/re/005`，`INSCRIPS.TBL` 前半的圖畫見 `docs/spec/023`。
   前兩者與咒語、怪物名有玩家可見文字，尚未抽出。

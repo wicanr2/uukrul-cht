@@ -174,3 +174,30 @@ def monsters(data):
     """MONSTERS.TBL 的名稱：{編號: 名稱}。00 與 $ 是空位。"""
     names = (raw.decode("latin1") for raw in _marked(data, MONSTER_NAMES))
     return {i: n for i, n in enumerate(names) if n.isprintable() and n != "$"}
+
+
+def drawings(data):
+    """INSCRIPS.TBL 裡牆上的圖：{第幾張: 圖裡的字}，依印出的順序，以一個空白分開（docs/spec/023）。
+
+    首位元組是橫向位置，之後逐行，每行最後一個字元加 80h，80h 是全圖結束。
+    3 至 9 是後面那個字元的重複次數，a 至 z 是英文字母，其餘是線條。沒有三個字母以上的字就不收。
+    """
+    starts = []
+    while (at := struct.unpack_from("<H", data, 2 * len(starts))[0]) != 0:
+        starts.append(at)
+    ends = dict(zip(sorted(starts), sorted(starts)[1:] + [len(data)]))
+    out = {}
+    for n, at in enumerate(starts):
+        text, repeat = "", 1
+        for b in data[at + 1 : ends[at]]:
+            if b == 0x80:
+                break
+            if 0x33 <= b <= 0x39:
+                repeat = b - 0x30
+                continue
+            text += chr(b & 0x7F) * repeat + (" " if b >= 0x80 else "")
+            repeat = 1
+        words = re.findall("[a-z]+", text)
+        if any(len(w) > 2 for w in words):
+            out[n] = " ".join(words)
+    return out

@@ -2913,6 +2913,28 @@ monster:249	Umbral Presence
 monster:250	Uukrul
 monster:252	Eel
 monster:253	Electric Eel
+draw:INSCRIPS.TBL:0	meeting room
+draw:INSCRIPS.TBL:7	t fear all in these halls
+draw:INSCRIPS.TBL:19	market area temples meeting hall storage
+draw:INSCRIPS.TBL:20	fear alone is the hangman
+draw:INSCRIPS.TBL:22	urzhut urtehln
+draw:INSCRIPS.TBL:23	a b c turbine layout
+draw:INSCRIPS.TBL:24	turbine gates
+draw:INSCRIPS.TBL:25	striya nuziln carriage controls
+draw:INSCRIPS.TBL:26	t upper level
+draw:INSCRIPS.TBL:27	a b carriage
+draw:INSCRIPS.TBL:31	t access to hearthall forbidden
+draw:INSCRIPS.TBL:32	v g a k bpkq xbhw l f p w beacon codes
+draw:INSCRIPS.TBL:33	m divide u l a t d i d p l subtract y beacon commands
+draw:INSCRIPS.TBL:34	dur sal ren kul gateway a
+draw:INSCRIPS.TBL:35	dor tus bir kul gateway b
+draw:INSCRIPS.TBL:36	osa sun tek rud gateway c
+draw:INSCRIPS.TBL:37	dur sol kol ter gateway d
+draw:INSCRIPS.TBL:38	dor dur lor ran gateway e
+draw:INSCRIPS.TBL:39	sal ren dur kul gateway f
+draw:INSCRIPS.TBL:40	if a path is a key then set mara free
+draw:INSCRIPS.TBL:41	r l e a c v y if a path is a key then set mara free
+draw:INSCRIPS.TBL:42	r e l e a s e as am i passed so am i sought
 slice:UUKRUL.EXE:2F1C:0	Berserk)  
 slice:UUKRUL.EXE:2F1C:10	Warrior)  
 slice:UUKRUL.EXE:2F1C:20	Guard)    

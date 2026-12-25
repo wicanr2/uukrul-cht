@@ -1,0 +1,23 @@
+key	source	translation	status	note
+draw:INSCRIPS.TBL:0	meeting room	會議室	draft	
+draw:INSCRIPS.TBL:7	t fear all in these halls	這些廳堂裡，一切都要提防。	draft	
+draw:INSCRIPS.TBL:19	market area temples meeting hall storage	← 市集區、神殿  → 會議廳、倉庫	draft	
+draw:INSCRIPS.TBL:20	fear alone is the hangman	唯有恐懼才是劊子手。	draft	
+draw:INSCRIPS.TBL:22	urzhut urtehln		skip	兩個聖所名，要照英文輸入
+draw:INSCRIPS.TBL:23	a b c turbine layout	渦輪配置圖	draft	
+draw:INSCRIPS.TBL:24	turbine gates	渦輪閘門	draft	
+draw:INSCRIPS.TBL:25	striya nuziln carriage controls	載具控制圖：striya 站、nuziln 站	draft	
+draw:INSCRIPS.TBL:26	t upper level	上層	draft	
+draw:INSCRIPS.TBL:27	a b carriage	載具	draft	
+draw:INSCRIPS.TBL:31	t access to hearthall forbidden	禁止進入 HeartHall	draft	HeartHall 是傳送站名，要照英文輸入
+draw:INSCRIPS.TBL:32	v g a k bpkq xbhw l f p w beacon codes	烽火臺代碼	draft	代碼要照英文輸入
+draw:INSCRIPS.TBL:33	m divide u l a t d i d p l subtract y beacon commands	烽火臺指令：上除、右加、下減、左乘	draft	指令要照英文輸入
+draw:INSCRIPS.TBL:34	dur sal ren kul gateway a	A 門道	draft	四邊是通關字，要照英文輸入
+draw:INSCRIPS.TBL:35	dor tus bir kul gateway b	B 門道	draft	
+draw:INSCRIPS.TBL:36	osa sun tek rud gateway c	C 門道	draft	
+draw:INSCRIPS.TBL:37	dur sol kol ter gateway d	D 門道	draft	
+draw:INSCRIPS.TBL:38	dor dur lor ran gateway e	E 門道	draft	
+draw:INSCRIPS.TBL:39	sal ren dur kul gateway f	F 門道	draft	
+draw:INSCRIPS.TBL:40	if a path is a key then set mara free	若道路就是鑰匙，就讓瑪拉自由。	draft	與訊息 630 相同
+draw:INSCRIPS.TBL:41	r l e a c v y if a path is a key then set mara free	若道路就是鑰匙，就讓瑪拉自由。	draft	
+draw:INSCRIPS.TBL:42	r e l e a s e as am i passed so am i sought	我怎麼被走過，就怎麼被尋找。	draft	

@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Sat, 26 Dec 2026 03:58:58 +0800
+Subject: [PATCH 35/38] =?UTF-8?q?uukrul=EF=BC=9A=E8=B3=A2=E8=80=85?=
+ =?UTF-8?q?=E7=9A=84=E8=A9=B1=E6=B2=92=E6=8F=90=E5=88=B0=E7=89=A9=E5=93=81?=
+ =?UTF-8?q?=E5=90=8D=E6=99=82=EF=BC=8C=E4=B9=9F=E8=AA=8D=E5=BE=97=E5=87=BA?=
+ =?UTF-8?q?=E5=8A=A0=E4=BA=86=E5=BC=95=E8=99=9F=E7=9A=84=E9=82=A3=E4=B8=80?=
+ =?UTF-8?q?=E5=8F=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/message.go          | 27 +++++++++++++++++++--------
+ apps/uukrul/play/sage_test.go   | 29 +++++++++++++++++++++++++++++
+ apps/uukrul/relay_quote_test.go | 23 +++++++++++++++++++++++
+ 3 files changed, 71 insertions(+), 8 deletions(-)
+ create mode 100644 apps/uukrul/play/sage_test.go
+ create mode 100644 apps/uukrul/relay_quote_test.go
+
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index f0d67317..7decb684 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -89,7 +89,7 @@ func readMessage(c CPU) (message, bool) {
+ }
+ 
+ // relays 認 m 是不是把 earlier 展開後的成品再印一次（規格 007 §7、009 §4），是就沿用它的原文與代入內容。
+-// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點，有時還接上另一則。賢者的話另外換掉 `<`、`>`，並在頭尾加上引號。
++// 原版在兩次之間去掉頭尾空白、把句首改成大寫、補上句點，有時還接上另一則。賢者的話一律在頭尾加上引號，有 `<`、`>` 時另外換成物品名。
+ func (m message) relays(earlier message) (message, bool) {
+ 	clean := func(s string) string { return strings.TrimSuffix(strings.TrimSpace(s), ".") }
+ 	want, got, tail := clean(earlier.shown), m.text, ""
+@@ -101,25 +101,36 @@ func (m message) relays(earlier message) (message, bool) {
+ 		got, tail = t[:len(want)], " "+clean(t[len(want):])
+ 	}
+ 	var names []fill
+-	if strings.ContainsAny(want, "<>") {
+-		body, ok := strings.CutPrefix(strings.TrimSpace(got), `"`)
+-		if !ok {
+-			return m, false
+-		}
+-		if body, ok = strings.CutSuffix(body, `"`); !ok {
++	body, quoted := unquote(got)
++	switch {
++	case strings.ContainsAny(want, "<>"):
++		var ok bool
++		if !quoted {
+ 			return m, false
+ 		}
+ 		if names, ok = itemNames(want, clean(body)); !ok {
+ 			return m, false
+ 		}
+ 		m.quoted = true
+-	} else if !strings.EqualFold(clean(got), want) {
++	case strings.EqualFold(clean(got), want):
++	case quoted && strings.EqualFold(clean(body), want): // 賢者的話沒提到物品名時，也一樣加引號
++		m.quoted = true
++	default:
+ 		return m, false
+ 	}
+ 	m.text, m.fills = earlier.text+tail, append(slices.Clone(earlier.fills), names...)
+ 	return m, true
+ }
+ 
++// unquote 去掉頭尾的引號。兩邊都有才算。
++func unquote(s string) (string, bool) {
++	body, ok := strings.CutPrefix(strings.TrimSpace(s), `"`)
++	if !ok {
++		return s, false
++	}
++	return strings.CutSuffix(body, `"`)
++}
++
+ // itemNames 對照換上物品名之後的句子，取得 `<`（未鑑定名）與 `>`（鑑定名）各是什麼。
+ // 名稱前面帶一個空白。同一個符號必須是同一個名稱。
+ func itemNames(pattern, got string) ([]fill, bool) {
+diff --git a/apps/uukrul/play/sage_test.go b/apps/uukrul/play/sage_test.go
+new file mode 100644
+index 00000000..1caf726f
+--- /dev/null
++++ b/apps/uukrul/play/sage_test.go
+@@ -0,0 +1,29 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestSageWithoutItemName：賢者鑑定板甲的那句話沒有提到物品名，加上引號印出來時也要是中文（規格 009 §4）。
++func TestSageWithoutItemName(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p,790:w,884:Enter,954:1,1034:a,1114:y"
++	save := filepath.Join(t.TempDir(), "save")
++	// 第一位隊員只帶一件板甲：紀錄從 80h 起，+28h 是件數，+2Ah 是第一件（docs/re/007）。
++	at := Placement{Level: 3, X: 12, Y: 14, Facing: south, Set: map[int]byte{0xA8: 1, 0xA9: 0, 0xAA: 0x0B, 0xAB: 0}}
++	if err := PlaceParty(origDir, save, "hobbit", at); err != nil {
++		t.Fatal(err)
++	}
++	_, problems, err := walk("hobbit", "/text", save, script, 1290, []screen{
++		{frame: 1285, since: 1034, name: "鑑定結果", typed: "ABCDEFGHI%-?", want: []string{"板甲：",
++			"賢者正在檢視你們的物品⋯⋯", "「這個很重。希望你們比我有力氣！」"}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/relay_quote_test.go b/apps/uukrul/relay_quote_test.go
+new file mode 100644
+index 00000000..e5496304
+--- /dev/null
++++ b/apps/uukrul/relay_quote_test.go
+@@ -0,0 +1,23 @@
++package uukrul
++
++import "testing"
++
++// TestQuotedRelayWithoutItemName：賢者的話一律加上引號再印，句子裡沒有物品名時也一樣（規格 009 §4）。
++func TestQuotedRelayWithoutItemName(t *testing.T) {
++	for _, c := range []struct {
++		name, first, second string
++		ok, quoted          bool
++	}{
++		{"加了引號", " this is heavy. i hope so!", `"This is heavy. I hope so!"`, true, true},
++		{"引號裡有句點", " this is heavy", `"This is heavy."`, true, true},
++		{"沒加引號", " this is heavy", "This is heavy.", true, false},
++		{"原文自己就有引號", `"I see"`, `"I see"`, true, false},
++		{"引號少一邊", " this is heavy", `"This is heavy.`, false, false},
++		{"內容不同", " this is heavy", `"That is heavy."`, false, false},
++	} {
++		m, ok := message{text: c.second, shown: c.second}.relays(message{text: c.first, shown: c.first})
++		if ok != c.ok || m.quoted != c.quoted || ok && m.text != c.first {
++			t.Errorf("%s：ok=%v quoted=%v 原文 %q", c.name, ok, m.quoted, m.text)
++		}
++	}
++}

@@ -10,6 +10,8 @@
 #                                          三個容器並行，全部關卡約半小時；例：survey -levels 1,3
 #                                          -messages story|sage|quiz 改成讓原版逐則印出訊息表
 #                                          -tree 25 -only 0:12:4 改成把事件的每個選擇都試過，印出英中對照
+#   tools/probe.sh cases <種類>            照劇本走要特定條件的場合：rooms、oneway、again、sage、use、guild、listen
+#   tools/probe.sh coverage                列出主訊息還有哪些沒在觸發它的場合出現過
 # 原版在容器內是 /orig。從檢查點續跑時要用同一個名稱，暫存層才對得上。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -59,21 +61,35 @@ run)
         /b/probe -root /orig -scratch /out/scratch -log-calls "$@" >"$work/probe/$name/log.txt" 2>&1 || code=$?
     grep -E '停止原因|視訊模式|^probe:' "$work/probe/$name/log.txt" || true
     exit "$code" ;;
-survey)
+survey | cases)
+    # cases 先由原版的關卡檔算出劇本，再交給同一支走訪工具；紀錄各留一份，coverage 才統計得到。
+    name=part extra=()
+    for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$root/tools"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
+    mkdir -p "$work/survey"
+    if [[ $1 == cases ]]; then
+        kind=${2:?缺種類，見 tools/cases.py}; [[ $kind =~ ^[a-z]+$ ]] || { echo "種類只用小寫英文" >&2; exit 2; }
+        name=cases-$kind extra=(-cases "/cases/$kind.tsv")
+        box 60 --name "uukrul-cases-$$" --memory 512m --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" -v "$root/tools:/tools:ro" \
+            -e PYTHONDONTWRITEBYTECODE=1 python:3.12-slim python3 /tools/cases.py "$kind" >"$work/survey/$kind.tsv"
+        shift
+    fi
     shift
-    for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
-    mkdir -p "$work/survey" && rm -f "$work"/survey/part-*.txt
+    rm -f "$work/survey/$name"-?.txt
     pids=() code=0
     for p in 0 1 2; do
         box 3600 --name "uukrul-survey-$$-$p" --memory 1g --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" -v "$work/bin:/b:ro" \
-            -v "$root/text:/text:ro" -v "$work/font:/font:ro" python:3.12-slim \
-            /b/uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -part "$p/3" "$@" \
-            >"$work/survey/part-$p.txt" 2>&1 &
+            -v "$work/survey:/cases:ro" -v "$root/text:/text:ro" -v "$work/font:/font:ro" python:3.12-slim \
+            /b/uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -part "$p/3" "${extra[@]}" "$@" \
+            >"$work/survey/$name-$p.txt" 2>&1 &
         pids+=($!)
     done
     for pid in "${pids[@]}"; do wait "$pid" || code=$?; done
-    grep -h '^#\|失敗\|uukrul-survey：' "$work"/survey/part-*.txt || true
+    grep -h '^#\|失敗\|uukrul-survey：' "$work/survey/$name"-?.txt | grep -v '^## ' || true
     exit "$code" ;;
+coverage)
+    for d in "$work/survey" "$root/text" "$root/tools"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
+    box 60 --name "uukrul-coverage-$$" --memory 1g --cpus 1 -v "$work/survey:/logs:ro" -v "$root/text:/text:ro" -v "$root/tools:/tools:ro" \
+        -e PYTHONDONTWRITEBYTECODE=1 python:3.12-slim python3 /tools/coverage.py /text /logs ;;
 trace)
     name=${2:?缺名稱}; [[ $name =~ ^[a-z0-9-]+$ ]] || { echo "名稱只用小寫英數與連字號" >&2; exit 2; }
     shift 2

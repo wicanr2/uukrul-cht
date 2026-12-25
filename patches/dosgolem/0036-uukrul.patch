@@ -1,0 +1,295 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Sat, 26 Dec 2026 03:59:17 +0800
+Subject: [PATCH 36/38] =?UTF-8?q?uukrul=EF=BC=9A=E4=BD=BF=E7=94=A8?=
+ =?UTF-8?q?=E7=89=A9=E5=93=81=E7=9A=84=E6=B8=85=E5=96=AE=E8=88=87=E6=A8=99?=
+ =?UTF-8?q?=E9=A1=8C=E6=8F=9B=E6=88=90=E4=B8=AD=E6=96=87=EF=BC=8C=E6=8E=A2?=
+ =?UTF-8?q?=E7=B4=A2=E8=88=87=E6=88=B0=E9=AC=A5=E9=83=BD=E6=98=AF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/battle_item_test.go     | 25 +++++++++++++++++++
+ apps/uukrul/display_test.go         | 38 +++++++++++++++++++++++++++++
+ apps/uukrul/live.go                 | 17 ++++++++++---
+ apps/uukrul/play/battle_use_test.go | 34 ++++++++++++++++++++++++++
+ apps/uukrul/play/hospice_test.go    | 28 +++++++++++++++++++++
+ apps/uukrul/play/use_test.go        | 30 +++++++++++++++++++++++
+ apps/uukrul/use_field_test.go       | 25 +++++++++++++++++++
+ 7 files changed, 194 insertions(+), 3 deletions(-)
+ create mode 100644 apps/uukrul/battle_item_test.go
+ create mode 100644 apps/uukrul/display_test.go
+ create mode 100644 apps/uukrul/play/battle_use_test.go
+ create mode 100644 apps/uukrul/play/hospice_test.go
+ create mode 100644 apps/uukrul/play/use_test.go
+ create mode 100644 apps/uukrul/use_field_test.go
+
+diff --git a/apps/uukrul/battle_item_test.go b/apps/uukrul/battle_item_test.go
+new file mode 100644
+index 00000000..dfc40206
+--- /dev/null
++++ b/apps/uukrul/battle_item_test.go
+@@ -0,0 +1,25 @@
++package uukrul
++
++import "testing"
++
++// TestItemNamesInBattle：戰鬥中使用物品，清單在 x=181，標題在 (182,55)，後面另印冒號（規格 009 §3）。
++func TestItemNamesInBattle(t *testing.T) {
++	for _, c := range []struct {
++		name    string
++		x, y    uint16
++		chinese bool
++	}{
++		{"第一列", 181, 53, true}, {"第三列", 181, 71, true}, {"列與列之間", 181, 57, false}, {"清單上方", 181, 44, false},
++		{"標題差一點", 182, 56, false}, {"探索時的標題換了列", 192, 55, false},
++	} {
++		if got := printed(placesLive(t), newPrintCall("buskins", c.x, c.y), c.x+36); got != c.chinese {
++			t.Errorf("%s：中文=%v，預期 %v", c.name, got, c.chinese)
++		}
++	}
++	live := placesLive(t)
++	a := printed(live, newPrintCall("Buskins", 182, 55), 221)
++	b := printed(live, newPrintCall(":", 221, 55), 225)
++	if got := stampText(live); !a || !b || got != "開門：" {
++		t.Errorf("標題：%q 中文=%v/%v", got, a, b)
++	}
++}
+diff --git a/apps/uukrul/display_test.go b/apps/uukrul/display_test.go
+new file mode 100644
+index 00000000..75c56fb2
+--- /dev/null
++++ b/apps/uukrul/display_test.go
+@@ -0,0 +1,38 @@
++package uukrul
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// TestCodeMachineDisplay：密碼機的顯示器把結果嵌在一句話裡，輸入對或錯都要拼得出中文（規格 010 §2）。用正式的譯文檔。
++func TestCodeMachineDisplay(t *testing.T) {
++	paths, err := filepath.Glob("/text/*.zh-TW.tsv")
++	if err != nil || len(paths) == 0 {
++		t.Skip("沒有譯文")
++	}
++	var files [][]byte
++	for _, p := range paths {
++		b, err := os.ReadFile(p)
++		if err != nil {
++			t.Fatal(err)
++		}
++		files = append(files, b)
++	}
++	c, err := LoadCatalog(files...)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for inside, want := range map[string]string{
++		"Paradox: Sequence Denied": "顯示器寫著：「矛盾：序列遭拒」",
++		"North Quadrant: 1231":     "顯示器寫著：「北象限：1231」",
++		"East Quadrant: 3144":      "顯示器寫著：「東象限：3144」",
++		"South Quadrant: 1344":     "顯示器寫著：「南象限：1344」",
++		"West Quadrant: 3325":      "顯示器寫著：「西象限：3325」",
++	} {
++		if got, ok := c.FindMessage(`The display reads "` + inside + `."`); !ok || got != want {
++			t.Errorf("%s：%q %v，預期 %q", inside, got, ok, want)
++		}
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index cd361dba..d20c699e 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -157,7 +157,7 @@ func (l *Live) show(p Print) bool {
+ 		return false
+ 	}
+ 	l.dropNotes(func(ln *line) bool { return p.X0 < ln.x1 && ln.X0 < p.X1 && p.Y < ln.Y+glyphH && ln.Y < p.Y+glyphH }) // 銘文被別的字蓋掉了
+-	echo := l.typed.echo(p)                                                                                            // 每一筆都要餵，不能放進下面的短路判斷
++	echo := l.typed.echo(p) // 每一筆都要餵，不能放進下面的短路判斷
+ 	if p.Text == ":" && l.title.zh != "" && p.Y == l.title.Y && p.X0 == l.title.X1 {
+ 		title := l.title
+ 		title.X1, l.title = p.X1, itemTitle{}
+@@ -169,7 +169,7 @@ func (l *Live) show(p Print) bool {
+ 		return l.showTitle(itemTitle{p, zh})
+ 	}
+ 	typed := isRosterName(p) || l.watch.isName || echo // 隊員名與玩家輸入的字一律照印
+-	if zh, ok := l.catalog.item(p.Text); ok && !typed && p.X0 == titleX && p.Y == titleY {
++	if zh, ok := l.catalog.item(p.Text); ok && !typed && isItemTitle(p) {
+ 		l.title = itemTitle{p, zh + "："}
+ 		return l.showTitle(l.title)
+ 	}
+@@ -281,6 +281,10 @@ func isItemField(p Print) bool {
+ 		return p.Y >= 24 && p.Y <= 168 && p.Y%12 == 0
+ 	case 178: // 戰鬥的武器一覽
+ 		return p.Y >= 62 && p.Y <= 119 && (p.Y-62)%19 == 0
++	case 191: // 使用物品的清單
++		return p.Y >= 54 && (p.Y-54)%9 == 0
++	case 181: // 戰鬥中使用物品的清單
++		return p.Y >= 53 && (p.Y-53)%9 == 0
+ 	case 193: // 鍛造場
+ 		return p.Y >= titleY
+ 	case 195: // 賢者書房
+@@ -292,9 +296,16 @@ func isItemField(p Print) bool {
+ // isMonsterField 認戰鬥畫面右下的敵人清單（規格 010 §4）。
+ func isMonsterField(p Print) bool { return p.X0 == 206 && p.Y >= 137 && (p.Y-137)%10 == 0 }
+ 
+-// titleX、titleY 是右側欄第一行。鑑定與鍛造時，選定的物品名印在這裡，後面另外印一個冒號。
++// titleX、titleY 是右側欄第一行。
+ const titleX, titleY = 178, 56
+ 
++// isItemTitle 認選定物品之後的標題，後面會另外印一個冒號（規格 009 §3）。
++func isItemTitle(p Print) bool {
++	return p.X0 == titleX && p.Y == titleY || // 鑑定、鍛造
++		p.X0 == 192 && p.Y == titleY || // 探索時使用，名稱前面有小圖
++		p.X0 == 182 && p.Y == 55 // 戰鬥中使用
++}
++
+ // itemTitle 是後面會另外印冒號的名稱，以及帶冒號的譯文。
+ type itemTitle struct {
+ 	Print
+diff --git a/apps/uukrul/play/battle_use_test.go b/apps/uukrul/play/battle_use_test.go
+new file mode 100644
+index 00000000..deb83351
+--- /dev/null
++++ b/apps/uukrul/play/battle_use_test.go
+@@ -0,0 +1,34 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestUseItemInBattleChinese：戰鬥中按 U 使用物品，清單與選定後的標題都是中文（規格 009 §3）。
++func TestUseItemInBattleChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p,720:Enter,756:Enter,792:Enter,828:Enter,940:u,1000:a"
++	save := filepath.Join(t.TempDir(), "save")
++	// TORNADO 開場就在戰鬥。先讓四人都不移動，再輪到第一位攻擊；誰先由原版決定，所以每人都只帶一袋粉末（種類 80）。
++	at := Placement{Level: 0, X: 24, Y: 13, Facing: north, Set: map[int]byte{}}
++	for r := 0x80; r < 0x200; r += 0x60 {
++		at.Set[r+0x28], at.Set[r+0x29], at.Set[r+0x2A], at.Set[r+0x2B] = 1, 0, 80, 0
++	}
++	if err := PlaceParty(origDir, save, "tornado", at); err != nil {
++		t.Fatal(err)
++	}
++	names := []string{"Kittiara", "Sturm Brigh", "Goldmoon", "Raistlin"}
++	_, problems, err := walk("tornado", "/text", save, script, 1065, []screen{
++		{frame: 995, since: 565, name: "清單", names: names, typed: "A-", want: []string{"一袋粉末", "選擇物品。", "↵ 離開", "蝙蝠", "蝙蝠", "蝙蝠", "蝙蝠", "蝙蝠"}},
++		{frame: 1060, since: 565, name: "用法", names: names, typed: "A-", want: []string{"一袋粉末：", "T 擲向敵人", "S 吞下", "C 丟在地上", "W 在空中揮舞",
++			"A 塗在皮膚上", "↵ 取消", "蝙蝠", "蝙蝠", "蝙蝠", "蝙蝠", "蝙蝠"}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/play/hospice_test.go b/apps/uukrul/play/hospice_test.go
+new file mode 100644
+index 00000000..9e7b0070
+--- /dev/null
++++ b/apps/uukrul/play/hospice_test.go
+@@ -0,0 +1,28 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestHospiceCostInChinese：療養院報價的那一句以 It 開頭，前面沒有別的字，也要是中文（規格 006）。
++func TestHospiceCostInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p,790:w,930:h"
++	save := filepath.Join(t.TempDir(), "save")
++	// 第一位隊員的生命只剩 5，才有傷勢可治。
++	at := Placement{Level: 1, X: 15, Y: 10, Facing: north, Set: map[int]byte{0x92: 5, 0x93: 0}}
++	if err := PlaceParty(origDir, save, "hobbit", at); err != nil {
++		t.Fatal(err)
++	}
++	_, problems, err := walk("hobbit", "/text", save, script, 1000, []screen{
++		{frame: 995, since: 791, name: "報價", typed: "%", want: []string{"療養院：", "正在治療傷勢⋯⋯", "這", "要花你們", "來治療。", "要付錢嗎 (y/n)？"}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/play/use_test.go b/apps/uukrul/play/use_test.go
+new file mode 100644
+index 00000000..74951a0c
+--- /dev/null
++++ b/apps/uukrul/play/use_test.go
+@@ -0,0 +1,30 @@
++package play
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++// TestUseItemInChinese：按 U 使用物品，清單與選定後的標題都是中文（規格 009 §3）。
++func TestUseItemInChinese(t *testing.T) {
++	requireOriginal(t)
++	t.Parallel()
++	const script = "60:Space,150:Space,270:Space,560:p,790:u,860:1,930:a"
++	save := filepath.Join(t.TempDir(), "save")
++	// 第一位隊員帶著鏡子、圓球，以及鑑定過的魔杖（高位元組 10h）。原版載入時會重排，A 是 wand of potency。
++	at := Placement{Level: 0, X: 3, Y: 5, Facing: north, Set: map[int]byte{
++		0xA8: 3, 0xA9: 0, 0xAA: 0x5F, 0xAB: 0, 0xAC: 0x5E, 0xAD: 0, 0xAE: 0x58, 0xAF: 0x10}}
++	if err := PlaceParty(origDir, save, "hobbit", at); err != nil {
++		t.Fatal(err)
++	}
++	_, problems, err := walk("hobbit", "/text", save, script, 1000, []screen{
++		{frame: 925, since: 860, name: "清單", typed: "ABC-", want: []string{"威能魔杖", "圓球", "鏡子", "選擇物品。", "↵ 離開"}},
++		{frame: 995, since: 930, name: "用法", want: []string{"威能魔杖：", "C 丟在地上", "R 摩擦", "W 在空中揮舞", "↵ 取消"}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, p := range problems {
++		t.Error(p)
++	}
++}
+diff --git a/apps/uukrul/use_field_test.go b/apps/uukrul/use_field_test.go
+new file mode 100644
+index 00000000..f79a9530
+--- /dev/null
++++ b/apps/uukrul/use_field_test.go
+@@ -0,0 +1,25 @@
++package uukrul
++
++import "testing"
++
++// TestItemNamesWhenUsing：「使用」的物品清單在 x=191，選定後的標題在 (192,56)，後面另印冒號（規格 009 §3）。
++func TestItemNamesWhenUsing(t *testing.T) {
++	for _, c := range []struct {
++		name    string
++		x, y    uint16
++		chinese bool
++	}{
++		{"第一列", 191, 54, true}, {"第八列", 191, 117, true}, {"列與列之間", 191, 58, false}, {"清單上方", 191, 45, false},
++		{"標題同一欄的別處", 192, 70, false},
++	} {
++		if got := printed(placesLive(t), newPrintCall("buskins", c.x, c.y), c.x+36); got != c.chinese {
++			t.Errorf("%s：中文=%v，預期 %v", c.name, got, c.chinese)
++		}
++	}
++	live := placesLive(t)
++	a := printed(live, newPrintCall("Buskins", 192, 56), 231)
++	b := printed(live, newPrintCall(":", 231, 56), 235)
++	if got := stampText(live); !a || !b || got != "開門：" {
++		t.Errorf("標題：%q 中文=%v/%v", got, a, b)
++	}
++}

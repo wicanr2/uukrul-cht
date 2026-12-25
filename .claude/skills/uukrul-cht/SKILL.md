@@ -109,6 +109,15 @@ bash tools/probe.sh survey -tree 25 -only 0:12:4 # 把每個選擇都試過，�
 從等鍵的程序讀出這時收哪些鍵，逐一分支，回到探索或進入戰鬥就停。校對譯文看這一份，選項和回應接不接得上一眼就看得出來。
 逐段印的字也會列出（`印英`），整段訊息的檢查看不到它們。
 
+要特定條件才出現的場合，用 `cases` 照劇本走，再用 `coverage` 看還差哪些：
+
+```bash
+bash tools/probe.sh cases sage    # 種類見 tools/cases.py，紀錄留在 workplace/survey/cases-sage-*.txt
+bash tools/probe.sh coverage      # 沒在現場出現過的訊息，以及依座標列出的英文
+```
+
+`coverage` 最後依座標列出留在畫面上的英文。整欄都是英文的位置多半是漏接的欄位，先看這一段。
+
 找某句在哪裡印：`-regs-at "1F96:039D,1F96:0445,1F96:03FB" -regs-from <步數>`。
 堆疊上有字串遠指標與返回位址。字串指標的位移加上所在單元的檔案起點，就是 `code:` key。
 單元起點表在 `UUKRUL.OVR` 檔頭。段值先以當次執行確認。

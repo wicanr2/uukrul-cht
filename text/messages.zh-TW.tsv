@@ -520,11 +520,11 @@ msg:MSG.TBL:469:body	 this is the mausoleum, a dimly lit chamber where the high 
 msg:MSG.TBL:470:body	 the mausoleum is dimly lit, the air hot from the cremation furnace and heavy with incense. one of the high priests looks up. seeing your dead, he approaches to offer the funeral sacrament	陵墓裡燈光昏暗，火葬爐讓空氣灼熱，瀰漫著濃濃的焚香味。一位大祭司抬起頭，看到你們的死者，便走過來準備主持喪禮。	draft	
 msg:MSG.TBL:471:body	^ recovers to find\\self in the mausoleum.[ has been raised to life by the high priests of the white order, the fee paid by an unknown ally. the bodies of the others in the party lie beside\\	^在陵墓裡醒了過來。白袍教團的大祭司讓[復活，費用由一位不知名的盟友支付。其他隊員的遺體就躺在旁邊。	draft	
 msg:MSG.TBL:472:title	 the high priest examines^'s body...	大祭司檢查^的遺體⋯⋯	draft	
-msg:MSG.TBL:472:body	"I see[ has not been dead for long. there is a good chance I can raise\\ to life again	「看來[剛死不久。我很有機會讓\\復活。	draft	
+msg:MSG.TBL:472:body	"I see[ has not been dead for long. there is a good chance I can raise\\ to life again	「看來[剛死不久。我很有機會讓\\復活。」	draft	
 msg:MSG.TBL:473:title	 the high priest takes^'s corpse...	大祭司接過^的遺體⋯⋯	draft	
-msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail	「唉，[已經死了一段時間。復活失敗的機會不小。	draft	
+msg:MSG.TBL:473:body	"Ah,[ has been dead for some time. there is a fair chance that resurrection would fail	「唉，[已經死了一段時間。復活失敗的機會不小。」	draft	
 msg:MSG.TBL:474:title	 the high priest examines^...	大祭司檢查^⋯⋯	draft	
-msg:MSG.TBL:474:body	"I see[ is long dead. there is only a small chance I can raise\\ to life again	「看來[死去已久。我只有很小的機會能讓\\復活。	draft	
+msg:MSG.TBL:474:body	"I see[ is long dead. there is only a small chance I can raise\\ to life again	「看來[死去已久。我只有很小的機會能讓\\復活。」	draft	
 msg:MSG.TBL:475:body	 the high priest kneels by the altar. making arcane signs and utterances, he supplicates the god Adron to breathe new life into^'s body	大祭司跪在祭壇前，比出神祕的手勢，唸著禱詞，懇求阿德隆神把新的生命吹進^的身體。	draft	
 msg:MSG.TBL:476:body	^'s corpse is stricken by a last great convulsion as the chamber falls strangely dark. you watch as] flesh decays before your eyes. (More)	廳室忽然變得異常昏暗，^的遺體最後一次劇烈抽搐。你們眼睜睜看著]血肉腐爛。（續）	draft	
 msg:MSG.TBL:477:body	 the high priest commits^'s body to the cremation furnace. he then takes^'s possessions and] Soul Amulet through to the Guild, where they can be passed on to the successor you choose	大祭司把^的遺體送進火葬爐，接著把^的遺物和]魂符拿到公會，可以在那裡交給你們選出的繼任者。	draft	
@@ -553,7 +553,7 @@ msg:MSG.TBL:498:body	"But there is more. once the dark one is destroyed we must 
 msg:MSG.TBL:499:body	"Now I must fly, Uukrul senses me here." he rushes to the door, then pauses. "Avoid Uukrul's runes. if you cannot, use Tapu. now fare forward: we shall meet again to fire the beacon and kill the darkness forever."	「我得走了，烏克魯察覺到我在這裡。」他衝到門口又停下來。「避開烏克魯的符文。避不開的話，就誦念 Tapu。向前走吧：我們會再見面，一起點燃烽火臺，永遠消滅黑暗。」	draft	Tapu 是禱文名（手冊第 59 頁），要輸入
 msg:MSG.TBL:500:body	Sagaris appears before you, smiling. "You have done what the most powerful of the Council could not. you have vanquished the lord of evil. but one painful duty remains: we must destroy Eriosthe." (More)	薩加里斯出現在你們面前，面帶微笑。「議會最強大的人都辦不到的事，你們辦到了。你們打敗了邪惡之王。但還有一件痛苦的責任：我們必須毀掉埃里奧斯。」（續）	draft	
 msg:MSG.TBL:501:body	"Uukrul's taint remains, as do countless of his minions. we must fire the beacon to destroy Eriosthe, lest it becomes once more a citadel of darkness. only the three of us: you, Mara and myself, together can do this." (More)	「烏克魯的汙染還在，他還有無數的爪牙。我們必須點燃烽火臺毀掉埃里奧斯，免得它又變成黑暗的堡壘。這件事只有你們、瑪拉和我三方一起才辦得到。」（續）	draft	
-msg:MSG.TBL:502:body	"Mara is frozen in the Chaos, an area warped with dark magic. go there now and release her; then we shall meet at the beacon. use the teleporters named "Chaos" and "Beacon". i must leave now to prepare!"	「瑪拉在混沌動彈不得，那是一片被黑暗魔法扭曲的地方。現在就去救她，然後我們在烽火臺會合。用名為『Chaos』和『Beacon』的傳送站。我得先走一步去準備！」	draft	站名要輸入
+msg:MSG.TBL:502:body	"Mara is frozen in the Chaos, an area warped with dark magic. go there now and release her; then we shall meet at the beacon. use the teleporters named "Chaos" and "Beacon". i must leave now to prepare!"	「瑪拉困在混沌裡動彈不得，那是一片被黑暗魔法扭曲的地方。現在就去救她，然後我們在烽火臺會合。用名為『Chaos』和『Beacon』的傳送站。我得先走一步去準備！」	draft	站名要輸入
 msg:MSG.TBL:503:body	 you stand on the edge of a lost lake. the wind is strong with magic and carries haunting voices and sounds. the lake sparkles with a faint golden light, and you realize that this is the fabled Whispering Lake. (More)	你們站在一座失落之湖的湖邊。風中充滿魔力，帶來縈繞不去的人聲與聲響。湖面閃著淡淡的金光，你們明白這就是傳說中的低語湖。（續）	draft	
 msg:MSG.TBL:504:body	 the wind here has a memory. it has kept utterances and secrets of Eriosthe, to repeat them till the end of time	這裡的風有記憶。它保存著埃里奧斯的話語和祕密，要不斷重複到時間的盡頭。	draft	
 msg:MSG.TBL:505:title	 a voice whispers "When a mirror carries dark mirages, the future is no longer sure."	有個聲音低語：「當鏡子映出黑暗的幻影，未來就不再確定。」	draft	
@@ -620,7 +620,7 @@ msg:MSG.TBL:558:body	 this looks like a spiked iron ball on a chain. hmmm... per
 msg:MSG.TBL:559:body	 ah, the< that was broken by the dark one. it is told the> waits for the final battle. you must keep it until the moment that you forge your future	啊，這是被黑暗之主打斷的<。傳說>等待著最後的決戰。你們必須保管好，直到鑄造自己未來的那一刻。	draft	
 msg:MSG.TBL:560:body	 bends easily, doesn't it?	很容易彎，對吧？	draft	
 msg:MSG.TBL:561:body	 large, heavy... ouch!, sharp too!	又大又重⋯⋯哎喲！還很利！	draft	
-msg:MSG.TBL:562:body	wow! this looks like a great sword!!!	哇！這把劍看起來真棒！！！	draft	
+msg:MSG.TBL:562:body	wow! this looks like a great sword!!!	哇！這真是一把了不起的巨劍！！！	draft	
 msg:MSG.TBL:563:body	 ah, I see the blade is made of silver, the bane of the undead. use this< to rest the lifeless ones	啊，我看劍身是銀做的，不死生物的剋星。用這把<讓那些亡者安息吧。	draft	
 msg:MSG.TBL:564:body	 this is a>. this< is particularly useful against an enemy of human form	這是>。這把<對付人形的敵人特別有用。	draft	
 msg:MSG.TBL:565:body	 hmmm... I sense sacred powers in this<. beings of great evil will have reason to fear it	嗯⋯⋯我感覺這把<裡有神聖的力量。極度邪惡的東西都該怕它。	draft	

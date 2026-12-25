@@ -2,7 +2,7 @@
 """從原版檔案抽出英文，寫到 text/en.tsv。經 tools/run.sh 執行。
 
 key：code:<檔名>:<長度位元組的檔案位移>、msg:<檔名>:<索引>:<title|body>，
-以及 item:、monster:、slice:、join:（docs/spec/008）。
+以及 item:、monster:、slice:、join:（docs/spec/008）、draw:（docs/spec/023）。
 """
 import struct
 import sys
@@ -65,6 +65,7 @@ def collect(orig):
             rows[f"item:{i}:name"] = name
         rows[f"item:{i}:desc"] = desc
     rows.update({f"monster:{i}": n for i, n in uuktext.monsters((orig / "MONSTERS.TBL").read_bytes()).items()})
+    rows.update({f"draw:INSCRIPS.TBL:{i}": words for i, words in uuktext.drawings((orig / "INSCRIPS.TBL").read_bytes()).items()})
     code = {k: v for k, v in rows.items() if k.startswith("code:")}
     rows.update(slices(code))
     rows.update(joins(code, JOINS))
@@ -154,7 +155,7 @@ def catalog(rows):
 def main():
     rows, unresolved = collect(Path("/orig"))
     Path("/text/en.tsv").write_text(catalog(rows), encoding="utf-8", newline="\n")
-    for prefix in ("code:UUKRUL.EXE", "code:UUKRUL.LIB", "code:UUKRUL.OVR", *(f"msg:{n}" for n, _ in TABLES), "item:", "monster:", "slice:", "join:"):
+    for prefix in ("code:UUKRUL.EXE", "code:UUKRUL.LIB", "code:UUKRUL.OVR", *(f"msg:{n}" for n, _ in TABLES), "item:", "monster:", "slice:", "join:", "draw:"):
         chosen = [t for k, t in rows if k.startswith(prefix)]
         print(f"{prefix}\t{len(chosen)} 條\t{sum(map(len, chosen))} 字元")
     print("未解：" + "、".join(unresolved), file=sys.stderr)
