@@ -20,6 +20,7 @@ bash tools/package.sh 1.0.0 --with-data ios
 ```
 
 執行檔帶著來源的雜湊（`source.txt`），和目前的程式不同就不打包。
+為什麼不在 Linux 上直接編，見 `docs/re/008-ios-without-mac.md`。
 
 `.ipa` 沒有簽章。使用者用自己的 Apple ID 簽了才能裝，做法見 `docs/IPHONE.zh-TW.md`。
 
