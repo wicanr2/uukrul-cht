@@ -155,12 +155,14 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     [[[_app coordinateWithNormalizedOffset:CGVectorMake(0, 0)] coordinateWithOffset:CGVectorMake(at.x, at.y)] tap];
 }
 
-/// 一路點到檔案。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。點了沒反應，過一陣子再點一次。
+/// 一路點到檔案，直到遊戲收下（說明不見了）。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。
+/// 選檔器剛出現時點了可能沒反應，過一陣子再點一次，包括最後一項。
 - (void)choose:(NSArray<NSString *> *)path {
     NSUInteger next = 0;
     NSDate *last = NSDate.date, *end = [NSDate dateWithTimeIntervalSinceNow:180];
     CGRect screen = _app.frame;
-    while (next < path.count && end.timeIntervalSinceNow > 0) {
+    XCUIElement *text = _app.staticTexts[@"說明"];
+    while (text.exists && end.timeIntervalSinceNow > 0) {
         [NSThread sleepForTimeInterval:2]; // 等換頁的動畫
         NSUInteger from = next > 0 && last.timeIntervalSinceNow < -15 ? next - 1 : next;
         for (NSUInteger k = path.count; k-- > from;) {
@@ -174,12 +176,12 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
             }
         }
     }
-    if (next < path.count) {
+    if (text.exists) {
         [self shot:@"2-picker-failed"];
         NSError *error = nil;
         NSString *tree = [_app snapshotWithError:&error].dictionaryRepresentation.description;
         [self note:@"2-picker" text:[NSString stringWithFormat:@"%@\n畫面 %@，快照錯誤 %@\n%@", _app.debugDescription, NSStringFromCGRect(screen), error, tree]];
-        XCTFail(@"選檔器裡找不到 %@", path[next]);
+        XCTFail(@"%@：%@", next < path.count ? @"選檔器裡找不到" : @"點了，遊戲沒有收下", path[MIN(next, path.count - 1)]);
     }
 }
 
