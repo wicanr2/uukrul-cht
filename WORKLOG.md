@@ -319,3 +319,14 @@
 |---|---|---|
 | 前端固定用 EGA，不需要其他模式 | 原版在 VGA 機器上自己選 VGA，畫面更好 | 不給參數與 `-v` 逐點相同 |
 | 主遊戲資料段是 `225A` | EGA 是 `225A`，VGA 是 `224D`。產品程式一律讀當下的 DS | 走訪工具的位置讀錯 |
+
+## 2026-12-25 iPhone 版
+
+使用者決定：增加 iPhone 版本。
+
+- 規格 022。遊戲核心與觸控沿用 Android，新寫的是找檔與匯入（`play/phone.go`）、外殼（`ios/main.m`）、建置與打包。
+- 這台機器沒有 iOS SDK，SDK 只隨 Xcode 提供。執行檔改在 GitHub 的 macOS runner 上編，並在 iPhone 模擬器上測。
+  兩個 repo 都是公開的，原版檔案不能上去，所以模擬器用自己寫的 100 bytes 小程式代替。
+- 本機先用 macOS SDK 裡的 Mac Catalyst 標頭檢查過：Go 的 iOS 部分與外殼都編得過（外殼開 `-Wall -Wextra -Werror`）。
+- Ebitengine 的 iOS 畫面用 `view.frame` 排子畫面，連原點也算進去，所以外殼多包一層。
+- 五個新測試先紅後綠，全部 180 案重跑通過。

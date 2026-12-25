@@ -22,6 +22,7 @@ bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
 bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打中文隊員名，預設是新酷音
 bash tools/package.sh 1.0.0 [--with-data]    # 打包四個平台，產物在 dist-all/，--with-data 是完整版，不上傳
 bash tools/package/test.sh linux <包>        # 用做好的包冷開機
+bash tools/package.sh 1.0.0 ios              # iPhone 的 .ipa，執行檔要先從 CI 取回，見 docs/spec/022
 bash tools/promo/record.sh && bash tools/promo/make.sh   # 錄片段、合成推廣影片
 bash tools/dosbox_oracle.sh [v|e]            # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/shots.sh [名稱…]                  # 重拍 README 的遊戲畫面
@@ -57,7 +58,7 @@ dosgolem 執行原版 → apps/uukrul：watch.go 辨識印字程序 → live.go 
 apps/uukrul/play：開機、存檔目錄、送鍵、合成 640×400 畫面
   ├ apps/uukrul/app     視窗與觸控的畫面，桌面與手機共用
   │   ├ cmd/uukrul-play     桌面程式；不給 -original 就自己找檔案（打包版）
-  │   └ apps/uukrul/mobile  Android 入口，外殼在 android/
+  │   └ apps/uukrul/mobile  手機入口，外殼在 android/ 與 ios/
   └ cmd/uukrul-trace  無視窗，列出印字事件、逐格輸出
 ```
 

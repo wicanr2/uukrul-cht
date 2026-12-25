@@ -5,11 +5,13 @@ stage.py stage <版本> <輸出目錄> [with-data]
 stage.py zip <來源目錄> <輸出 zip>
 stage.py assets <stage 目錄> <輸出 zip>      Android 內含的資源
 stage.py icons <輸出目錄>
+stage.py iosapp <stage 目錄> <執行檔> <輸出 .app> <版本> <版本戳> <iPhoneOS|iPhoneSimulator>
+stage.py ipa <.app> <輸出 ipa>
 stage.py check <包或目錄> <with-data|public>
 """
 import hashlib, io, os, pathlib, shutil, struct, sys, zipfile, zlib
 
-REPO, ORIGINAL = pathlib.Path('/repo'), pathlib.Path('/orig')
+REPO, ORIGINAL = pathlib.Path(__file__).resolve().parents[2], pathlib.Path('/orig')
 NEEDED = ['UUKRUL.EXE', 'UUKRUL.OVR', 'UUKRUL.LIB', 'MSG.TBL', 'HOBBIT.IMG']
 
 README = '''《The Dark Heart of Uukrul》繁體中文化　{version}
@@ -149,9 +151,10 @@ HEART = ['................', '...kkk....kkk...', '..kppbk..kppbk..', '.kppbbbkkp
 COLORS = {'.': (0, 0, 0, 0), 'k': (12, 12, 20, 255), 'p': (190, 170, 255, 255), 'b': (74, 52, 140, 255), 'd': (38, 26, 80, 255)}
 
 
-def png(size):
+def png(size, back=(0, 0, 0, 0)):
     k = size / 16
-    raw = b''.join(b'\0' + b''.join(bytes(COLORS[HEART[int(y / k)][int(x / k)]]) for x in range(size)) for y in range(size))
+    color = lambda c: bytes(back if c == '.' else COLORS[c])
+    raw = b''.join(b'\0' + b''.join(color(HEART[int(y / k)][int(x / k)]) for x in range(size)) for y in range(size))
     chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
 
@@ -163,6 +166,32 @@ def icons(out):
     (out / 'uukrul.png').write_bytes(big)
     (out / 'icon.png').write_bytes(png(192))
     (out / 'uukrul.icns').write_bytes(b'icns' + struct.pack('>I', len(big) + 16) + b'ic08' + struct.pack('>I', len(big) + 8) + big)
+
+
+def iosapp(src, binary, out, version, build, platform):
+    """iPhone：資源直接放在 App 裡，程式讀得到，不必解開（docs/spec/022）。"""
+    src, out = pathlib.Path(src), pathlib.Path(out)
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    for name in ('text', 'text-zh-CN', 'font', 'original', 'licenses'):
+        if (src / name).is_dir():
+            shutil.copytree(src / name, out / name)
+    shutil.copyfile(binary, out / 'uukrul')
+    (out / 'uukrul').chmod(0o755)
+    plist = (REPO / 'ios/Info.plist').read_text('utf-8')
+    for key, value in (('@VERSION@', version), ('@BUILD@', build), ('@PLATFORM@', platform)):
+        assert key in plist, key
+        plist = plist.replace(key, value)
+    (out / 'Info.plist').write_text(plist, 'utf-8')
+    (out / 'PkgInfo').write_bytes(b'APPL????')
+    for name, size in (('60x60@2x', 120), ('60x60@3x', 180), ('76x76@2x~ipad', 152), ('83.5x83.5@2x~ipad', 167)):
+        (out / f'AppIcon{name}.png').write_bytes(png(size, (232, 226, 246, 255)))  # iOS 的圖示不能透明
+
+
+def ipa(app, out):
+    app = pathlib.Path(app)
+    with zipfile.ZipFile(out, 'w') as z:
+        add_tree(z, app, f'Payload/{app.name}')
 
 
 def walk(path):
@@ -210,4 +239,4 @@ if __name__ == '__main__':
     if what == 'stage':
         stage(args[0], args[1], len(args) > 2 and args[2] == 'with-data')
     else:
-        {'zip': pack, 'assets': assets, 'icons': icons, 'check': check}[what](*args)
+        {'zip': pack, 'assets': assets, 'icons': icons, 'iosapp': iosapp, 'ipa': ipa, 'check': check}[what](*args)

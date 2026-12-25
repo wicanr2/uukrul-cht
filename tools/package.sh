@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-# 打包 Windows、Linux（AppImage）、macOS、Android（docs/spec/015、016）。
-#   tools/package.sh <版本> [--with-data] [linux] [windows] [macos] [android]
+# 打包 Windows、Linux（AppImage）、macOS、Android、iPhone（docs/spec/015、016、022）。
+#   tools/package.sh <版本> [--with-data] [linux] [windows] [macos] [android] [ios]
 #     例：tools/package.sh 1.0.0 --with-data
-#   不指定平台就是四個都做。產物在 dist-all/<版本>/，不進版控。
+#   不指定平台就是前四個都做。ios 要另外指定：執行檔得先在 Mac 上編好，取回的方法在 docs/spec/022。產物在 dist-all/<版本>/，不進版控。
 #   --with-data 是完整版，內含原版遊戲，只留本機，不上傳。沒有這個參數就是公開版，會檢查有沒有混進原版檔案。
 # 先跑 tools/probe.sh setup、tools/run.sh font、tools/run.sh check。
 set -euo pipefail
@@ -16,7 +16,7 @@ data=public suffix="" want=()
 for a in "$@"; do
     case "$a" in
     --with-data) data=with-data suffix=-with-data ;;
-    linux | windows | macos | android) want+=("$a") ;;
+    linux | windows | macos | android | ios) want+=("$a") ;;
     *) echo "不認得 $a" >&2; exit 2 ;;
     esac
 done
@@ -107,6 +107,16 @@ android() {
     box android 1700 6g 3 -v "$work/dosgolem:/src:ro" -v "$root/android:/android:ro" -v "$root/tools/package:/tools:ro" -v "$pkg:/pkg" \
         --tmpfs "/tmp:exec,uid=$(id -u),gid=$(id -g),size=6g" -v "$out:/out" "$android_image" bash /tools/android.sh "$version" "/out/$name-android.apk"
     py check /pkg/assets.zip "$data" # 資源包在 .so 裡面，檢查放進去的那一份
+}
+ios() {
+    local bin="$pkg/ios-bin" app="$pkg/ios/Uukrul.app"
+    test -f "$bin/uukrul" && test -f "$bin/source.txt" || { echo "缺 workplace/package/ios-bin/：先取回 CI 編好的執行檔（docs/spec/022）" >&2; exit 1; }
+    diff "$bin/source.txt" <(bash "$root/tools/package/ios.sh" source "$work/dosgolem") >&2 || { echo "iPhone 的執行檔和目前的程式不同，要重編" >&2; exit 1; }
+    box ioscheck 60 512m 1 -v "$bin:/bin-ios:ro" -v "$root/tools/package:/tools:ro" --entrypoint bash "$mac_image" /tools/ios_check.sh /bin-ios/uukrul
+    fresh ios && mkdir -p "$pkg/ios"
+    py iosapp "/pkg/stage$suffix/uukrul-cht" /pkg/ios-bin/uukrul /pkg/ios/Uukrul.app "$version" "$stamp" iPhoneOS
+    py ipa /pkg/ios/Uukrul.app "/out/$name-ios.ipa"
+    py check "/out/$name-ios.ipa" "$data"
 }
 for p in "${want[@]}"; do echo "== $p" && "$p"; done
 (cd "$out" && sha256sum uukrul-cht-"$version"*.* >SHA256SUMS.txt && ls -la)

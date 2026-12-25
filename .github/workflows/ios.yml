@@ -1,0 +1,61 @@
+# 編 iPhone 的執行檔，並在模擬器上測（docs/spec/022）。
+# 原版檔案不進這裡：模擬器用 ios/test/fake.py 寫的小程式代替，做出來的執行檔也不含譯文以外的遊戲內容。
+name: iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/ios.yml", "ios/**", "patches/dosgolem/**", "tools/package/ios.sh"]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  resources: # 字型與簡體譯文，用本機同一套工具產生
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p workplace/font
+          curl -fsSL --retry 3 https://unifoundry.com/pub/unifont/unifont-17.0.05/font-builds/unifont_t-17.0.05.hex.gz | gunzip >workplace/font/unifont_t-17.0.05.hex
+          docker pull -q python:3.12-slim
+          bash tools/run.sh check
+          bash tools/run.sh simplify
+          bash tools/run.sh font
+          mkdir stage && cp -r text workplace/text-zh-CN stage/ && mkdir stage/font && cp workplace/font/*.golemfnt stage/font/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: resources, path: stage, retention-days: 3}
+  build:
+    needs: resources
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version: "1.26.7", cache: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: resources, path: stage}
+      - name: 準備 dosgolem 與工具
+        run: |
+          git clone -q https://github.com/wicanr2/dosgolem "$RUNNER_TEMP/dosgolem"
+          git -C "$RUNNER_TEMP/dosgolem" switch -q -c uukrul "$(cat patches/dosgolem/BASE)"
+          git -C "$RUNNER_TEMP/dosgolem" -c user.name=ci -c user.email=ci@example.invalid am -q "$PWD"/patches/dosgolem/*.patch
+          go install github.com/hajimehoshi/ebiten/v2/cmd/ebitenmobile@v2.9.9
+          brew install --quiet xcodegen
+          xcodebuild -version
+      - name: 實機的執行檔
+        run: bash tools/package/ios.sh device "$RUNNER_TEMP/dosgolem" out/device
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: iphone-binary, path: out/device, retention-days: 30}
+      - name: 模擬器的 App
+        run: |
+          sum="$(python3 -IB ios/test/fake.py "$RUNNER_TEMP/fake.zip")"
+          bash tools/package/ios.sh simulator "$RUNNER_TEMP/dosgolem" out/simulator "$sum"
+          python3 -IB tools/package/stage.py iosapp stage out/simulator/uukrul out/Uukrul.app 0.0.1 "0.0.1 (${GITHUB_SHA:0:7})" iPhoneSimulator
+          codesign --force --sign - out/Uukrul.app
+      - name: 在 iPhone 模擬器上玩一遍
+        run: bash ios/test/run.sh out/Uukrul.app "$RUNNER_TEMP/fake.zip" out/shots "iPhone 17"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: simulator-shots, path: out/shots, retention-days: 14}

@@ -1,0 +1,697 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Fri, 25 Dec 2026 08:36:58 +0800
+Subject: [PATCH 34/34] =?UTF-8?q?uukrul=EF=BC=9AiPhone=20=E7=89=88?=
+ =?UTF-8?q?=E7=9A=84=E4=BD=8D=E7=BD=AE=E3=80=81=E5=8C=AF=E5=85=A5=E5=8E=9F?=
+ =?UTF-8?q?=E7=89=88=E8=88=87=E6=89=8B=E6=A9=9F=E5=85=A5=E5=8F=A3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+資源直接從 App 讀，存檔放在玩家看得到的 Documents。玩家可以放目錄或 zip，
+解開前先比對主程式的雜湊。開不起來的原因交給外殼顯示。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/mobile/mobile.go   | 126 ++++++++++++++++-----
+ apps/uukrul/mobile/register.go |   2 +-
+ apps/uukrul/play/home.go       |   3 +
+ apps/uukrul/play/panel.go      |   5 +-
+ apps/uukrul/play/phone.go      | 178 +++++++++++++++++++++++++++++
+ apps/uukrul/play/phone_test.go | 199 +++++++++++++++++++++++++++++++++
+ apps/uukrul/play/play.go       |   6 +-
+ 7 files changed, 485 insertions(+), 34 deletions(-)
+ create mode 100644 apps/uukrul/play/phone.go
+ create mode 100644 apps/uukrul/play/phone_test.go
+
+diff --git a/apps/uukrul/mobile/mobile.go b/apps/uukrul/mobile/mobile.go
+index d818bd97..bf062f6a 100644
+--- a/apps/uukrul/mobile/mobile.go
++++ b/apps/uukrul/mobile/mobile.go
+@@ -1,6 +1,6 @@
+-// Package mobile 是 Android 版的入口（uukrul-cht 規格 016）。ebitenmobile bind 只能綁非 main 套件。
++// Package mobile 是手機版的入口（uukrul-cht 規格 016、022）。ebitenmobile bind 只能綁非 main 套件。
+ //
+-// Java 端啟動時呼叫 Start，遊戲在下一次 Update 才解資源、開機，不卡住 Android 的介面執行緒。
++// 外殼啟動時呼叫一次 Start（Android）或 StartIn（iOS），遊戲在下一次 Update 才找檔案、開機，不卡住介面執行緒。
+ package mobile
+ 
+ import (
+@@ -20,33 +20,88 @@ import (
+ const firstParty = "HOBBIT"
+ 
+ type shell struct {
+-	mu        sync.Mutex
+-	dir, lang string
+-	ready     bool
+-	back      int
+-
+-	busy    sync.Mutex // 遊戲在推進，或正在存快照
++	mu      sync.Mutex
++	find    func() (files, error) // 外殼還沒呼叫 Start 時是 nil
++	lang    string
++	back    int
++	retry   bool
++	problem string // 給玩家看的說明，沒有問題時是空的
++
++	busy    sync.Mutex // 遊戲在推進，或正在存快照。介面執行緒會等它，所以拿著的時候不能反過來等介面執行緒
+ 	game    *app.Touch
+ 	err     error
+ 	suspend string // 快照的位置
+ 	saved   time.Time
+ }
+ 
++// files 是開機要用的位置。
++type files struct {
++	play.Place
++	suspend, settings string
++}
++
+ // suspendEvery 是有操作時多久存一次快照。繪圖環境遺失時引擎會直接結束程式，來不及存。
+ const suspendEvery = 20 * time.Second
+ 
+ var the = &shell{}
+ 
+-// Start 由 Java 呼叫。dir 是 App 的私有目錄；lang 是系統語言，例如 zh-Hant-TW。
++// Start 由 Android 的外殼呼叫。dir 是 App 的私有目錄；lang 是系統語言，例如 zh-Hant-TW。
+ func Start(dir, lang string) {
++	lang = play.SystemLang(lang)
++	the.start(lang, func() (files, error) {
++		root, err := play.Unpack(assets, dir)
++		if err != nil {
++			return files{}, err
++		}
++		at, err := play.Locate(play.Host{OS: "android", Exe: filepath.Join(root, "uukrul"), Env: func(string) string { return "" }, Config: dir}, lang)
++		return files{at, filepath.Join(dir, "suspend-"+filepath.Base(root)), filepath.Join(dir, "settings.json")}, err // 更新 App 之後不沿用快照
++	})
++}
++
++// StartIn 由 iOS 的外殼呼叫。bundle 是 App 本身，documents 是玩家看得到的目錄，support 是看不到的；build 是版本戳。
++func StartIn(bundle, documents, support, lang, build string) {
++	lang = play.SystemLang(lang)
++	p := play.Phone{Bundle: bundle, Documents: documents, Support: support, Build: build}
++	the.start(lang, func() (files, error) {
++		if err := os.MkdirAll(support, 0o700); err != nil {
++			return files{}, err
++		}
++		p.Tidy()
++		at, err := p.Find(lang)
++		return files{at, p.Suspend(), filepath.Join(support, "settings.json")}, err
++	})
++}
++
++func (s *shell) start(lang string, find func() (files, error)) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.find == nil {
++		s.lang, s.find = lang, find
++	}
++}
++
++// Problem 是開不起來的原因，外殼要顯示出來；沒有問題時是空字串。
++func Problem() string {
+ 	the.mu.Lock()
+ 	defer the.mu.Unlock()
+-	if !the.ready {
+-		the.dir, the.lang, the.ready = dir, play.SystemLang(lang), true
+-	}
++	return the.problem
+ }
+ 
+-// Pause 在 App 進背景時由 Java 呼叫，要在暫停遊戲之前。存完才返回，之後系統隨時可能收掉程式。
++// Say 把外殼上的繁體按鈕名稱換成目前的語言。
++func Say(text string) string {
++	the.mu.Lock()
++	defer the.mu.Unlock()
++	return play.Say(the.lang, text)
++}
++
++// Retry 在玩家放好檔案之後再試一次。沒有問題時不做事。
++func Retry() {
++	the.mu.Lock()
++	defer the.mu.Unlock()
++	the.retry = the.problem != ""
++}
++
++// Pause 在 App 進背景時由外殼呼叫，要在暫停遊戲之前。存完才返回，之後系統隨時可能收掉程式。
+ func Pause() {
+ 	the.busy.Lock()
+ 	defer the.busy.Unlock()
+@@ -66,10 +121,10 @@ func (s *shell) save() {
+ 
+ var fingers play.Fingers
+ 
+-// Touch 是一個觸控事件，由 Java 直接送來。位置的單位是 dp，相對於遊戲的畫面。
++// Touch 是一個觸控事件，由外殼直接送來。位置的單位是 dp（iOS 是 pt），相對於遊戲的畫面。
+ func Touch(id int, down bool, x, y float64) { fingers.Add(id, down, x, y) }
+ 
+-// Back 是系統返回鍵。
++// Back 是 Android 的返回鍵。
+ func Back() {
+ 	the.mu.Lock()
+ 	defer the.mu.Unlock()
+@@ -77,15 +132,11 @@ func Back() {
+ }
+ 
+ func (s *shell) open() (*app.Touch, error) {
+-	root, err := play.Unpack(assets, s.dir)
+-	if err != nil {
+-		return nil, err
+-	}
+-	at, err := play.Locate(play.Host{OS: "android", Exe: filepath.Join(root, "uukrul"), Env: func(string) string { return "" }, Config: s.dir}, s.lang)
++	at, err := s.find()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	s.suspend = filepath.Join(s.dir, "suspend-"+filepath.Base(root)) // 更新 App 之後不沿用
++	s.suspend = at.suspend
+ 	boot := func(resume string) (*play.Session, error) {
+ 		return play.Open(play.Config{Original: at.Original, Save: at.Save, Text: at.Text, Lang: s.lang, Switch: true, Font: at.Font, Resume: resume,
+ 			Party: play.LastParty(at.Save, at.Original, firstParty)})
+@@ -101,10 +152,9 @@ func (s *shell) open() (*app.Touch, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	path := filepath.Join(s.dir, "settings.json")
+-	prefs := play.LoadSettings(path)
++	prefs := play.LoadSettings(at.settings)
+ 	session.Use(prefs.Lang) // 玩家在介面上選過，就不再跟著系統語言
+-	g.Remember(path, prefs)
++	g.Remember(at.settings, prefs)
+ 	t, err := app.NewTouch(g, at.Font)
+ 	if err != nil {
+ 		return nil, err
+@@ -119,19 +169,25 @@ func (s *shell) open() (*app.Touch, error) {
+ 
+ func (s *shell) Update() error {
+ 	s.mu.Lock()
+-	ready, back := s.ready, s.back
+-	s.back = 0
++	ready, back, retry := s.find != nil, s.back, s.retry
++	s.back, s.retry = 0, false
+ 	s.mu.Unlock()
+ 	s.busy.Lock()
+ 	defer s.busy.Unlock()
++	if retry && s.err != nil {
++		s.game = nil
++		s.fail(nil)
++	}
+ 	if !ready || s.err != nil {
+ 		return nil
+ 	}
+ 	if s.game == nil {
+-		if s.game, s.err = s.open(); s.err != nil {
+-			fmt.Fprintln(os.Stderr, "uukrul：", s.err)
++		g, err := s.open()
++		if err != nil {
++			s.fail(err)
+ 			return nil
+ 		}
++		s.game = g
+ 		s.saved = time.Now()
+ 		fmt.Fprintln(os.Stderr, "uukrul：已開機")
+ 	}
+@@ -139,8 +195,7 @@ func (s *shell) Update() error {
+ 		s.game.Back()
+ 	}
+ 	if err := s.game.Update(); err != nil {
+-		s.err = err
+-		fmt.Fprintln(os.Stderr, "uukrul：停止：", err)
++		s.fail(err)
+ 	}
+ 	if time.Since(s.saved) > suspendEvery {
+ 		s.save()
+@@ -148,6 +203,17 @@ func (s *shell) Update() error {
+ 	return nil
+ }
+ 
++// fail 記下停住的原因，nil 是清掉。呼叫前要先拿到 busy。
++func (s *shell) fail(err error) {
++	s.err = err
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "uukrul：停止：", err)
++	}
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.problem = play.Explain(err, s.lang)
++}
++
+ func (s *shell) Draw(screen *ebiten.Image) {
+ 	if s.err != nil {
+ 		ebitenutil.DebugPrint(screen, s.err.Error())
+diff --git a/apps/uukrul/mobile/register.go b/apps/uukrul/mobile/register.go
+index 3efdb66b..e6fa0a40 100644
+--- a/apps/uukrul/mobile/register.go
++++ b/apps/uukrul/mobile/register.go
+@@ -1,4 +1,4 @@
+-//go:build android
++//go:build android || ios
+ 
+ package mobile
+ 
+diff --git a/apps/uukrul/play/home.go b/apps/uukrul/play/home.go
+index 13f710d1..a09f571b 100644
+--- a/apps/uukrul/play/home.go
++++ b/apps/uukrul/play/home.go
+@@ -34,6 +34,9 @@ const (
+ 
+ // data 是玩家資料目錄。Linux 的存檔屬於資料，不是設定。
+ func (h Host) data() string {
++	if h.OS == "ios" { // 玩家在「檔案」App 裡直接看到這個目錄，不再多一層（規格 022）
++		return h.Config
++	}
+ 	if h.OS != "linux" {
+ 		return filepath.Join(h.Config, homeName)
+ 	}
+diff --git a/apps/uukrul/play/panel.go b/apps/uukrul/play/panel.go
+index 521281c4..6d796d49 100644
+--- a/apps/uukrul/play/panel.go
++++ b/apps/uukrul/play/panel.go
+@@ -22,10 +22,13 @@ type Look struct {
+ // simplified 是介面用字的簡體。
+ var simplified = map[string]string{
+ 	"設定": "设置", "截圖": "截图", "全螢幕": "全屏", "確定": "确定", "選單": "菜单", "鍵盤": "键盘", "刪除": "删除", "空白": "空格",
+-	"不會受傷": "不会受伤", "食物全滿": "食物全满", "德行與靈力用不完": "德行与灵力用不完", "關閉": "关闭", "開": "开", "關": "关",
++	"不會受傷": "不会受伤", "食物全滿": "食物全满", "德行與靈力用不完": "德行与灵力用不完", "關閉": "关闭", "開": "开", "關": "关", "選擇 zip": "选择 zip", "再試一次": "再试一次",
+ 	"金錢 +1000（現有 %d）": "金钱 +1000（现有 %d）", "金錢 +1000（遊戲中可用）": "金钱 +1000（游戏中可用）",
+ }
+ 
++// Say 回外殼按鈕的用字，lang 是 zh-TW 或 zh-CN。
++func Say(lang, text string) string { return Look{Lang: lang}.say(text) }
++
+ // say 回介面用字，跟著目前的語言。
+ func (l Look) say(text string) string {
+ 	if zh := simplified[text]; l.Lang == "zh-CN" && zh != "" {
+diff --git a/apps/uukrul/play/phone.go b/apps/uukrul/play/phone.go
+new file mode 100644
+index 00000000..eee1779f
+--- /dev/null
++++ b/apps/uukrul/play/phone.go
+@@ -0,0 +1,178 @@
++package play
++
++import (
++	"archive/zip"
++	"crypto/sha256"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"strings"
++)
++
++// ErrVersion 是玩家給的原版檔案不能用。
++var ErrVersion = errors.New("play: 不是支援的版本")
++
++// Phone 是 iPhone 版用到的目錄（規格 022）。
++type Phone struct {
++	Bundle    string // App 本身，唯讀
++	Documents string // 玩家在「檔案」App 裡看得到的目錄
++	Support   string // 玩家看不到的目錄
++	Build     string // 版本戳
++}
++
++const (
++	folderDepth = 2       // 玩家的目錄最多往下找幾層
++	zipFiles    = 500     // 原版有 80 個檔案
++	zipFileSize = 8 << 20 // 原版最大的檔案約 137 KB
++	suspendName = "suspend-"
++)
++
++// Find 找出資源、存檔與原版的位置。玩家放進來的是 zip 時先解開。
++func (p Phone) Find(lang string) (Place, error) {
++	at, err := Locate(Host{OS: "ios", Exe: filepath.Join(p.Bundle, "uukrul"), Env: func(string) string { return "" }, Config: p.Documents}, lang)
++	if !errors.Is(err, ErrNoOriginal) {
++		return at, err
++	}
++	if at.Original = p.folder(); at.Original != "" {
++		return at, nil
++	}
++	at.Original, err = p.unzip()
++	return at, err
++}
++
++// Suspend 是這一版 App 的快照位置。
++func (p Phone) Suspend() string {
++	return filepath.Join(p.Support, suspendName+digest([]byte(p.Build))[:12])
++}
++
++// Tidy 刪掉別的版本留下的快照。
++func (p Phone) Tidy() {
++	old, _ := filepath.Glob(filepath.Join(p.Support, suspendName+"*"))
++	for _, path := range old {
++		if path != p.Suspend() {
++			_ = os.Remove(path)
++		}
++	}
++}
++
++// folder 在玩家的目錄裡找原版。遊戲自己複製出來的 save 也有主程式，不算。
++func (p Phone) folder() (found string) {
++	_ = filepath.WalkDir(p.Documents, func(path string, d fs.DirEntry, err error) error {
++		if err != nil || !d.IsDir() {
++			return nil
++		}
++		rel, _ := filepath.Rel(p.Documents, path)
++		if rel == "save" || strings.HasSuffix(rel, partialSuffix) || rel != "." && strings.Count(rel, string(filepath.Separator)) >= folderDepth {
++			return fs.SkipDir
++		}
++		if hasFile(path, exeName) {
++			found = path
++			return fs.SkipAll
++		}
++		return nil
++	})
++	return found
++}
++
++// unzip 把玩家放進來的 zip 解到 original。裡面有遊戲但不能用時回 ErrVersion。
++func (p Phone) unzip() (string, error) {
++	result := ErrNoOriginal
++	entries, _ := os.ReadDir(p.Documents)
++	for _, e := range entries {
++		if e.IsDir() || !strings.EqualFold(filepath.Ext(e.Name()), ".zip") {
++			continue
++		}
++		to := filepath.Join(p.Documents, "original")
++		switch err := unzipGame(filepath.Join(p.Documents, e.Name()), to); {
++		case err == nil:
++			return to, nil
++		case !errors.Is(err, ErrNoOriginal):
++			result = err
++		}
++	}
++	return "", result
++}
++
++// unzipGame 解出和主程式同一層的檔案，全部完成才改名。只用檔名，不採用 zip 裡的路徑。
++func unzipGame(name, to string) error {
++	z, err := zip.OpenReader(name)
++	if err != nil {
++		return ErrNoOriginal // 不是 zip，或已經壞掉
++	}
++	defer z.Close()
++	var exe *zip.File
++	for _, f := range z.File {
++		if strings.EqualFold(path.Base(f.Name), exeName) {
++			exe = f
++			break
++		}
++	}
++	if exe == nil {
++		return ErrNoOriginal
++	}
++	var files []*zip.File
++	for _, f := range z.File {
++		if path.Dir(f.Name) != path.Dir(exe.Name) || strings.HasSuffix(f.Name, "/") || !filepath.IsLocal(path.Base(f.Name)) {
++			continue
++		}
++		if f.UncompressedSize64 > zipFileSize {
++			return fmt.Errorf("%w：%s 太大", ErrVersion, path.Base(f.Name))
++		}
++		files = append(files, f)
++	}
++	if len(files) > zipFiles {
++		return fmt.Errorf("%w：有 %d 個檔案", ErrVersion, len(files))
++	}
++	if b, err := readZipped(exe); err != nil || sha256.Sum256(b) != exeDigest() {
++		return errors.Join(ErrVersion, err)
++	}
++	partial := to + partialSuffix
++	if err := errors.Join(os.RemoveAll(partial), os.MkdirAll(partial, 0o755)); err != nil {
++		return err
++	}
++	for _, f := range files {
++		b, err := readZipped(f)
++		if err == nil {
++			err = os.WriteFile(filepath.Join(partial, path.Base(f.Name)), b, 0o644)
++		}
++		if err != nil {
++			return errors.Join(err, os.RemoveAll(partial))
++		}
++	}
++	return os.Rename(partial, to)
++}
++
++// readZipped 讀一個檔案。zip 裡寫的大小不可信，讀的時候再限制一次。
++func readZipped(f *zip.File) ([]byte, error) {
++	in, err := f.Open()
++	if err != nil {
++		return nil, err
++	}
++	defer in.Close()
++	return io.ReadAll(io.LimitReader(in, zipFileSize))
++}
++
++// Explain 把開機失敗的原因寫成給玩家看的說明。沒有問題時是空字串。
++func Explain(err error, lang string) string {
++	say := func(tw, cn string) string {
++		if lang == "zh-CN" {
++			return cn
++		}
++		return tw
++	}
++	switch {
++	case err == nil:
++		return ""
++	case errors.Is(err, ErrNoOriginal):
++		return say("這個 App 不含原版遊戲，請放入你自己的。\n\n按「選擇 zip」挑原版的 zip 檔。\n或打開「檔案」App，到「我的 iPhone › Uukrul」，把含有 UUKRUL.EXE 的整個目錄放進去。",
++			"这个 App 不含原版游戏，请放入你自己的。\n\n点“选择 zip”挑原版的 zip 文件。\n或打开“文件”App，到“我的 iPhone › Uukrul”，把含有 UUKRUL.EXE 的整个目录放进去。")
++	case errors.Is(err, ErrVersion):
++		return say("這個 zip 裡的 UUKRUL.EXE 不是支援的版本，沒有解開。\n\n請換另一份原版的 zip。",
++			"这个 zip 里的 UUKRUL.EXE 不是支持的版本，没有解开。\n\n请换另一份原版的 zip。")
++	}
++	return say("遊戲沒有開起來：", "游戏没有打开：") + err.Error()
++}
+diff --git a/apps/uukrul/play/phone_test.go b/apps/uukrul/play/phone_test.go
+new file mode 100644
+index 00000000..a4550d3f
+--- /dev/null
++++ b/apps/uukrul/play/phone_test.go
+@@ -0,0 +1,199 @@
++package play
++
++import (
++	"archive/zip"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// phone 排出一支假的 iPhone：App、Documents、Application Support 各一個目錄。
++func phone(t *testing.T) Phone {
++	t.Helper()
++	dir := t.TempDir()
++	p := Phone{Bundle: filepath.Join(dir, "Uukrul.app"), Documents: filepath.Join(dir, "Documents"), Support: filepath.Join(dir, "Support"), Build: "1.0.0 (abc1234)"}
++	write(t, filepath.Join(p.Bundle, "text", "a.zh-TW.tsv"), "x")
++	for _, d := range []string{p.Documents, p.Support} {
++		if err := os.MkdirAll(d, 0o755); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return p
++}
++
++// zipUp 寫一個 zip。內容是 "=檔名" 時取自原版。
++func zipUp(t *testing.T, path string, files ...[2]string) {
++	t.Helper()
++	out, err := os.Create(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	z := zip.NewWriter(out)
++	for _, f := range files {
++		w, err := z.Create(f[0])
++		if err != nil {
++			t.Fatal(err)
++		}
++		body := []byte(f[1])
++		if name, ok := strings.CutPrefix(f[1], "="); ok {
++			if body, err = os.ReadFile(filepath.Join(origDir, name)); err != nil {
++				t.Skip("沒有原版檔案：", err)
++			}
++		}
++		if _, err := w.Write(body); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := errors.Join(z.Close(), out.Close()); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// TestPhonePlaces：資源在 App 裡，存檔在 Documents，快照跟著版本（規格 022「位置」「生命週期」）。
++func TestPhonePlaces(t *testing.T) {
++	p := phone(t)
++	write(t, filepath.Join(p.Bundle, "original", "UUKRUL.EXE"), "x")
++	write(t, filepath.Join(p.Support, "suspend-0123456789ab"), "舊版的快照")
++	write(t, filepath.Join(p.Support, "settings.json"), "{}")
++	at, err := p.Find("zh-CN")
++	if err != nil {
++		t.Fatal(err)
++	}
++	want := Place{Original: filepath.Join(p.Bundle, "original"), Text: filepath.Join(p.Bundle, "text-zh-CN"), Font: filepath.Join(p.Bundle, "font", fontName),
++		Save: filepath.Join(p.Documents, "save"), Shots: filepath.Join(p.Documents, "screenshots")}
++	if at != want {
++		t.Errorf("位置是 %+v\n預期 %+v", at, want)
++	}
++	now := p.Suspend()
++	if filepath.Dir(now) != p.Support || now == (Phone{Support: p.Support, Build: "1.0.1 (abc1234)"}).Suspend() {
++		t.Errorf("快照的位置 %q 沒有跟著版本", now)
++	}
++	write(t, now, "這一版的快照")
++	if p.Tidy(); !hasFile(p.Support, filepath.Base(now)) || !hasFile(p.Support, "settings.json") || hasFile(p.Support, "suspend-0123456789ab") {
++		t.Error("應該只刪掉別的版本的快照")
++	}
++}
++
++// TestPhoneFindsFolder：玩家用「檔案」App 放進來的目錄，名稱不限（規格 022「找原版」第 2、3 點）。
++func TestPhoneFindsFolder(t *testing.T) {
++	for name, c := range map[string]struct{ put, want string }{
++		"original": {"original/UUKRUL.EXE", "original"},
++		"原來的目錄名":   {"drkhrtuu/uukrul.exe", "drkhrtuu"},
++		"多包一層":     {"The Dark Heart/drkhrtuu/UUKRUL.EXE", "The Dark Heart/drkhrtuu"},
++		"直接放在最外面":  {"UUKRUL.EXE", "."},
++		"遊戲複製出來的":  {"save/UUKRUL.EXE", ""},
++		"複製到一半的":   {"save.uukrul-partial/UUKRUL.EXE", ""},
++		"藏得太深":     {"a/b/c/UUKRUL.EXE", ""},
++		"沒有主程式":    {"drkhrtuu/README.TXT", ""},
++	} {
++		p := phone(t)
++		write(t, filepath.Join(p.Documents, filepath.FromSlash(c.put)), "x")
++		at, err := p.Find("")
++		if c.want == "" {
++			if !errors.Is(err, ErrNoOriginal) {
++				t.Errorf("%s：找到 %q（%v），應該找不到", name, at.Original, err)
++			}
++			continue
++		}
++		if want := filepath.Join(p.Documents, filepath.FromSlash(c.want)); err != nil || at.Original != want {
++			t.Errorf("%s：找到 %q（%v），預期 %q", name, at.Original, err, want)
++		}
++	}
++}
++
++// TestPhoneOpensZip：把 zip 放進來就能玩（規格 022「找原版」第 4 點）。
++func TestPhoneOpensZip(t *testing.T) {
++	p := phone(t)
++	zipUp(t, filepath.Join(p.Documents, "a 別的東西.zip"), [2]string{"photo.jpg", "x"})
++	game := filepath.Join(p.Documents, "The Dark Heart of Uukrul (1989).ZIP")
++	zipUp(t, game, [2]string{"drkhrtuu/", ""}, [2]string{"drkhrtuu/uukrul.exe", "=UUKRUL.EXE"}, [2]string{"drkhrtuu/MSG.TBL", "=MSG.TBL"},
++		[2]string{"drkhrtuu/sub/OTHER.TXT", "下一層"}, [2]string{"README.TXT", "上一層"})
++	write(t, filepath.Join(p.Documents, "original.uukrul-partial", "UUKRUL.EXE"), "上次解到一半")
++	at, err := p.Find("")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if at.Original != filepath.Join(p.Documents, "original") {
++		t.Fatalf("解到 %q", at.Original)
++	}
++	entries, _ := os.ReadDir(at.Original)
++	var got []string
++	for _, e := range entries {
++		got = append(got, e.Name())
++	}
++	if strings.Join(got, " ") != "MSG.TBL uukrul.exe" {
++		t.Errorf("解出 %q，預期只有同一層的兩個檔案", got)
++	}
++	want, _ := os.ReadFile(filepath.Join(origDir, "MSG.TBL"))
++	if b, _ := os.ReadFile(filepath.Join(at.Original, "MSG.TBL")); string(b) != string(want) {
++		t.Error("MSG.TBL 的內容不同")
++	}
++	if !hasFile(p.Documents, filepath.Base(game)) {
++		t.Error("玩家的 zip 不見了")
++	}
++	if left, _ := filepath.Glob(filepath.Join(p.Documents, "*"+partialSuffix)); len(left) > 0 {
++		t.Errorf("留下 %q", left)
++	}
++}
++
++// TestPhoneRefusesZip：版本不符或不像遊戲的 zip 不解，也不留下東西。
++func TestPhoneRefusesZip(t *testing.T) {
++	many := [][2]string{{"g/UUKRUL.EXE", "=UUKRUL.EXE"}}
++	for i := range 500 {
++		many = append(many, [2]string{fmt.Sprintf("g/F%d.TBL", i), "x"})
++	}
++	for name, c := range map[string]struct {
++		files [][2]string
++		want  error
++	}{
++		"版本不符":  {[][2]string{{"g/UUKRUL.EXE", "別的版本"}}, ErrVersion},
++		"沒有主程式": {[][2]string{{"g/README.TXT", "x"}}, ErrNoOriginal},
++		"檔案太大":  {[][2]string{{"g/UUKRUL.EXE", "=UUKRUL.EXE"}, {"g/BIG.BIN", strings.Repeat("0", 8<<20+1)}}, ErrVersion},
++		"檔案太多":  {many, ErrVersion},
++	} {
++		p := phone(t)
++		zipUp(t, filepath.Join(p.Documents, "g.zip"), c.files...)
++		if at, err := p.Find(""); !errors.Is(err, c.want) {
++			t.Errorf("%s：%q（%v），預期 %v", name, at.Original, err, c.want)
++		}
++		if entries, _ := os.ReadDir(p.Documents); len(entries) != 1 {
++			t.Errorf("%s：Documents 裡多了東西：%v", name, entries)
++		}
++	}
++	p := phone(t)
++	write(t, filepath.Join(p.Documents, "壞掉的.zip"), "不是 zip")
++	if _, err := p.Find(""); !errors.Is(err, ErrNoOriginal) {
++		t.Errorf("壞掉的 zip：%v", err)
++	}
++}
++
++// TestPhoneExplains：說明跟著語言，看得懂下一步要做什麼。
++func TestPhoneExplains(t *testing.T) {
++	for _, c := range []struct {
++		err  error
++		lang string
++		want []string
++	}{
++		{ErrNoOriginal, "zh-TW", []string{"原版", "選擇 zip", "檔案"}},
++		{ErrNoOriginal, "zh-CN", []string{"原版", "选择 zip", "文件"}},
++		{ErrVersion, "zh-TW", []string{"版本", "UUKRUL.EXE"}},
++		{ErrVersion, "zh-CN", []string{"版本", "UUKRUL.EXE", "这"}},
++		{errors.New("磁碟滿了"), "zh-TW", []string{"磁碟滿了"}},
++	} {
++		got := Explain(c.err, c.lang)
++		for _, w := range c.want {
++			if !strings.Contains(got, w) {
++				t.Errorf("%v（%s）的說明 %q 裡沒有 %q", c.err, c.lang, got, w)
++			}
++		}
++	}
++	if Say("zh-TW", "選擇 zip") != "選擇 zip" || Say("zh-CN", "選擇 zip") != "选择 zip" || Say("zh-CN", "再試一次") != "再试一次" {
++		t.Error("按鈕的名稱沒有跟著語言")
++	}
++	if Explain(nil, "zh-TW") != "" {
++		t.Error("沒有問題時應該是空的")
++	}
++}
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index 8de03fad..17691625 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -22,8 +22,6 @@ import (
+ 
+ const (
+ 	exeName = "UUKRUL.EXE"
+-	// exeSHA256 是 docs/re/001 所依據的版本。印字程序與字串位址只在這一版驗過。
+-	exeSHA256 = "b90a2b719146ebfd515e66108c7b1e62247a749861cc101754dc139bb714a6de"
+ 
+ 	Width, Height = 640, 400 // 合成畫面
+ 	scale         = 2
+@@ -32,6 +30,10 @@ const (
+ 	DefaultClock = 15
+ )
+ 
++// exeSHA256 是 docs/re/001 所依據的版本。印字程序與字串位址只在這一版驗過。
++// 它是變數，讓 iPhone 模擬器的測試在連結時換成自己寫的假原版（規格 022）；出貨的程式不換。
++var exeSHA256 = "b90a2b719146ebfd515e66108c7b1e62247a749861cc101754dc139bb714a6de"
++
+ // Config 是開機需要的路徑與選項。
+ type Config struct {
+ 	Original string // 唯讀的原版目錄

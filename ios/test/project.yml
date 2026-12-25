@@ -1,0 +1,17 @@
+# 模擬器測試的 Xcode 專案，由 xcodegen 產生。App 另外編好、裝好，這裡只有測試本身。
+name: PlayTests
+options:
+  deploymentTarget: {iOS: "15.0"}
+targets:
+  PlayTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [PlayTests.m]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: io.github.wicanr2.uukrulcht.tests
+      CODE_SIGNING_ALLOWED: NO
+schemes:
+  PlayTests:
+    build: {targets: {PlayTests: [test]}}
+    test: {targets: [PlayTests]}

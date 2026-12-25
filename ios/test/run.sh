@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LicenseRef-RRSAL-1.0
+# 在 iPhone 模擬器上裝好 App，跑 PlayTests.m。要在 Mac 上跑，需要 xcodegen。
+#   run.sh <App 目錄> <假原版 zip> <輸出目錄> [機型]
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)" app=${1:?} zip="$(cd "$(dirname "${2:?}")" && pwd)/$(basename "$2")" model=${4:-iPhone 17}
+mkdir -p "${3:?}" && out="$(cd "$3" && pwd)"
+work="$(mktemp -d)"
+device="$(xcrun simctl create uukrul-test "$model")"
+trap 'xcrun simctl delete "$device"; rm -rf "$work"' EXIT
+xcrun simctl bootstatus "$device" -b
+xcrun simctl install "$device" "$app"
+data="$(xcrun simctl get_app_container "$device" io.github.wicanr2.uukrulcht data)"
+cp "$here/project.yml" "$here/PlayTests.m" "$work/" && xcodegen generate --quiet --spec "$work/project.yml"
+code=0
+TEST_RUNNER_UUKRUL_DATA=$data TEST_RUNNER_UUKRUL_ZIP=$zip TEST_RUNNER_UUKRUL_OUT=$out xcodebuild test -quiet -project "$work/PlayTests.xcodeproj" \
+    -scheme PlayTests -destination "id=$device" -derivedDataPath "$work/derived" || code=$?
+xcrun simctl spawn "$device" log show --style compact --last 20m --predicate 'process == "uukrul"' 2>/dev/null | grep -v ' Df ' | tail -n 200 >"$out/log.txt" || true
+ls "$out"
+exit "$code"

@@ -123,6 +123,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `text/` | 英文原文、譯文、譯名表、圖形標籤、簡體用詞、可用中文輸入的詞 |
 | `third_party/opencc/` | 繁轉簡字表（Apache-2.0） |
 | `android/` | Android 外殼（Java 與 manifest） |
+| `ios/`、`.github/workflows/ios.yml` | iPhone 外殼（Objective-C）與模擬器測試；執行檔在 GitHub 的 macOS runner 上編，原版檔案不進那裡（`docs/spec/022`） |
 | `tools/package/`、`tools/promo/` | 打包、推廣影片 |
 | `third_party/unifont/` | 打包版附的字型授權 |
 | `docs/spec/`、`docs/re/` | 規格、證據 |
