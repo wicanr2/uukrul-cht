@@ -18,18 +18,33 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
 - (void)setUp {
     self.continueAfterFailure = NO;
     NSDictionary *env = NSProcessInfo.processInfo.environment;
-    _data = env[@"UUKRUL_DATA"], _zip = env[@"UUKRUL_ZIP"], _out = env[@"UUKRUL_OUT"];
+    _data = env[@"UUKRUL_DATA"];
+    _zip = env[@"UUKRUL_ZIP"];
+    _out = env[@"UUKRUL_OUT"];
     XCTAssert(_data && _zip && _out, @"要由 ios/test/run.sh 執行");
     XCUIDevice.sharedDevice.orientation = UIDeviceOrientationLandscapeLeft;
     _app = [[XCUIApplication alloc] initWithBundleIdentifier:@"io.github.wicanr2.uukrulcht"];
 }
 
+/// 整個螢幕，轉成看到的方向。不用 _app.screenshot：橫向時它拿橫的尺寸去裁直的畫面，只剩一半。
 - (UIImage *)shot:(NSString *)name {
-    XCUIScreenshot *shot = _app.screenshot;
+    UIImage *raw = XCUIScreen.mainScreen.screenshot.image;
+    CGSize from = raw.size;
+    BOOL turn = from.width < from.height;
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat new];
+    format.scale = raw.scale;
+    CGSize to = turn ? CGSizeMake(from.height, from.width) : from;
+    UIImage *image = [[[UIGraphicsImageRenderer alloc] initWithSize:to format:format] imageWithActions:^(UIGraphicsImageRendererContext *c) {
+        if (turn) { // 逆時針轉 90 度
+            CGContextTranslateCTM(c.CGContext, 0, to.height);
+            CGContextRotateCTM(c.CGContext, -M_PI_2);
+        }
+        [raw drawInRect:CGRectMake(0, 0, from.width, from.height)];
+    }];
     if (name) {
-        [shot.PNGRepresentation writeToFile:[_out stringByAppendingPathComponent:[name stringByAppendingString:@".png"]] atomically:YES];
+        [UIImagePNGRepresentation(image) writeToFile:[_out stringByAppendingPathComponent:[name stringByAppendingString:@".png"]] atomically:YES];
     }
-    return shot.image;
+    return image;
 }
 
 /// 遊戲與按鈕的範圍，單位是 pt，相對於 App。
@@ -49,7 +64,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     int w = size.width, h = size.height;
     uint8_t *pixels = calloc(w * h, 4);
     CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-    CGContextRef c = CGBitmapContextCreate(pixels, w, h, 8, w * 4, space, kCGImageAlphaPremultipliedLast);
+    CGContextRef c = CGBitmapContextCreate(pixels, w, h, 8, w * 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
     CGContextTranslateCTM(c, 0, h);
     CGContextScaleCTM(c, 1, -1);
     UIGraphicsPushContext(c);
@@ -99,8 +114,9 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     XCTAssert([text.label containsString:@"原版"], @"說明是 %@", text.label);
     [self shot:@"1-no-original"];
     [_app.buttons[@"選擇 zip"] tap];
-    [NSThread sleepForTimeInterval:5];
+    [NSThread sleepForTimeInterval:10];
     [self shot:@"2-picker"];
+    [_app.debugDescription writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     [_app terminate];
 
     [_app launch];

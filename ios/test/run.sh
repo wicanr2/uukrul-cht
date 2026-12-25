@@ -6,15 +6,18 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)" app=${1:?} zip="$(cd "$(dirname "${2:?}")" && pwd)/$(basename "$2")" model=${4:-iPhone 17}
 mkdir -p "${3:?}" && out="$(cd "$3" && pwd)"
 work="$(mktemp -d)"
-device="$(xcrun simctl create uukrul-test "$model")"
+device=uukrul-test
+xcrun simctl list devices | grep -q " $device (" || xcrun simctl create "$device" "$model" # CI 會先開好，省下等開機的時間
 trap 'xcrun simctl delete "$device"; rm -rf "$work"' EXIT
-xcrun simctl bootstatus "$device" -b
+xcrun simctl bootstatus "$device" -b | tail -n 1
 xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" io.github.wicanr2.uukrulcht data)"
 cp "$here/project.yml" "$here/PlayTests.m" "$work/" && xcodegen generate --quiet --spec "$work/project.yml"
 code=0
-TEST_RUNNER_UUKRUL_DATA=$data TEST_RUNNER_UUKRUL_ZIP=$zip TEST_RUNNER_UUKRUL_OUT=$out xcodebuild test -quiet -project "$work/PlayTests.xcodeproj" \
-    -scheme PlayTests -destination "id=$device" -derivedDataPath "$work/derived" || code=$?
-xcrun simctl spawn "$device" log show --style compact --last 20m --predicate 'process == "uukrul"' 2>/dev/null | grep -v ' Df ' | tail -n 200 >"$out/log.txt" || true
+TEST_RUNNER_UUKRUL_DATA=$data TEST_RUNNER_UUKRUL_ZIP=$zip TEST_RUNNER_UUKRUL_OUT=$out xcodebuild test -project "$work/PlayTests.xcodeproj" \
+    -scheme PlayTests -destination "platform=iOS Simulator,name=$device" -derivedDataPath "$work/derived" >"$out/xcodebuild.txt" 2>&1 || code=$?
+grep -E 'error:|warning:|Test Case|\*\* ' "$out/xcodebuild.txt" || true
+xcrun simctl spawn "$device" log show --style compact --last 20m --predicate 'process == "uukrul" AND NOT subsystem BEGINSWITH "com.apple"' \
+    2>/dev/null | tail -n 200 >"$out/log.txt" || true
 ls "$out"
 exit "$code"
