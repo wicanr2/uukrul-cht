@@ -43,11 +43,13 @@ adb reboot; sleep 10
 timeout 300 adb wait-for-device; booted
 # 導覽列的 overlay 晚一點才套上，那時已開的 Activity 會重建、GL context 遺失，所以等它套完
 for _ in $(seq 60); do
-    adb shell cmd overlay list 2>/dev/null | tr -d '\r' | grep -q '^\[x\] com.android.internal.systemui.navbar.gestural$' && break
+    adb shell cmd overlay list 2>/dev/null | tr -d '\r' | grep '^\[x\] com.android.internal.systemui.navbar.gestural$' >/dev/null && break
     sleep 2
 done
 sleep 45
 adb install -r /app.apk
+# 「新裝了套件」的廣播送到時，系統會重建已經打開的 Activity，和上面一樣會遺失 GL context，所以等廣播送完
+timeout 600 adb shell am wait-for-broadcast-idle | tail -n 1
 sleep 20
 echo ready >/out/state
 wait

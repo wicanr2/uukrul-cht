@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)" app=${1:?} zip="$(cd "$(dirname "${2:?}")"
 mkdir -p "${3:?}" && out="$(cd "$3" && pwd)"
 work="$(mktemp -d)"
 device=uukrul-test
-xcrun simctl list devices | grep -q " $device (" || xcrun simctl create "$device" "$model" # CI 會先開好，省下等開機的時間
+xcrun simctl list devices | grep " $device (" >/dev/null || xcrun simctl create "$device" "$model" # CI 會先開好，省下等開機的時間
 trap 'xcrun simctl delete "$device"; rm -rf "$work"' EXIT
 xcrun simctl bootstatus "$device" -b | tail -n 1
 xcrun simctl install "$device" "$app"

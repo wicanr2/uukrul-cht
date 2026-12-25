@@ -4,6 +4,7 @@
 #   開機 → 點「開始遊戲」→ 方向盤前進 → 設定裡切到簡體、打開「不會受傷」→ 選單 → 點「儲存遊戲」→ 回桌面、收掉程式 → 重開要回到同一個畫面
 # 座標依 2400×1080、420 dpi 的版面。截圖在 workplace/package/emu/。
 set -euo pipefail
+# 管線後面不用 grep -q：它一找到就結束，前面還在輸出的指令會被中斷，pipefail 就當成失敗
 root="$(cd "$(dirname "$0")/../.." && pwd)" out="$(cd "$(dirname "$0")/../.." && pwd)/workplace/package/emu"
 app=io.github.wicanr2.uukrulcht.app files=/data/data/io.github.wicanr2.uukrulcht.app/files
 grep -q ready "$out/state" || { echo "模擬器還沒準備好" >&2; exit 1; }
@@ -31,7 +32,7 @@ after() {
 }
 start() {
     adb shell am start -W -n "$app/.MainActivity" >/dev/null 2>&1
-    for _ in $(seq 120); do adb logcat -d 2>/dev/null | grep -q "uukrul：已開機" && return; sleep 1; done
+    for _ in $(seq 120); do adb logcat -d 2>/dev/null | grep "uukrul：已開機" >/dev/null && return; sleep 1; done
     fail "沒有開機"
 }
 adb shell pm clear "$app" >/dev/null
