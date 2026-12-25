@@ -114,16 +114,14 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
 }
 
 /// 在系統的選檔器裡找名稱以 name 開頭的項目，回報它中間的位置；沒有就是 CGPointZero。
-/// 選檔器是系統另一個行程畫的，元素隨時會讀不到，所以只拿一份快照來看，不留著元素之後再查。
-- (CGPoint)item:(NSString *)name in:(id<XCUIElementSnapshot>)tree screen:(CGRect)screen {
-    BOOL kind = tree.elementType == XCUIElementTypeCell || tree.elementType == XCUIElementTypeButton || tree.elementType == XCUIElementTypeStaticText;
-    if (kind && [tree.label hasPrefix:name] && CGRectContainsRect(screen, tree.frame)) {
-        return CGPointMake(CGRectGetMidX(tree.frame), CGRectGetMidY(tree.frame));
-    }
-    for (id<XCUIElementSnapshot> child in tree.children) {
-        CGPoint at = [self item:name in:child screen:screen];
-        if (!CGPointEqualToPoint(at, CGPointZero)) {
-            return at;
+/// 選檔器是系統另一個行程畫的，元素隨時會讀不到，所以只記位置，不留著元素之後再查。
+- (CGPoint)item:(NSString *)name screen:(CGRect)screen {
+    NSPredicate *match = [NSPredicate predicateWithFormat:@"label BEGINSWITH %@", name];
+    for (XCUIElementQuery *query in @[_app.cells, _app.buttons, _app.staticTexts]) {
+        XCUIElement *found = [query matchingPredicate:match].firstMatch;
+        id<XCUIElementSnapshot> now = found.exists ? [found snapshotWithError:nil] : nil; // 剛好不見了就是 nil，不算失敗
+        if (now != nil && CGRectContainsRect(screen, now.frame)) {
+            return CGPointMake(CGRectGetMidX(now.frame), CGRectGetMidY(now.frame));
         }
     }
     return CGPointZero;
@@ -136,13 +134,13 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
 /// 一路點到檔案。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。點了沒反應，過一陣子再點一次。
 - (void)choose:(NSArray<NSString *> *)path {
     NSUInteger next = 0;
-    NSDate *last = NSDate.date, *end = [NSDate dateWithTimeIntervalSinceNow:150];
+    NSDate *last = NSDate.date, *end = [NSDate dateWithTimeIntervalSinceNow:180];
+    CGRect screen = _app.frame;
     while (next < path.count && end.timeIntervalSinceNow > 0) {
         [NSThread sleepForTimeInterval:2]; // 等換頁的動畫
-        id<XCUIElementSnapshot> tree = [_app snapshotWithError:nil];
         NSUInteger from = next > 0 && last.timeIntervalSinceNow < -15 ? next - 1 : next;
-        for (NSUInteger k = path.count; tree != nil && k-- > from;) {
-            CGPoint at = [self item:path[k] in:tree screen:tree.frame];
+        for (NSUInteger k = path.count; k-- > from;) {
+            CGPoint at = [self item:path[k] screen:screen];
             if (!CGPointEqualToPoint(at, CGPointZero)) {
                 [self shot:[NSString stringWithFormat:@"2-picker-%lu", (unsigned long)k]];
                 [self tap:at];
@@ -154,7 +152,10 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     }
     if (next < path.count) {
         [self shot:@"2-picker-failed"];
-        [_app.debugDescription writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        NSError *error = nil;
+        NSString *tree = [_app snapshotWithError:&error].dictionaryRepresentation.description;
+        NSString *all = [NSString stringWithFormat:@"%@\n畫面 %@，快照錯誤 %@\n%@", _app.debugDescription, NSStringFromCGRect(screen), error, tree];
+        [all writeToFile:[_out stringByAppendingPathComponent:@"2-picker.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
         XCTFail(@"選檔器裡找不到 %@", path[next]);
     }
 }
