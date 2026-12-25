@@ -127,6 +127,9 @@ static NSURL *documents(void) {
 
 - (void)refresh {
     NSString *problem = MobileProblem();
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) { // 「檔案」App 裡的名稱是「我的 iPad」
+        problem = [problem stringByReplacingOccurrencesOfString:@"iPhone" withString:@"iPad"];
+    }
     _panel.hidden = problem.length == 0;
     if (![_text.text isEqualToString:problem]) {
         _text.text = problem;

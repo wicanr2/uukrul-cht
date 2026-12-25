@@ -102,8 +102,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
 /// 點一下；right 是從右緣算，bottom 是從下緣算。
 - (void)tapX:(double)x right:(BOOL)right bottom:(double)bottom {
     CGRect f = self.field;
-    CGVector to = CGVectorMake(right ? CGRectGetMaxX(f) - x : CGRectGetMinX(f) + x, CGRectGetMaxY(f) - bottom);
-    [[[_app coordinateWithNormalizedOffset:CGVectorMake(0, 0)] coordinateWithOffset:to] tap];
+    [self tap:CGPointMake(right ? CGRectGetMaxX(f) - x : CGRectGetMinX(f) + x, CGRectGetMaxY(f) - bottom)];
 }
 
 /// 把假原版放到 App 的 Documents 底下。
@@ -114,32 +113,44 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     XCTAssert([NSFileManager.defaultManager copyItemAtPath:_zip toPath:to error:&error], @"%@", error);
 }
 
-/// 在系統的選檔器裡找名稱以 name 開頭、按得到的項目。
-- (XCUIElement *)item:(NSString *)name {
-    NSPredicate *match = [NSPredicate predicateWithFormat:@"label BEGINSWITH %@", name];
-    for (XCUIElementQuery *query in @[_app.cells, _app.buttons, _app.staticTexts]) {
-        XCUIElement *found = [query matchingPredicate:match].firstMatch;
-        if (found.exists && found.hittable) {
-            return found;
+/// 在系統的選檔器裡找名稱以 name 開頭的項目，回報它中間的位置；沒有就是 CGPointZero。
+/// 選檔器是系統另一個行程畫的，元素隨時會讀不到，所以只拿一份快照來看，不留著元素之後再查。
+- (CGPoint)item:(NSString *)name in:(id<XCUIElementSnapshot>)tree screen:(CGRect)screen {
+    BOOL kind = tree.elementType == XCUIElementTypeCell || tree.elementType == XCUIElementTypeButton || tree.elementType == XCUIElementTypeStaticText;
+    if (kind && [tree.label hasPrefix:name] && CGRectContainsRect(screen, tree.frame)) {
+        return CGPointMake(CGRectGetMidX(tree.frame), CGRectGetMidY(tree.frame));
+    }
+    for (id<XCUIElementSnapshot> child in tree.children) {
+        CGPoint at = [self item:name in:child screen:screen];
+        if (!CGPointEqualToPoint(at, CGPointZero)) {
+            return at;
         }
     }
-    return nil;
+    return CGPointZero;
 }
 
-/// 一路點到檔案。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。
+- (void)tap:(CGPoint)at {
+    [[[_app coordinateWithNormalizedOffset:CGVectorMake(0, 0)] coordinateWithOffset:CGVectorMake(at.x, at.y)] tap];
+}
+
+/// 一路點到檔案。系統會記得上次的位置，所以從最後一項往前找，看得到哪一項就點哪一項。點了沒反應，過一陣子再點一次。
 - (void)choose:(NSArray<NSString *> *)path {
     NSUInteger next = 0;
-    for (int i = 0; i < 40 && next < path.count; i++) {
-        for (NSUInteger k = path.count; k-- > next;) {
-            XCUIElement *found = [self item:path[k]];
-            if (found != nil) {
+    NSDate *last = NSDate.date, *end = [NSDate dateWithTimeIntervalSinceNow:150];
+    while (next < path.count && end.timeIntervalSinceNow > 0) {
+        [NSThread sleepForTimeInterval:2]; // 等換頁的動畫
+        id<XCUIElementSnapshot> tree = [_app snapshotWithError:nil];
+        NSUInteger from = next > 0 && last.timeIntervalSinceNow < -15 ? next - 1 : next;
+        for (NSUInteger k = path.count; tree != nil && k-- > from;) {
+            CGPoint at = [self item:path[k] in:tree screen:tree.frame];
+            if (!CGPointEqualToPoint(at, CGPointZero)) {
                 [self shot:[NSString stringWithFormat:@"2-picker-%lu", (unsigned long)k]];
-                [found tap];
+                [self tap:at];
+                last = NSDate.date;
                 next = k + 1;
                 break;
             }
         }
-        [NSThread sleepForTimeInterval:1];
     }
     if (next < path.count) {
         [self shot:@"2-picker-failed"];
@@ -154,6 +165,7 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
     XCUIElement *text = _app.staticTexts[@"說明"];
     XCTAssert([text waitForExistenceWithTimeout:90], @"沒有原版時看不到說明");
     XCTAssert([text.label containsString:@"原版"], @"說明是 %@", text.label);
+    XCTAssert([text.label containsString:[@"我的 " stringByAppendingString:UIDevice.currentDevice.model]], @"說明是 %@", text.label);
     [self shot:@"1-no-original"];
     [self put:@"zz-pick/zz-game.zip"]; // 放在下一層，遊戲自己找不到，要由玩家選
     [_app.buttons[@"再試一次"] tap];
