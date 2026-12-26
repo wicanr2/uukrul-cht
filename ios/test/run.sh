@@ -48,12 +48,6 @@ watch() {
 xcrun simctl list devices | grep " $device (" >/dev/null || xcrun simctl create "$device" "$model" # CI 會先開好，省下等開機的時間
 trap 'within 60 xcrun simctl delete "$device"; rm -rf "$work"' EXIT
 xcrun simctl bootstatus "$device" -b | tail -n 1
-for _ in $(seq 30); do # 剛開機的模擬器還在忙，這時測試，連系統的 App 都可能開不起來。最多等五分鐘
-    load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
-    ((load > 2 * $(sysctl -n hw.ncpu))) || break
-    sleep 10
-done
-echo "開始測試，等了 $SECONDS 秒，負載 $load"
 xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" io.github.wicanr2.uukrulcht data)"
 cp "$here/project.yml" "$here/PlayTests.m" "$work/" && xcodegen generate --quiet --spec "$work/project.yml"
