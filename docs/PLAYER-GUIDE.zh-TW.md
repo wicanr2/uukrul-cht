@@ -15,11 +15,11 @@
 |---|---|---|
 | Windows | `%AppData%\uukrul-cht\original`，放自己的完整原版資料夾內容 | `%AppData%\uukrul-cht\save` |
 | macOS | `~/Library/Application Support/uukrul-cht/original`，避免改 `.app` 內容 | 同一目錄下的 `save/` |
-| Android | App 私有目錄。查核版本沒有確認可供一般玩家使用的公開版匯入流程 | App 私有目錄，解除安裝會刪除 |
+| Android | 第一次打開時按「選擇 zip」，挑自己的原版 zip。App 會複製到私有目錄，不需要任何權限 | App 私有目錄，解除安裝會刪除 |
 
 桌面 `original` 裡要有 `UUKRUL.EXE`（不分大小寫）及同一原版的其他檔案；只放 EXE 不足以遊玩。不要把資料寄出。
 
-Android 若使用自己合法建置、只留自己本機的完整版，在收據選 `local_with_data`，只交收據，不交 APK。若手上是無原版資料的公開 APK 又沒有可行匯入方式，`launch` 與受影響項目填 `blocked`，原因寫「公開版原版資料匯入路徑未就緒」。不要使用 root、`pm clear` 或解除安裝來嘗試修復。
+Android 若使用自己合法建置、只留自己本機的完整版，在收據選 `local_with_data`，只交收據，不交 APK。公開 APK 用「選擇 zip」匯入自己的原版；匯入不了時，`launch` 與受影響項目填 `blocked`，原因寫下畫面上的說明。不要使用 root、`pm clear` 或解除安裝來嘗試修復。
 
 ## 最簡單：離線表單
 

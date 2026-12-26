@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 在 Android 映像裡建 APK：ebitenmobile bind → javac → d8 → aapt2 → zipalign → apksigner，不用 Gradle。
-# 由 tools/package.sh 呼叫。做法沿用 kol 專案的 tools/build_android_apk.sh。中間檔都在容器的 /tmp，結束就消失。
+# 由 tools/package.sh 呼叫。做法沿用 kol 專案的 tools/build_android_apk.sh。中間檔都在容器的 /tmp，結束就消失，只有 Go 的編譯快取留在 workplace/package/gocache-android。
 #   android.sh <版本> <輸出 apk>
 set -euo pipefail
 version=$1 out=$2 pkg=io.github.wicanr2.uukrulcht
@@ -13,7 +13,7 @@ export LC_ALL=C.UTF-8 JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 # gomobile 把中�
 tar -C /src --exclude=./.git --exclude=./docs -cf - . | tar -C "$w/src" -xf -
 cp /pkg/assets.zip "$w/src/apps/uukrul/mobile/assets.zip"
 cp -a /go/pkg/mod "$w/mod"
-export GOMODCACHE=$w/mod GOCACHE=$w/gocache GOPATH=$w/gopath GOPROXY=off GOSUMDB=off GOFLAGS='-mod=mod -p=3' GOTOOLCHAIN=local GOWORK=off
+export GOMODCACHE=$w/mod GOCACHE=/pkg/gocache-android GOPATH=$w/gopath GOPROXY=off GOSUMDB=off GOFLAGS='-mod=mod -p=3' GOTOOLCHAIN=local GOWORK=off
 cd "$w/src"
 ebitenmobile bind -target android/arm64,android/amd64 -androidapi 23 -javapkg "$pkg" -tags uukrul_assets -ldflags "-s -w" -o "$w/uukrul.aar" ./apps/uukrul/mobile
 unzip -q "$w/uukrul.aar" -d "$w/aar"

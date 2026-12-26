@@ -5,7 +5,7 @@
 set -euo pipefail
 eval "$(osxcross-conf)"
 min=11.0
-export GOMODCACHE=/mod GOCACHE=/tmp/gocache GOPATH=/tmp/gopath GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+export GOMODCACHE=/mod GOCACHE=/gocache GOPATH=/tmp/gopath GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local GOFLAGS=-mod=readonly
 export CGO_ENABLED=1 GOOS=darwin MACOSX_DEPLOYMENT_TARGET=$min CGO_CFLAGS="-mmacosx-version-min=$min" CGO_LDFLAGS="-mmacosx-version-min=$min"
 for arch in arm64 amd64; do
     case $arch in arm64) pre=arm64-apple-$OSXCROSS_TARGET ;; *) pre=x86_64-apple-$OSXCROSS_TARGET ;; esac

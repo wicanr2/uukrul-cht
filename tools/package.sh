@@ -31,7 +31,7 @@ test -f "$work/font/uukrul-zh-TW.golemfnt" || { echo "缺字型，先跑 tools/r
 test -z "$(git -C "$work/dosgolem" status --porcelain)" || { echo "dosgolem 副本還有未提交的改動" >&2; exit 1; }
 bash "$root/tools/run.sh" simplify >/dev/null # 簡體一律由目前的繁體重新產生
 name="uukrul-cht-$version$suffix" out="$root/dist-all/$version" stage="$pkg/stage$suffix/uukrul-cht"
-mkdir -p "$out" "$pkg/bin" "$pkg/signing" "$pkg/stage$suffix"
+mkdir -p "$out" "$pkg/bin" "$pkg/signing" "$pkg/stage$suffix" "$pkg/gocache-macos"
 stamp="$version ($(git -C "$root" rev-parse --short HEAD))"
 
 box() { # <名稱> <秒> <記憶體> <CPU> <docker 參數…>
@@ -89,7 +89,7 @@ windows() {
     py check "/out/$name-windows-x86_64.zip" "$data"
 }
 macos() {
-    box macos 900 6g 3 -v "$work/dosgolem:/src:ro" -v "$upstream/workplace/gomodcache:/mod:ro" -v "$pkg/bin:/out" -w /src \
+    box macos 900 6g 3 -v "$work/dosgolem:/src:ro" -v "$upstream/workplace/gomodcache:/mod:ro" -v "$pkg/gocache-macos:/gocache" -v "$pkg/bin:/out" -w /src \
         --tmpfs "/tmp:exec,uid=$(id -u),gid=$(id -g),size=3g" -v "$root/tools/package:/tools:ro" -e "FLAGS=$flags" "$mac_image" bash /tools/macos.sh
     local top="$pkg/macos/uukrul-cht" app="$pkg/macos/uukrul-cht/uukrul.app/Contents"
     fresh macos && mkdir -p "$app/MacOS"

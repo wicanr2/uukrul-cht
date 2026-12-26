@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 在 tools/package/emulator.sh 開好的模擬器上，用手指玩一遍（docs/spec/016 的驗收）。
+#   公開版先匯入原版：選到別的版本要說明原因，再選對的就開機
 #   開機 → 點「開始遊戲」→ 方向盤前進 → 設定裡切到簡體、打開「不會受傷」→ 選單 → 點「儲存遊戲」→ 回桌面、收掉程式 → 重開要回到同一個畫面
 # 座標依 2400×1080、420 dpi 的版面。截圖在 workplace/package/emu/。
 set -euo pipefail
@@ -30,13 +31,61 @@ after() {
     done
     fail "畫面沒有變成 $1"
 }
-start() {
-    adb shell am start -W -n "$app/.MainActivity" >/dev/null 2>&1
-    for _ in $(seq 120); do adb logcat -d 2>/dev/null | grep "uukrul：已開機" >/dev/null && return; sleep 1; done
-    fail "沒有開機"
+said() { adb logcat -d 2>/dev/null | grep "$1" >/dev/null; }
+wait_for() { for _ in $(seq 120); do said "$1" && return; sleep 1; done; fail "$2"; }
+open_app() { adb shell am start -W -n "$app/.MainActivity" >/dev/null 2>&1; }
+start() { open_app; wait_for "uukrul：已開機" "沒有開機"; }
+look() { # 取得系統介面上有哪些項目。模擬器忙的時候要十幾秒，所以一輪只取一次
+    adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" >/dev/null 2>&1
+    adb exec-out cat /sdcard/ui.xml >"$out/ui.xml" 2>/dev/null
+}
+press() { # <文字…>：點文字或說明以它開頭的項目，照順序找。沒有就回 1
+    local at
+    at="$(docker exec -i uukrul-emu python3 -I - /out/ui.xml "$@" <<'PY'
+import re, sys, xml.etree.ElementTree as tree
+try:
+    nodes = list(tree.parse(sys.argv[1]).iter('node'))
+except tree.ParseError: # 介面還在動，沒取到
+    nodes = []
+for want in sys.argv[2:]:
+    for n in nodes:
+        if n.get('text', '').startswith(want) or n.get('content-desc', '').startswith(want):
+            a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+            print((a + c) // 2, (b + d) // 2)
+            sys.exit()
+sys.exit(1)
+PY
+)" || return 1
+    tap $at # 兩個數字，要分開
+}
+choose() { # <檔名> <紀錄裡要出現的字>：按「選擇 zip」，在系統的選檔器裡點檔案，直到遊戲有回應。不在眼前就從側邊的選單進「下載」
+    for _ in $(seq 40); do # 選檔器太久沒反應會被系統關掉，連剛點的那一下也不算，回到我們的說明就再來一次
+        if said "$2"; then return; fi
+        look || true
+        press "$1" || press "選擇 zip" || press "下載" "Downloads" || press "顯示根目錄" "Show roots" || true
+        sleep 4
+    done
+    fail "選了 $1，沒有等到「$2」"
+}
+import_original() {
+    local zip="$root/The Dark Heart of Uukrul (1989).zip"
+    test -f "$zip" || fail "缺 $zip"
+    cp "$zip" "$out/zz-game.zip" # 只給本機的模擬器用
+    docker run --rm --network none --name "uukrul-fake-$$" --memory 256m --cpus 1 --pids-limit 64 --log-opt max-size=10m --log-opt max-file=3 \
+        --user "$(id -u):$(id -g)" -v "$root/ios/test:/t:ro" -v "$out:/w" python:3.12-slim python3 -IB /t/fake.py /w/zz-other.zip >/dev/null
+    for f in zz-game zz-other; do adb push "/out/$f.zip" "/sdcard/Download/$f.zip" >/dev/null; done
+    rm -f "$out/zz-game.zip"
+    adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+    shot 0-no-original
+    choose zz-other "不是支援的版本"
+    shot 0-other
+    choose zz-game "uukrul：已開機"
+    echo "匯入原版通過：別的版本不收，選對就開機"
 }
 adb shell pm clear "$app" >/dev/null
-adb logcat -c; start
+adb logcat -c; open_app
+wait_for "uukrul：已開機\\|找不到原版檔案" "沒有開機，也沒有說明"
+if ! said "uukrul：已開機"; then import_original; fi
 for _ in $(seq 30); do # 片頭按「確定」略過，直到選單出現
     shot 1-title
     # 選單那一塊有字、右邊是黑的、下方有紅框，才是標題選單。片頭的標誌與圖畫不會同時符合

@@ -154,7 +154,7 @@ bash tools/package.sh 1.0.0                # 公開版：Windows、Linux AppImag
 bash tools/package.sh 1.0.0 --with-data    # 完整版：內含自己的原版檔案，只供自己使用
 ```
 
-產物在 `dist-all/`，不進版控。公開版要自己放入原版檔案，位置寫在包裡的 `README-CHT.txt`。
+產物在 `dist-all/`，不進版控。公開版要自己放入原版檔案，位置寫在包裡的 `README-CHT.txt`；手機版第一次打開時按「選擇 zip」。
 打包後的程式不需要 Docker，也不用打參數，會接續上次存檔的隊伍。
 
 macOS 與 Android 要用到 osxcross 與 Android SDK 的映像，名稱在 `tools/package.sh` 開頭，要自己準備。
@@ -182,7 +182,7 @@ Windows、macOS、Android 與 iPhone 的實機驗收仍為 P1／open。目前 Wi
 
 驗收表單與 CLI 還沒有 iPhone 的項目，請直接記下機型、iOS 版本與當時的畫面。
 
-Android 與 iPhone 目前不支援系統中文輸入法。公開 APK 若無法匯入自己的原版資料，請記錄受阻，不要分享原版檔案或完整版。實機收據、截圖及測試輸出放在不進版控的 `workplace/real-devices/`；工具不會自動上傳。
+Android 與 iPhone 目前不支援系統中文輸入法。公開 APK 第一次打開時按「選擇 zip」匯入自己的原版；匯入不了就記錄受阻，不要分享原版檔案或完整版。實機收據、截圖及測試輸出放在不進版控的 `workplace/real-devices/`；工具不會自動上傳。
 
 ## 開發
 
