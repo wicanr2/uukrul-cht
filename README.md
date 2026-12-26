@@ -91,7 +91,21 @@
 
 ## 遊玩
 
-目前沒有可以直接下載的安裝包，要自己建置。需要 Linux、Docker，以及：
+到 [Releases](https://github.com/wicanr2/uukrul-cht/releases/latest) 下載公開版。它不含原版遊戲，要放入自己的原版檔案，也就是有 `UUKRUL.EXE` 的那一整個目錄：
+
+| 平台 | 放入原版的方法 |
+|---|---|
+| Windows | 目錄改名為 `original`，放在 `uukrul-cht.exe` 旁邊 |
+| Linux | 目錄改名為 `original`，放在 AppImage 旁邊 |
+| macOS | 目錄改名為 `original`，放在 `~/Library/Application Support/uukrul-cht/` |
+| Android | 第一次打開時按「選擇 zip」，挑原版的 zip 檔 |
+| iPhone、iPad | 同上。安裝前要先用自己的 Apple ID 簽章，見 [步驟](docs/IPHONE.zh-TW.md) |
+
+各平台測到什麼程度，見「[打包](#打包)」。
+
+### 從原始碼執行
+
+需要 Linux、Docker，以及：
 
 1. 把原版壓縮檔 `The Dark Heart of Uukrul (1989).zip` 放在專案根目錄。
 2. 取得 [dosgolem](https://github.com/wicanr2/dosgolem)，放在 `~/cht/dosgolem`，或用環境變數 `UUKRUL_DOSGOLEM` 指定位置。
@@ -104,6 +118,8 @@ bash tools/play.sh -party hobbit
 ```
 
 先跑一次 `bash tools/run.sh simplify`，工具列上就會出現簡體中文。簡體由繁體譯文轉換產生，繁簡共用存檔。
+
+### 操作
 
 視窗上方的工具列：
 
@@ -126,7 +142,7 @@ bash tools/play.sh -party hobbit
 
 隊員可以取中文名：在「建立隊伍」或「工具程式」的名字欄直接用輸入法打，最多 5 個漢字。Backspace 刪一個字，Esc 清空。
 新酷音、倉頡與拼音都以 Ubuntu 24.04 的 ibus 測過。
-第一次要先備妥語系資料，之後 `play.sh` 會自己接上主機的 ibus：
+從原始碼執行時，第一次要先備妥語系資料，之後 `play.sh` 會自己接上主機的 ibus：
 
 ```bash
 docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
@@ -135,7 +151,7 @@ docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bas
 遊戲存檔裡存的是拼音代號，中文對照放在存檔目錄的 `uukrul-names.tsv`。
 咒語、聖所、密語與謎語仍要輸入英文，只有 `text/input.tsv` 收錄的詞可以打中文。
 
-存檔在 `workplace/play/save/`，原版檔案不會被改寫。
+原版檔案不會被改寫。從原始碼執行時，存檔在 `workplace/play/save/`；下載版的位置寫在包裡的 `README-CHT.txt`。
 
 | 按鍵 | 作用 |
 |---|---|
@@ -145,7 +161,7 @@ docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bas
 | `Esc` | 存檔與離開選單 |
 | `F12`、`F11`、`F10` | 中文與原版切換、全螢幕、截圖 |
 
-壓縮檔附的預設隊伍是玩到一半的進度，四人中三人已死，所以上面用 `-party hobbit`。
+原版附的預設隊伍是玩到一半的進度，四人中三人已死。下載版第一次改用 `HOBBIT` 隊伍，從原始碼執行時要自己加 `-party hobbit`。
 
 ## 打包
 

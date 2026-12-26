@@ -12,7 +12,20 @@ grep -q ready "$out/state" || { echo "模擬器還沒準備好" >&2; exit 1; }
 adb() { docker exec uukrul-emu adb "$@"; }
 fail() { echo "失敗：$1" >&2; exit 1; }
 shot() { adb exec-out screencap -p >"$out/$1.png"; }
-tap() { adb shell input tap "$1" "$2"; }
+tap() { calm; adb shell input tap "$1" "$2"; }
+# 主機忙的時候，模擬器的系統自己會跳出「沒有回應」，蓋住畫面、擋住點擊。按「等候」。說的是我們的 App 就算失敗
+calm() {
+    local at
+    for _ in $(seq 20); do
+        at="$(adb shell dumpsys window 2>/dev/null | grep mCurrentFocus || true)"
+        [[ $at == *"Not Responding"* ]] || return 0
+        [[ $at != *"$app"* ]] || fail "App 沒有回應"
+        look || true
+        if at="$(spot "等候" "等待" "Wait")"; then adb shell input tap $at; echo "系統的對話框，按了等候"; fi
+        sleep 3
+    done
+    fail "系統的對話框關不掉"
+}
 game() { tap $((520 + $1 * 4644 / 1000)) $((44 + $2 * 4645 / 1000)); } # 原版 320×200 的座標
 image() { adb shell "su 0 md5sum $files/uukrul-cht/save/HOBBIT.IMG" | cut -d' ' -f1; }
 magick() { # 在 /w 裡比圖
@@ -25,7 +38,7 @@ drawn() { (($(lit "$1" 325x120+2040+855) > 20)); }                              
 # after <名稱> <前一張>：等畫面和前一張不同，而且連續兩張相同。模擬器很慢，不用固定時間
 after() {
     for _ in $(seq 40); do
-        shot "$1"; sleep 1; shot tmp
+        calm; shot "$1"; sleep 1; shot tmp
         if drawn "$1" && (($(same "$1" "$2") > 300)) && (($(same "$1" tmp) < 300)); then return; fi
         sleep 1
     done
@@ -39,9 +52,8 @@ look() { # 取得系統介面上有哪些項目。模擬器忙的時候要十幾
     adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" >/dev/null 2>&1
     adb exec-out cat /sdcard/ui.xml >"$out/ui.xml" 2>/dev/null
 }
-press() { # <文字…>：點文字或說明以它開頭的項目，照順序找。沒有就回 1
-    local at
-    at="$(docker exec -i uukrul-emu python3 -I - /out/ui.xml "$@" <<'PY'
+spot() { # <文字…>：文字或說明以它開頭的項目，照順序找，印出中間的座標。沒有就回 1
+    docker exec -i uukrul-emu python3 -I - /out/ui.xml "$@" <<'PY'
 import re, sys, xml.etree.ElementTree as tree
 try:
     nodes = list(tree.parse(sys.argv[1]).iter('node'))
@@ -55,13 +67,16 @@ for want in sys.argv[2:]:
             sys.exit()
 sys.exit(1)
 PY
-)" || return 1
+}
+press() { # <文字…>：找到就點，沒有就回 1
+    local at
+    at="$(spot "$@")" || return 1
     tap $at # 兩個數字，要分開
 }
 choose() { # <檔名> <紀錄裡要出現的字>：按「選擇 zip」，在系統的選檔器裡點檔案，直到遊戲有回應。不在眼前就從側邊的選單進「下載」
     for _ in $(seq 40); do # 選檔器太久沒反應會被系統關掉，連剛點的那一下也不算，回到我們的說明就再來一次
         if said "$2"; then return; fi
-        look || true
+        calm; look || true
         press "$1" || press "選擇 zip" || press "下載" "Downloads" || press "顯示根目錄" "Show roots" || true
         sleep 4
     done
@@ -87,7 +102,7 @@ adb logcat -c; open_app
 wait_for "uukrul：已開機\\|找不到原版檔案" "沒有開機，也沒有說明"
 if ! said "uukrul：已開機"; then import_original; fi
 for _ in $(seq 30); do # 片頭按「確定」略過，直到選單出現
-    shot 1-title
+    calm; shot 1-title
     # 選單那一塊有字、右邊是黑的、下方有紅框，才是標題選單。片頭的標誌與圖畫不會同時符合
     if drawn 1-title && (($(lit 1-title 700x100+900+830) > 100)) && (($(lit 1-title 330x230+1200+480) > 15)) &&
         (($(lit 1-title 350x250+1520+480) < 5)); then break; fi
@@ -113,7 +128,7 @@ adb shell "su 0 sh -c 'kill -9 \$(pidof $app)'" 2>/dev/null || true
 sleep 2
 [[ -z "$(adb shell pidof "$app" | tr -d '\r')" ]] || fail "程式沒有收掉"
 adb logcat -c; start
-for _ in $(seq 20); do sleep 2; shot 6-resumed; drawn 6-resumed && break; done
+for _ in $(seq 20); do sleep 2; calm; shot 6-resumed; drawn 6-resumed && break; done
 d="$(same 5-back 6-resumed)"
 ((d < 300)) || fail "續玩的畫面不同，差 $d 點"
 echo "Android 通過：點字、方向盤、設定裡切換語言與作弊、存檔、收掉之後續玩（畫面差 $d 點）"
