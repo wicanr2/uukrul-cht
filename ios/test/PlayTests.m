@@ -139,14 +139,13 @@ static const Shade blue = {85, 85, 255}, pink = {255, 85, 255}, gray = {85, 85, 
 
 /// 在系統的選檔器裡找名稱以 name 開頭的項目，回報它中間的位置；沒有就是 CGPointZero。
 /// 選檔器是系統另一個行程畫的，元素隨時會讀不到，所以只記位置，不留著元素之後再查。
+/// 檔案與資料夾只認清單裡的那一項：標題列也寫著目前的資料夾，點了會跳出選單，把檔案蓋住。iPhone 底部的 Browse 才是按鈕。
 - (CGPoint)item:(NSString *)name screen:(CGRect)screen {
-    NSPredicate *match = [NSPredicate predicateWithFormat:@"label BEGINSWITH %@", name];
-    for (XCUIElementQuery *query in @[_app.cells, _app.buttons, _app.staticTexts]) {
-        XCUIElement *found = [query matchingPredicate:match].firstMatch;
-        id<XCUIElementSnapshot> now = found.exists ? [found snapshotWithError:nil] : nil; // 剛好不見了就是 nil，不算失敗
-        if (now != nil && CGRectContainsRect(screen, now.frame)) {
-            return CGPointMake(CGRectGetMidX(now.frame), CGRectGetMidY(now.frame));
-        }
+    XCUIElementQuery *query = [name isEqualToString:@"Browse"] ? _app.buttons : _app.cells;
+    XCUIElement *found = [query matchingPredicate:[NSPredicate predicateWithFormat:@"label BEGINSWITH %@", name]].firstMatch;
+    id<XCUIElementSnapshot> now = found.exists ? [found snapshotWithError:nil] : nil; // 剛好不見了就是 nil，不算失敗
+    if (now != nil && CGRectContainsRect(screen, now.frame)) {
+        return CGPointMake(CGRectGetMidX(now.frame), CGRectGetMidY(now.frame));
     }
     return CGPointZero;
 }
