@@ -51,7 +51,7 @@ if [[ $pack != *-with-data* ]]; then
         (run ${lang:+-lang $lang} >/dev/null 2>&1 || true) &
         find_window || { echo "失敗：沒有原版時${lang:+，指定 $lang}沒有視窗說明" >&2; exit 1; }
         sleep 3; cp /tmp/fb/Xvfb_screen0 "/out/notice$lang.xwd"
-        xdotool windowclose "$win" 2>/dev/null || xdotool windowkill "$win"
+        if [[ $os == windows ]]; then wineserver -k; else xdotool windowkill "$win"; fi # Wine 的視窗關了，程式還在
         wait $! || true
     done
     echo "沒有原版時看得到說明"
