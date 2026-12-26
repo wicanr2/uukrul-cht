@@ -463,3 +463,21 @@
 | 原本的判斷 | 訂正 | 依據 |
 |---|---|---|
 | 四平台都打包好，公開版也能用 | 只測過完整版。公開版 APK 放不進原版，桌面版用簡體捷徑開時缺原版沒有說明，APK 沒附授權全文 | 用公開版的包從頭走一次 |
+
+## 2026-12-26 結案
+
+使用者要求：「結案 更新 README.md 增加截圖，接著清理工作區還有相關 docker files 節省空間」。
+
+- README 的畫面從 13 張增為 19 張，新增迷宮、聖所、個人資料、物品、路標，由 `tools/shots.sh` 重拍；手機匯入的畫面取自模擬器測試。
+- 專案目錄由 4.3 GB 降到約 360 MB。刪掉的都能重做：
+
+| 刪掉的 | 怎麼重做 |
+|---|---|
+| Go 編譯快取 `workplace/gocache`、`workplace/package/gocache-*` | 下次建置自動產生，第一次會慢 |
+| 打包中間檔、模擬器與鍵盤測試的輸出 | `tools/package.sh`、`tools/package/test*.sh`、`tools/keytest.sh` |
+| 推廣影片的錄影片段 | `tools/promo/record.sh`、`tools/promo/make.sh`，成品留著 |
+| 映像 `uukrul-ime:r2`、`uukrul-dosbox:r1` | `tools/docker/` 裡的 Dockerfile，建置指令在檔頭 |
+
+- 留著的：`dist-all/`、APK 簽章金鑰 `workplace/package/signing/`、測試收據、走訪紀錄、dosgolem 副本、原版檔案、字型、執行檔、iPhone 執行檔。
+- 其他映像與 volume 屬於別的專案，沒有動。
+- 還開著的只有 `real-devices`（要使用者的裝置）與 `proofread`（剩 193 則，要從頭正常玩一遍）。
