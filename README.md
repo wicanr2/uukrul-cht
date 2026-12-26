@@ -47,19 +47,25 @@
 
 ## 畫面
 
-| ![標題選單](docs/images/title.png) | ![戰鬥：戰況、敵人清單、狀態](docs/images/combat.png) |
+| ![標題選單](docs/images/title.png) | ![迷宮：門前的選單與隊員狀態](docs/images/maze.png) |
 |:---:|:---:|
-| 標題選單 | 戰鬥：戰況、敵人清單、狀態 |
-| ![陵墓：大祭司與復活](docs/images/mausoleum.png) | ![賢者鑑定物品](docs/images/sage.png) |
-| 陵墓：大祭司與復活 | 賢者鑑定物品 |
-| ![商店購買清單](docs/images/shop.png) | ![建立隊伍的性格問答](docs/images/quiz.png) |
-| 商店購買清單 | 建立隊伍的性格問答 |
-| ![解讀後的牆上銘文，英文旁附中文](docs/images/inscription.png) | ![傳送站](docs/images/station.png) |
-| 解讀後的牆上銘文，英文旁附中文 | 傳送站 |
-| ![用輸入法取的中文隊員名](docs/images/chinese-name.png) | ![簡體中文](docs/images/shop-zh-CN.png) |
-| 用輸入法取的中文隊員名 | 簡體中文 |
-| ![上方的工具列與作弊視窗](docs/images/cheats.png) | ![手機版的設定視窗](docs/images/android-settings.png) |
-| 上方的工具列與作弊視窗 | 手機版的設定視窗 |
+| 標題選單 | 迷宮：門前的選單與隊員狀態 |
+| ![戰鬥：戰況、敵人清單、狀態](docs/images/combat.png) | ![聖所：休息、儲物箱](docs/images/sanctuary.png) |
+| 戰鬥：戰況、敵人清單、狀態 | 聖所：休息、儲物箱 |
+| ![個人資料](docs/images/profile.png) | ![物品清單](docs/images/backpack.png) |
+| 個人資料 | 物品清單 |
+| ![商店購買清單](docs/images/shop.png) | ![賢者鑑定物品](docs/images/sage.png) |
+| 商店購買清單 | 賢者鑑定物品 |
+| ![陵墓：大祭司與復活](docs/images/mausoleum.png) | ![傳送站](docs/images/station.png) |
+| 陵墓：大祭司與復活 | 傳送站 |
+| ![解讀後的牆上銘文，英文旁附中文](docs/images/inscription.png) | ![牆上的路標，左下角附中文](docs/images/drawing.png) |
+| 解讀後的牆上銘文，英文旁附中文 | 牆上的路標，左下角附中文 |
+| ![建立隊伍的性格問答](docs/images/quiz.png) | ![用輸入法取的中文隊員名](docs/images/chinese-name.png) |
+| 建立隊伍的性格問答 | 用輸入法取的中文隊員名 |
+| ![簡體中文](docs/images/shop-zh-CN.png) | ![上方的工具列與作弊視窗](docs/images/cheats.png) |
+| 簡體中文 | 上方的工具列與作弊視窗 |
+| ![手機版的設定視窗](docs/images/android-settings.png) | ![手機公開版第一次打開：選自己的原版 zip](docs/images/android-import.png) |
+| 手機版的設定視窗 | 手機公開版第一次打開：選自己的原版 zip |
 
 ![手機版：左邊方向盤，右邊按鈕，點畫面上的字就能選](docs/images/android.png)
 

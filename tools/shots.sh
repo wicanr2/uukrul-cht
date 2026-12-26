@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 重拍 README 的遊戲畫面，輸出到 docs/images/。改了譯文或畫面之後跑一次，再看過每一張。
 #   tools/shots.sh [名稱…]     不給名稱就全部重拍
-# 需要先 tools/probe.sh build、tools/run.sh font、tools/run.sh simplify。工具列與手機的截圖另外拍（tools/keytest.sh ui、tools/package/test_android.sh）。
+# 需要先 tools/probe.sh build、tools/run.sh font、tools/run.sh simplify。工具列與手機的截圖另外拍（tools/keytest.sh ui、tools/package/test_android.sh，縮成 1200 點寬）。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)" work="$(cd "$(dirname "$0")/.." && pwd)/workplace"
 boot="60:Space,150:Space,270:Space,560:p"
@@ -17,6 +17,11 @@ list=(
     "combat||tornado||720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter|1006|"
     "inscription||game||750:r|870|"
     "chinese-name||hobbit||-620:u,700:1,910:Enter,960:Enter,1010:Enter,1060:Enter,1110:Enter,1160:Enter,1210:Enter,1260:Enter,1310:Enter,1500:p|1800|780:弗羅多,860:Enter"
+    "maze||hobbit||760:d,800:d|860|"
+    "profile||hobbit||760:e,800:3|845|"
+    "backpack||hobbit||760:e,800:3,850:i|890|"
+    "sanctuary||hobbit||760:d,800:d,840:w|920|"
+    "drawing||hobbit|1:19:0:2|790:r|920|"
     "quiz||hobbit||-560:g,900:Enter,1150:A,1200:n,1250:Enter,1350:f,1450:y,1600:Enter,1800:Enter|1990|"
 )
 for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$work/text-zh-CN" "$root/docs/images"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
