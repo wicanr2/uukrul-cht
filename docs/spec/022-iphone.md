@@ -42,6 +42,9 @@ bash tools/ios_local.sh    # 第一次約 5 分鐘，之後約 1 到 2 分鐘
 
 編的是 dosgolem 副本的最後一個提交。做出來的 `uukrul-catalyst` 不能裝到手機，打包時的檢查也不收。
 
+在 GitHub 上編的時候，要上網的步驟都排在開模擬器之前：模擬器開機時整台機器都慢，連線會逾時。
+Go 模組由 `tools/package/ios_modules.sh` 先抓齊並核對雜湊，之後用 `GOPROXY=off GOSUMDB=off` 編。換 Ebitengine 版本後若缺模組，會直接報錯。
+
 `.ipa` 沒有簽章。使用者用自己的 Apple ID 簽了才能裝，做法見 `docs/IPHONE.zh-TW.md`。
 
 ## 位置
