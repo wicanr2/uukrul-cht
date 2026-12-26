@@ -105,7 +105,7 @@ macos() {
 android() {
     py assets "/pkg/stage$suffix/uukrul-cht" /pkg/assets.zip
     box android 1700 6g 3 -v "$work/dosgolem:/src:ro" -v "$root/android:/android:ro" -v "$root/tools/package:/tools:ro" -v "$pkg:/pkg" \
-        --tmpfs "/tmp:exec,uid=$(id -u),gid=$(id -g),size=6g" -v "$out:/out" "$android_image" bash /tools/android.sh "$version" "/out/$name-android.apk"
+        --tmpfs "/tmp:exec,uid=$(id -u),gid=$(id -g),size=6g" -v "$out:/out" "$android_image" bash /tools/android.sh "$version" "/out/$name-android.apk" "/pkg/stage$suffix/uukrul-cht/licenses"
     py check /pkg/assets.zip "$data" # 資源包在 .so 裡面，檢查放進去的那一份
 }
 ios() {
