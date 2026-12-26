@@ -17,7 +17,7 @@
    | `original/` | 原版檔案，只有完整版才有 |
 
 2. 沒有 `original/` 時，依序找玩家資料目錄裡的 `original/`，以及 AppImage 檔案旁邊的 `original/`。
-   目錄裡要有 `UUKRUL.EXE`，檔名不分大小寫。都找不到就說明該放在哪裡，不留下空白視窗。
+   目錄裡要有 `UUKRUL.EXE`，檔名不分大小寫。都找不到就開視窗說明該放在哪裡，不留下空白視窗。用附的簡體捷徑開也一樣，說明是簡體。
 3. 玩家資料目錄：Windows 是 `%AppData%\uukrul-cht`，macOS 是 `~/Library/Application Support/uukrul-cht`，
    Linux 是 `$XDG_DATA_HOME/uukrul-cht`，沒有設定時用 `~/.local/share/uukrul-cht`。
    存檔在裡面的 `save/`，截圖在 `screenshots/`，介面上選的語言與作弊在 `settings.json`（規格 019）。程式所在的目錄一律當成唯讀。
@@ -35,7 +35,7 @@
 - macOS：靜態檢查雙架構、簽章、最低版本與連結的程式庫。沒有實機。
 - Android：見規格 016。
 
-用 `tools/package/test.sh` 冷開機。Windows 只在 Wine 9 上測過，沒有實機。
+用 `tools/package/test.sh` 冷開機。公開版先不放原版，確認兩種語言都看得到說明，再放入原版走同一條路。Windows 只在 Wine 9 上測過，沒有實機。
 
 ## 實機驗收補充（待執行）
 

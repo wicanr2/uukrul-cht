@@ -1,0 +1,121 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Sat, 26 Dec 2026 14:33:43 +0800
+Subject: [PATCH 40/40] =?UTF-8?q?uukrul-play=EF=BC=9A=E7=94=A8=E7=B0=A1?=
+ =?UTF-8?q?=E9=AB=94=E6=8D=B7=E5=BE=91=E9=96=8B=E4=B9=9F=E7=9C=8B=E5=BE=97?=
+ =?UTF-8?q?=E5=88=B0=E7=BC=BA=E5=8E=9F=E7=89=88=E7=9A=84=E8=AA=AA=E6=98=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+原本只在沒帶參數時開視窗說明，簡體捷徑會帶 -lang，結果什麼都不顯示。
+說明也有簡體。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/play/home.go        | 14 ++++++++++++++
+ apps/uukrul/play/notice_test.go | 29 +++++++++++++++++++++++++++++
+ apps/uukrul/play/panel.go       |  1 +
+ cmd/uukrul-play/main.go         |  9 +++++----
+ 4 files changed, 49 insertions(+), 4 deletions(-)
+ create mode 100644 apps/uukrul/play/notice_test.go
+
+diff --git a/apps/uukrul/play/home.go b/apps/uukrul/play/home.go
+index a09f571b..99fa4670 100644
+--- a/apps/uukrul/play/home.go
++++ b/apps/uukrul/play/home.go
+@@ -27,6 +27,20 @@ type Host struct {
+ // ErrNoOriginal 是找不到原版檔案。
+ var ErrNoOriginal = errors.New("play: 找不到原版檔案")
+ 
++// NoOriginalAt 是桌面版缺原版時給玩家看的說明，認得出是 ErrNoOriginal。dir 是玩家資料目錄。
++func NoOriginalAt(lang, dir string) error {
++	if lang == "zh-CN" {
++		return noOriginal("找不到原版文件。\n\n请把自己的原版文件（UUKRUL.EXE 那一整个目录）改名为 original，放到这里，再打开一次：\n" + dir)
++	}
++	return noOriginal("找不到原版檔案。\n\n請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）改名為 original，放到這裡，再開一次：\n" + dir)
++}
++
++type noOriginal string
++
++func (e noOriginal) Error() string { return string(e) }
++
++func (e noOriginal) Is(target error) bool { return target == ErrNoOriginal }
++
+ const (
+ 	homeName = "uukrul-cht"
+ 	fontName = "uukrul-zh-TW.golemfnt" // 繁簡共用
+diff --git a/apps/uukrul/play/notice_test.go b/apps/uukrul/play/notice_test.go
+new file mode 100644
+index 00000000..99c9995e
+--- /dev/null
++++ b/apps/uukrul/play/notice_test.go
+@@ -0,0 +1,29 @@
++package play
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++// TestNoOriginalAt：桌面版缺原版時的說明跟著語言，寫出要放的位置（規格 015「行為」第 2 點）。
++func TestNoOriginalAt(t *testing.T) {
++	for lang, want := range map[string][]string{
++		"":      {"找不到原版檔案", "請把", "改名為 original"},
++		"zh-TW": {"找不到原版檔案", "請把", "改名為 original"},
++		"zh-CN": {"找不到原版文件", "请把", "改名为 original"},
++	} {
++		err := NoOriginalAt(lang, `C:\玩家\uukrul-cht`)
++		if !errors.Is(err, ErrNoOriginal) {
++			t.Errorf("%q：%v 認不出是缺原版", lang, err)
++		}
++		for _, w := range append(want, "UUKRUL.EXE", `C:\玩家\uukrul-cht`) {
++			if !strings.Contains(err.Error(), w) {
++				t.Errorf("%q 的說明 %q 裡沒有 %q", lang, err, w)
++			}
++		}
++	}
++	if got := Say("zh-CN", "無法開始遊戲"); got != "无法开始游戏" {
++		t.Errorf("標題是 %q", got)
++	}
++}
+diff --git a/apps/uukrul/play/panel.go b/apps/uukrul/play/panel.go
+index 6d796d49..37d300d6 100644
+--- a/apps/uukrul/play/panel.go
++++ b/apps/uukrul/play/panel.go
+@@ -23,6 +23,7 @@ type Look struct {
+ var simplified = map[string]string{
+ 	"設定": "设置", "截圖": "截图", "全螢幕": "全屏", "確定": "确定", "選單": "菜单", "鍵盤": "键盘", "刪除": "删除", "空白": "空格",
+ 	"不會受傷": "不会受伤", "食物全滿": "食物全满", "德行與靈力用不完": "德行与灵力用不完", "關閉": "关闭", "開": "开", "關": "关", "選擇 zip": "选择 zip", "再試一次": "再试一次",
++	"無法開始遊戲":          "无法开始游戏",
+ 	"金錢 +1000（現有 %d）": "金钱 +1000（现有 %d）", "金錢 +1000（遊戲中可用）": "金钱 +1000（游戏中可用）",
+ }
+ 
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 8c09a1fb..932221f4 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -65,8 +65,7 @@ func packaged(cfg *play.Config, shots *string) error {
+ 	at, err := play.Locate(play.Host{OS: runtime.GOOS, Exe: exe, Env: os.Getenv, Config: config}, cfg.Lang)
+ 	cfg.Text, cfg.Font = at.Text, at.Font
+ 	if errors.Is(err, play.ErrNoOriginal) {
+-		return fmt.Errorf("%w。請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）放到這裡，再開一次：%s", err,
+-			filepath.Join(filepath.Dir(at.Save), "original"))
++		return play.NoOriginalAt(cfg.Lang, filepath.Dir(at.Save))
+ 	}
+ 	if err != nil {
+ 		return err
+@@ -166,8 +165,10 @@ func main() {
+ 		return
+ 	}
+ 	fmt.Fprintln(os.Stderr, "uukrul-play：", err)
+-	if cfg.Font != "" && len(os.Args) == 1 { // 從檔案總管或桌面開的，看不到終端機
+-		if notice, bad := app.NewNotice(cfg.Font, "無法開始遊戲", strings.TrimPrefix(err.Error(), "play: ")); bad == nil {
++	player := cfg.Font != "" // 玩家從檔案總管、桌面或附的捷徑開，看不到終端機
++	flag.Visit(func(f *flag.Flag) { player = player && f.Name != "frames" && f.Name != "original" })
++	if player {
++		if notice, bad := app.NewNotice(cfg.Font, play.Say(cfg.Lang, "無法開始遊戲"), strings.TrimPrefix(err.Error(), "play: ")); bad == nil {
+ 			window("The Dark Heart of Uukrul")
+ 			_ = ebiten.RunGame(notice)
+ 		}
