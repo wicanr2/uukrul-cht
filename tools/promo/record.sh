@@ -17,8 +17,14 @@ declare -A scene=(
     [choice]="-party hobbit -at 0:0:14:0 -script $boot,560:p,800:w,1060:1 -frames 1300 -film 780:1300:2"
     [rune]="-party hobbit -at 1:23:7:1 -script $boot,560:p,790:w,900:r,1010:t -frames 1420 -film 780:1420:2"
     [name]="-party hobbit -script $boot,560:u,700:1 -type 860:王,900:小,940:安,1040:Enter -frames 1160 -film 760:1160:2"
+    [drawing]="-party hobbit -at 1:19:0:2 -script $boot,560:p,790:r -frames 1080 -film 780:1080:2"
+    [sanctuary]="-party hobbit -script $boot,560:p,720:d,760:d,820:w -frames 1160 -film 700:1160:2"
+    [shop]="-party hobbit -at 1:7:6:3 -script $boot,560:p,790:w,884:b -frames 1180 -film 780:1180:2"
+    [mausoleum]="-party game -at 1:16:13:2 -script $boot,560:p,790:w -frames 1140 -film 780:1140:2"
+    [station]="-party hobbit -at 14:1:5:0 -script $boot,560:p,790:w -frames 1140 -film 780:1140:2"
+    [profile]="-party hobbit -script $boot,560:p,760:e,820:3,920:i -frames 1140 -film 740:1140:2"
 )
-order=(title menu walk market combat sage choice rune name)
+order=(title menu walk market combat sage choice rune name drawing sanctuary shop mausoleum station profile)
 for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
 (($#)) && order=("$@")
 record() {
