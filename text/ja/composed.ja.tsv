@@ -1,0 +1,213 @@
+key	source	translation	status	note
+code:UUKRUL.LIB:1877	It has 	ボタンは	draft	
+code:UUKRUL.LIB:187F	one	1 つ	draft	
+code:UUKRUL.LIB:1883	two	2 つ	draft	
+code:UUKRUL.LIB:1887	three	  3 つ	draft	
+code:UUKRUL.LIB:188D	four	4 つ	draft	
+code:UUKRUL.LIB:1892	 button:	：	draft	
+code:UUKRUL.LIB:189E	 buttons:	：	draft	
+code:UUKRUL.LIB:18A8	Press 	押す: 	draft	
+code:UUKRUL.LIB:18AF	, or	 か	draft	
+code:UUKRUL.LIB:1DC0	there is a 	→がある	part	
+code:UUKRUL.LIB:1DCC	 it	それ	part	
+code:UUKRUL.LIB:1DFC	 them	それら	part	
+code:UUKRUL.LIB:1E55	^ is dead	^は死んでいる。	draft	
+code:UUKRUL.LIB:1E5F	^ picks	^が→を	part	
+code:UUKRUL.LIB:1E67	 up	拾い上げた	part	
+code:UUKRUL.LIB:25F2	a die face marked 	さいころの →の目が刻まれている	part	
+code:UUKRUL.LIB:2605	 is carved here		part	
+code:UUKRUL.OVR:E265	Amulets.Tbl		skip	
+code:UUKRUL.OVR:E271	RUNES.Fnt		skip	
+code:UUKRUL.OVR:EA1B	TPORTS.Tbl		skip	
+code:UUKRUL.OVR:11887	-		skip	
+code:UUKRUL.OVR:122C9	*		skip	
+code:UUKRUL.OVR:13A88	, and] 	。さらに]	part	
+code:UUKRUL.OVR:13A90	 has fallen	が下がった	part	
+code:UUKRUL.OVR:13B30	 experience points	 失った	part	
+code:UUKRUL.OVR:13B43	the resurrection succeeds,^ is alive again.[ has lost 	復活は成功し、^は生き返った。[は経験値を 	part	
+code:UUKRUL.OVR:144DB	WUR QANAR WUR STILOR WUR KAS		skip	點火禱文的最後一句，要玩家輸入
+code:UUKRUL.OVR:14896	%		skip	英鎊符號
+code:UUKRUL.OVR:154B1	<		skip	代入物品名用
+code:UUKRUL.OVR:154B3	>		skip	
+code:UUKRUL.OVR:15CF7	~ is awarded a ring of 	~は→の指輪を授かった	part	
+code:UUKRUL.OVR:15D10	 in the arkana of 	。アルカナは	part	
+code:UUKRUL.OVR:15D23	all 15	全 15	part	
+code:UUKRUL.OVR:15D2A	the first 	最初の 	part	
+code:UUKRUL.OVR:15D35	you may read 		part	
+code:UUKRUL.OVR:15D43	 passages from the archives	 節の記録を読める	part	
+code:UUKRUL.OVR:160BE	} is awarded an anointed 	}は聖別された→の指輪を授かった	part	
+code:UUKRUL.OVR:160D9	 ring from the god 	。授けた神は 	part	
+code:UUKRUL.OVR:16674	squares	四角	part	
+code:UUKRUL.OVR:1667C	diamonds	菱形	part	
+code:UUKRUL.OVR:16721	On the wall here is a painted pattern showing 	ここの壁に図柄が描かれている。	part	
+code:UUKRUL.OVR:16750	 above 	、その下に	part	
+code:UUKRUL.OVR:16847	There is a	ここの床に	part	
+code:UUKRUL.OVR:16852	 stain on the floor here, covering 	染みがあり、	part	
+code:UUKRUL.OVR:16876	 small indentation	小さなくぼみを覆っている	part	
+code:UUKRUL.OVR:16C54	You have released 	君たちはすでに	part	
+code:UUKRUL.OVR:16C67	 of the clamps already	留め具を外した	part	
+code:UUKRUL.OVR:16FDB	Open"	開」	part	
+code:UUKRUL.OVR:16FE1	Closed"	閉」	part	
+code:UUKRUL.OVR:16FE9	It reads "Turbine Gate A: 	こう書かれている。「タービンゲート A：	part	
+code:UUKRUL.OVR:171D9	STRIYA		skip	站名，要玩家輸入
+code:UUKRUL.OVR:171E0	NUZILN		skip	站名，要玩家輸入
+code:UUKRUL.OVR:17588	a readout is built into a copper cabinet...	銅の戸棚に表示器がはめ込まれている⋯⋯	draft	
+code:UUKRUL.OVR:175B4	"All quadrants secure."	「全象限、停止中。」	draft	
+code:UUKRUL.OVR:175CC	"North quadrant armed."	「北の象限、起動。」	draft	
+code:UUKRUL.OVR:175E4	"East quadrant armed."	「東の象限、起動。」	draft	
+code:UUKRUL.OVR:175FB	"South quadrant armed."	「南の象限、起動。」	draft	
+code:UUKRUL.OVR:17613	"West quadrant armed."	「西の象限、起動。」	draft	
+code:UUKRUL.OVR:17716	AVCLREY		skip	資料
+code:UUKRUL.OVR:1771E	Latch X	掛け金 X	draft	
+code:UUKRUL.OVR:17726	mechanism restarted	仕掛けが再始動した	draft	
+code:UUKRUL.OVR:1773A	1 step left	残り 1 歩。	draft	
+code:UUKRUL.OVR:17746	 steps left	 歩残っている	part	
+code:UUKRUL.OVR:17753	1 latch left	掛け金残り 1	draft	
+code:UUKRUL.OVR:17760	 latches left	 つの掛け金が残っている	part	
+code:UUKRUL.OVR:17F99	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:17FA6	RUNES.Fnt		skip	
+code:UUKRUL.OVR:187E4	Pits.Tbl		skip	
+code:UUKRUL.OVR:18C9A	} burns a cone of incense to supplicate 	}は香を焚き、→に祈りを捧げた	part	
+code:UUKRUL.OVR:18DCE	the gods	神々	part	
+code:UUKRUL.OVR:1913E	659		skip	
+code:UUKRUL.OVR:19149	 into the lock,[ turns it and the lock springs open!	[が回すと、錠が勢いよく開いた！	part	
+code:UUKRUL.OVR:195AD	There is a secret door in the 	→の壁に隠し扉がある	part	
+code:UUKRUL.OVR:195CC	 wall		part	
+code:UUKRUL.OVR:195E9	96		skip	
+code:UUKRUL.OVR:1961E	9755		skip	
+code:UUKRUL.OVR:19623	 a secret door in the 	。場所は→の壁だ	part	
+code:UUKRUL.OVR:1964D	947		skip	
+code:UUKRUL.OVR:19672	69		skip	
+code:UUKRUL.OVR:1967A	 wall 	の壁が	part	
+code:UUKRUL.OVR:19681	, and you can 	、	part	
+code:UUKRUL.OVR:19690	 of a secret door there		part	
+code:UUKRUL.OVR:19975	, but there is a 	。だが→に縄を結べそうだ	part	
+code:UUKRUL.OVR:19998	 here that you could tie a rope to		part	
+code:UUKRUL.OVR:19A9E	59		skip	
+code:UUKRUL.OVR:19AC9	495		skip	
+code:UUKRUL.OVR:19AEC	694		skip	
+code:UUKRUL.OVR:19AF0	at the far end	←奥を見ると、	part	
+code:UUKRUL.OVR:19AFF	it is pitch black 	真っ暗だ	part	
+code:UUKRUL.OVR:19B12	you can't make out anything 	何も見分けられない	part	
+code:UUKRUL.OVR:19B2F	 faint light 	かすかな光が見える	part	
+code:UUKRUL.OVR:19B3D	 well lit area 	明るい場所がある	part	
+code:UUKRUL.OVR:19B4D	 passage 	通路がある	part	
+code:UUKRUL.OVR:19B57	 glint of light 	きらりと光るものがある	part	
+code:UUKRUL.OVR:19B68	something moves in the shadows 	影の中で何かが動いている	part	
+code:UUKRUL.OVR:19B88	the shaft continues out of sight	縦穴は見えなくなるまで続いている。	draft	
+code:UUKRUL.OVR:19CEB	Pits.Tbl		skip	
+code:UUKRUL.OVR:19FCF	Pits.Tbl		skip	
+code:UUKRUL.OVR:1AA61	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:1B350	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1B35A	~$		skip	
+code:UUKRUL.OVR:1B8BE	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1BC1E	the stars twinkle brightly	星々が明るく瞬いている。	draft	
+code:UUKRUL.OVR:1BC39	the star twinkles brightly	星が明るく瞬いている。	draft	
+code:UUKRUL.OVR:1C05C	1231		skip	啟動序列，供比對
+code:UUKRUL.OVR:1C061	3144		skip	
+code:UUKRUL.OVR:1C066	1344		skip	
+code:UUKRUL.OVR:1C06B	3325		skip	
+code:UUKRUL.OVR:1C085	the readout says "	表示器にこう出ている。「	part	
+code:UUKRUL.OVR:1C098	 quadrant now armed."	の象限を起動。」	part	
+code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied	矛盾：手順を拒否	part	
+code:UUKRUL.OVR:1C288	VGAK		skip	代碼，供比對
+code:UUKRUL.OVR:1C28D	DIVIDE		skip	指令，要玩家輸入
+code:UUKRUL.OVR:1C294	6		skip	
+code:UUKRUL.OVR:1C296	North Quadrant: 1231	北の象限：1231	part	
+code:UUKRUL.OVR:1C2AB	XBHW		skip	
+code:UUKRUL.OVR:1C2B0	ADD		skip	
+code:UUKRUL.OVR:1C2B4	72		skip	
+code:UUKRUL.OVR:1C2B7	East Quadrant: 3144	東の象限：3144	part	
+code:UUKRUL.OVR:1C2CB	LFPW		skip	
+code:UUKRUL.OVR:1C2D0	SUBTRACT		skip	
+code:UUKRUL.OVR:1C2D9	18		skip	
+code:UUKRUL.OVR:1C2DC	South Quadrant: 1344	南の象限：1344	part	
+code:UUKRUL.OVR:1C2F1	BPKQ		skip	
+code:UUKRUL.OVR:1C2F6	MULTIPLY		skip	
+code:UUKRUL.OVR:1C2FF	5		skip	
+code:UUKRUL.OVR:1C301	West Quadrant: 3325	西の象限：3325	part	
+code:UUKRUL.OVR:1C315	The display reads "	表示板にこう出ている。「	part	
+code:UUKRUL.OVR:1CAA3	SSLRROLLLO		skip	
+code:UUKRUL.OVR:1D1C6	*		skip	
+code:UUKRUL.OVR:20451	-		skip	
+code:UUKRUL.OVR:20507	Apply to	誰に	draft	
+code:UUKRUL.OVR:20510	Who will	誰が	draft	
+code:UUKRUL.OVR:20ECF	AEWF		skip	
+code:UUKRUL.OVR:2112F	Spells.Tbl		skip	
+slice:UUKRUL.LIB:25DF:0	I	I	part	
+slice:UUKRUL.LIB:25DF:3	II	II	part	
+slice:UUKRUL.LIB:25DF:6	III	III	part	
+slice:UUKRUL.LIB:25DF:9	IV	IV	part	
+slice:UUKRUL.LIB:25DF:12	V	V	part	
+slice:UUKRUL.LIB:25DF:15	VI	VI	part	
+slice:UUKRUL.OVR:15A5C:4	Iron	鉄	part	
+slice:UUKRUL.OVR:15A5C:10	Copper	銅	part	
+slice:UUKRUL.OVR:15A5C:18	Silver	銀	part	
+slice:UUKRUL.OVR:15A5C:28	Gold	金	part	
+slice:UUKRUL.OVR:15A5C:32	Platinum	白金	part	
+slice:UUKRUL.OVR:15A5C:41	Crystal	水晶	part	
+slice:UUKRUL.OVR:15CC4:6	Fire	炎	part	
+slice:UUKRUL.OVR:15CC4:15	Frost	霜	part	
+slice:UUKRUL.OVR:15CC4:33	Healing	治癒	part	
+slice:UUKRUL.OVR:15CC4:41	Knowledge	知識	part	
+slice:UUKRUL.OVR:16094:0	Ufthu	Ufthu	part	
+slice:UUKRUL.OVR:16094:7	Drutho	Drutho	part	
+slice:UUKRUL.OVR:16094:14	Golthur	Golthur	part	
+slice:UUKRUL.OVR:16094:21	Fshofth	Fshofth	part	
+slice:UUKRUL.OVR:1665F:0	two	2 つの	part	
+slice:UUKRUL.OVR:1665F:5	three	3 つの	part	
+slice:UUKRUL.OVR:1665F:10	four	4 つの	part	
+slice:UUKRUL.OVR:1665F:15	five	5 つの	part	
+slice:UUKRUL.OVR:167FD:0	`crimson	深紅の	part	
+slice:UUKRUL.OVR:167FD:8	`maroon	えび茶色の	part	
+slice:UUKRUL.OVR:167FD:16	n`ochre	黄土色の	part	
+slice:UUKRUL.OVR:167FD:24	`violet	すみれ色の	part	
+slice:UUKRUL.OVR:1681E:0	a	1 つの	part	
+slice:UUKRUL.OVR:1681E:5	two	2 つの	part	
+slice:UUKRUL.OVR:1681E:10	three	3 つの	part	
+slice:UUKRUL.OVR:1681E:15	four	4 つの	part	
+slice:UUKRUL.OVR:1681E:20	five	5 つの	part	
+slice:UUKRUL.OVR:1681E:25	six	6 つの	part	
+slice:UUKRUL.OVR:1681E:30	seven	7 つの	part	
+slice:UUKRUL.OVR:1681E:35	eight	8 つの	part	
+slice:UUKRUL.OVR:16C3A:0	one	1 つの	part	
+slice:UUKRUL.OVR:16C3A:5	two	2 つの	part	
+slice:UUKRUL.OVR:16C3A:10	three	3 つの	part	
+slice:UUKRUL.OVR:16C3A:15	four	4 つの	part	
+slice:UUKRUL.OVR:16C3A:20	five	5 つの	part	
+slice:UUKRUL.OVR:19116:0	fits snugly	は錠前にぴったり合った。	part	
+slice:UUKRUL.OVR:19116:13	slips easily	は錠前にするりと入った。	part	
+slice:UUKRUL.OVR:19116:26	fits securely	は錠前にしっかり収まった。	part	
+slice:UUKRUL.OVR:19598:0	North	北	part	
+slice:UUKRUL.OVR:19598:5	East	東	part	
+slice:UUKRUL.OVR:19598:10	South	南	part	
+slice:UUKRUL.OVR:19598:15	West	西	part	
+slice:UUKRUL.OVR:195D2:0	\x7f discovers	\x7fが→を見つけた	part	
+slice:UUKRUL.OVR:195D2:11	\x7f finds	\x7fが→を探し当てた	part	
+slice:UUKRUL.OVR:195EC:0	`evidence of	隠し扉の形跡	part	
+slice:UUKRUL.OVR:195EC:16	`the outline of	隠し扉の輪郭	part	
+slice:UUKRUL.OVR:195EC:32	`the presence of	隠し扉の気配	part	
+slice:UUKRUL.OVR:1963A:0	glows	光り	part	
+slice:UUKRUL.OVR:1963A:6	moves	動き	part	
+slice:UUKRUL.OVR:1963A:12	throbs	脈打ち	part	
+slice:UUKRUL.OVR:19651:0	detect the shape	隠し扉の形が見て取れる	part	
+slice:UUKRUL.OVR:19651:16	discern the form	隠し扉の姿が浮かび上がる	part	
+slice:UUKRUL.OVR:19987:0	rock	岩	part	
+slice:UUKRUL.OVR:19987:4	crag	岩角	part	
+slice:UUKRUL.OVR:19987:8	ring	鉄の輪	part	
+slice:UUKRUL.OVR:19987:12	hook	鉤	part	
+slice:UUKRUL.OVR:19A83:0	there is a		part	
+slice:UUKRUL.OVR:19A83:13	you can see a		part	
+slice:UUKRUL.OVR:19AA1:0	below	←下を見ると、	part	
+slice:UUKRUL.OVR:19AA1:13	down there	←見下ろすと、	part	
+slice:UUKRUL.OVR:19AA1:26	at the bottom	←底を見ると、	part	
+slice:UUKRUL.OVR:19ACD:0	above	←上を見ると、	part	
+slice:UUKRUL.OVR:19ACD:10	up there	←見上げると、	part	
+slice:UUKRUL.OVR:19ACD:20	at the top	←てっぺんを見ると、	part	
+slice:UUKRUL.OVR:1C070:0	North	北	part	
+slice:UUKRUL.OVR:1C070:5	East	東	part	
+slice:UUKRUL.OVR:1C070:10	South	南	part	
+slice:UUKRUL.OVR:1C070:15	West	西	part	
+join:shrine	Shrine of *:	* の祠：	draft	
+join:no-suitable	No suitable *	使える*がない	draft	
+join:successor	* takes up the possessions passed on from^, dons] Soul Amulet, and joins your party	*は^の遺品を受け継ぎ、魂の護符を身につけて仲間に加わった。	draft	

@@ -1,0 +1,167 @@
+key	source	translation	status	note
+monster:0	Dog	개	draft	
+monster:1	Pack Dog	들개	draft	
+monster:2	Hunting Dog	사냥개	draft	
+monster:3	Rat	쥐	draft	
+monster:4	Large Rat	큰 쥐	draft	
+monster:5	Bat	박쥐	draft	
+monster:6	Cave Bat	동굴 박쥐	draft	
+monster:7	Vampire Bat	흡혈 박쥐	draft	
+monster:8	Small Humanoid	작은 인간형	draft	
+monster:9	Goblin	고블린	draft	
+monster:10	Half-goblin	반고블린	draft	
+monster:11	Shapeless Mass	형체 없는 덩이	draft	
+monster:12	Amorphous Glob	부정형 점액	draft	
+monster:13	Purple Slime	보라 점액	draft	
+monster:14	Skeleton	해골병	draft	
+monster:16	Giant Ant	거대 개미	draft	
+monster:17	Mutant Ant	변종 개미	draft	
+monster:18	Large Crab	큰 게	draft	
+monster:19	Mutant Crab	변종 게	draft	
+monster:20	Armed Man	무장한 남자	draft	
+monster:21	Merchant	상인	draft	
+monster:22	Brigand	산적	draft	
+monster:23	Orc	오크	draft	
+monster:24	Brown Orc	갈색 오크	draft	
+monster:25	Blue Orc	청색 오크	draft	
+monster:26	Figure In Gray	회색 옷의 인물	draft	
+monster:27	Hooded Spy	두건 쓴 첩자	draft	
+monster:28	Master Spy	첩자 우두머리	draft	
+monster:29	Wolf	늑대	draft	
+monster:30	Savage Wolf	사나운 늑대	draft	
+monster:31	Shadow Wolf	그림자 늑대	draft	
+monster:32	Corpse	시체	draft	
+monster:33	Undead Corpse	되살아난 시체	draft	
+monster:34	Zombie	좀비	draft	
+monster:41	Scorpion	전갈	draft	
+monster:43	Huge Worm	거대 벌레	draft	
+monster:44	Sharruk	샤룩	draft	
+monster:45	Mutant Worm	변종 벌레	draft	
+monster:46	Orc	오크	draft	
+monster:47	Red Orc	적색 오크	draft	
+monster:48	Orc Warrior	오크 전사	draft	
+monster:49	Small Demon	꼬마 악마	draft	
+monster:50	Imp	임프	draft	
+monster:51	Minor Demon	하급 악마	draft	
+monster:52	Rat	쥐	draft	
+monster:53	Plague Rat	역병 쥐	draft	
+monster:54	Were Rat	쥐 인간	draft	
+monster:55	Rancid Mold	썩은 곰팡이	draft	
+monster:56	Fetid Ichor	악취 고름	draft	
+monster:57	Shrieking Bird	비명새	draft	
+monster:58	Blood Hawk	핏빛 매	draft	
+monster:59	Shadow Hawk	그림자 매	draft	
+monster:60	Orc	오크	draft	
+monster:61	Orc Chieftain	오크 족장	draft	
+monster:62	Orc Leader	오크 두목	draft	
+monster:78	Acid Reptile	산성 파충류	draft	
+monster:79	Krefator	크레파토르	draft	
+monster:81	Wolf	늑대	draft	
+monster:82	Hell Hound	지옥견	draft	
+monster:83	Spectral Hunter	유령 사냥꾼	draft	
+monster:84	Giant Spider	거대 거미	draft	
+monster:85	Shadow Spider	그림자 거미	draft	
+monster:86	Armed Man	무장한 남자	draft	
+monster:87	Thief	도둑	draft	
+monster:88	Assassin	암살자	draft	
+monster:89	Orc	오크	draft	
+monster:90	Gray Orc	회색 오크	draft	
+monster:91	Orc Captain	오크 대장	draft	
+monster:92	Robed Man	로브의 남자	draft	
+monster:93	Wizard	마도사	draft	
+monster:94	Conjurer	소환사	draft	
+monster:95	Giant Bat	거대 박쥐	draft	
+monster:96	Mutant Bat	변종 박쥐	draft	
+monster:97	Huge Bird	거대 새	draft	
+monster:98	Moa	모아	draft	
+monster:100	Armed Skeleton	무장 해골병	draft	
+monster:101	Skeletal Phantom	해골 환영	draft	
+monster:102	Cave Dweller	동굴 거주자	draft	
+monster:103	Troglodite	혈거인	draft	
+monster:104	Minor Golem	하급 골렘	draft	
+monster:105	Orc	오크	draft	
+monster:106	Black Orc	흑색 오크	draft	
+monster:107	Centurion	백부장	draft	
+monster:111	Fire Lizard	불도마뱀	draft	
+monster:112	Salamander	샐러맨더	draft	
+monster:113	Phoenix Lizard	불사조 도마뱀	draft	
+monster:114	Giant Beetle	거대 딱정벌레	draft	
+monster:115	Mutant Beetle	변종 딱정벌레	draft	
+monster:116	Creeping Fungus	기는 균류	draft	
+monster:117	Magic Mushroom	마법 버섯	draft	
+monster:119	Robed Woman	로브의 여자	draft	
+monster:120	Hoare Witch	서리 마녀	draft	
+monster:121	Black Witch	검은 마녀	draft	
+monster:122	Snake	뱀	draft	
+monster:123	Viper	독사	draft	
+monster:124	Death Adder	죽음의 살무사	draft	
+monster:125	Ghastly Vision	섬뜩한 환영	draft	
+monster:126	Spectre	망령	draft	
+monster:127	Ghast	가스트	draft	
+monster:128	Orc	오크	draft	
+monster:129	Orcish Lord	오크 영주	draft	
+monster:130	Orcish General	오크 장군	draft	
+monster:131	Monk	수도승	draft	
+monster:132	Master Monk	대수도승	draft	
+monster:133	Frost Spirit	서리 정령	draft	
+monster:160	Morszahni	모르자흐니	draft	
+monster:161	Morszerahl	모르제랄	draft	
+monster:162	Red Floating Eye	붉은 부유 눈	draft	
+monster:163	Gortonkleer	고르톤클리어	draft	
+monster:164	Kimmendryx	키멘드릭스	draft	
+monster:165	Fuming Organism	연기 생물	draft	
+monster:166	Fuming Amoeba	연기 아메바	draft	
+monster:167	Mutant Cell	변종 세포	draft	
+monster:168	Small Fish	작은 물고기	draft	
+monster:169	Dire Guppy	흉포한 구피	draft	
+monster:171	Sorceror	요술사	draft	
+monster:172	Shaman	주술사	draft	
+monster:176	Gruesome Corpse	끔찍한 시체	draft	
+monster:177	Hag	노파	draft	
+monster:178	Nether Witch	명계의 마녀	draft	
+monster:179	Frost Lizard	서리 도마뱀	draft	
+monster:180	Salatrix	살라트릭스	draft	
+monster:182	Troll	트롤	draft	
+monster:183	Major Golem	상급 골렘	draft	
+monster:184	Flame Spirit	불꽃 정령	draft	
+monster:185	Morszutu	모르주투	draft	
+monster:186	Morszuleth	모르줄레스	draft	
+monster:188	Armed Man	무장한 남자	draft	
+monster:189	Samurai	사무라이	draft	
+monster:190	Ronin	낭인	draft	
+monster:191	Groaning Spirit	신음하는 혼령	draft	
+monster:192	Banshee	밴시	draft	
+monster:193	Wailing Ghost	통곡하는 유령	draft	
+monster:194	Flying Snake	나는 뱀	draft	
+monster:195	Winged Serpent	날개 달린 뱀	draft	
+monster:196	Couatl	코아틀	draft	
+monster:197	Slimy Mass	끈적한 덩이	draft	
+monster:199	Sentient Slime	지성 점액	draft	
+monster:201	Giant	거인	draft	
+monster:202	Stone Giant	돌 거인	draft	
+monster:203	Beguiling Woman	매혹하는 여자	draft	
+monster:204	Lamia	라미아	draft	
+monster:206	Dragon	용	draft	
+monster:207	Ice Dragon	얼음 용	draft	
+monster:209	Malign Being	사악한 존재	draft	
+monster:210	Wight	와이트	draft	
+monster:211	Lich	리치	draft	
+monster:212	Spectral Being	영체	draft	
+monster:213	Daemon	마신	draft	
+monster:214	Demonic Phantom	악마의 환영	draft	
+monster:215	Dinosaur	공룡	draft	
+monster:216	Tyrannosaur	폭군룡	draft	
+monster:217	Necromancer	강령술사	draft	
+monster:218	Arch Mage	대마법사	draft	
+monster:237	Dragon	용	draft	
+monster:238	Fire Drake	화룡	draft	
+monster:240	Malign Shadow	사악한 그림자	draft	
+monster:241	Wraith	원령	draft	
+monster:243	Diabolic Phantom	마성의 환영	draft	
+monster:244	Devil	마귀	draft	
+monster:246	Mighty Creature	강대한 생물	draft	
+monster:247	Titan	타이탄	draft	
+monster:249	Umbral Presence	어둠의 존재	draft	
+monster:250	Uukrul	우크룰	draft	
+monster:252	Eel	장어	draft	
+monster:253	Electric Eel	전기 장어	draft	

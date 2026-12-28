@@ -1,0 +1,89 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:11740	You have: %	      所持金：%	draft	
+code:UUKRUL.OVR:11889	(one only)	（1 点限り）	draft	
+code:UUKRUL.OVR:11894	Select item to buy,  ~< ~> for more items.  ~$ to exit.	買う物品を選択、~< ~> 他の物品。~$ 終了	draft	
+code:UUKRUL.OVR:118CC	That will cost you %	                代金は %	draft	
+code:UUKRUL.OVR:118E1	.  Will you pay (~y/~n) ?	。支払う (~y/~n)？	draft	
+code:UUKRUL.OVR:118FB	(~1-~4) to take item.  ~$ to cancel.	(~1-~4) 受け取る。~$ 取消	draft	
+code:UUKRUL.OVR:11920	^ can't wear that	^には着けられない。	draft	
+code:UUKRUL.OVR:11932	^ can't use that	^には使えない。	draft	
+code:UUKRUL.OVR:11943	^ can't use that yet	^にはまだ使えない。	draft	
+code:UUKRUL.OVR:11998	You can't afford that.	お金が足りない。	draft	
+code:UUKRUL.OVR:124CF	Sell whose items (~1-~4) ?	誰の物品を売る (~1-~4)？	draft	
+code:UUKRUL.OVR:124EB	Select item to sell,  (~1-~4) for others.  ~$ to exit.	売る物品を選択、(~1-~4) 他の人。~$ 終了	draft	
+code:UUKRUL.OVR:1252C	Sorry, I don't buy broken stuff.	悪いね、壊れた物は買わないよ。	draft	
+code:UUKRUL.OVR:1254D	Sorry, that's of no use to me.	悪いね、それは使い道がないよ。	draft	
+code:UUKRUL.OVR:1256C	I'll buy that for %	         買い取り額は %	draft	
+code:UUKRUL.OVR:12580	.  Will you sell (~y/~n) ?	。売る (~y/~n)？	draft	
+code:UUKRUL.OVR:12AB0	Food Rations:  (you have 	携帯食：（所持 	draft	
+code:UUKRUL.OVR:12ACA	none)	なし）	draft	
+code:UUKRUL.OVR:12AD0	 units)	 食）	draft	
+code:UUKRUL.OVR:12AD8	That is all you can carry.	これ以上は持てない。	draft	
+code:UUKRUL.OVR:12AF3	~Thurgood Inc. iron rations	~T サーグッド社 携帯食	draft	
+code:UUKRUL.OVR:12B0F	100 units for %79	100 食 %79	draft	
+code:UUKRUL.OVR:12B21	~Subterranean Sports rations	~S 地底スポーツ 携帯食	draft	
+code:UUKRUL.OVR:12B3E	60 units for %49	60 食 %49	draft	
+code:UUKRUL.OVR:12B5A	You can't afford those.	お金が足りない。	draft	
+code:UUKRUL.OVR:12DA8	| SILDAR'S SUPPLY SHOP |	| シルダー補給店 |	draft	
+code:UUKRUL.OVR:12DC1	~Buy some items	~B 買う	draft	
+code:UUKRUL.OVR:12DD1	~Sell some items	~S 売る	draft	
+code:UUKRUL.OVR:12DE2	~Food rations	~F 食料	draft	
+code:UUKRUL.OVR:12DFF	~$ to leave the shop	~$ 店を出る	draft	
+code:UUKRUL.OVR:1329D	Fighters	戦士	draft	
+code:UUKRUL.OVR:132A6	Paladins	聖騎士	draft	
+code:UUKRUL.OVR:132AF	Priests	司祭	draft	
+code:UUKRUL.OVR:132B7	Magicians	魔術師	draft	
+code:UUKRUL.OVR:132C1	The Guild:	ギルド：	draft	
+code:UUKRUL.OVR:132CC	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:132E0	~Choose successor	~C 後継者を選ぶ	draft	
+code:UUKRUL.OVR:13300	~$ don't choose yet	~$ まだ選ばない	draft	
+code:UUKRUL.OVR:13D81	The Mausoleum:	霊廟：	draft	
+code:UUKRUL.OVR:13D90	(~1-~4) to present a	(~1-~4) 大司祭に	draft	
+code:UUKRUL.OVR:13DA5	body to high priest	遺体を託す	draft	
+code:UUKRUL.OVR:13DB9	~$ to enter Guild	~$ ギルドに入る	draft	
+code:UUKRUL.OVR:13DCB	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:13DD7	^ is not dead	^は死んでいない。	draft	
+code:UUKRUL.OVR:13E12	~Pay for resurrection	~P 復活の代金を払う	draft	
+code:UUKRUL.OVR:13E28	~Abandon the body	~A 遺体をあきらめる	draft	
+code:UUKRUL.OVR:13E51	You can't afford that	お金が足りない	draft	
+code:UUKRUL.OVR:14898	Will you pay (~y/~n) ?	支払う (~y/~n)？	draft	
+code:UUKRUL.OVR:149BF	The Forge:	鍛冶場：	draft	
+code:UUKRUL.OVR:149CA	(~1-~4) repair weapon	(~1-~4) 武器の修理	draft	
+code:UUKRUL.OVR:149E0	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:14E50	The Hospice:	施療院：	draft	
+code:UUKRUL.OVR:14E5D	~Cure all diseases	~C 病気をすべて治す	draft	
+code:UUKRUL.OVR:14E70	~Heal all wounds	~H 傷をすべて癒す	draft	
+code:UUKRUL.OVR:14E81	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:14E8D	Curing diseases...	病気を治療中⋯⋯	draft	
+code:UUKRUL.OVR:14EB3	Healing wounds...	傷を治療中⋯⋯	draft	
+code:UUKRUL.OVR:1528A	Select item	   物品を選択	draft	
+code:UUKRUL.OVR:15296	,  ~> for more	、~> 続き	draft	
+code:UUKRUL.OVR:155CD	Sagaris' study:	サガリスの書斎：	draft	
+code:UUKRUL.OVR:155DD	(~1-~4) to present item	(~1-~4) 物品を見せる	draft	
+code:UUKRUL.OVR:155F5	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:15620	The sage examines your item...	賢者が物品を調べている⋯⋯	draft	
+code:UUKRUL.OVR:1563F	(~1-~4) for more items	(~1-~4) 他の物品	draft	
+code:UUKRUL.OVR:15C8D	Circle of Magicians:	魔術師の環：	draft	
+code:UUKRUL.OVR:15CA2	~Consult the archives	~C 記録庫を調べる	draft	
+code:UUKRUL.OVR:15CB8	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:15D5F	Which passage do	どの節を	draft	
+code:UUKRUL.OVR:15D70	you wish to read:	読むか：	draft	
+code:UUKRUL.OVR:15D82	you may not read that passage	その節は読めない	draft	
+code:UUKRUL.OVR:1696B	Eight Levers:	8 本のレバー：	draft	
+code:UUKRUL.OVR:16979	(~1-~8) to pull a lever	(~1-~8) レバーを引く	draft	
+code:UUKRUL.OVR:16991	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:16C7E	Heart Urn:	心臓の壺：	draft	
+code:UUKRUL.OVR:16C89	~Insert a stone heart	~I 石の心臓を入れる	draft	
+code:UUKRUL.OVR:16C9F	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:16CAB	nobody has a stone heart	石の心臓がない	draft	
+code:UUKRUL.OVR:16CC4	^ takes the glass heart	^はガラスの心臓を取った。	draft	
+code:UUKRUL.OVR:17005	Turbine Gate:	タービンゲート：	draft	
+code:UUKRUL.OVR:17013	~Turn the wheel	~T 輪を回す	draft	
+code:UUKRUL.OVR:17023	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:171A9	Carriage Control:	車両制御：	draft	
+code:UUKRUL.OVR:171BB	Speak a command:	指令を唱えよ：	draft	
+code:UUKRUL.OVR:171CC	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:18DEA	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:1BA46	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:1BB33	~$ to leave	~$ 立ち去る	draft	
+code:UUKRUL.OVR:1C050	~$ to leave	~$ 立ち去る	draft	

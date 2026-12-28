@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
 # 開繁中版視窗。程式在容器內執行，畫面透過主機的 X11 顯示。
 #   tools/play.sh [uukrul-play 的參數…]     例：tools/play.sh -party hobbit
-#   tools/play.sh -lang zh-CN …             一開始就用簡體；不給就用上次在工具列選的
+#   tools/play.sh -lang ja …                一開始就用日文，也可以是 zh-CN 或 ko；不給就用上次在工具列選的
 #   tools/play.sh locale                    備妥 zh_TW 語系資料，才能用主機的輸入法打中文名（只需一次）
 #   tools/play.sh smoke                     在虛擬顯示器跑一遍，截圖放 workplace/play/smoke/
 # 存檔在 workplace/play/save/，第一次由原版複製，之後沿用。截圖在 workplace/play/screenshots/。
@@ -13,21 +13,21 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$root/workplace"
 test -x "$work/bin/uukrul-play" || { echo "缺 uukrul-play，先跑 tools/probe.sh build" >&2; exit 1; }
 test -f "$work/font/uukrul-zh-TW.golemfnt" || { echo "缺字型，先跑 tools/run.sh font" >&2; exit 1; }
-test -d "$work/original/drkhrtuu" && test -d "$root/text"
+test -d "$work/original/drkhrtuu" && test -d "$root/text/ja" && test -d "$root/text/ko"
 mkdir -p "$work/play"
 if [[ "${1:-}" == locale ]]; then # ibus 的 X 服務不接受 C.UTF-8；資料由測試映像 tools/docker/ime.Dockerfile 取得
     mkdir -p "$work/locale"
     exec timeout 60 docker run --rm --pull=never --name "uukrul-locale-$$" --network none --memory 256m --cpus 1 --pids-limit 32 \
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -v "$work/locale:/out" --entrypoint cp \
-        uukrul-ime:r2 -r /locale/zh_TW.UTF-8 /out/
+        uukrul-ime:r3 -r /locale/zh_TW.UTF-8 /out/
 fi
-text=/text cn=()
-if [[ -d "$work/text-zh-CN" ]]; then cn=(-v "$work/text-zh-CN:/text-zh-CN:ro"); fi
+text=/text cn=(-v "$root/text/ja:/text-ja:ro" -v "$root/text/ko:/text-ko:ro")
+if [[ -d "$work/text-zh-CN" ]]; then cn+=(-v "$work/text-zh-CN:/text-zh-CN:ro"); fi
 for ((i = 1; i < $#; i++)); do # 語言決定從哪一個譯文目錄開始，參數照樣交給 uukrul-play
     next=$((i + 1))
-    if [[ "${!i}" == -lang && "${!next}" == zh-CN ]]; then text=/text-zh-CN; fi
+    if [[ "${!i}" == -lang && "${!next}" =~ ^(zh-CN|ja|ko)$ ]]; then text=/text-${!next}; fi
 done
-[[ "$text" == /text || ${#cn[@]} -gt 0 ]] || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
+[[ "$text" != /text-zh-CN || -d "$work/text-zh-CN" ]] || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
 base=(--rm --init --pull=never --network none --memory 2g --cpus 2 --pids-limit 256
     --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp
     -v "$work/bin:/app:ro" -v "$work/original/drkhrtuu:/orig:ro" -v "$root/text:/text:ro" "${cn[@]}"

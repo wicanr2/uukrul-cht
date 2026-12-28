@@ -1,0 +1,27 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:10A1B	Use arrow keys to move cursor,  ~Map from there.	방향키로 커서 이동, ~M 그곳을 중심으로 그리기.	draft	
+code:UUKRUL.OVR:10A4C	~Label square,  ~Jump to label,  ~Home.  ~$ to exit.	~L 표시, ~J 표시로 이동, ~H 현재 위치. ~$ 나가기	draft	
+code:UUKRUL.OVR:10B3F	Place which label (~A-~Z) ?	어떤 표시를 (~A-~Z)?	draft	
+code:UUKRUL.OVR:10E46	Jump to which label (~A-~Z) ? 	어느 표시로 (~A-~Z)?	draft	
+code:UUKRUL.OVR:10E65	You haven't used that label.	아직 쓰지 않은 표시다.	draft	
+code:UUKRUL.OVR:11045	You are off the map.	지도 밖이다.	draft	
+code:UUKRUL.OVR:1105A	You can't label that square.	그 칸에는 표시할 수 없다.	draft	
+code:UUKRUL.OVR:11077	You have not explored there yet.	아직 탐험하지 않은 곳이다.	draft	
+code:UUKRUL.OVR:11098	You cannot map past here.	지도는 여기까지다.	draft	
+code:UUKRUL.OVR:114F9	You cannot map this area	이곳은 지도를 그릴 수 없다	draft	
+code:UUKRUL.OVR:1151A	Reading the map...	지도를 읽는 중...	draft	
+code:UUKRUL.OVR:132F2	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:13E3A	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:1A004	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:1A558	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:201FB	 (~1-~4) ?	 (~1-~4)?	draft	
+code:UUKRUL.OVR:204F9	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:20EA0	Call which elemental:	부를 정령:	draft	
+code:UUKRUL.OVR:20EB6	~Air ~Earth ~Water ~Fire	~A 바람 ~E 땅 ~W 물 ~F 불	draft	
+code:UUKRUL.OVR:21120	~$ do nothing	~$ 취소	draft	
+code:UUKRUL.OVR:2129F	Cast your spell:	주문을 외워라:	draft	
+code:UUKRUL.OVR:212B0	Psychic points: 	정신력: 	draft	
+code:UUKRUL.OVR:212C1	Cast on whom	누구에게	draft	
+code:UUKRUL.OVR:212CE	Recite your prayer:	기도문 암송:	draft	
+code:UUKRUL.OVR:212E2	Virtue points: 	덕성: 	draft	
+code:UUKRUL.OVR:212F2	Whose item	누구 물건	draft	

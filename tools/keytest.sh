@@ -13,13 +13,13 @@ work="$root/workplace"
 mode=play out=keytest image=kol-platform-verify:1.26.7-ebiten2.9.9-20261209-r2 lang=(-e LC_ALL=C.UTF-8)
 if [[ "${1:-}" == ime ]]; then # ibus 的 X 服務不接受 C.UTF-8
     engine="${2:-chewing}"
-    case "$engine" in chewing | libpinyin | table:cangjie5) ;; *) echo "沒有測試 $engine 的打法" >&2; exit 2 ;; esac
-    mode="ime $engine" out="keytest-${engine#table:}" image=uukrul-ime:r2 lang=(-e LOCPATH=/locale -e LC_ALL=zh_TW.UTF-8)
+    case "$engine" in chewing | libpinyin | table:cangjie5 | mozc-jp | hangul) ;; *) echo "沒有測試 $engine 的打法" >&2; exit 2 ;; esac
+    mode="ime $engine" out="keytest-${engine#table:}" image=uukrul-ime:r3 lang=(-e LOCPATH=/locale -e LC_ALL=zh_TW.UTF-8)
     shift $#
 elif [[ "${1:-}" == ui ]]; then
     mode=ui out=keytest-ui
     test -d "$work/text-zh-CN" || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }
-    lang+=(-v "$work/text-zh-CN:/text-zh-CN:ro")
+    lang+=(-v "$work/text-zh-CN:/text-zh-CN:ro" -v "$root/text/ja:/text-ja:ro" -v "$root/text/ko:/text-ko:ro")
     shift
 fi
 if [[ "${1:-}" != inside ]]; then
@@ -43,6 +43,20 @@ if [[ "${2:-}" == ime ]]; then # 開輸入法
     export XMODIFIERS=@im=ibus XDG_RUNTIME_DIR=/tmp/run
     mkdir -m 700 /tmp/run
     eval "$(dbus-launch --sh-syntax)"
+    # 日文與韓文的引擎一開始是英數模式，改成直接打假名與韓文
+    mkdir -p "$HOME/.config/mozc"
+    cat >"$HOME/.config/mozc/ibus_config.textproto" <<'MOZC'
+engines {
+  name : "mozc-jp"
+  longname : "Mozc"
+  layout : "default"
+  layout_variant : ""
+  layout_option : ""
+  rank : 80
+}
+active_on_launch: True
+MOZC
+    dconf write /org/freedesktop/ibus/engine/hangul/initial-input-mode "'hangul'"
     ibus-daemon --xim --daemonize --replace --panel=disable 2>/out/ibus.log
     for _ in $(seq 40); do ibus list-engine 2>/dev/null | grep -q " $3 " && break; sleep 0.25; done
     # 視窗只在開啟時接一次輸入法，所以要等 X 服務登記好才開遊戲
@@ -138,6 +152,14 @@ if [[ "${2:-}" == ime ]]; then
         want=王小安 alias=Wangxiaoan
         for code in mg nc jv; do xdotool type --delay 150 "$code"; press space "打出 $code"; done
         open_field "打完三個字" ;;
+    mozc-jp) # Enter 送出組字，那個 Enter 不能送進遊戲
+        want=さくら alias=Sakura
+        xdotool type --delay 150 sakura; settle; shot 2-composing
+        press Return "送出組字"; open_field "按 Enter 送出假名" ;;
+    hangul) # 最後一個音節留在組字區，按 Enter 才送出來，那個 Enter 不能送進遊戲
+        want=김철수 alias=Gimcheolsu
+        xdotool type --delay 150 rlacjftn; settle; shot 2-composing
+        press Return "送出最後一個音節"; open_field "按 Enter 送出音節" ;;
     esac
     shot 2-composed
     xdotool key Return
@@ -154,11 +176,15 @@ if [[ "${2:-}" == ime ]]; then
 fi
 if [[ "${2:-}" == ui ]]; then
     # 位置照 1280×832 的視窗（docs/spec/019）
-    tw=@40,16 cn=@120,16 original=@200,16 cheat=@272,16 unhurt=@553,386 food=@727,386 points=@640,426 money=@640,466 close=@640,506
+    tw=@40,16 cn=@120,16 ja=@192,16 ko=@256,16 original=@328,16 cheat=@400,16 unhurt=@553,386 food=@727,386 points=@640,426 money=@640,466 close=@640,506
     name() { xdotool getwindowname "$win"; }
     first="$(sum)"
     press $cn "切到簡體"; shot 2-simplified
     [[ "$(name)" == *简体中文版 ]] || fail "視窗標題是 $(name)"
+    press $ja "切到日文"; shot 2-japanese
+    [[ "$(name)" == *日本語版 ]] || fail "視窗標題是 $(name)"
+    press $ko "切到韓文"; shot 2-korean
+    [[ "$(name)" == *한국어판 ]] || fail "視窗標題是 $(name)"
     press $original "切到英文原版"; shot 2-original
     press $tw "切回繁體"
     [[ "$(sum)" == "$first" && "$(name)" == *繁體中文版 ]] || fail "切回繁體之後畫面不同，或標題是 $(name)"
@@ -182,7 +208,7 @@ if [[ "${2:-}" == ui ]]; then
     launch; sleep 3; title; shot 7-again
     [[ "$(name)" == *简体中文版 ]] || fail "重開之後視窗標題是 $(name)"
     grep -q '"unhurt": true' /out/settings.json && grep -q '"lang": "zh-CN"' /out/settings.json || fail "設定檔是 $(cat /out/settings.json)"
-    echo "工具列通過：滑鼠切換繁體、簡體、原版，作弊選項生效並存檔，重開後沿用"
+    echo "工具列通過：滑鼠切換四種語言與原版，作弊選項生效並存檔，重開後沿用"
     exit
 fi
 press F12 "切到原版"; shot 2-english

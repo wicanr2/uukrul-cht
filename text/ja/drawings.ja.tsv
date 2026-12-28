@@ -1,0 +1,23 @@
+key	source	translation	status	note
+draw:INSCRIPS.TBL:0	meeting room	会議室	draft	
+draw:INSCRIPS.TBL:7	t fear all in these halls	この広間ではすべてを恐れよ。	draft	
+draw:INSCRIPS.TBL:19	market area temples meeting hall storage	← 市場、神殿  → 集会場、倉庫	draft	
+draw:INSCRIPS.TBL:20	fear alone is the hangman	恐怖のみが絞首人なり。	draft	
+draw:INSCRIPS.TBL:22	urzhut urtehln		skip	兩個聖所名，要照英文輸入
+draw:INSCRIPS.TBL:23	a b c turbine layout	タービン配置図	draft	
+draw:INSCRIPS.TBL:24	turbine gates	タービンゲート	draft	
+draw:INSCRIPS.TBL:25	striya nuziln carriage controls	車両制御図：striya 駅、nuziln 駅	draft	
+draw:INSCRIPS.TBL:26	t upper level	上層	draft	
+draw:INSCRIPS.TBL:27	a b carriage	車両	draft	
+draw:INSCRIPS.TBL:31	t access to hearthall forbidden	HeartHall への立ち入りを禁ず	draft	
+draw:INSCRIPS.TBL:32	v g a k bpkq xbhw l f p w beacon codes	狼煙台の暗号	draft	
+draw:INSCRIPS.TBL:33	m divide u l a t d i d p l subtract y beacon commands	狼煙台の指令：上は除、右は加、下は減、左は乗	draft	
+draw:INSCRIPS.TBL:34	dur sal ren kul gateway a	A の門	draft	
+draw:INSCRIPS.TBL:35	dor tus bir kul gateway b	B の門	draft	
+draw:INSCRIPS.TBL:36	osa sun tek rud gateway c	C の門	draft	
+draw:INSCRIPS.TBL:37	dur sol kol ter gateway d	D の門	draft	
+draw:INSCRIPS.TBL:38	dor dur lor ran gateway e	E の門	draft	
+draw:INSCRIPS.TBL:39	sal ren dur kul gateway f	F の門	draft	
+draw:INSCRIPS.TBL:40	if a path is a key then set mara free	道が鍵であるならば、マーラを解き放て。	draft	
+draw:INSCRIPS.TBL:41	r l e a c v y if a path is a key then set mara free	道が鍵であるならば、マーラを解き放て。	draft	
+draw:INSCRIPS.TBL:42	r e l e a s e as am i passed so am i sought	我が通られるごとく、我は求められる。	draft	

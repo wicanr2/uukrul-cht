@@ -1,0 +1,23 @@
+key	source	translation	status	note
+draw:INSCRIPS.TBL:0	meeting room	회의실	draft	
+draw:INSCRIPS.TBL:7	t fear all in these halls	이 홀에서는 모든 것을 두려워하라.	draft	
+draw:INSCRIPS.TBL:19	market area temples meeting hall storage	← 시장, 신전  → 집회장, 창고	draft	
+draw:INSCRIPS.TBL:20	fear alone is the hangman	두려움만이 교수형 집행인이다.	draft	
+draw:INSCRIPS.TBL:22	urzhut urtehln		skip	兩個聖所名，要照英文輸入
+draw:INSCRIPS.TBL:23	a b c turbine layout	터빈 배치도	draft	
+draw:INSCRIPS.TBL:24	turbine gates	터빈 게이트	draft	
+draw:INSCRIPS.TBL:25	striya nuziln carriage controls	객차 제어도: striya 역, nuziln 역	draft	
+draw:INSCRIPS.TBL:26	t upper level	상층	draft	
+draw:INSCRIPS.TBL:27	a b carriage	객차	draft	
+draw:INSCRIPS.TBL:31	t access to hearthall forbidden	HeartHall 출입 금지	draft	
+draw:INSCRIPS.TBL:32	v g a k bpkq xbhw l f p w beacon codes	봉화대 암호	draft	
+draw:INSCRIPS.TBL:33	m divide u l a t d i d p l subtract y beacon commands	봉화대 명령: 위 나누기, 우 더하기, 아래 빼기, 좌 곱하기	draft	
+draw:INSCRIPS.TBL:34	dur sal ren kul gateway a	A 관문	draft	
+draw:INSCRIPS.TBL:35	dor tus bir kul gateway b	B 관문	draft	
+draw:INSCRIPS.TBL:36	osa sun tek rud gateway c	C 관문	draft	
+draw:INSCRIPS.TBL:37	dur sol kol ter gateway d	D 관문	draft	
+draw:INSCRIPS.TBL:38	dor dur lor ran gateway e	E 관문	draft	
+draw:INSCRIPS.TBL:39	sal ren dur kul gateway f	F 관문	draft	
+draw:INSCRIPS.TBL:40	if a path is a key then set mara free	길이 곧 열쇠라면 마라를 풀어 주어라.	draft	
+draw:INSCRIPS.TBL:41	r l e a c v y if a path is a key then set mara free	길이 곧 열쇠라면 마라를 풀어 주어라.	draft	
+draw:INSCRIPS.TBL:42	r e l e a s e as am i passed so am i sought	내가 지나온 대로, 그대로 나를 찾으리라.	draft	

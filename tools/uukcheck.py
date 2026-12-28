@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-"""檢查 text/*.zh-TW.tsv。經 tools/run.sh 執行，有錯誤時以 1 結束。"""
+"""檢查 text/*.zh-TW.tsv，或 text/<語言>/ 的日文、韓文譯文。經 tools/run.sh check [ja|ko] 執行，有錯誤時以 1 結束。"""
 import sys
 from collections import Counter
 from pathlib import Path
 
+import langs
 from uuktext import unescape
 
 HEADER = ["key", "source", "translation", "status", "note"]
@@ -84,6 +85,28 @@ def conflicts(files):
     return errors
 
 
+def option_conflicts(files):
+    """訊息裡用 / 分開的選項，畫面上一次印一個。同一個選項不能有兩種譯文，比對規則同 apps/uukrul/loose.go。"""
+    loosen = lambda text: text.strip().removesuffix(".").lower()
+    errors, first = [], {}
+    for name, text in files.items():
+        for n, line in enumerate(text.split("\n")[1:], 2):
+            cells = line.split("\t")
+            if len(cells) != len(HEADER) or not cells[0].startswith("msg:") or cells[3] in EMPTY:
+                continue
+            source, translation = cells[1].split("/"), cells[2].split("/")
+            pairs = [(cells[1], cells[2])]
+            if len(source) > 1 and len(source) == len(translation):
+                pairs += [(s, t.strip()) for s, t in zip(source, translation)]
+            for s, t in pairs:
+                if not loosen(s) or not t:
+                    continue
+                old, where = first.setdefault(loosen(s), (t, f"{name} 第 {n} 行"))
+                if old != t:
+                    errors.append(f"{name} 第 {n} 行 選項與 {where} 的譯文不同：{loosen(s)}")
+    return errors
+
+
 WIDTHS = {" ": 4, ".": 4, ",": 4, ":": 4, "%": 7}  # 不合字寬規則的字，由執行期量得
 CELL = 4  # 覆繪一格的寬度，原版像素
 CAPTION = 55  # 圖畫的說明另外放在左下角，不受原文寬度限制（docs/spec/023）
@@ -113,9 +136,10 @@ def text_width(serif, text):
     return total
 
 
-def overflow(text, serif, wide):
+def overflow(text, serif, wide, lang="zh-TW"):
     """找出放不進原文寬度的譯文。wide(字) 回報是不是全形。"""
     errors = []
+    local = lang in ("ja", "ko")
     for n, line in enumerate(text.split("\n")[1:], 2):
         cells = line.split("\t")
         if len(cells) != len(HEADER) or cells[3] in EMPTY | {"part"}:
@@ -123,18 +147,21 @@ def overflow(text, serif, wide):
         if cells[0].startswith("join:") or cells[0].startswith("item:") and cells[0].endswith(":desc"):
             continue  # 會嵌進別的句子，或自己印一整行，不以原文寬度為準
         if is_message(cells[0], unescape(cells[1])):
-            english, chinese = (names(unescape(c)) for c in cells[1:3])
+            english, chinese = names(unescape(cells[1])), unescape(cells[2])
+            chinese = langs.names(chinese, lang) if local else names(chinese)
             for width in MESSAGE_WIDTHS:
-                need, room = len(wrap_zh(chinese, width // CELL)), english_lines(serif, english, width)
+                lines = langs.wrap(chinese, width // CELL, lang) if local else wrap_zh(chinese, width // CELL)
+                need, room = len(lines), english_lines(serif, english, width)
                 if need > room:
-                    errors.append(f"第 {n} 行 行數太多：{cells[0]} 寬 {width} 時中文 {need} 行，英文 {room} 行")
+                    errors.append(f"第 {n} 行 行數太多：{cells[0]} 寬 {width} 時譯文 {need} 行，英文 {room} 行")
                     break
             continue
         english = unescape(cells[1])
         room = CAPTION if cells[0].startswith("draw:") else text_width(serif, english) // CELL
         if cells[0].startswith("item:"):  # 清單與標題裡首字可能是大寫
             room = min(room, text_width(serif, english[:1].upper() + english[1:]) // CELL)
-        need = sum(1 + wide(ch) for ch in unescape(cells[2]).replace("~", ""))
+        shown = unescape(cells[2]).replace("~", "")
+        need = sum(1 + wide(ch) for ch in (langs.josa(shown) if lang == "ko" else shown))
         if need > room:
             errors.append(f"第 {n} 行 放不下：{cells[0]} 要 {need} 格，只有 {room} 格")
     return errors
@@ -190,22 +217,47 @@ def read_source(text):
     return {key: unescape(english) for key, english in rows}
 
 
+def scripts(text, lang, glyphs=None):
+    """日文與韓文另外查：混進別的語言的字、助詞的寫法、字型裡沒有的字。"""
+    errors = []
+    for n, line in enumerate(text.split("\n")[1:], 2):
+        cells = line.split("\t")
+        if len(cells) == len(HEADER) and cells[3] not in EMPTY:
+            shown = unescape(cells[2])
+            missing = [ch for ch in shown if ch > "~" and ch != "\x7f" and ch not in "→＿" and glyphs is not None and ch not in glyphs]
+            bad = langs.script_errors(shown, lang) + (["字型沒有：" + "".join(missing)] if missing else [])
+            errors += [f"第 {n} 行 {cells[0]} {e}" for e in bad]
+    return errors
+
+
+def measure(lang):
+    """讀原版字型與 Unifont，回傳 (原版字型, 全形判斷, 有字模的字)；缺檔時是 None。"""
+    serif, unifont = Path("/orig/SERIF.FNT"), Path("/font", "unifont_jp-17.0.05.hex" if lang == "ja" else "unifont_t-17.0.05.hex")
+    if not (serif.is_file() and unifont.is_file()):
+        print("沒有原版字型或 Unifont，略過寬度檢查")
+        return None
+    glyphs = {chr(int(code, 16)): len(bits) == 64 for code, bits in (line.split(":", 1) for line in unifont.read_text("ascii").splitlines())}
+    return serif.read_bytes(), lambda ch: glyphs.get(ch, False), glyphs
+
+
+def examine(text, lang):
+    """檢查一批日文或韓文譯文，內容是完整的五欄。"""
+    errors, fit = check(text, read_source(Path("/text/en.tsv").read_text("utf-8"))), measure(lang)
+    return errors + scripts(text, lang, fit and fit[2]) + (overflow(text, fit[0], fit[1], lang) if fit else [])
+
+
 def main(folder=Path("/text"), lang="zh-TW"):
     source = read_source(Path("/text/en.tsv").read_text("utf-8"))
     seen, failed = set(), False
-    serif, unifont = Path("/orig/SERIF.FNT"), Path("/font/unifont_t-17.0.05.hex")
-    fit = serif.is_file() and unifont.is_file()
-    if fit:
-        hexes = dict(line.split(":", 1) for line in unifont.read_text("ascii").splitlines())
-        wide = lambda ch: len(hexes.get(f"{ord(ch):04X}", "")) == 64
-    else:
-        print("沒有原版字型或 Unifont，略過寬度檢查")
+    fit = measure(lang)
     for path in sorted(folder.glob(f"*.{lang}.tsv")):
         text = path.read_text("utf-8")
-        for error in check(text, source, seen) + (overflow(text, serif.read_bytes(), wide) if fit else []):
+        extra = scripts(text, lang, fit and fit[2]) if lang in ("ja", "ko") else []
+        for error in check(text, source, seen) + extra + (overflow(text, fit[0], fit[1], lang) if fit else []):
             failed = True
             print(f"{path.name} {error}")
-    for error in conflicts({p.name: p.read_text("utf-8") for p in sorted(folder.glob(f"*.{lang}.tsv"))}):
+    everything = {p.name: p.read_text("utf-8") for p in sorted(folder.glob(f"*.{lang}.tsv"))}
+    for error in conflicts(everything) + option_conflicts(everything):
         failed = True
         print(error)
     print(f"已收錄 {len(seen & set(source))} / {len(source)}")
@@ -213,4 +265,6 @@ def main(folder=Path("/text"), lang="zh-TW"):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        main(Path("/text", sys.argv[1]), sys.argv[1])
     main()

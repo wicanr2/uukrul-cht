@@ -1,0 +1,689 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Mon, 28 Dec 2026 11:56:26 +0800
+Subject: [PATCH 41/44] =?UTF-8?q?uukrul=EF=BC=9A=E6=96=87=E5=AD=97?=
+ =?UTF-8?q?=E8=A6=8F=E5=89=87=E4=BE=9D=E8=AA=9E=E8=A8=80=E5=88=86=E9=96=8B?=
+ =?UTF-8?q?=EF=BC=8C=E5=8A=A0=E4=B8=8A=E6=97=A5=E6=96=87=E8=88=87=E9=9F=93?=
+ =?UTF-8?q?=E6=96=87=E7=9A=84=E8=AA=9E=E5=BA=8F=E3=80=81=E5=8A=A9=E8=A9=9E?=
+ =?UTF-8?q?=E8=88=87=E6=96=B7=E8=A1=8C?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/catalog.go      |  25 ++--
+ apps/uukrul/inscription.go  |   6 +-
+ apps/uukrul/lang.go         | 223 ++++++++++++++++++++++++++++++++++++
+ apps/uukrul/lang_test.go    | 115 +++++++++++++++++++
+ apps/uukrul/live.go         |  15 +--
+ apps/uukrul/loose.go        |   5 +-
+ apps/uukrul/message.go      |  71 ++----------
+ apps/uukrul/message_test.go |   4 +-
+ apps/uukrul/places_test.go  |   2 +-
+ 9 files changed, 382 insertions(+), 84 deletions(-)
+ create mode 100644 apps/uukrul/lang.go
+ create mode 100644 apps/uukrul/lang_test.go
+
+diff --git a/apps/uukrul/catalog.go b/apps/uukrul/catalog.go
+index 8e816f1b..dbd535ab 100644
+--- a/apps/uukrul/catalog.go
++++ b/apps/uukrul/catalog.go
+@@ -118,8 +118,9 @@ const frontMark = "←"
+ // 取片段最少的拆法；一樣少時，前面的片段較長的優先。
+ func (c Catalog) compose(text string) (string, bool) {
+ 	type plan struct {
+-		parts     int // 0 表示這裡之後拆不完
+-		front, zh string
++		parts int // 0 表示這裡之後拆不完
++		zh    string
++		next  int // 下一個片段從哪裡開始
+ 	}
+ 	best := make([]plan, len(text)+1)
+ 	best[len(text)] = plan{parts: 1}
+@@ -130,19 +131,23 @@ func (c Catalog) compose(text string) (string, bool) {
+ 				continue
+ 			}
+ 			if zh, ok := c.piece(text[i : i+n]); ok {
+-				best[i] = plan{rest.parts + 1, rest.front, zh + rest.zh}
+-				if front, ok := strings.CutPrefix(zh, frontMark); ok {
+-					best[i].front, best[i].zh = front+rest.front, rest.zh
+-				}
++				best[i] = plan{rest.parts + 1, zh, i + n}
+ 			}
+ 		}
+ 	}
+-	zh := best[0].front + best[0].zh
+-	if best[0].parts == 0 || zh == "" {
++	if best[0].parts == 0 {
++		return "", false
++	}
++	var pieces []string
++	for i := 0; i < len(text); i = best[i].next {
++		pieces = append(pieces, best[i].zh)
++	}
++	zh := joinPieces(pieces)
++	if zh == "" {
+ 		return "", false
+ 	}
+-	if last := []rune(zh); !strings.ContainsRune("。！？：」”", last[len(last)-1]) {
+-		zh += "。"
++	if !closes(zh) {
++		zh += c.stop()
+ 	}
+ 	return zh, true
+ }
+diff --git a/apps/uukrul/inscription.go b/apps/uukrul/inscription.go
+index f8632031..9d8bc14e 100644
+--- a/apps/uukrul/inscription.go
++++ b/apps/uukrul/inscription.go
+@@ -90,7 +90,7 @@ func (n *inscription) read(y int, marks []byte) bool {
+ // reveal 依解讀的程度露出中文。譯文的每個字對應英文的一小段，那一段解出一半才顯示，否則是問號。
+ func (n *inscription) reveal(zh string) string {
+ 	hidden := func(r rune) bool {
+-		return r >= 0x4E00 && r <= 0x9FFF || r >= '0' && r <= '9' || r|0x20 >= 'a' && r|0x20 <= 'z'
++		return IsLetter(r) || r >= '0' && r <= '9' || r|0x20 >= 'a' && r|0x20 <= 'z'
+ 	}
+ 	text, total, at := []rune(zh), 0, 0
+ 	for _, r := range text {
+@@ -112,7 +112,7 @@ func (n *inscription) reveal(zh string) string {
+ 			}
+ 		}
+ 		if 2*clear < len(part) {
+-			if text[i] = '？'; r < 0x80 {
++			if text[i] = '？'; r < 0x80 { // 半形的字
+ 				text[i] = '?'
+ 			}
+ 		}
+@@ -150,7 +150,7 @@ func (l *Live) note(p Print) {
+ 	if !ok || zh == "" {
+ 		return
+ 	}
+-	rows := wrapZh(l.stone.reveal(zh), noteCells)
++	rows := l.Lang.wrap(l.stone.reveal(zh), noteCells)
+ 	if len(rows) > noteLines {
+ 		return
+ 	}
+diff --git a/apps/uukrul/lang.go b/apps/uukrul/lang.go
+new file mode 100644
+index 00000000..375df9e4
+--- /dev/null
++++ b/apps/uukrul/lang.go
+@@ -0,0 +1,223 @@
++package uukrul
++
++import (
++	"regexp"
++	"slices"
++	"strings"
++)
++
++// Language 是一種顯示語言的文字規則（規格 024）。
++type Language struct {
++	Quotes [2]string // 賢者的話前後的引號（規格 009 §5、011 §4）
++
++	stop   string    // 拼出來的句子補的句號
++	colon  string    // 物品名當標題時接的冒號
++	he     [2]string // 代名詞：男、女
++	his    string    // 所有格接在代名詞後面的字
++	spaced bool      // 英文名字與漢字之間空半格
++	words  bool      // 只在空白處斷行
++	drops  bool      // 可以整種省略代名詞，不必分得出是誰
++	josa   bool      // 助詞依前一個字的尾音選
++}
++
++// Languages 是支援的語言。
++var Languages = map[string]Language{
++	"zh-TW": {Quotes: [2]string{"「", "」"}, stop: "。", colon: "：", he: [2]string{"他", "她"}, his: "的", spaced: true},
++	"zh-CN": {Quotes: [2]string{"“", "”"}, stop: "。", colon: "：", he: [2]string{"他", "她"}, his: "的", spaced: true},
++	"ja":    {Quotes: [2]string{"「", "」"}, stop: "。", colon: "：", he: [2]string{"彼", "彼女"}, his: "の", drops: true},
++	"ko":    {Quotes: [2]string{"“", "”"}, stop: ".", colon: ":", he: [2]string{"그", "그녀"}, his: "의", words: true, drops: true, josa: true},
++}
++
++// stopMark 是譯文表裡記著句號的那一格。拼句子時要用，存在表裡，查譯文的呼叫端就不必都帶著語言。
++const stopMark = "\x05"
++
++// Speak 讓拼出來的句子照這個語言收尾。
++func (c Catalog) Speak(g Language) Catalog {
++	c[stopMark] = g.stop
++	return c
++}
++
++// stop 是句號，沒有指定語言時是中文的。
++func (c Catalog) stop() string {
++	if s := c[stopMark]; s != "" {
++		return s
++	}
++	return "。"
++}
++
++// holdMark 後面的字留到下一個片段之後；slotMark 是後面的片段指定要放它的地方（規格 024 第 3 點）。
++const (
++	holdMark = "→"
++	slotMark = "＿"
++)
++
++// joinPieces 依序接起各片段的譯文。
++func joinPieces(pieces []string) string {
++	var front, out strings.Builder
++	held, number := "", false // number：剛放了數字，留著的字要等整串數字放完
++	flush := func() {
++		out.WriteString(held)
++		held, number = "", false
++	}
++	for _, piece := range pieces {
++		if s, ok := strings.CutPrefix(piece, frontMark); ok {
++			front.WriteString(s)
++			continue
++		}
++		if piece == "" {
++			continue
++		}
++		digit := len(piece) == 1 && piece[0] >= '0' && piece[0] <= '9'
++		if number && !digit {
++			flush()
++		}
++		if strings.Contains(piece, slotMark) {
++			piece, held = strings.Replace(piece, slotMark, held, 1), ""
++		}
++		now, later, _ := strings.Cut(piece, holdMark)
++		out.WriteString(now)
++		if number = digit && held != ""; !number {
++			flush()
++		}
++		if later != "" {
++			held = later
++		}
++	}
++	flush()
++	return front.String() + out.String()
++}
++
++var particles = map[string][2]string{"은(는)": {"은", "는"}, "이(가)": {"이", "가"}, "을(를)": {"을", "를"}, "과(와)": {"과", "와"}, "아(야)": {"아", "야"},
++	"으로(로)": {"으로", "로"}, "이(라)": {"이라", "라"}, "이(다)": {"이다", "다"}}
++
++var particle = regexp.MustCompile(`은\(는\)|이\(가\)|을\(를\)|과\(와\)|아\(야\)|으로\(로\)|이\(라\)|이\(다\)`)
++
++// finish 是顯示前的最後一步，名字都代入之後才做。韓文依前一個字的尾音選助詞，其他語言不變。
++func (g Language) finish(text string) string {
++	if !g.josa {
++		return text
++	}
++	var out strings.Builder
++	at := 0
++	for _, m := range particle.FindAllStringIndex(text, -1) {
++		out.WriteString(text[at:m[0]])
++		pair, end := particles[text[m[0]:m[1]]], ending(out.String())
++		if end == noEnding || end == rieul && pair[0] == "으로" {
++			out.WriteString(pair[1])
++		} else {
++			out.WriteString(pair[0])
++		}
++		at = m[1]
++	}
++	return out.String() + text[at:]
++}
++
++// 尾音只分三種：沒有、ㄹ、其他。
++const (
++	noEnding = iota
++	rieul
++	closed
++)
++
++// ending 是最後一個字的尾音。數字照讀音；英文沒有讀音資料，依字尾估計。
++func ending(word string) int {
++	r := []rune(strings.ToLower(strings.TrimRight(word, " ")))
++	if len(r) > 0 && strings.ContainsRune("’”」』)]", r[len(r)-1]) {
++		r = r[:len(r)-1]
++	}
++	if len(r) == 0 {
++		return noEnding
++	}
++	last := r[len(r)-1]
++	switch {
++	case isHangul(last):
++		switch (last - 0xAC00) % 28 {
++		case 0:
++			return noEnding
++		case 8:
++			return rieul
++		}
++		return closed
++	case strings.ContainsRune("178l", last): // 일、칠、팔
++		return rieul
++	case strings.ContainsRune("036mn", last): // 영、삼、육
++		return closed
++	case strings.HasSuffix(string(r), "ng"):
++		return closed
++	}
++	if strings.HasSuffix(string(r), "ck") {
++		r = r[:len(r)-1]
++	}
++	vowel := func(i int) bool { return i >= 0 && strings.ContainsRune("aeiou", r[i]) }
++	if n := len(r); strings.ContainsRune("bckpt", last) && vowel(n-2) && !vowel(n-3) {
++		return closed
++	}
++	return noEnding
++}
++
++func isHangul(r rune) bool { return r >= 0xAC00 && r <= 0xD7A3 }
++
++func isKana(r rune) bool { return r >= 0x3041 && r <= 0x30FF && r != '・' }
++
++// IsLetter 回報是不是中日韓的文字，標點不算。輸入隊員名時也用這個判斷。
++func IsLetter(r rune) bool { return isHan(r) || isKana(r) || isHangul(r) || r == '々' }
++
++const (
++	notAtStart = "，。、；：！？）」』”’…ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー々・"
++	notAtEnd   = "（「『“‘"
++)
++
++// cellsOf 是一個字佔的格數。
++func cellsOf(r rune) int {
++	if r >= 0x2E80 {
++		return 2
++	}
++	return 1
++}
++
++// wrap 依格數斷行：英文單字不拆，標點不落在行首，上引號不落在行末，`/` 強制換行。
++func (g Language) wrap(text string, cells int) []string {
++	var lines []string
++	for _, part := range strings.Split(text, "/") {
++		rest := []rune(part)
++		for {
++			for len(rest) > 0 && rest[0] == ' ' {
++				rest = rest[1:]
++			}
++			n, used := 0, 0
++			for n < len(rest) && used+cellsOf(rest[n]) <= cells {
++				used += cellsOf(rest[n])
++				n++
++			}
++			if n == len(rest) || n == 0 {
++				if n > 0 || len(lines) == 0 {
++					lines = append(lines, strings.TrimRight(string(rest), " "))
++				}
++				break
++			}
++			cut := n
++			for cut > 0 && !g.canBreak(rest[cut-1], rest[cut]) {
++				cut--
++			}
++			if cut == 0 {
++				cut = n // 一個字就比整行長，只好拆開
++			}
++			lines = append(lines, strings.TrimRight(string(rest[:cut]), " "))
++			rest = rest[cut:]
++		}
++	}
++	return lines
++}
++
++func (g Language) canBreak(before, after rune) bool {
++	if strings.ContainsRune(notAtStart, after) || strings.ContainsRune(notAtEnd, before) {
++		return false
++	}
++	return before == ' ' || after == ' ' || !g.words && (cellsOf(before) == 2 || cellsOf(after) == 2)
++}
++
++// closes 回報一句話是不是已經有句尾的標點。
++func closes(text string) bool {
++	last := []rune(text)
++	return slices.Contains([]rune("。！？：」”.!?:"), last[len(last)-1])
++}
+diff --git a/apps/uukrul/lang_test.go b/apps/uukrul/lang_test.go
+new file mode 100644
+index 00000000..cdbef5ff
+--- /dev/null
++++ b/apps/uukrul/lang_test.go
+@@ -0,0 +1,115 @@
++package uukrul
++
++import (
++	"strings"
++	"testing"
++)
++
++// 日文與韓文的規則（規格 024）。期望值由韓文尾音規則與日文禁則手推。
++
++func TestKoreanParticles(t *testing.T) {
++	for text, want := range map[string]string{
++		"박쥐이(가) 온다": "박쥐가 온다", "용이(가) 온다": "용이 온다", "검으로(로)": "검으로", "칼으로(로)": "칼로", "활과(와) 창": "활과 창",
++		"3은(는)": "3은", "2은(는)": "2는", "1으로(로)": "1로", "10을(를)": "10을",
++		"Frodo은(는)": "Frodo는", "Sam이(가)": "Sam이", "Gandalf을(를)": "Gandalf를", "Merrill으로(로)": "Merrill로", "Jack이(가)": "Jack이",
++		"‘문’을(를)": "‘문’을", "(~1-~4)": "(~1-~4)", "사제이(다).": "사제다.",
++	} {
++		if got := Languages["ko"].finish(text); got != want {
++			t.Errorf("%q 得到 %q，應為 %q", text, got, want)
++		}
++	}
++	if got := Languages["ja"].finish("은(는)"); got != "은(는)" {
++		t.Errorf("日文不該換助詞：%q", got)
++	}
++}
++
++func parts(lang string, rows ...string) Catalog {
++	text := catalogHeader
++	for i, row := range rows {
++		en, zh, _ := strings.Cut(row, "=")
++		status := "part"
++		if strings.HasPrefix(en, "monster:") {
++			en, status = strings.TrimPrefix(en, "monster:"), "draft"
++			text += "\nmonster:" + string(rune('0'+i)) + "\t" + en + "\t" + zh + "\t" + status + "\t"
++			continue
++		}
++		text += "\ncode:X:" + string(rune('0'+i)) + "\t" + en + "\t" + zh + "\t" + status + "\t"
++	}
++	c, err := LoadCatalog([]byte(text))
++	if err != nil {
++		panic(err)
++	}
++	return c.Speak(Languages[lang])
++}
++
++// 戰況由英文語序的片段接成動詞在後的句子。
++func TestComposeHoldsTheVerb(t *testing.T) {
++	ja := parts("ja", "^ attacks =^が→を攻撃", "the =", "monster:Bat=コウモリ", ", =、", "but misses=だが外れた", "hits for =", " hit points= ダメージ",
++		" =", "rip=が→に爪を立て", "s at^, and =^＿、", "wounds\\=傷を負わせた", "below=←下は", "it is pitch black =真っ暗だ", "slays =→匹を倒した")
++	for text, want := range map[string]string{
++		"^ attacks the Bat, but misses":             "^がコウモリを攻撃、だが外れた。",
++		"^ attacks the Bat, hits for 12 hit points": "^がコウモリを攻撃、12 ダメージ。",
++		"the Bat rips at^, and wounds\\":            "コウモリが^に爪を立て、傷を負わせた。",
++		"it is pitch black below":                   "下は真っ暗だ。",
++		"slays 12":                                  "12匹を倒した。", // 連續的數字算一個片段
++		"slays 12, but misses":                      "12匹を倒した、だが外れた。",
++		"the Bat rip":                               "コウモリがに爪を立て。", // 沒有受詞時接在最後
++	} {
++		if got, ok := ja.FindMessage(text); !ok || got != want {
++			t.Errorf("%q 得到 %q %v，應為 %q", text, got, ok, want)
++		}
++	}
++	ko := parts("ko", "^ attacks =^이(가) →을(를) 공격", "the =", "monster:Bat=박쥐", ", =, ", "but misses=하지만 빗나갔다")
++	if got, _ := ko.FindMessage("^ attacks the Bat, but misses"); got != "^이(가) 박쥐을(를) 공격, 하지만 빗나갔다." {
++		t.Errorf("韓文句尾應為半形句點：%q", got)
++	}
++}
++
++func TestPronounsPerLanguage(t *testing.T) {
++	him, her := fill{symbol: '[', text: " he"}, fill{symbol: '[', text: " she", female: true}
++	his := fill{symbol: ']', text: " his"}
++	name := fill{symbol: '^', text: "Frodo"}
++	for _, c := range []struct {
++		lang, text string
++		fills      []fill
++		want       string
++		ok         bool
++	}{
++		{"ja", "[は]剣を抜いた", []fill{him, his}, "彼は彼の剣を抜いた", true},
++		{"ko", "[은(는) ] 검을", []fill{her, {symbol: ']', text: " her", female: true}}, "그녀은(는) 그녀의 검을", true},
++		{"ja", "^は剣を抜いた", []fill{name, him, her}, "Frodoは剣を抜いた", true}, // 整種省略
++		{"ja", "[は剣を抜いた", []fill{him, her}, "", false},                 // 只寫一個，分不出是誰
++		{"zh-TW", "^拔劍", []fill{name, him, her}, "", false},            // 中文照舊
++		{"zh-TW", "^拔劍", []fill{name}, "Frodo 拔劍", true},
++	} {
++		got, ok := message{fills: c.fills}.fillIn(c.text, Languages[c.lang])
++		if got != c.want || ok != c.ok {
++			t.Errorf("%s %q 得到 %q %v，應為 %q %v", c.lang, c.text, got, ok, c.want, c.ok)
++		}
++	}
++}
++
++func TestWrapPerLanguage(t *testing.T) {
++	for _, c := range []struct {
++		lang, text string
++		cells      int
++		want       string
++	}{
++		{"ko", "문을 열었다", 8, "문을|열었다"}, {"ko", "하나둘셋넷 끝", 6, "하나둘|셋넷|끝"},
++		{"ja", "あいうっと", 6, "あい|うっと"}, {"ja", "ドアー", 4, "ド|アー"}, {"zh-TW", "門開了", 4, "門開|了"},
++	} {
++		if got := strings.Join(Languages[c.lang].wrap(c.text, c.cells), "|"); got != c.want {
++			t.Errorf("%s %q 得到 %q，應為 %q", c.lang, c.text, got, c.want)
++		}
++	}
++}
++
++// 解讀到一半的銘文，假名與韓文也要遮住。
++func TestRevealHidesKanaAndHangul(t *testing.T) {
++	n := &inscription{known: []bool{true, true, false, false}}
++	for text, want := range map[string]string{"とびらだ。": "とび？？。", "문을 연다.": "문을 ？？."} {
++		if got := n.reveal(text); got != want {
++			t.Errorf("%q 得到 %q，應為 %q", text, got, want)
++		}
++	}
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index e10506e4..588d7e99 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -20,7 +20,7 @@ type Live struct {
+ 	Skipped  []Print          // 有譯文但放不下或缺字而留英文的，Record 開著才記
+ 	Record   bool             // 供收據與盤點使用；平常關著，長時間遊玩才不會一直累積
+ 	Messages []Message        // 整段訊息，Record 開著才記
+-	Quotes   [2]string        // 賢者的話前後的引號（規格 009 §5、011 §4）
++	Lang     Language         // 目前這一份的文字規則（規格 024）
+ 	OnPrint  func(CPU, Print) // 查證用：每筆印字結束時呼叫，印字程序的堆疊框還在。可為 nil
+ 
+ 	// Names 是英文代號對應的中文隊員名（規格 012）。
+@@ -77,7 +77,7 @@ type pendingMessage struct {
+ 
+ // NewLive 建立覆繪。font 是 8×16 GOLEMFNT，全形字拆成左右兩半。
+ func NewLive(font *xlate.Font, catalog Catalog) *Live {
+-	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog, Quotes: [2]string{"「", "」"}, labels: map[int]label{}}
++	return &Live{Layer: &xlate.Layer{W: 320, H: 200}, font: font, catalog: catalog, Lang: Languages["zh-TW"], labels: map[int]label{}}
+ }
+ 
+ // BeforeStep 在每道指令前呼叫。
+@@ -129,11 +129,12 @@ func (l *Live) startMessage(c CPU) {
+ 		}
+ 	}
+ 	if zh, ok := l.catalog.FindMessage(m.text); ok && zh != "" {
+-		if zh, ok = m.fillIn(zh); ok {
++		if zh, ok = m.fillIn(zh, l.Lang); ok {
++			zh = l.Lang.finish(zh)
+ 			if m.quoted {
+-				zh = l.Quotes[0] + zh + l.Quotes[1]
++				zh = l.Lang.Quotes[0] + zh + l.Lang.Quotes[1]
+ 			}
+-			l.msg.lines = wrapZh(zh, m.width/cellW)
++			l.msg.lines = l.Lang.wrap(zh, m.width/cellW)
+ 		}
+ 	}
+ 	if l.Record {
+@@ -172,7 +173,7 @@ func (l *Live) show(p Print) bool {
+ 	}
+ 	typed := isRosterName(p) || l.watch.isName || echo // 隊員名與玩家輸入的字一律照印
+ 	if zh, ok := l.catalog.item(p.Text); ok && !typed && isItemTitle(p) {
+-		l.title = itemTitle{p, zh + "："}
++		l.title = itemTitle{p, zh + l.Lang.colon}
+ 		return l.showTitle(l.title)
+ 	}
+ 	find := l.catalog.Find
+@@ -190,7 +191,7 @@ func (l *Live) show(p Print) bool {
+ 			return true
+ 		}
+ 	} else if found {
+-		if cells, colors, fits := layout(p, zh, l.font); fits {
++		if cells, colors, fits := layout(p, l.Lang.finish(zh), l.font); fits {
+ 			l.add(p, cells, colors)
+ 			return true
+ 		}
+diff --git a/apps/uukrul/loose.go b/apps/uukrul/loose.go
+index 60e7be88..ac1f95c5 100644
+--- a/apps/uukrul/loose.go
++++ b/apps/uukrul/loose.go
+@@ -87,6 +87,9 @@ func (c Catalog) loose(text string) (string, bool) {
+ 			continue
+ 		}
+ 		if a, b := c[looseMark+text[:i]], c[looseMark+text[i+1:]]; a != "" && b != "" {
++			if c.stop() != "。" {
++				a += " " // 半形標點後面空一格
++			}
+ 			return a + b, true
+ 		}
+ 	}
+@@ -97,7 +100,7 @@ func (c Catalog) loose(text string) (string, bool) {
+ 		}
+ 		if head := c[looseMark+text[:i]]; head != "" {
+ 			if tail, ok := c.compose(text[i:]); ok {
+-				return strings.TrimSuffix(head, "。") + tail, true
++				return strings.TrimSuffix(head, c.stop()) + tail, true
+ 			}
+ 		}
+ 	}
+diff --git a/apps/uukrul/message.go b/apps/uukrul/message.go
+index 7decb684..a9bec90b 100644
+--- a/apps/uukrul/message.go
++++ b/apps/uukrul/message.go
+@@ -258,7 +258,7 @@ func matchFills(text, expanded string, choices map[byte][]fill) ([]fill, bool) {
+ }
+ 
+ // fillIn 把譯文裡的符號換成名字與代名詞（規格 007 §3）。
+-func (m message) fillIn(zh string) (string, bool) {
++func (m message) fillIn(zh string, g Language) (string, bool) {
+ 	bySymbol := map[rune][]fill{}
+ 	pronouns, females := 0, 0
+ 	for _, f := range m.fills {
+@@ -271,6 +271,7 @@ func (m message) fillIn(zh string) (string, bool) {
+ 		}
+ 	}
+ 	mixed := females != 0 && females != pronouns
++	dropped := func(symbol rune) bool { return g.drops && !strings.ContainsRune(zh, symbol) }
+ 	used := map[rune]int{}
+ 	var out []rune
+ 	gap := false // 剛放了名字，接中文字時要空半格
+@@ -287,10 +288,14 @@ func (m message) fillIn(zh string) (string, bool) {
+ 			if mixed {
+ 				female = fills[n].female
+ 			}
+-			out = append(out, map[bool]rune{true: '她', false: '他'}[female])
++			he := g.he[0]
++			if female {
++				he = g.he[1]
++			}
+ 			if r == ']' {
+-				out = append(out, '的')
++				he += g.his
+ 			}
++			out = append(out, []rune(he)...)
+ 			gap = false
+ 		case strings.ContainsRune("^{|}~\x7f<>", r):
+ 			if used[r] >= len(fills) {
+@@ -301,11 +306,11 @@ func (m message) fillIn(zh string) (string, bool) {
+ 			if len(name) == 0 {
+ 				break
+ 			}
+-			if len(out) > 0 && isHan(out[len(out)-1]) && !isHan(name[0]) {
++			if g.spaced && len(out) > 0 && isHan(out[len(out)-1]) && !isHan(name[0]) {
+ 				out = append(out, ' ')
+ 			}
+ 			out = append(out, name...)
+-			gap = !isHan(name[len(name)-1])
++			gap = g.spaced && !isHan(name[len(name)-1])
+ 		default:
+ 			if r == '`' {
+ 				r = ' '
+@@ -317,7 +322,7 @@ func (m message) fillIn(zh string) (string, bool) {
+ 		}
+ 	}
+ 	for symbol, fills := range bySymbol {
+-		if n := used[symbol]; n != len(fills) && (!isPronoun(symbol) || mixed) {
++		if n := used[symbol]; n != len(fills) && (!isPronoun(symbol) || mixed && !dropped(symbol)) {
+ 			return "", false // 名字不能漏；代名詞分不出性別時也不能漏
+ 		}
+ 	}
+@@ -327,57 +332,3 @@ func (m message) fillIn(zh string) (string, bool) {
+ func isPronoun(r rune) bool { return r == '[' || r == '\\' || r == ']' }
+ 
+ func isHan(r rune) bool { return r >= 0x3400 && r <= 0x9FFF }
+-
+-const (
+-	notAtStart = "，。、；：！？）」』”’…"
+-	notAtEnd   = "（「『“‘"
+-)
+-
+-// cellsOf 是一個字佔的格數。
+-func cellsOf(r rune) int {
+-	if r >= 0x2E80 {
+-		return 2
+-	}
+-	return 1
+-}
+-
+-// wrapZh 依格數斷行：英文單字不拆，標點不落在行首，上引號不落在行末，`/` 強制換行。
+-func wrapZh(text string, cells int) []string {
+-	var lines []string
+-	for _, part := range strings.Split(text, "/") {
+-		rest := []rune(part)
+-		for {
+-			for len(rest) > 0 && rest[0] == ' ' {
+-				rest = rest[1:]
+-			}
+-			n, used := 0, 0
+-			for n < len(rest) && used+cellsOf(rest[n]) <= cells {
+-				used += cellsOf(rest[n])
+-				n++
+-			}
+-			if n == len(rest) || n == 0 {
+-				if n > 0 || len(lines) == 0 {
+-					lines = append(lines, strings.TrimRight(string(rest), " "))
+-				}
+-				break
+-			}
+-			cut := n
+-			for cut > 0 && !canBreak(rest[cut-1], rest[cut]) {
+-				cut--
+-			}
+-			if cut == 0 {
+-				cut = n // 一個字就比整行長，只好拆開
+-			}
+-			lines = append(lines, strings.TrimRight(string(rest[:cut]), " "))
+-			rest = rest[cut:]
+-		}
+-	}
+-	return lines
+-}
+-
+-func canBreak(before, after rune) bool {
+-	if strings.ContainsRune(notAtStart, after) || strings.ContainsRune(notAtEnd, before) {
+-		return false
+-	}
+-	return before == ' ' || after == ' ' || cellsOf(before) == 2 || cellsOf(after) == 2
+-}
+diff --git a/apps/uukrul/message_test.go b/apps/uukrul/message_test.go
+index 5ce40c0d..4dedfe0d 100644
+--- a/apps/uukrul/message_test.go
++++ b/apps/uukrul/message_test.go
+@@ -108,7 +108,7 @@ func TestFillIn(t *testing.T) {
+ 		{"多了名字", []fill{frodo}, "^^", "", false},
+ 		{"不斷行空白", nil, "甲`乙", "甲 乙", true},
+ 	} {
+-		got, ok := message{fills: c.fills}.fillIn(c.zh)
++		got, ok := message{fills: c.fills}.fillIn(c.zh, Languages["zh-TW"])
+ 		if ok != c.ok || ok && got != c.want {
+ 			t.Errorf("%s：%q ok=%v，預期 %q ok=%v", c.title, got, ok, c.want, c.ok)
+ 		}
+@@ -130,7 +130,7 @@ func TestWrapZh(t *testing.T) {
+ 		{"強制換行", "甲/乙丙", 6, "甲|乙丙"},
+ 		{"單字比整行長", "Gandalf", 4, "Gand|alf"},
+ 	} {
+-		if got := strings.Join(wrapZh(c.text, c.cells), "|"); got != c.want {
++		if got := strings.Join(Languages["zh-TW"].wrap(c.text, c.cells), "|"); got != c.want {
+ 			t.Errorf("%s：%q，預期 %q", c.title, got, c.want)
+ 		}
+ 	}
+diff --git a/apps/uukrul/places_test.go b/apps/uukrul/places_test.go
+index 559ad50c..1887e26c 100644
+--- a/apps/uukrul/places_test.go
++++ b/apps/uukrul/places_test.go
+@@ -134,7 +134,7 @@ func TestSameSymbolSameName(t *testing.T) {
+ func TestQuotesFollowLanguage(t *testing.T) {
+ 	live := placesLive(t)
+ 	live.font.Glyphs['“'], live.font.Glyphs['”'] = make([]byte, 16), make([]byte, 16)
+-	live.Quotes = [2]string{"“", "”"}
++	live.Lang.Quotes = [2]string{"“", "”"}
+ 	live.BeforeStep(newMessage(0x126E, 1, " these> foo<", " these> foo<"))
+ 	live.BeforeStep(newMessage(0x126E, 1, `"These cap foo buskins."`, `"These cap foo buskins."`))
+ 	messageLine(live, `"These cap foo buskins."`, 160, 1)

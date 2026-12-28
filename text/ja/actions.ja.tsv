@@ -1,0 +1,64 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:9B87	Message delay: 	表示時間：	draft	
+code:UUKRUL.OVR:9B97	(~0-~9) set delay	(~0-~9) 時間設定	draft	
+code:UUKRUL.OVR:9BA9	~Weapon summary	~W 武器一覧	draft	
+code:UUKRUL.OVR:9BB9	~Auto-combat	~A 自動戦闘	draft	
+code:UUKRUL.OVR:9BC6	~E~s~c to stop	~E~s~c 停止	draft	
+code:UUKRUL.OVR:BA85	| Experience |	| 経験値 |	draft	
+code:UUKRUL.OVR:BD73	(~1-~4) to take it	(~1-~4) 取る	draft	
+code:UUKRUL.OVR:BD86	~$ to leave it	~$ 残す	draft	
+code:UUKRUL.OVR:C096	| Treasure |	| 宝物 |	draft	
+code:UUKRUL.OVR:C0B6	None...	なし⋯⋯	draft	
+code:UUKRUL.OVR:163F1	^ picks up the medal	^は勲章を拾った。	draft	
+code:UUKRUL.OVR:17F31	~Translate with NGOS	~T NGOS で解読	draft	
+code:UUKRUL.OVR:184A1	Looking	捜索中	draft	
+code:UUKRUL.OVR:186B0	Opening secret door:	隠し扉を開ける：	draft	
+code:UUKRUL.OVR:187CF	Opening secret door:	隠し扉を開ける：	draft	
+code:UUKRUL.OVR:187ED	~Force the door open	~F こじ開ける	draft	
+code:UUKRUL.OVR:18802	~Look for a device	~L 仕掛けを探す	draft	
+code:UUKRUL.OVR:18815	~Speak a word	~S 言葉を唱える	draft	
+code:UUKRUL.OVR:18823	~$ to give up	~$ あきらめる	draft	
+code:UUKRUL.OVR:18831	Speak forth:	唱えよ：	draft	
+code:UUKRUL.OVR:1883E	Go through (~y/~n) ?	通る (~y/~n)？	draft	
+code:UUKRUL.OVR:18C83	nobody has any incense	誰も香を持っていない	draft	
+code:UUKRUL.OVR:18DC4	An altar:	祭壇：	draft	
+code:UUKRUL.OVR:18DD7	~Burn some incense	~B 香を焚く	draft	
+code:UUKRUL.OVR:19078	Unlocking the grate:	鉄格子の解錠：	draft	
+code:UUKRUL.OVR:1908D	Who will try ?	誰が試す？	draft	
+code:UUKRUL.OVR:1909C	(~1-~4) to try keys	(~1-~4) 鍵を試す	draft	
+code:UUKRUL.OVR:190B0	~$ to give up	~$ あきらめる	draft	
+code:UUKRUL.OVR:190C8	^ isn't carrying any keys	^は鍵を持っていない。	draft	
+code:UUKRUL.OVR:190E2	^ tries] key	^は]鍵を試した。	draft	
+code:UUKRUL.OVR:190EF	^ tries both] keys	^は]鍵を両方とも試した。	draft	
+code:UUKRUL.OVR:19102	^ tries all] keys	^は]鍵を全部試した。	draft	
+code:UUKRUL.OVR:19E71	^ slips and falls...	^は足を滑らせて落ちた⋯⋯	draft	
+code:UUKRUL.OVR:19FBF	Looking down...	見下ろす⋯⋯	draft	
+code:UUKRUL.OVR:19FD8	~Climb down	~C 降りる	draft	
+code:UUKRUL.OVR:19FE4	~Jump over	~J 飛び越す	draft	
+code:UUKRUL.OVR:19FEF	~Tie rope to descend	~T 縄を結んで降りる	draft	
+code:UUKRUL.OVR:1A537	Looking up...	見上げる⋯⋯	draft	
+code:UUKRUL.OVR:1A54E	~Climb up	~C 登る	draft	
+code:UUKRUL.OVR:1ADAA	^ takes it	^が受け取った。	draft	
+code:UUKRUL.OVR:1B35D	Do nothing.	何もしない。	draft	
+code:UUKRUL.OVR:1BA23	Conveyance Port:	搬送口：	draft	
+code:UUKRUL.OVR:1BA34	~Press the tablet	~P 石板を押す	draft	
+code:UUKRUL.OVR:1BB18	Trapdoor:	落とし戸：	draft	
+code:UUKRUL.OVR:1BB22	~Pull the handle	~P 取っ手を引く	draft	
+code:UUKRUL.OVR:1BCF3	A Phoenix:	不死鳥：	draft	
+code:UUKRUL.OVR:1BCFE	A Gargoyle:	ガーゴイル：	draft	
+code:UUKRUL.OVR:1BD0A	Answer the riddle:	謎に答えよ：	draft	
+code:UUKRUL.OVR:1C03E	Arming Mechanism:	起動装置：	draft	
+code:UUKRUL.OVR:1C261	Code Machine:	暗号機：	draft	
+code:UUKRUL.OVR:1D01B	The grate isn't locked	鉄格子に鍵はない	draft	
+code:UUKRUL.OVR:20281	^ is stunned	^は気絶している。	draft	
+code:UUKRUL.OVR:2028E	^ is too weak	^は弱りすぎている。	draft	
+code:UUKRUL.OVR:20453	Select item.  	物品を選択。	draft	
+code:UUKRUL.OVR:20462	~$ exits.	~$ 終了	draft	
+code:UUKRUL.OVR:2046C	~> more.	~> 続き	draft	
+code:UUKRUL.OVR:20481	~Throw it at the enemy	~T 敵に投げる	draft	
+code:UUKRUL.OVR:20498	~Swallow it	~S 飲む	draft	
+code:UUKRUL.OVR:204A4	~Cast on the ground	~C 地面に投げる	draft	
+code:UUKRUL.OVR:204B8	~Rub it	~R 擦る	draft	
+code:UUKRUL.OVR:204C0	~Read it aloud	~R 読み上げる	draft	
+code:UUKRUL.OVR:204CF	~Wave it in the air	~W 振りかざす	draft	
+code:UUKRUL.OVR:204E3	~Apply it to the skin	~A 肌に塗る	draft	

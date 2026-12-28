@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 EGA = [(0, 0, 0), (0, 0, 170), (0, 170, 0), (0, 170, 170), (170, 0, 0), (170, 0, 170), (170, 85, 0), (170, 170, 170),
        (85, 85, 85), (85, 85, 255), (85, 255, 85), (85, 255, 255), (255, 85, 85), (255, 85, 255), (255, 255, 85), (255, 255, 255)]
 RED, BROWN, MAGENTA, YELLOW, WHITE, CLEAR = 4, 6, 13, 14, 15, 16
-SC, TC = 2, 3  # 在 .ttc 裡的編號
+JP, KR, SC, TC = 0, 1, 2, 3  # 在 .ttc 裡的編號
 
 # VGA 標題畫面的色盤，由執行期的 DAC 讀得。C0 黑，C1、C7 米白，C8 至 CD 由淺到深的金褐，C2 至 C6 旗幟的紅。
 VGA = {0xC0: (0, 0, 0), 0xC1: (255, 255, 235), 0xC2: (255, 60, 85), 0xC3: (223, 28, 52), 0xC4: (195, 0, 20), 0xC5: (154, 0, 16),
@@ -117,9 +117,9 @@ def save(path, pixels, scale=1):
 
 if __name__ == "__main__":
     font, out = sys.argv[1:]
-    save(out + "/logo-tw.png", logo(font, TC, "烏克魯", 204, 84, 3), 2)
-    save(out + "/logo-cn.png", logo(font, SC, "乌克鲁", 204, 84, 3), 2)
-    save(out + "/ribbon.png", ribbon(font, TC, "黑暗之心", 52, 38, 3))
-    save(out + "/logo-tw-vga.png", logo(font, TC, "烏克魯", 204, 84, 3, gold_vga), 2)
-    save(out + "/logo-cn-vga.png", logo(font, SC, "乌克鲁", 204, 84, 3, gold_vga), 2)
-    save(out + "/ribbon-vga.png", ribbon(font, TC, "黑暗之心", 52, 38, 3, ((.35, 0xC1), (.6, 0xC7), (1, 0xC8)), 0xC6))
+    for name, face, text in (("tw", TC, "烏克魯"), ("cn", SC, "乌克鲁"), ("ja", JP, "ウクルル"), ("ko", KR, "우크룰")):
+        save(f"{out}/logo-{name}.png", logo(font, face, text, 204, 84, 3), 2)
+        save(f"{out}/logo-{name}-vga.png", logo(font, face, text, 204, 84, 3, gold_vga), 2)
+    for name, face, text, h in (("", TC, "黑暗之心", 38), ("-ja", JP, "闇の心臓", 38), ("-ko", KR, "어둠의심장", 30)):  # 繁簡共用一張
+        save(f"{out}/ribbon{name}.png", ribbon(font, face, text, 52, h, 3))
+        save(f"{out}/ribbon{name}-vga.png", ribbon(font, face, text, 52, h, 3, ((.35, 0xC1), (.6, 0xC7), (1, 0xC8)), 0xC6))

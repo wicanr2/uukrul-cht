@@ -1,0 +1,338 @@
+key	source	translation	status	note
+item:0:base	gown and cloak	長衣と外套	draft	
+item:0:desc	everyday pieces of clothing	ふだん着の衣類。	draft	
+item:1:base	robes	法衣	draft	
+item:1:name	standard robes	普通の法衣	draft	
+item:1:desc	the robes are made of heavy fabric	厚手の布で作られた法衣だ。	draft	
+item:2:base	robes	法衣	draft	
+item:2:name	silken robes	絹の法衣	draft	
+item:2:desc	this feels like expensive fabric	高価そうな手触りの布だ。	draft	
+item:3:base	robes	法衣	draft	
+item:3:name	enchanted robes	魔法の法衣	draft	
+item:3:desc	the fabric has a strange feeling	布には不思議な感触がある。	draft	
+item:4:base	leather cloak	革の外套	draft	
+item:4:desc	it is well made, but unremarkable	出来はよいが、平凡な品だ。	draft	
+item:5:base	breastplate	胸当て	draft	
+item:5:desc	it is made of tough leather	丈夫な革で作られている。	draft	
+item:6:base	cuirass	胴鎧	draft	
+item:6:desc	it is sturdy, but quite light	頑丈だが、かなり軽い。	draft	
+item:7:base	armor	鎧	draft	
+item:7:name	studded armor	鋲打ち鎧	draft	
+item:7:desc	it is made of leather with metal studs	金属の鋲を打った革で作られている。	draft	
+item:8:base	breastplate	胸当て	draft	
+item:8:name	iron breastplate	鉄の胸当て	draft	
+item:8:desc	it is a breastplate of heavy iron	重い鉄の胸当てだ。	draft	
+item:9:base	chain mail	鎖鎧	draft	
+item:9:desc	it is strong, but quite heavy	丈夫だが、かなり重い。	draft	
+item:10:base	chain mail	鎖鎧	draft	
+item:10:name	elfin chain mail	妖精の鎖鎧	draft	
+item:10:desc	it seems exceptionally light	並外れて軽いようだ。	draft	
+item:11:base	plate mail	板金鎧	draft	
+item:11:desc	it is very strong but very heavy	非常に丈夫だが、非常に重い。	draft	
+item:12:base	plate mail	板金鎧	draft	
+item:12:name	enchanted mail	魔法の鎧	draft	
+item:12:desc	it tingles slightly as you touch it	触れると少しぴりぴりする。	draft	
+item:13:base	cap	帽子	draft	
+item:13:desc	this looks like a very plain cap	ごく地味な帽子に見える。	draft	
+item:14:base	pointed hat	尖り帽子	draft	
+item:14:name	mage's hat	術師の帽子	draft	
+item:14:desc	it is made of stiff black velvet	固い黒のビロードで作られている。	draft	
+item:15:base	pointed hat	尖り帽子	draft	
+item:15:name	crown of thought	思索の冠	draft	
+item:15:desc	the stars on it seem to shimmer	飾りの星が瞬いて見える。	draft	
+item:16:base	coif	頭巾	draft	
+item:16:name	leather coif	革の頭巾	draft	
+item:16:desc	it is sturdy, but quite light	頑丈だが、かなり軽い。	draft	
+item:17:name	sallet	軽兜	draft	
+item:17:desc	it is well made, but unremarkable	出来はよいが、平凡な品だ。	draft	
+item:18:base	coif	頭巾	draft	
+item:18:name	mail coif	鎖頭巾	draft	
+item:18:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:19:base	full helmet	全面兜	draft	
+item:19:name	armet	密閉兜	draft	
+item:19:desc	it is a standard full helmet	普通の全面兜だ。	draft	
+item:20:base	full helmet	全面兜	draft	
+item:20:name	great helm	大兜	draft	
+item:20:desc	it is a fine, strong helmet	上等で丈夫な兜だ。	draft	
+item:21:base	soft leather boots	柔らかい革靴	draft	
+item:21:desc	the leather is soft and light	革は柔らかくて軽い。	draft	
+item:22:base	soft leather boots	柔らかい革靴	draft	
+item:22:name	elfin boots	妖精の靴	draft	
+item:22:desc	they seem almost weightless	ほとんど重さを感じない。	draft	
+item:23:base	buskins	半長靴	draft	
+item:23:desc	they are plain leather buskins	飾り気のない革の半長靴だ。	draft	
+item:24:base	pair of boots	一足の長靴	draft	
+item:24:name	hard leather boots	硬い革の長靴	draft	
+item:24:desc	tough leather with a thick sole	丈夫な革に厚い靴底。	draft	
+item:25:base	pair of boots	一足の長靴	draft	
+item:25:name	pair of steel boots	一足の鋼の長靴	draft	
+item:25:desc	they are heavy and strong	重くて丈夫だ。	draft	
+item:26:base	pair of boots	一足の長靴	draft	
+item:26:name	magic boots	魔法の靴	draft	
+item:26:desc	they give off a strong foot odor	強烈な足の臭いがする。	draft	
+item:27:name	leather gloves	革の手袋	draft	
+item:27:desc	they are plain leather gloves	飾り気のない革の手袋だ。	draft	
+item:28:base	gauntlet	籠手	draft	
+item:28:name	studded gauntlet	鋲打ちの籠手	draft	
+item:28:desc	it is made of leather with metal studs	金属の鋲を打った革で作られている。	draft	
+item:29:base	gauntlet	籠手	draft	
+item:29:name	iron gauntlet	鉄の籠手	draft	
+item:29:desc	it is a sturdy, well made gauntlet	頑丈で出来のよい籠手だ。	draft	
+item:30:name	battle gloves	戦闘手袋	draft	
+item:30:desc	these are heavy, but look very powerful	重いが、とても強力そうだ。	draft	
+item:31:name	standard leggings	普通の脚当て	draft	
+item:31:desc	they are plain and a bit cumbersome	地味で、少し動きにくい。	draft	
+item:32:base	greaves	脛当て	draft	
+item:32:desc	they are made of light metal	軽い金属で作られている。	draft	
+item:33:name	steel leggings	鋼の脚当て	draft	
+item:33:desc	they are made of strong steel	丈夫な鋼で作られている。	draft	
+item:34:base	small shield	小盾	draft	
+item:34:desc	it is made of tough leather	丈夫な革で作られている。	draft	
+item:35:base	small shield	小盾	draft	
+item:35:name	sacred targe	聖なる円盾	draft	
+item:35:desc	this is a finely crafted small shield	精巧に作られた小盾だ。	draft	
+item:36:base	large shield	大盾	draft	
+item:36:desc	it is a standard large shield	普通の大盾だ。	draft	
+item:37:name	battle shield	戦闘の盾	draft	
+item:37:desc	it is a sturdy, well made shield	頑丈で出来のよい盾だ。	draft	
+item:38:name	warshield	戦の盾	draft	
+item:38:desc	the shield pulsates with a magical aura	盾は魔法の気を帯びて脈打っている。	draft	
+item:39:base	staff	杖	draft	
+item:39:name	quarter staff	六尺棒	draft	
+item:39:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:40:base	staff	杖	draft	
+item:40:name	larchwood staff	唐松の杖	draft	
+item:40:desc	it has good feel and balance	手触りも重心もよい。	draft	
+item:41:base	staff	杖	draft	
+item:41:name	staff of power	力の杖	draft	
+item:41:desc	the staff throbs faintly in your grasp	握ると杖がかすかに脈打つ。	draft	
+item:42:base	dagger	短剣	draft	
+item:42:desc	it is a standard dagger	普通の短剣だ。	draft	
+item:43:base	club	棍棒	draft	
+item:43:desc	this looks like a very plain club	ごく地味な棍棒に見える。	draft	
+item:44:base	club	棍棒	draft	
+item:44:name	club of holy power	聖なる力の棍棒	draft	
+item:44:desc	there is a religious symbol carved on it	宗教の印が彫られている。	draft	
+item:45:base	short club	短棍棒	draft	
+item:45:name	bludgeon	太棍棒	draft	
+item:45:desc	this is a nasty looking weapon	凶悪そうな武器だ。	draft	
+item:46:base	mace	槌矛	draft	
+item:46:desc	it is a sturdy, well made mace	頑丈で出来のよい槌矛だ。	draft	
+item:47:base	flail	連枷	draft	
+item:47:desc	it is well made, but unremarkable	出来はよいが、平凡な品だ。	draft	
+item:48:base	morning star	星球槌	draft	
+item:48:desc	a spiked iron ball on a chain	鎖につながれた棘つきの鉄球。	draft	
+item:49:base	hammer	槌	draft	
+item:49:name	warhammer	戦槌	draft	
+item:49:desc	it is a heavy, solid weapon	重くてがっしりした武器だ。	draft	
+item:50:base	hammer	槌	draft	
+item:50:name	obsidian hammer	黒曜石の槌	draft	
+item:50:desc	the shaft is inlaid with obsidian	柄に黒曜石がはめ込まれている。	draft	
+item:51:base	short sword	小剣	draft	
+item:51:name	short iron sword	鉄の小剣	draft	
+item:51:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:52:base	sword	剣	draft	
+item:52:name	long sword	長剣	draft	
+item:52:desc	it looks like a normal sword	普通の剣に見える。	draft	
+item:53:base	sword	剣	draft	
+item:53:name	broadsword	広刃剣	draft	
+item:53:desc	it has a wide, keen blade	幅広の鋭い刃を持つ。	draft	
+item:54:base	sword	剣	draft	
+item:54:name	greatsword	大剣	draft	
+item:54:desc	this is a large and menacing sword	大きくて威圧的な剣だ。	draft	
+item:55:base	sword	剣	draft	
+item:55:name	silver sword	銀の剣	draft	
+item:55:desc	it looks like a normal sword	普通の剣に見える。	draft	
+item:56:base	sword	剣	draft	
+item:56:name	scimitar	曲刀	draft	
+item:56:desc	it has a broad, curved blade	幅広の反った刃を持つ。	draft	
+item:57:base	sword	剣	draft	
+item:57:name	soul cleaver	魂裂き	draft	
+item:57:desc	it looks like a normal sword	普通の剣に見える。	draft	
+item:58:base	sword	剣	draft	
+item:58:name	killer blade	殺しの刃	draft	
+item:58:desc	tiny sparks flit around the shaft	柄の周りを小さな火花が舞う。	draft	
+item:59:base	flaming sword	炎の剣	draft	
+item:59:name	glaive of fire	炎の大薙刀	draft	
+item:59:desc	blue-green flames appear as you swing it	振ると青緑の炎が現れる。	draft	
+item:60:base	fork	三叉	draft	
+item:60:name	trident	三叉槍	draft	
+item:60:desc	a long three-pronged fork	三つ又の長い矛だ。	draft	
+item:61:base	lance	長槍	draft	
+item:61:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:62:base	halberd	斧槍	draft	
+item:62:desc	it is a standard halberd	普通の斧槍だ。	draft	
+item:63:base	axe	斧	draft	
+item:63:name	hand axe	手斧	draft	
+item:63:desc	this looks like a very plain axe	ごく地味な斧に見える。	draft	
+item:64:base	axe	斧	draft	
+item:64:name	battleaxe	戦斧	draft	
+item:64:desc	it is a sturdy, well made axe	頑丈で出来のよい斧だ。	draft	
+item:65:base	nasty knife	凶刃	draft	
+item:65:name	kris of resting	安息の短剣	draft	
+item:65:desc	blood drips continually from its tip	切っ先から血が滴り続ける。	draft	
+item:66:base	religious symbol	聖なる印	draft	
+item:66:name	cross of ebony	黒檀の十字架	draft	
+item:66:desc	it is made of heavy wood	重い木で作られている。	draft	
+item:67:base	religious symbol	聖なる印	draft	
+item:67:name	cross of silver	銀の十字架	draft	
+item:67:desc	it is made of silver	銀で作られている。	draft	
+item:68:base	religious symbol	聖なる印	draft	
+item:68:name	cross of gold	金の十字架	draft	
+item:68:desc	it is made of finest gold	最上の金で作られている。	draft	
+item:69:base	vial of potion	薬の小瓶	draft	
+item:69:name	poison antidote	解毒薬	draft	
+item:69:desc	it contains a brown, syrupy potion	どろりとした茶色の薬が入っている。	draft	
+item:70:base	vial of potion	薬の小瓶	draft	
+item:70:name	plague antidote	疫病の治療薬	draft	
+item:70:desc	it contains a milky liquid	乳色の液体が入っている。	draft	
+item:71:base	vial of potion	薬の小瓶	draft	
+item:71:name	aconite extract	附子の抽出液	draft	
+item:71:desc	it contains a thick, dark gray liquid	濃い暗灰色の液体が入っている。	draft	
+item:72:base	bubbling liquid	泡立つ液体	draft	
+item:72:name	elixir of energy	活力の霊薬	draft	
+item:72:desc	it effervesces continually	絶えず泡を立てている。	draft	
+item:73:base	bubbling liquid	泡立つ液体	draft	
+item:73:name	flask of acid	酸の瓶	draft	
+item:73:desc	it gives off acrid brown fumes	刺激臭のある茶色の煙が出ている。	draft	
+item:74:base	holy water	聖水	draft	
+item:74:desc	a thin, clear liquid	さらりとした透明な液体。	draft	
+item:75:base	sealed glass bulb	封じたガラス球	draft	
+item:75:name	ampoule	アンプル	draft	
+item:75:desc	it contains a vaporous yellow fluid	気化しやすい黄色の液体が入っている。	draft	
+item:76:base	ointment	軟膏	draft	
+item:76:name	healing salve	治癒の軟膏	draft	
+item:76:desc	a small pot of white ointment	白い軟膏の小さな壺。	draft	
+item:77:base	pill	丸薬	draft	
+item:77:name	strength pill	筋力丸	draft	
+item:77:desc	it has a bitter taste	苦い味がする。	draft	
+item:78:base	pill	丸薬	draft	
+item:78:name	bitter pill	苦い丸薬	draft	
+item:78:desc	it has a bitter taste	苦い味がする。	draft	
+item:79:base	strange herb	奇妙な薬草	draft	
+item:79:name	sprig of athelas	アセラスの小枝	draft	
+item:79:desc	it is brittle, with a sharp taste	もろく、舌を刺す味がする。	draft	
+item:80:base	pouch of powder	粉の袋	draft	
+item:80:name	caustic powder	腐食の粉	draft	
+item:80:desc	you touch the powder and it stings	粉に触れると、ちくりと痛む。	draft	
+item:81:base	scroll	巻物	draft	
+item:81:name	scroll of kunlazar	KUNLAZARの巻物	draft	
+item:81:desc	there is a magical glyph on it	魔法の紋様が記されている。	draft	
+item:82:base	scroll	巻物	draft	
+item:82:name	scroll of sehkakim	SEHKAKIMの巻物	draft	
+item:82:desc	there is a magical glyph on it	魔法の紋様が記されている。	draft	
+item:83:base	scroll	巻物	draft	
+item:83:name	scroll of silence	沈黙の巻物	draft	
+item:83:desc	there is a magical glyph on it	魔法の紋様が記されている。	draft	
+item:84:base	scroll	巻物	draft	
+item:84:name	scroll of luqmar	LUQMARの巻物	draft	
+item:84:desc	there is a magical glyph on it	魔法の紋様が記されている。	draft	
+item:85:base	ancient book	古の書	draft	
+item:85:name	tome of ruination	破滅の書	draft	
+item:85:desc	it must command some fearsome power	恐るべき力を秘めているに違いない。	draft	
+item:86:base	black bound book	黒い装丁の本	draft	
+item:86:name	necronomicon	死霊の書	draft	
+item:86:desc	it must command some fearsome power	恐るべき力を秘めているに違いない。	draft	
+item:87:base	bandage	包帯	draft	
+item:87:desc	a plain cotton bandage	ただの木綿の包帯。	draft	
+item:88:base	wand	短杖	draft	
+item:88:name	wand of potency	威力の短杖	draft	
+item:88:desc	the wand pulsates with a magical aura	短杖は魔法の気を帯びて脈打っている。	draft	
+item:89:base	broken bone	折れた骨	draft	
+item:89:name	bone of cursing	呪いの骨	draft	
+item:89:desc	a dirty, broken bone	汚らしい折れた骨。	draft	
+item:90:base	medal	勲章	draft	
+item:90:name	medal of escape	脱出の勲章	draft	
+item:90:desc	it is small and shiny	小さくて、ぴかぴかしている。	draft	
+item:91:base	strange statue	奇妙な像	draft	
+item:91:name	plane nexus	次元の結節	draft	
+item:91:desc	a totally awesome object, totally	まじですごい品。まじで。	draft	
+item:92:base	blue crystal	青水晶	draft	
+item:92:name	fulminating crystal	爆裂の水晶	draft	
+item:92:desc	a large, rough blue crystal	大きくて粗い青水晶。	draft	
+item:93:base	small silver cube	小さな銀の立方体	draft	
+item:93:name	adron's die	アドロンの賽	draft	
+item:93:desc	there are odd symbols on its faces	各面に奇妙な記号がある。	draft	
+item:94:base	globe	宝珠	draft	
+item:94:name	globe of blood	血の宝珠	draft	
+item:94:desc	the globe is an opaline red color	宝珠は乳光を帯びた赤色だ。	draft	
+item:95:base	mirror	鏡	draft	
+item:95:name	scrying mirror	占いの鏡	draft	
+item:95:desc	your reflection doesn't do you justice	鏡に映る君は実物ほどよくない。	draft	
+item:96:base	book	本	draft	
+item:96:desc	it might be worth reading	読む価値があるかもしれない。	draft	
+item:97:base	card	札	draft	
+item:97:name	card of moving	移動の札	draft	
+item:97:desc	it has a strange magical aura	不思議な魔法の気を帯びている。	draft	
+item:98:base	kauri plaque	カウリの銘板	draft	
+item:98:name	areth's plaque	アレスの銘板	draft	
+item:98:desc	it bears the script "I will rule"	「我は支配する（I will rule）」とある。	draft	
+item:99:base	contractual scroll	契約の巻物	draft	
+item:99:desc	it is a contract, full of escape clauses	逃げ道だらけの契約書だ。	draft	
+item:100:base	ancient book	古の書	draft	
+item:100:name	codex of perdition	堕地獄の写本	draft	
+item:100:desc	it radiates an awesome power	恐るべき力を放っている。	draft	
+item:101:base	bone	骨	draft	
+item:101:desc	this looks like a very plain bone	ごくありふれた骨に見える。	draft	
+item:102:base	skull	髑髏	draft	
+item:102:desc	at least it's not yours	少なくとも君のではない。	draft	
+item:103:base	shred of cloth	布切れ	draft	
+item:103:desc	this can't possibly be of any use	何かの役に立つとは思えない。	draft	
+item:104:base	yellow gem	黄色の宝石	draft	
+item:104:name	garnet	柘榴石	draft	
+item:104:desc	it has a red tinge to it	赤みを帯びている。	draft	
+item:105:base	small gem	小さな宝石	draft	
+item:105:name	flawed diamond	傷のある金剛石	draft	
+item:105:desc	it catches the light and sparkles	光を受けてきらめく。	draft	
+item:106:base	green gem	緑の宝石	draft	
+item:106:name	small emerald	小さな翠玉	draft	
+item:106:desc	it has a deep lustre	深い光沢がある。	draft	
+item:107:base	green gem	緑の宝石	draft	
+item:107:name	large emerald	大きな翠玉	draft	
+item:107:desc	it has a deep lustre	深い光沢がある。	draft	
+item:108:base	blue gem	青い宝石	draft	
+item:108:name	cut sapphire	研磨した青玉	draft	
+item:108:desc	it has been cut skilfully	巧みに研磨されている。	draft	
+item:109:base	jewelled ring	宝石の指輪	draft	
+item:109:name	ruby ring	紅玉の指輪	draft	
+item:109:desc	a fine ring set with a deep red jewel	深紅の宝石をはめた上等な指輪。	draft	
+item:110:base	necklace	首飾り	draft	
+item:110:name	gold necklace	金の首飾り	draft	
+item:110:desc	a small gem on a fine gold chain	細い金鎖に下がる小さな宝石。	draft	
+item:111:base	pendant	垂飾り	draft	
+item:111:name	jewelled pendant	宝石の垂飾り	draft	
+item:111:desc	a jewelled pendant of precious metals	貴金属でできた宝石の垂飾り。	draft	
+item:112:base	silver pin	銀の留針	draft	
+item:112:desc	it is a small trinket of jewellery	ちょっとした装身具だ。	draft	
+item:113:base	brooch	胸飾り	draft	
+item:113:desc	a piece of ornamental jewellery	装飾用の宝飾品。	draft	
+item:114:base	coronet	小冠	draft	
+item:114:desc	it is exquisitely crafted	実に精巧な作りだ。	draft	
+item:115:base	ornate cup	華麗な杯	draft	
+item:115:name	chalice	聖杯	draft	
+item:115:desc	it is exquisitely crafted	実に精巧な作りだ。	draft	
+item:116:base	coil of rope	一巻きの縄	draft	
+item:116:desc	it should take your weight	君たちの重さに耐えるはずだ。	draft	
+item:117:base	cone of incense	円錐の香	draft	
+item:117:desc	a small, rich cone of incense	香り高い小さな円錐の香。	draft	
+item:118:base	cruse of oil	油の小壺	draft	
+item:118:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:119:base	stick of chalk	白墨	draft	
+item:119:desc	it looks like a normal stick of chalk	普通の白墨に見える。	draft	
+item:120:base	parchment	羊皮紙	draft	
+item:120:desc	there seems nothing unusual about it	特に変わった点はなさそうだ。	draft	
+item:121:base	brass key	真鍮の鍵	draft	
+item:121:desc	it looks much like any other brass key	ほかの真鍮の鍵と変わらなく見える。	draft	
+item:122:base	bronze key	青銅の鍵	draft	
+item:122:desc	it looks much like any other bronze key	ほかの青銅の鍵と変わらなく見える。	draft	
+item:123:base	chrome key	クロムの鍵	draft	
+item:123:desc	it looks much like any other chrome key	ほかのクロムの鍵と変わらなく見える。	draft	
+item:124:base	iron key	鉄の鍵	draft	
+item:124:desc	it looks much like any other iron key	ほかの鉄の鍵と変わらなく見える。	draft	
+item:125:base	ornate key	華麗な鍵	draft	
+item:125:desc	it has an unusual shape and design	形も意匠も変わっている。	draft	
+item:126:base	stone heart	石の心臓	draft	
+item:126:desc	it looks like a petrified human heart	石化した人の心臓のように見える。	draft	
+item:127:base	heart of glass	ガラスの心臓	draft	
+item:127:name	obsidian heart	黒曜石の心臓	draft	
+item:127:desc	the opaque black glass pulses faintly	不透明な黒いガラスがかすかに脈打つ。	draft	

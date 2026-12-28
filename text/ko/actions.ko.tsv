@@ -1,0 +1,64 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:9B87	Message delay: 	표시 시간: 	draft	
+code:UUKRUL.OVR:9B97	(~0-~9) set delay	(~0-~9) 시간 설정	draft	
+code:UUKRUL.OVR:9BA9	~Weapon summary	~W 무기 목록	draft	
+code:UUKRUL.OVR:9BB9	~Auto-combat	~A 자동 전투	draft	
+code:UUKRUL.OVR:9BC6	~E~s~c to stop	~E~s~c 중지	draft	
+code:UUKRUL.OVR:BA85	| Experience |	| 경험치 |	draft	
+code:UUKRUL.OVR:BD73	(~1-~4) to take it	(~1-~4) 가진다	draft	
+code:UUKRUL.OVR:BD86	~$ to leave it	~$ 두고 간다	draft	
+code:UUKRUL.OVR:C096	| Treasure |	| 보물 |	draft	
+code:UUKRUL.OVR:C0B6	None...	없음...	draft	
+code:UUKRUL.OVR:163F1	^ picks up the medal	^이(가) 훈장을 주웠다.	draft	
+code:UUKRUL.OVR:17F31	~Translate with NGOS	~T NGOS로 해독	draft	
+code:UUKRUL.OVR:184A1	Looking	찾는 중	draft	
+code:UUKRUL.OVR:186B0	Opening secret door:	비밀 문 열기:	draft	
+code:UUKRUL.OVR:187CF	Opening secret door:	비밀 문 열기:	draft	
+code:UUKRUL.OVR:187ED	~Force the door open	~F 억지로 연다	draft	
+code:UUKRUL.OVR:18802	~Look for a device	~L 장치를 찾는다	draft	
+code:UUKRUL.OVR:18815	~Speak a word	~S 말을 외친다	draft	
+code:UUKRUL.OVR:18823	~$ to give up	~$ 포기한다	draft	
+code:UUKRUL.OVR:18831	Speak forth:	외쳐라:	draft	
+code:UUKRUL.OVR:1883E	Go through (~y/~n) ?	지나갈까 (~y/~n)?	draft	
+code:UUKRUL.OVR:18C83	nobody has any incense	아무도 향이 없다	draft	
+code:UUKRUL.OVR:18DC4	An altar:	제단:	draft	
+code:UUKRUL.OVR:18DD7	~Burn some incense	~B 향을 피운다	draft	
+code:UUKRUL.OVR:19078	Unlocking the grate:	쇠창살 열기:	draft	
+code:UUKRUL.OVR:1908D	Who will try ?	누가 해 볼까?	draft	
+code:UUKRUL.OVR:1909C	(~1-~4) to try keys	(~1-~4) 열쇠 시도	draft	
+code:UUKRUL.OVR:190B0	~$ to give up	~$ 포기한다	draft	
+code:UUKRUL.OVR:190C8	^ isn't carrying any keys	^은(는) 열쇠가 없다.	draft	
+code:UUKRUL.OVR:190E2	^ tries] key	^은(는) 열쇠를 써 보았다.	draft	
+code:UUKRUL.OVR:190EF	^ tries both] keys	^은(는) 열쇠를 둘 다 써 보았다.	draft	
+code:UUKRUL.OVR:19102	^ tries all] keys	^은(는) 열쇠를 모두 써 보았다.	draft	
+code:UUKRUL.OVR:19E71	^ slips and falls...	^이(가) 미끄러져 떨어진다...	draft	
+code:UUKRUL.OVR:19FBF	Looking down...	내려다본다...	draft	
+code:UUKRUL.OVR:19FD8	~Climb down	~C 내려간다	draft	
+code:UUKRUL.OVR:19FE4	~Jump over	~J 뛰어넘는다	draft	
+code:UUKRUL.OVR:19FEF	~Tie rope to descend	~T 밧줄 타고 하강	draft	
+code:UUKRUL.OVR:1A537	Looking up...	올려다본다...	draft	
+code:UUKRUL.OVR:1A54E	~Climb up	~C 올라간다	draft	
+code:UUKRUL.OVR:1ADAA	^ takes it	^이(가) 가져갔다.	draft	
+code:UUKRUL.OVR:1B35D	Do nothing.	그만둔다.	draft	
+code:UUKRUL.OVR:1BA23	Conveyance Port:	운송구:	draft	
+code:UUKRUL.OVR:1BA34	~Press the tablet	~P 석판을 누른다	draft	
+code:UUKRUL.OVR:1BB18	Trapdoor:	함정문:	draft	
+code:UUKRUL.OVR:1BB22	~Pull the handle	~P 손잡이 당기기	draft	
+code:UUKRUL.OVR:1BCF3	A Phoenix:	불사조:	draft	
+code:UUKRUL.OVR:1BCFE	A Gargoyle:	가고일:	draft	
+code:UUKRUL.OVR:1BD0A	Answer the riddle:	수수께끼의 답:	draft	
+code:UUKRUL.OVR:1C03E	Arming Mechanism:	가동 장치:	draft	
+code:UUKRUL.OVR:1C261	Code Machine:	암호기:	draft	
+code:UUKRUL.OVR:1D01B	The grate isn't locked	쇠창살은 열려 있다	draft	
+code:UUKRUL.OVR:20281	^ is stunned	^은(는) 기절했다.	draft	
+code:UUKRUL.OVR:2028E	^ is too weak	^은(는) 너무 약하다.	draft	
+code:UUKRUL.OVR:20453	Select item.  	물건 선택. 	draft	
+code:UUKRUL.OVR:20462	~$ exits.	~$ 나가기	draft	
+code:UUKRUL.OVR:2046C	~> more.	~> 더	draft	
+code:UUKRUL.OVR:20481	~Throw it at the enemy	~T 적에게 던진다	draft	
+code:UUKRUL.OVR:20498	~Swallow it	~S 삼킨다	draft	
+code:UUKRUL.OVR:204A4	~Cast on the ground	~C 땅에 던진다	draft	
+code:UUKRUL.OVR:204B8	~Rub it	~R 비벼	draft	
+code:UUKRUL.OVR:204C0	~Read it aloud	~R 소리 내 읽기	draft	
+code:UUKRUL.OVR:204CF	~Wave it in the air	~W 허공에 휘두른다	draft	
+code:UUKRUL.OVR:204E3	~Apply it to the skin	~A 피부에 바른다	draft	

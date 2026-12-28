@@ -1,0 +1,42 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:BDAD	^ is carrying too much	^은(는) 짐이 너무 많다.	draft	
+code:UUKRUL.OVR:EA04	^ is carrying too much	^은(는) 짐이 너무 많다.	draft	
+code:UUKRUL.OVR:11981	^ is carrying too much	^은(는) 짐이 너무 많다.	draft	
+code:UUKRUL.OVR:152A5	.  ~$ to exit.	. ~$ 나가기	draft	
+code:UUKRUL.OVR:1D4A7	Type letter of item to 	글자로 물건 선택: 	draft	
+code:UUKRUL.OVR:1D4BF	.  ~$ to exit.	. ~$ 나가기	draft	
+code:UUKRUL.OVR:1D5C5	.  Press ~$	. ~$ 누르기	draft	
+code:UUKRUL.OVR:1D9DD	main armor	갑옷	draft	
+code:UUKRUL.OVR:1D9E8	robe	로브	draft	
+code:UUKRUL.OVR:1D9ED	helmet	투구	draft	
+code:UUKRUL.OVR:1D9F4	headgear	머리쓰개	draft	
+code:UUKRUL.OVR:1D9FD	boots	장화	draft	
+code:UUKRUL.OVR:1DA03	footwear	신발	draft	
+code:UUKRUL.OVR:1DA0C	gloves	장갑	draft	
+code:UUKRUL.OVR:1DA13	leggings	각반	draft	
+code:UUKRUL.OVR:1DA1C	shield	방패	draft	
+code:UUKRUL.OVR:1DC76	~Weapon	~W 무기	draft	
+code:UUKRUL.OVR:1DC7E	~Inspect  ~Drop  ~Give  ~Weapon  ~Armor	~I 조사  ~D 버림  ~G 건넴  ~W 무기  ~A 방어구	draft	
+code:UUKRUL.OVR:1DCA6	~Inspect  ~Drop  ~Give	~I 조사  ~D 버림  ~G 건넴	draft	
+code:UUKRUL.OVR:1DCBD	.  ~$ to exit.	. ~$ 나가기	draft	
+code:UUKRUL.OVR:1DCCC	inspect	조사	draft	
+code:UUKRUL.OVR:1DCD5	its powers are exhausted	힘이 다했다	draft	
+code:UUKRUL.OVR:1DCEE	it is used up	다 써 버렸다	draft	
+code:UUKRUL.OVR:1DCFC	drop	버림	draft	
+code:UUKRUL.OVR:1DD01	That would not be very wise.	현명한 일이 아니다.	draft	
+code:UUKRUL.OVR:1DD1E	Are you sure (~y/~n) ?	정말로 (~y/~n)?	draft	
+code:UUKRUL.OVR:1DD35	give	건넴	draft	
+code:UUKRUL.OVR:1DD3A	Give it to whom (~1-~4) ?	누구에게 (~1-~4)?	draft	
+code:UUKRUL.OVR:1DD54	^ is carrying too much	^은(는) 짐이 너무 많다.	draft	
+code:UUKRUL.OVR:1DD7A	weapon	무기	draft	
+item:17:base	helmet	투구	draft	
+item:27:base	gloves	장갑	draft	
+item:30:base	gloves	장갑	draft	
+item:31:base	leggings	각반	draft	
+item:33:base	leggings	각반	draft	
+item:37:base	shield	방패	draft	
+item:38:base	shield	방패	draft	
+join:select-armor	Select *,  ~Z none,  ~$ no change	* 선택, ~Z 없음, ~$ 그대로	draft	
+join:used-up	* (used`up)	* (다 씀)	draft	
+join:broken	* (broken)	* (부서짐)	draft	
+join:now-has	^ now has the *	^이(가) *을(를) 얻었다.	draft	

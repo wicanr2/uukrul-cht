@@ -11,7 +11,7 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  resources: # 字型與簡體譯文，用本機同一套工具產生
+  resources: # 字型與各語言的譯文，用本機同一套工具產生
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,17 +20,20 @@ jobs:
       - name: 下載 Unifont，核對雜湊；第一個網站給錯東西就改用 GNU 的套件
         working-directory: workplace/font
         run: |
-          hex=unifont_t-17.0.05.hex
-          right() { echo "169634258e4037b507beaafad5d72edc2e44b3faeaa856d9669e4657d1eee454  $hex" | sha256sum -c; }
-          curl -fsSL --retry 3 "https://unifoundry.com/pub/unifont/unifont-17.0.05/font-builds/$hex.gz" | gunzip >"$hex" || true
-          right || curl -fsSL --retry 3 https://ftp.gnu.org/gnu/unifont/unifont-17.0.05/unifont-17.0.05.tar.gz | tar -xzO "unifont-17.0.05/font/precompiled/$hex" >"$hex"
-          right
+          get() { # <檔名> <SHA-256>
+            right() { echo "$2  $1" | sha256sum -c; }
+            curl -fsSL --retry 3 "https://unifoundry.com/pub/unifont/unifont-17.0.05/font-builds/$1.gz" | gunzip >"$1" || true
+            right "$@" || curl -fsSL --retry 3 https://ftp.gnu.org/gnu/unifont/unifont-17.0.05/unifont-17.0.05.tar.gz | tar -xzO "unifont-17.0.05/font/precompiled/$1" >"$1"
+            right "$@"
+          }
+          get unifont_t-17.0.05.hex 169634258e4037b507beaafad5d72edc2e44b3faeaa856d9669e4657d1eee454
+          get unifont_jp-17.0.05.hex 3e88e5e98470e7547555202cebb13bcd4c393d417e2296a0f0f8adade7d37f43 # 日文字形
       - run: |
           docker pull -q python:3.12-slim
-          bash tools/run.sh check
+          for l in "" ja ko; do bash tools/run.sh check $l; done
           bash tools/run.sh simplify
           bash tools/run.sh font
-          mkdir stage && cp -r text workplace/text-zh-CN stage/ && mkdir stage/font && cp workplace/font/*.golemfnt stage/font/
+          mkdir stage && cp -r text workplace/text-zh-CN stage/ && for l in ja ko; do mv stage/text/$l stage/text-$l; done && mkdir stage/font && cp workplace/font/*.golemfnt stage/font/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: resources, path: stage, retention-days: 3}
   build:

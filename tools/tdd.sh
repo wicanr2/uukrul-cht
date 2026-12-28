@@ -15,7 +15,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$root/workplace"
 gomod="${UUKRUL_GOMODCACHE:-$HOME/cht/dosgolem/workplace/gomodcache}"
 mkdir -p "$work/gocache" "$work/tdd" "$work/font"
-test -d "$root/tools/tests"
+test -d "$root/tools/tests" && test -d "$root/text/ja" && test -d "$root/text/ko"
 
 box() { # <名稱> <timeout 秒> <docker 參數與指令…>
     local name=$1 limit=$2; shift 2
@@ -29,6 +29,7 @@ run_case() { # <輸出檔> <同一批的 case…>：寫出測試輸出，最後�
     id="$(printf %s "$*" | sha256sum | cut -c1-10)"
     if [[ -d "$work/original/drkhrtuu" ]]; then orig=(-v "$work/original/drkhrtuu:/orig:ro"); fi
     if [[ -d "$work/text-zh-CN" ]]; then orig+=(-v "$work/text-zh-CN:/text-zh-CN:ro"); fi
+    for l in ja ko; do orig+=(-v "$root/text/$l:/text-$l:ro"); done
     case "$case" in
     py:*) box "$id" 90 --memory 512m --cpus 1 -v "$root/tools:/tools:ro" -v "$root/text:/text:ro" \
             -v "$root/third_party/opencc:/opencc:ro" "${orig[@]}" \

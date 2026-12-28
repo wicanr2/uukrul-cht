@@ -22,6 +22,14 @@ list=(
     "backpack||hobbit||760:e,800:3,850:i|890|"
     "sanctuary||hobbit||760:d,800:d,840:w|920|"
     "drawing||hobbit|1:19:0:2|790:r|920|"
+    "title-ja|ja|hobbit||-|500|"
+    "maze-ja|ja|hobbit||760:d,800:d|860|"
+    "combat-ja|ja|tornado||720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter|1006|"
+    "sage-ja|ja|hobbit|3:12:14:2|790:w,884:Enter,954:1,1034:c,1114:y|1285|"
+    "title-ko|ko|hobbit||-|500|"
+    "maze-ko|ko|hobbit||760:d,800:d|860|"
+    "combat-ko|ko|tornado||720:Enter,756:Enter,792:Enter,828:Enter,864:s,900:Enter,936:s,972:Enter,1008:s,1044:Enter|1006|"
+    "sage-ko|ko|hobbit|3:12:14:2|790:w,884:Enter,954:1,1034:c,1114:y|1285|"
     "quiz||hobbit||-560:g,900:Enter,1150:A,1200:n,1250:Enter,1350:f,1450:y,1600:Enter,1800:Enter|1990|"
 )
 for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$work/text-zh-CN" "$root/docs/images"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
@@ -38,7 +46,7 @@ take() {
     [[ -z $lang ]] || text="/text-$lang"
     timeout 100 docker run --rm --init --pull=never --name "uukrul-shot-$name" --network none --memory 1g --cpus 1 --pids-limit 128 \
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/original/drkhrtuu:/orig:ro" \
-        -v "$work/bin:/b:ro" -v "$root/text:/text:ro" -v "$work/text-zh-CN:/text-zh-CN:ro" -v "$work/font:/font:ro" -v "$out:/out" python:3.12-slim \
+        -v "$work/bin:/b:ro" -v "$root/text:/text:ro" -v "$work/text-zh-CN:/text-zh-CN:ro" -v "$root/text/ja:/text-ja:ro" -v "$root/text/ko:/text-ko:ro" -v "$work/font:/font:ro" -v "$out:/out" python:3.12-slim \
         /b/uukrul-trace -original /orig -save /tmp/save -text "$text" -lang "$lang" -font /font/uukrul-zh-TW.golemfnt -party "$party" \
         ${at:+-at "$at"} ${typed:+-type "$typed"} -script "$script" -frames "$((frame + 2))" -shots "$frame:$name" -out /out >"$out/$name.txt" 2>&1 ||
         { echo "$name 失敗，見 $out/$name.txt" >&2; return 1; }

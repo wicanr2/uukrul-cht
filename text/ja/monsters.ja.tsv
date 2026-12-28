@@ -1,0 +1,167 @@
+key	source	translation	status	note
+monster:0	Dog	犬	draft	
+monster:1	Pack Dog	群れ犬	draft	
+monster:2	Hunting Dog	猟犬	draft	
+monster:3	Rat	鼠	draft	
+monster:4	Large Rat	大鼠	draft	
+monster:5	Bat	蝙蝠	draft	
+monster:6	Cave Bat	洞窟蝙蝠	draft	
+monster:7	Vampire Bat	吸血蝙蝠	draft	
+monster:8	Small Humanoid	小柄な亜人	draft	
+monster:9	Goblin	ゴブリン	draft	
+monster:10	Half-goblin	半ゴブリン	draft	
+monster:11	Shapeless Mass	形なき塊	draft	
+monster:12	Amorphous Glob	不定形の塊	draft	
+monster:13	Purple Slime	紫の粘体	draft	
+monster:14	Skeleton	骸骨	draft	
+monster:16	Giant Ant	大蟻	draft	
+monster:17	Mutant Ant	変異蟻	draft	
+monster:18	Large Crab	大蟹	draft	
+monster:19	Mutant Crab	変異蟹	draft	
+monster:20	Armed Man	武装した男	draft	
+monster:21	Merchant	商人	draft	
+monster:22	Brigand	野盗	draft	
+monster:23	Orc	豚鬼	draft	
+monster:24	Brown Orc	茶豚鬼	draft	
+monster:25	Blue Orc	青豚鬼	draft	
+monster:26	Figure In Gray	灰衣の人影	draft	
+monster:27	Hooded Spy	覆面の密偵	draft	
+monster:28	Master Spy	密偵の頭	draft	
+monster:29	Wolf	狼	draft	
+monster:30	Savage Wolf	凶暴な狼	draft	
+monster:31	Shadow Wolf	影の狼	draft	
+monster:32	Corpse	死体	draft	
+monster:33	Undead Corpse	動く死体	draft	
+monster:34	Zombie	ゾンビ	draft	
+monster:41	Scorpion	蠍	draft	
+monster:43	Huge Worm	巨大蟲	draft	
+monster:44	Sharruk	シャルク	draft	
+monster:45	Mutant Worm	変異蟲	draft	
+monster:46	Orc	豚鬼	draft	
+monster:47	Red Orc	赤豚鬼	draft	
+monster:48	Orc Warrior	豚鬼の戦士	draft	
+monster:49	Small Demon	小悪魔	draft	
+monster:50	Imp	小鬼	draft	
+monster:51	Minor Demon	下級悪魔	draft	
+monster:52	Rat	鼠	draft	
+monster:53	Plague Rat	疫病鼠	draft	
+monster:54	Were Rat	鼠人間	draft	
+monster:55	Rancid Mold	腐臭の黴	draft	
+monster:56	Fetid Ichor	悪臭の膿	draft	
+monster:57	Shrieking Bird	叫ぶ怪鳥	draft	
+monster:58	Blood Hawk	血の鷹	draft	
+monster:59	Shadow Hawk	影の鷹	draft	
+monster:60	Orc	豚鬼	draft	
+monster:61	Orc Chieftain	豚鬼の族長	draft	
+monster:62	Orc Leader	豚鬼の頭目	draft	
+monster:78	Acid Reptile	酸の爬虫	draft	
+monster:79	Krefator	クレファト	draft	
+monster:81	Wolf	狼	draft	
+monster:82	Hell Hound	地獄の犬	draft	
+monster:83	Spectral Hunter	幽鬼の狩人	draft	
+monster:84	Giant Spider	大蜘蛛	draft	
+monster:85	Shadow Spider	影の蜘蛛	draft	
+monster:86	Armed Man	武装した男	draft	
+monster:87	Thief	盗賊	draft	
+monster:88	Assassin	刺客	draft	
+monster:89	Orc	豚鬼	draft	
+monster:90	Gray Orc	灰色豚鬼	draft	
+monster:91	Orc Captain	豚鬼の隊長	draft	
+monster:92	Robed Man	長衣の男	draft	
+monster:93	Wizard	魔道士	draft	
+monster:94	Conjurer	召喚師	draft	
+monster:95	Giant Bat	大蝙蝠	draft	
+monster:96	Mutant Bat	変異蝙蝠	draft	
+monster:97	Huge Bird	巨大鳥	draft	
+monster:98	Moa	恐鳥	draft	
+monster:100	Armed Skeleton	武装した骸骨	draft	
+monster:101	Skeletal Phantom	骸骨の幻影	draft	
+monster:102	Cave Dweller	洞窟の民	draft	
+monster:103	Troglodite	穴居人	draft	
+monster:104	Minor Golem	下級ゴーレム	draft	
+monster:105	Orc	豚鬼	draft	
+monster:106	Black Orc	黒豚鬼	draft	
+monster:107	Centurion	百人長	draft	
+monster:111	Fire Lizard	火蜥蜴	draft	
+monster:112	Salamander	サラマンダ	draft	
+monster:113	Phoenix Lizard	不死鳥蜥蜴	draft	
+monster:114	Giant Beetle	大甲虫	draft	
+monster:115	Mutant Beetle	変異甲虫	draft	
+monster:116	Creeping Fungus	這い回る菌	draft	
+monster:117	Magic Mushroom	魔法の茸	draft	
+monster:119	Robed Woman	長衣の女	draft	
+monster:120	Hoare Witch	白霜の魔女	draft	
+monster:121	Black Witch	黒の魔女	draft	
+monster:122	Snake	蛇	draft	
+monster:123	Viper	毒蛇	draft	
+monster:124	Death Adder	死の毒蛇	draft	
+monster:125	Ghastly Vision	戦慄の幻影	draft	
+monster:126	Spectre	幽鬼	draft	
+monster:127	Ghast	妖鬼	draft	
+monster:128	Orc	豚鬼	draft	
+monster:129	Orcish Lord	豚鬼の君主	draft	
+monster:130	Orcish General	豚鬼の将軍	draft	
+monster:131	Monk	僧兵	draft	
+monster:132	Master Monk	僧兵の達人	draft	
+monster:133	Frost Spirit	霜の精霊	draft	
+monster:160	Morszahni	モルザーニ	draft	
+monster:161	Morszerahl	モルゼラール	draft	
+monster:162	Red Floating Eye	赤い浮遊眼	draft	
+monster:163	Gortonkleer	ゴートンクリア	draft	
+monster:164	Kimmendryx	キメンドリク	draft	
+monster:165	Fuming Organism	煙る生命体	draft	
+monster:166	Fuming Amoeba	煙る原生体	draft	
+monster:167	Mutant Cell	変異細胞	draft	
+monster:168	Small Fish	小魚	draft	
+monster:169	Dire Guppy	凶暴な小魚	draft	
+monster:171	Sorceror	妖術師	draft	
+monster:172	Shaman	呪術師	draft	
+monster:176	Gruesome Corpse	おぞましい死体	draft	
+monster:177	Hag	鬼婆	draft	
+monster:178	Nether Witch	冥府の魔女	draft	
+monster:179	Frost Lizard	霜の蜥蜴	draft	
+monster:180	Salatrix	サラトリス	draft	
+monster:182	Troll	巨鬼	draft	
+monster:183	Major Golem	上級ゴーレム	draft	
+monster:184	Flame Spirit	炎の精霊	draft	
+monster:185	Morszutu	モルズツ	draft	
+monster:186	Morszuleth	モルズレス	draft	
+monster:188	Armed Man	武装した男	draft	
+monster:189	Samurai	侍	draft	
+monster:190	Ronin	浪人	draft	
+monster:191	Groaning Spirit	呻く亡霊	draft	
+monster:192	Banshee	泣き女	draft	
+monster:193	Wailing Ghost	嘆きの幽霊	draft	
+monster:194	Flying Snake	飛び蛇	draft	
+monster:195	Winged Serpent	翼ある蛇	draft	
+monster:196	Couatl	羽蛇	draft	
+monster:197	Slimy Mass	粘つく塊	draft	
+monster:199	Sentient Slime	知性ある粘体	draft	
+monster:201	Giant	巨人	draft	
+monster:202	Stone Giant	石の巨人	draft	
+monster:203	Beguiling Woman	惑わしの女	draft	
+monster:204	Lamia	蛇女	draft	
+monster:206	Dragon	竜	draft	
+monster:207	Ice Dragon	氷の竜	draft	
+monster:209	Malign Being	邪悪な存在	draft	
+monster:210	Wight	屍鬼	draft	
+monster:211	Lich	屍王	draft	
+monster:212	Spectral Being	幽体の存在	draft	
+monster:213	Daemon	魔神	draft	
+monster:214	Demonic Phantom	悪魔の幻影	draft	
+monster:215	Dinosaur	恐竜	draft	
+monster:216	Tyrannosaur	暴君竜	draft	
+monster:217	Necromancer	死霊術師	draft	
+monster:218	Arch Mage	大魔道	draft	
+monster:237	Dragon	竜	draft	
+monster:238	Fire Drake	火竜	draft	
+monster:240	Malign Shadow	邪悪な影	draft	
+monster:241	Wraith	怨霊	draft	
+monster:243	Diabolic Phantom	魔性の幻影	draft	
+monster:244	Devil	悪鬼	draft	
+monster:246	Mighty Creature	強大な生物	draft	
+monster:247	Titan	巨神	draft	
+monster:249	Umbral Presence	影の気配	draft	
+monster:250	Uukrul	ウクルル	draft	
+monster:252	Eel	鰻	draft	
+monster:253	Electric Eel	電気鰻	draft	

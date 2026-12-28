@@ -21,7 +21,7 @@ bash tools/probe.sh survey -messages story   # 讓原版把訊息表逐則印一
 bash tools/play.sh [-party hobbit]           # 開視窗玩，存檔在 workplace/play/save/
 bash tools/play.sh smoke                     # 在虛擬顯示器驗視窗
 bash tools/keytest.sh                        # 用真正的鍵盤事件玩一遍
-bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打中文隊員名，預設是新酷音
+bash tools/keytest.sh ime [輸入法]           # 用真正的 ibus 打隊員名，預設是新酷音，日文 mozc-jp，韓文 hangul
 bash tools/package.sh 1.0.0 [--with-data]    # 打包四個平台，產物在 dist-all/，--with-data 是完整版，不上傳
 bash tools/package/test.sh linux <包>        # 用做好的包冷開機
 bash tools/ios_local.sh                      # 在本機試編 iPhone 版，只抓編譯與連結的錯，推送前先跑
@@ -31,10 +31,12 @@ bash tools/dosbox_oracle.sh [v|e]            # DOSBox 跑原版，供 tools/comp
 bash tools/shots.sh [名稱…]                  # 重拍 README 的遊戲畫面
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔
 bash tools/run.sh extract                    # 從原版抽英文到 text/en.tsv
-bash tools/run.sh check                      # 檢查譯文，有原版字型時一併檢查寬度
+bash tools/run.sh check [ja|ko]              # 檢查譯文，有原版字型時一併檢查寬度；不給語言是繁體
+bash tools/run.sh lang split|try|merge ja    # 日文、韓文分批翻譯時用，見 tools/langs.py
+UUKRUL_LANG=ja bash tools/probe.sh survey    # 走訪與 cases 換成日文或韓文
 bash tools/run.sh simplify                   # 由繁體譯文產生並檢查簡體，改譯文後要重跑
-bash tools/run.sh font                       # 產生字型，繁簡共用
-bash tools/art.sh                            # 重畫標題畫面的中文字（EGA 與 VGA），改「烏克魯」「黑暗之心」時用
+bash tools/run.sh font                       # 產生兩份字型：日文一份，其他語言共用一份
+bash tools/art.sh                            # 重畫標題畫面的字（四種語言，EGA 與 VGA），改「烏克魯」「黑暗之心」等時用
 bash tools/tdd.sh red|green <case>           # 單一測試與收據
 bash tools/tdd.sh verify all                 # 重跑全部已綠案例
 bash tools/tdd.sh status
@@ -52,7 +54,7 @@ bash tools/tdd.sh status
 tools/extract.py → text/en.tsv（key、英文，由工具產生）
   │ 以逐字相同的 source 欄綁定
   ▼
-text/*.zh-TW.tsv ← tools/uukcheck.py 檢查
+text/*.zh-TW.tsv、text/ja/、text/ko/ ← tools/uukcheck.py 檢查
   │ 執行時以英文原文查表，整段訊息先還原成帶符號的原文
   ▼
 dosgolem 執行原版 → apps/uukrul：watch.go 辨識印字程序 → live.go 查譯文、排版

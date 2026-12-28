@@ -1,0 +1,31 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:1C999	~Listen at door	~L 扉に耳を当てる	draft	
+code:UUKRUL.OVR:1C9A9	An inscription:	碑文：	draft	
+code:UUKRUL.OVR:1C9B9	A map or drawing:	地図か絵：	draft	
+code:UUKRUL.OVR:1C9CB	A locked grate:	施錠された鉄格子：	draft	
+code:UUKRUL.OVR:1C9DB	A hole or pit:	穴：	draft	
+code:UUKRUL.OVR:1C9EA	A roof opening:	天井の穴：	draft	
+code:UUKRUL.OVR:1C9FA	A secret door:	隠し扉：	draft	
+code:UUKRUL.OVR:1CA09	~Cast  ~Invoke  ~Use	~C 呪文  ~I 祈り  ~U 使用	draft	
+code:UUKRUL.OVR:1CA1E	~Search walls  ~Map	~S 壁を探る  ~M 地図	draft	
+code:UUKRUL.OVR:1CA32	~Read inscription	~R 碑文を読む	draft	
+code:UUKRUL.OVR:1CA44	~Read the map	~R 地図を見る	draft	
+code:UUKRUL.OVR:1CA52	~Open the grate	~O 鉄格子を開ける	draft	
+code:UUKRUL.OVR:1CA62	~Look down	~L 見下ろし	draft	
+code:UUKRUL.OVR:1CA6D	~Look up	~L 見上げ	draft	
+code:UUKRUL.OVR:1CA76	~Open the door	~O 扉を開ける	draft	
+code:UUKRUL.OVR:1CA85	~Heading check	~H 方角を見る	draft	
+code:UUKRUL.OVR:1CA94	~Examine party	~E 仲間を見る	draft	
+code:UUKRUL.OVR:EF96	Game functions:	ゲーム機能：	draft	
+code:UUKRUL.OVR:EFA6	~Save game	~S 保存する	draft	
+code:UUKRUL.OVR:EFB1	~Quit game	~Q 終了する	draft	
+code:UUKRUL.OVR:EFBC	~Backup game	~B 予備を取る	draft	
+code:UUKRUL.OVR:EFC9	~$ to resume game	~$ ゲームに戻る	draft	
+code:UUKRUL.OVR:1EFD5	Party details:	隊の情報：	draft	
+code:UUKRUL.OVR:1EFE4	Money: %	所持金： %	draft	
+code:UUKRUL.OVR:1EFED	Food: 	食料：	draft	
+code:UUKRUL.OVR:1EFF4	none	なし	draft	
+code:UUKRUL.OVR:1EFF9	 unit	 食	draft	
+code:UUKRUL.OVR:1EFFF	s		blank	
+code:UUKRUL.OVR:1F001	(~1-~4) for profiles	(~1-~4) 個人情報	draft	
+code:UUKRUL.OVR:1F016	~$ to exit	~$ 終了	draft	

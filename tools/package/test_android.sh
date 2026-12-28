@@ -30,7 +30,7 @@ game() { tap $((520 + $1 * 4644 / 1000)) $((44 + $2 * 4645 / 1000)); } # 原版 
 image() { adb shell "su 0 md5sum $files/uukrul-cht/save/HOBBIT.IMG" | cut -d' ' -f1; }
 magick() { # 在 /w 裡比圖
     docker run --rm --network none --name "uukrul-cmp-$$" --memory 512m --cpus 1 --pids-limit 64 --log-opt max-size=10m --log-opt max-file=3 \
-        -v "$out:/w:ro" -w /w --entrypoint bash uukrul-ime:r2 -c "$1"
+        -v "$out:/w:ro" -w /w --entrypoint bash uukrul-ime:r3 -c "$1"
 }
 same() { magick "compare -metric AE -fuzz 4% -extract 1486x900+520+60 $1.png $2.png null: 2>&1 || true" | awk '{printf "%d", $1}'; } # 遊戲畫面差多少個點
 lit() { magick "convert $1.png -crop $2 +repage -colorspace gray -format '%[fx:int(mean*1000)]' info:"; }                  # 那一塊有多亮
@@ -113,8 +113,11 @@ before="$(image)"
 tap 325 658; after 3-walk 2-maze          # 方向盤，前進
 tap 2200 311; after 3-settings 3-walk     # 「設定」
 tap 1263 272; after 3-simplified 3-settings
-tap 1034 409; after 3-cheat 3-simplified  # 「不會受傷」
-tap 1263 818; after 3-closed 3-cheat      # 「關閉」
+tap 1567 272; after 3-japanese 3-simplified # 「日本語」
+tap 1034 409; after 3-korean 3-japanese     # 「한국어」
+tap 1263 272; after 3-again 3-korean        # 「简体中文」
+tap 1034 545; after 3-cheat 3-again       # 「不會受傷」
+tap 1640 681; after 3-closed 3-cheat      # 「關閉」，和「德行與靈力」同一列
 (($(same 3-closed 3-walk) > 300)) || fail "切到簡體之後畫面沒有變"
 prefs="$(adb shell "su 0 cat $files/settings.json" | tr -d ' \r\n')"
 [[ "$prefs" == *'"lang":"zh-CN"'*'"unhurt":true'* ]] || fail "設定檔是 $prefs"

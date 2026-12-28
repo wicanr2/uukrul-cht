@@ -1,0 +1,89 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:11740	You have: %	      소지금: %	draft	
+code:UUKRUL.OVR:11889	(one only)	(하나뿐)	draft	
+code:UUKRUL.OVR:11894	Select item to buy,  ~< ~> for more items.  ~$ to exit.	살 물건 선택, ~< ~> 다른 물건. ~$ 나가기	draft	
+code:UUKRUL.OVR:118CC	That will cost you %	                  값은 %	draft	
+code:UUKRUL.OVR:118E1	.  Will you pay (~y/~n) ?	. 지불할까 (~y/~n)?	draft	
+code:UUKRUL.OVR:118FB	(~1-~4) to take item.  ~$ to cancel.	(~1-~4) 받는다. ~$ 취소	draft	
+code:UUKRUL.OVR:11920	^ can't wear that	^은(는) 착용할 수 없다.	draft	
+code:UUKRUL.OVR:11932	^ can't use that	^은(는) 쓸 수 없다.	draft	
+code:UUKRUL.OVR:11943	^ can't use that yet	^은(는) 아직 쓸 수 없다.	draft	
+code:UUKRUL.OVR:11998	You can't afford that.	돈이 모자란다.	draft	
+code:UUKRUL.OVR:124CF	Sell whose items (~1-~4) ?	누구 물건을 팔까 (~1-~4)?	draft	
+code:UUKRUL.OVR:124EB	Select item to sell,  (~1-~4) for others.  ~$ to exit.	팔 물건 선택, (~1-~4) 다른 사람. ~$ 나가기	draft	
+code:UUKRUL.OVR:1252C	Sorry, I don't buy broken stuff.	미안해요, 부서진 건 안 사요.	draft	
+code:UUKRUL.OVR:1254D	Sorry, that's of no use to me.	미안해요, 그건 쓸모가 없네요.	draft	
+code:UUKRUL.OVR:1256C	I'll buy that for %	         사 드릴 값은 %	draft	
+code:UUKRUL.OVR:12580	.  Will you sell (~y/~n) ?	. 팔까 (~y/~n)?	draft	
+code:UUKRUL.OVR:12AB0	Food Rations:  (you have 	휴대 식량: (소지 	draft	
+code:UUKRUL.OVR:12ACA	none)	없음)	draft	
+code:UUKRUL.OVR:12AD0	 units)	개)	draft	
+code:UUKRUL.OVR:12AD8	That is all you can carry.	더는 들 수 없다.	draft	
+code:UUKRUL.OVR:12AF3	~Thurgood Inc. iron rations	~T 서굿사 휴대 식량	draft	
+code:UUKRUL.OVR:12B0F	100 units for %79	100개 %79	draft	
+code:UUKRUL.OVR:12B21	~Subterranean Sports rations	~S 지하 스포츠 휴대 식량	draft	
+code:UUKRUL.OVR:12B3E	60 units for %49	60개 %49	draft	
+code:UUKRUL.OVR:12B5A	You can't afford those.	돈이 모자란다.	draft	
+code:UUKRUL.OVR:12DA8	| SILDAR'S SUPPLY SHOP |	| 실다르의 보급점 |	draft	
+code:UUKRUL.OVR:12DC1	~Buy some items	~B 물건 사기	draft	
+code:UUKRUL.OVR:12DD1	~Sell some items	~S 물건 팔기	draft	
+code:UUKRUL.OVR:12DE2	~Food rations	~F 식량	draft	
+code:UUKRUL.OVR:12DFF	~$ to leave the shop	~$ 가게 나가기	draft	
+code:UUKRUL.OVR:1329D	Fighters	전사	draft	
+code:UUKRUL.OVR:132A6	Paladins	성기사	draft	
+code:UUKRUL.OVR:132AF	Priests	사제	draft	
+code:UUKRUL.OVR:132B7	Magicians	마법사	draft	
+code:UUKRUL.OVR:132C1	The Guild:	길드:	draft	
+code:UUKRUL.OVR:132CC	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:132E0	~Choose successor	~C 후계자 선택	draft	
+code:UUKRUL.OVR:13300	~$ don't choose yet	~$ 나중에 고른다	draft	
+code:UUKRUL.OVR:13D81	The Mausoleum:	영묘:	draft	
+code:UUKRUL.OVR:13D90	(~1-~4) to present a	(~1-~4) 대사제에게	draft	
+code:UUKRUL.OVR:13DA5	body to high priest	시신을 맡긴다	draft	
+code:UUKRUL.OVR:13DB9	~$ to enter Guild	~$ 길드로 간다	draft	
+code:UUKRUL.OVR:13DCB	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:13DD7	^ is not dead	^은(는) 살아 있다.	draft	
+code:UUKRUL.OVR:13E12	~Pay for resurrection	~P 부활 비용 지불	draft	
+code:UUKRUL.OVR:13E28	~Abandon the body	~A 시신을 포기	draft	
+code:UUKRUL.OVR:13E51	You can't afford that	돈이 모자란다	draft	
+code:UUKRUL.OVR:14898	Will you pay (~y/~n) ?	지불할까 (~y/~n)?	draft	
+code:UUKRUL.OVR:149BF	The Forge:	대장간:	draft	
+code:UUKRUL.OVR:149CA	(~1-~4) repair weapon	(~1-~4) 무기 수리	draft	
+code:UUKRUL.OVR:149E0	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:14E50	The Hospice:	치유원:	draft	
+code:UUKRUL.OVR:14E5D	~Cure all diseases	~C 모든 병 치료	draft	
+code:UUKRUL.OVR:14E70	~Heal all wounds	~H 모든 상처 치료	draft	
+code:UUKRUL.OVR:14E81	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:14E8D	Curing diseases...	병을 치료하는 중...	draft	
+code:UUKRUL.OVR:14EB3	Healing wounds...	상처 치료 중...	draft	
+code:UUKRUL.OVR:1528A	Select item	    물건 선택	draft	
+code:UUKRUL.OVR:15296	,  ~> for more	, ~> 더 보기	draft	
+code:UUKRUL.OVR:155CD	Sagaris' study:	사가리스의 서재:	draft	
+code:UUKRUL.OVR:155DD	(~1-~4) to present item	(~1-~4) 물건 보이기	draft	
+code:UUKRUL.OVR:155F5	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:15620	The sage examines your item...	현자가 물건을 살핀다...	draft	
+code:UUKRUL.OVR:1563F	(~1-~4) for more items	(~1-~4) 다른 물건	draft	
+code:UUKRUL.OVR:15C8D	Circle of Magicians:	마법사 서클:	draft	
+code:UUKRUL.OVR:15CA2	~Consult the archives	~C 기록 열람	draft	
+code:UUKRUL.OVR:15CB8	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:15D5F	Which passage do	어느 구절을	draft	
+code:UUKRUL.OVR:15D70	you wish to read:	읽겠는가:	draft	
+code:UUKRUL.OVR:15D82	you may not read that passage	그 구절은 읽을 수 없다	draft	
+code:UUKRUL.OVR:1696B	Eight Levers:	여덟 레버:	draft	
+code:UUKRUL.OVR:16979	(~1-~8) to pull a lever	(~1-~8) 레버 당기기	draft	
+code:UUKRUL.OVR:16991	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:16C7E	Heart Urn:	심장 단지:	draft	
+code:UUKRUL.OVR:16C89	~Insert a stone heart	~I 돌 심장을 넣는다	draft	
+code:UUKRUL.OVR:16C9F	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:16CAB	nobody has a stone heart	돌 심장이 없다	draft	
+code:UUKRUL.OVR:16CC4	^ takes the glass heart	^이(가) 유리 심장을 가졌다.	draft	
+code:UUKRUL.OVR:17005	Turbine Gate:	터빈 게이트:	draft	
+code:UUKRUL.OVR:17013	~Turn the wheel	~T 바퀴 돌리기	draft	
+code:UUKRUL.OVR:17023	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:171A9	Carriage Control:	객차 제어:	draft	
+code:UUKRUL.OVR:171BB	Speak a command:	명령을 말하라:	draft	
+code:UUKRUL.OVR:171CC	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:18DEA	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:1BA46	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:1BB33	~$ to leave	~$ 떠난다	draft	
+code:UUKRUL.OVR:1C050	~$ to leave	~$ 떠난다	draft	

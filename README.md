@@ -1,7 +1,9 @@
 # The Dark Heart of Uukrul 繁體中文化
 
+[日本語](README.ja.md)｜[한국어](README.ko.md)
+
 《The Dark Heart of Uukrul》是 Digital Studios 製作、Brøderbund 發行的 DOS 地城角色扮演遊戲，標題畫面的版權年份是 1990。
-本專案讓它以繁體中文和簡體中文遊玩，目的是文化資產保存。
+本專案讓它以繁體中文、簡體中文、日文與韓文遊玩，目的是文化資產保存。
 
 **本專案不含原版遊戲，需要自備合法取得的原版檔案。**
 
@@ -38,9 +40,11 @@
 - **畫成圖的字**：標題畫面、羅盤、健康、食物、戰鬥階段在原版是圖片，靠圖形辨識後換成中文。
   標題的中文字由我們重畫，旗幟的底紋在執行時取自原版畫面。按 `F12` 隨時看原版。牆上的銘文保留英文，旁邊附中文。
 - **VGA 畫面**：沿用原版在 VGA 機器上自己選的 256 色畫面。想看 16 色的 EGA 版，啟動時加 `-ega`。
-- **中文輸入**：隊員可以用輸入法取中文名，新酷音、倉頡與拼音都測過。
+- **輸入法**：隊員可以用輸入法取中文、日文或韓文名，新酷音、倉頡、拼音、Mozc 與 Hangul 都測過。
 - **簡體中文**：由繁體譯文轉換產生，兩岸不同的用詞另有對照表。
-- **工具列**：在畫面上直接切換繁體、簡體與英文原版，不必重開。手機版在「設定」裡。
+- **日文與韓文**：從英文重新翻譯，標題圖、戰況語序、韓文助詞與日文漢字字形都各自處理。
+  譯文由 AI 翻譯，再由沒參與翻譯的 AI 代理校對，沒有母語人士看過。歡迎指正。
+- **工具列**：在畫面上直接切換四種語言與英文原版，不必重開。手機版在「設定」裡。
 - **作弊選項**：不會受傷、食物全滿、德行與靈力用不完、加錢。預設關閉，不給謎題答案。
 - **五個平台**：Windows、Linux、macOS、Android、iPhone 與 iPad 的打包腳本。手機版點畫面上的字就能選。
 - **驗證**：讓原版把訊息逐則印過一遍，走訪每一關的事件，一路看到結局，並與 DOSBox 跑原版的畫面和存檔逐點比對。
@@ -66,6 +70,8 @@
 | 簡體中文 | 上方的工具列與作弊視窗 |
 | ![手機版的設定視窗](docs/images/android-settings.png) | ![手機公開版第一次打開：選自己的原版 zip](docs/images/android-import.png) |
 | 手機版的設定視窗 | 手機公開版第一次打開：選自己的原版 zip |
+| ![日文版：戰鬥](docs/images/combat-ja.png) | ![韓文版：戰鬥](docs/images/combat-ko.png) |
+| 日文版的戰鬥 | 韓文版的戰鬥 |
 
 ![手機版：左邊方向盤，右邊按鈕，點畫面上的字就能選](docs/images/android.png)
 
@@ -88,6 +94,7 @@
 - 五個畫面與存檔檔案和 DOSBox 跑原版的結果逐點、逐位元組相同。
 - 牆上的銘文英文留著，旁邊顯示中文。用咒語只解出一部分時，中文也只露出相當的部分，其餘是「？」。
 - 牆上的地圖與圖畫照原樣，左下角用中文說明圖裡的字。
+- 日文與韓文的 1,368 則訊息也由原版逐則印過，沒有一則留英文。各關與劇本場合同樣走訪過。
 - 帶英文字的圖都已換成中文：標題畫面、片頭、羅盤、搜尋、隊員狀態、食物與戰鬥階段。
   原版圖庫的圖逐張看過，只留下 Brøderbund Software 的商標。
 - 有 8 筆訊息解不出內容，走訪時沒有遇到。
@@ -116,7 +123,7 @@
 1. 把原版壓縮檔 `The Dark Heart of Uukrul (1989).zip` 放在專案根目錄。
 2. 取得 [dosgolem](https://github.com/wicanr2/dosgolem)，放在 `~/cht/dosgolem`，或用環境變數 `UUKRUL_DOSGOLEM` 指定位置。
    在那裡跑 `tools/build_image.sh` 建好映像，再跑一次它的測試，讓 Go 模組下載到位。
-3. 從 [GNU Unifont](https://unifoundry.com/unifont/) 17.0.05 的官方套件取出 `font/precompiled/unifont_t-17.0.05.hex`，放在 `workplace/font/`。
+3. 從 [GNU Unifont](https://unifoundry.com/unifont/) 17.0.05 的官方套件取出 `font/precompiled/` 的 `unifont_t-17.0.05.hex` 與 `unifont_jp-17.0.05.hex`，放在 `workplace/font/`。後者是日文的漢字字形。
 
 ```bash
 bash tools/probe.sh setup && bash tools/run.sh font && bash tools/probe.sh build
@@ -131,7 +138,7 @@ bash tools/play.sh -party hobbit
 
 | 按鈕 | 作用 |
 |---|---|
-| `繁體中文`、`简体中文`、`英文原版` | 立刻切換，不影響進度。下次開啟沿用上次選的中文 |
+| `繁體中文`、`简体中文`、`日本語`、`한국어`、`英文原版` | 立刻切換，不影響進度。下次開啟沿用上次選的語言 |
 | `作弊` | 打開選項，見下表。有任何一項打開時會反白 |
 | `截圖`、`全螢幕` | 與 `F10`、`F11` 相同 |
 
@@ -146,16 +153,16 @@ bash tools/play.sh -party hobbit
 
 作弊改掉的數值會跟著遊戲存檔，關掉選項不會還原。
 
-隊員可以取中文名：在「建立隊伍」或「工具程式」的名字欄直接用輸入法打，最多 5 個漢字。Backspace 刪一個字，Esc 清空。
-新酷音、倉頡與拼音都以 Ubuntu 24.04 的 ibus 測過。
+隊員可以取中文、日文或韓文名：在「建立隊伍」或「工具程式」的名字欄直接用輸入法打，最多 5 個字。Backspace 刪一個字，Esc 清空。
+新酷音、倉頡、拼音、Mozc 與 Hangul 都以 Ubuntu 24.04 的 ibus 測過。
 從原始碼執行時，第一次要先備妥語系資料，之後 `play.sh` 會自己接上主機的 ibus：
 
 ```bash
-docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
+docker build -t uukrul-ime:r3 -f tools/docker/ime.Dockerfile tools/docker && bash tools/play.sh locale
 ```
 
-遊戲存檔裡存的是拼音代號，中文對照放在存檔目錄的 `uukrul-names.tsv`。
-咒語、聖所、密語與謎語仍要輸入英文，只有 `text/input.tsv` 收錄的詞可以打中文。
+遊戲存檔裡存的是羅馬字代號，名字的對照放在存檔目錄的 `uukrul-names.tsv`。
+咒語、聖所、密語與謎語仍要輸入英文，只有 `text/input.tsv`、`text/ja/input.tsv` 與 `text/ko/input.tsv` 收錄的詞可以直接打。
 
 原版檔案不會被改寫。從原始碼執行時，存檔在 `workplace/play/save/`；下載版的位置寫在包裡的 `README-CHT.txt`。
 
@@ -165,7 +172,7 @@ docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker && bas
 | `Q W E A S D Z X C` 或數字鍵盤 | 戰鬥移動 |
 | 畫面上的黃色字母 | 選該項目 |
 | `Esc` | 存檔與離開選單 |
-| `F12`、`F11`、`F10` | 中文與原版切換、全螢幕、截圖 |
+| `F12`、`F11`、`F10` | 譯文與原版切換、全螢幕、截圖 |
 
 原版附的預設隊伍是玩到一半的進度，四人中三人已死。下載版第一次改用 `HOBBIT` 隊伍，從原始碼執行時要自己加 `-party hobbit`。
 
@@ -212,7 +219,7 @@ Android 與 iPhone 目前不支援系統中文輸入法。公開 APK 第一次�
 
 ```bash
 bash tools/probe.sh setup && bash tools/probe.sh build
-bash tools/run.sh check
+bash tools/run.sh check             # 繁體；日文與韓文是 check ja、check ko
 bash tools/tdd.sh verify all
 ```
 
@@ -227,6 +234,7 @@ bash tools/tdd.sh verify all
 | [docs/re/003-save-and-keys.md](docs/re/003-save-and-keys.md) | 存檔欄位與讀鍵方式 |
 | [docs/re/004-dosbox-parity.md](docs/re/004-dosbox-parity.md) | 與 DOSBox 對拍的結果與重跑方法 |
 | [docs/re/005-levels-and-saves.md](docs/re/005-levels-and-saves.md) | 關卡、特殊地點、存檔與劇情旗標 |
+| [docs/translation-ja-ko.md](docs/translation-ja-ko.md) | 日文與韓文的翻譯指引 |
 | [docs/spec/](docs/spec/) | 各項功能的規格與驗收 |
 
 ## 授權

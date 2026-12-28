@@ -9,7 +9,7 @@
 - 英文原文是穩定比對鍵。譯文只影響顯示，不得進入比較、查找、存檔、檔名。
 - 找不到譯文、原文不符、缺字、譯文檔損壞時，一律顯示英文。
 - 送進遊戲的一律是英文，例如隊伍名、咒語名與 Sanctuary 的五字母英文名（`DHU.TXT` 第 185 至 189 行）。
-  隊員的中文名由前端換成拼音代號再送，中文只存在存檔目錄的對照檔（`docs/spec/012`，使用者要求，2026-12-23）。
+  隊員的中文、日文或韓文名由前端換成羅馬字代號再送，原來的字只存在存檔目錄的對照檔（`docs/spec/012`、`024`，使用者要求，2026-12-23）。
   謎題譯文要保留可解性，解法依賴英文拼字時同時顯示英文。不替玩家作答。
 - 原版壓縮檔、解出的檔案與 `DHU.TXT` 手冊屬使用者本機輸入，不進 Git、Issue、發行包。
   README 的說明用截圖放 `docs/images/`（使用者決定，2026-12-23）。
@@ -91,6 +91,9 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 ## 6. 譯文
 
 - 簡體由 `tools/run.sh simplify` 從繁體產生，不手改。用詞差異寫在 `text/zh-CN.tsv`（`docs/spec/011`）。
+- 日文與韓文（使用者要求，2026-12-28）是另外兩份正式譯文，放 `text/ja/`、`text/ko/`，從英文翻，不從中文轉。
+  `key`、`source` 與 `skip` 的列要和繁體相同。繁體增刪列時，兩份都要跟著改，用 `tools/run.sh check ja`、`check ko` 檢查。
+  語序記號、助詞與口氣見 `docs/spec/024` 與 `docs/translation-ja-ko.md`。譯文沒有母語人士校對，對外文字要寫明。
 - 正式來源是 `text/*.zh-TW.tsv`，欄位 `key`、`source`、`translation`、`status`、`note`。
   `source` 要與 `text/en.tsv` 逐字相同，包含頭尾空白。`en.tsv` 由工具產生，不手改。
 - key：資料表用 `msg:<檔名>:<索引>`，程式常數用 `code:<檔名>:<檔案位移十六進位>`。
@@ -100,7 +103,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
   拼句子用的片段標 `part`，譯文可以是空的；要移到句首的以 `←` 開頭（`docs/spec/010`）。
 - 藏字謎題（每個字的第幾個字母）與填字提示要中英並列，`note` 寫明原因。
 - 字型用 GNU Unifont 17.0.05 的 `unifont_t`，以 `tools/run.sh font` 產生，收錄全部漢字，不因缺字改譯。
-  hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。
+  日文的漢字字形取自同版的 `unifont_jp`，另做一份字型。hex 檔與產物放 `workplace/font/`，不進版控。發行時附 Unifont 的授權檔。
 
 ## 7. 執行環境規則
 
@@ -120,7 +123,7 @@ Ultima VIII 專案用 PO。本專案依 `~/my_skill/rules/66-localization-tsv-so
 | `tools/` | 抽取、檢查、跑原版、開視窗、TDD 包裝 |
 | `tools/title_art.py`、`tools/art.sh` | 重畫標題的中文字，圖檔在 dosgolem 副本的 `apps/uukrul/art/` |
 | `patches/dosgolem/` | dosgolem 修補與基準 commit |
-| `text/` | 英文原文、譯文、譯名表、圖形標籤、簡體用詞、可用中文輸入的詞 |
+| `text/` | 英文原文、譯文、譯名表、圖形標籤、簡體用詞、可用中文輸入的詞。`ja/`、`ko/` 是日文與韓文 |
 | `third_party/opencc/` | 繁轉簡字表（Apache-2.0） |
 | `android/` | Android 外殼（Java 與 manifest） |
 | `ios/`、`.github/workflows/ios.yml` | iPhone 外殼（Objective-C）與模擬器測試；發行用的執行檔在 GitHub 的 macOS runner 上編，原版檔案不進那裡。平常先用 `tools/ios_local.sh` 在本機試編（`docs/spec/022`） |

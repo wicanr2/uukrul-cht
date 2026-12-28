@@ -1,0 +1,24 @@
+english	translation	note
+Healthy	건강	
+Weak	쇠약	
+Hungry	허기	
+Poisoned	중독	
+Starving	기아	比허기更嚴重
+Plagued	역병	
+Stunned	기절	
+Critical	위독	與 profile 的 Critical 同譯
+DEAD	사망	與 profile 的 Dead 同譯
+Movement	이동	戰鬥的移動階段
+Fighting	전투	戰鬥的攻擊階段
+Auto	자동	自動戰鬥
+FOOD	식량	與 Food: 同譯
+PRESENTS	제공	片頭，接在 Brøderbund Software 之後
+SEARCH	탐색	咒語 TALIS 的效果，會自動搜尋暗門
+N	북	羅盤
+W	서	羅盤
+E	동	羅盤
+S	남	羅盤
+The Dark Heart of	어둠의 심장	標題旗幟。改譯要一併改 tools/title_art.py
+UUKRUL	우크룰	標題字。改譯要一併改 tools/title_art.py
+Created by Ian Boswell and Martin Buis	제작 Ian Boswell, Martin Buis	標題橫幅，人名不譯
+Copyright 1990 Digital Studios Limited	저작권 1990 Digital Studios Limited	標題橫幅，公司名不譯

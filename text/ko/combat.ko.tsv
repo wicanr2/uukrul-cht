@@ -1,0 +1,187 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:6B84	 		part	
+code:UUKRUL.LIB:6ADB	 		part	
+code:UUKRUL.OVR:208A	~Strike opponent	~S 적을 공격	draft	
+code:UUKRUL.OVR:209B	~Parry attacks	~P 막아 내기	draft	
+code:UUKRUL.OVR:20AA	~Invoke  ~Call elemental	~I 기도  ~C 정령 소환	draft	
+code:UUKRUL.OVR:20C3	~Cast a spell	~C 주문	draft	
+code:UUKRUL.OVR:20D1	~Use an item	~U 물건 사용	draft	
+code:UUKRUL.OVR:20DE	~Lay on hands	~L 안수 치료	draft	
+code:UUKRUL.OVR:20EC	~Turn undead	~T 언데드 퇴치	draft	
+code:UUKRUL.OVR:20F9	~Examine 	~E 살피기	draft	
+code:UUKRUL.OVR:2103	~$ no more attacks	~$ 공격 종료	draft	
+code:UUKRUL.OVR:21E0	Choose direction:	방향 선택:	draft	
+code:UUKRUL.OVR:2CE3	FLEEING	도주 중	draft	
+code:UUKRUL.OVR:34EA	~S~p to choose target	~S~p 목표 선택	draft	
+code:UUKRUL.OVR:3500	~Cast the spell	~C 주문 시전	draft	
+code:UUKRUL.OVR:3510	11248DDD		skip	音效或動畫資料
+code:UUKRUL.OVR:3783	11247<AI		skip	
+code:UUKRUL.OVR:378C	the siphon grips 	흡정 촉수가 →을(를) 붙잡았다	part	
+code:UUKRUL.OVR:379E	the siphon finds no victim	흡정 촉수가 먹이를 찾지 못했다.	draft	
+code:UUKRUL.OVR:37BA	the siphon breaks	흡정 촉수가 끊어졌다.	draft	
+code:UUKRUL.OVR:40FE	1358		skip	
+code:UUKRUL.OVR:4103	149B		skip	
+code:UUKRUL.OVR:4108	359>		skip	
+code:UUKRUL.OVR:410D	1248		skip	
+code:UUKRUL.OVR:4112	2469		skip	
+code:UUKRUL.OVR:4117	^ casts a spell	^이(가) 주문을 외웠다.	draft	
+code:UUKRUL.OVR:4498	Uukrul laughs at you, then waves his hands 	우크룰이 일행을 비웃더니 손을 휘두르고 	part	
+code:UUKRUL.OVR:44C4	and vanishes	사라졌다	part	
+code:UUKRUL.OVR:4A21	 heals its wounds	이(가) 자기 상처를 치유했다	part	
+code:UUKRUL.OVR:4B45	 stretches the passage of time	이(가) 시간의 흐름을 늦췄다	part	
+code:UUKRUL.OVR:4E3A	, and drains^'s energy	, ^의 기력까지 빨아들였다	part	
+code:UUKRUL.OVR:4E51	 to silence~	. ~의 목소리를 봉하는 주문이다	part	
+code:UUKRUL.OVR:4E5E	 lowering your vitality	. 체력을 떨어뜨리는 주문이다	part	
+code:UUKRUL.OVR:4E76	 lowering your dexterity	. 민첩을 떨어뜨리는 주문이다	part	
+code:UUKRUL.OVR:509A	 to weaken^'s hit maximum	. ^의 생명력 한도를 깎는 주문이다	part	
+code:UUKRUL.OVR:50B4	 to silence}	. }의 목소리를 봉하는 주문이다	part	
+code:UUKRUL.OVR:50C1	 to sap^'s strength	. ^의 힘을 빼앗는 주문이다	part	
+code:UUKRUL.OVR:50D5	 to stretch time	. 시간을 늦추는 주문이다	part	
+code:UUKRUL.OVR:52A0	 casts a pall of silence	이(가) 침묵의 장막을 드리웠다	part	
+code:UUKRUL.OVR:530B	, but it has no effect	. 하지만 효과가 없었다	part	
+code:UUKRUL.OVR:5322	 casts a spell	이(가) 주문을 외웠다	part	
+code:UUKRUL.OVR:5332	sheet of flames	불꽃의 장막	part	
+code:UUKRUL.OVR:5342	spray of acid	산성 물보라	part	
+code:UUKRUL.OVR:5350	cloud of gas	독가스 구름	part	
+code:UUKRUL.OVR:535D	 breathes a 	이(가) →을(를) 내뿜었다	part	
+code:UUKRUL.OVR:536A	drains] experience	경험치를 빨아들였다	part	
+code:UUKRUL.OVR:537D	rots some of] food	식량 일부를 썩게 했다	part	
+code:UUKRUL.OVR:5390	stuns\\ heavily	심하게 기절시켰다	part	
+code:UUKRUL.OVR:539F	 touches^ and 	이(가) ^에게 닿아 	part	
+code:UUKRUL.OVR:53AE	poison	독액	part	
+code:UUKRUL.OVR:53B5	a jet of acid	강산 줄기	part	
+code:UUKRUL.OVR:53C3	 spits 	이(가) →을(를) 	part	
+code:UUKRUL.OVR:53CB	 at^	^에게 내뱉었다	part	
+code:UUKRUL.OVR:53D0	 steals^'s 	이(가) ^의 →을(를) 훔쳤다	part	
+code:UUKRUL.OVR:5BDA	10214292		skip	
+code:UUKRUL.OVR:635E	but misses	하지만 빗나갔다	part	
+code:UUKRUL.OVR:6369	but doesn't wound it	하지만 상처를 입히지 못했다	part	
+code:UUKRUL.OVR:637E	kills him	숨통을 끊었다	part	
+code:UUKRUL.OVR:6388	hits it critically	치명상을 입혔다	part	
+code:UUKRUL.OVR:639B	kills it	숨통을 끊었다	part	
+code:UUKRUL.OVR:63A4	hits for 		part	
+code:UUKRUL.OVR:63AE	strikes for 		part	
+code:UUKRUL.OVR:63BB	inflicts 		part	
+code:UUKRUL.OVR:63C5	wounds it for 		part	
+code:UUKRUL.OVR:63D4	 hit points	의 피해	part	
+code:UUKRUL.OVR:63E0	strikes it	명중했다	part	
+code:UUKRUL.OVR:63EB	, but] 	, 하지만 ] →은(는) 	part	
+code:UUKRUL.OVR:63F3	 		part	
+code:UUKRUL.OVR:63F5	crumbles into a pile of rust	부스러져 녹 더미가 되었다	part	
+code:UUKRUL.OVR:6412	breaks with the blow	이 일격에 부러졌다	part	
+code:UUKRUL.OVR:6427	, and stuns it	, 게다가 기절시켰다	part	
+code:UUKRUL.OVR:6437	and 		part	
+code:UUKRUL.OVR:643C	^ hits at 	^이(가) →에게 일격	part	
+code:UUKRUL.OVR:6447	^ strikes at 	^이(가) →에게 타격	part	
+code:UUKRUL.OVR:6455	^ attacks 	^이(가) →을(를) 공격	part	
+code:UUKRUL.OVR:6460	^ lunges at 	^이(가) →에게 찌르기	part	
+code:UUKRUL.OVR:646D	^ swings at 	^이(가) →에게 휘두르기	part	
+code:UUKRUL.OVR:647A	, 	, 	part	
+code:UUKRUL.OVR:6AEF	 for 	, 	part	
+code:UUKRUL.OVR:6AF5	, inflicting 	, 	part	
+code:UUKRUL.OVR:6B03	 hit points	의 피해	part	
+code:UUKRUL.OVR:6B0F	s at^	^＿	part	
+code:UUKRUL.OVR:6B15	wounds\\	상처를 입혔다	part	
+code:UUKRUL.OVR:6B1D	strikes\\	명중했다	part	
+code:UUKRUL.OVR:6B26	cuts\\	베어 냈다	part	
+code:UUKRUL.OVR:6B2D	s at^, and 	^＿, 	part	
+code:UUKRUL.OVR:6B39	s^	^＿	part	
+code:UUKRUL.OVR:6B3C	 misses\\	하지만 빗나갔다	part	
+code:UUKRUL.OVR:6B45	 misses	하지만 빗나갔다	part	
+code:UUKRUL.OVR:6B4D	[ parries the blow	하지만 [이(가) 공격을 막아 냈다	part	
+code:UUKRUL.OVR:6B60	 fails	하지만 실패했다	part	
+code:UUKRUL.OVR:6B67	touch	이(가) →에게 손을 대려 했다	part	
+code:UUKRUL.OVR:6B6D	tries to 		part	
+code:UUKRUL.OVR:6B77	^, but	^＿, 	part	
+code:UUKRUL.OVR:6B7E	s at^, but	^＿, 	part	
+code:UUKRUL.OVR:731A	.[ is stunned by the blow	. [은(는) 충격으로 기절했다	part	
+code:UUKRUL.OVR:7334	.[ is poisoned	. [은(는) 중독되었다	part	
+code:UUKRUL.OVR:7343	.[ is infected with plague	. [은(는) 역병에 걸렸다	part	
+code:UUKRUL.OVR:7368	. A piece of] armor	. ] 갑옷 하나가 	part	
+code:UUKRUL.OVR:737C	.] 	. ] →이(가) 	part	
+code:UUKRUL.OVR:7381	 rusts and falls apart	녹슬어 부서졌다	part	
+code:UUKRUL.OVR:7398	.^ is slain	. ^은(는) 살해당했다	part	
+code:UUKRUL.OVR:73A4	 		part	
+code:UUKRUL.OVR:7A5F	^ tries to drain 	^이(가) →의 생명력을 빼앗으려 했다	part	
+code:UUKRUL.OVR:7A71	but fails	하지만 실패했다	part	
+code:UUKRUL.OVR:7A7B	^ touches 	^이(가) →에게 손을 댔다	part	
+code:UUKRUL.OVR:7A86	and it drains] experience!	, 하지만 도리어 ] 경험치를 빼앗겼다!	part	
+code:UUKRUL.OVR:7AA1	^ lays hands on 	^이(가) →에게 손을 얹어	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	 	part	
+code:UUKRUL.OVR:7AC4	 hit points	의 피해	part	
+code:UUKRUL.OVR:7AD0	and kills it	, 숨통을 끊었다	part	
+code:UUKRUL.OVR:7ADD	, 	, 	part	
+code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
+code:UUKRUL.OVR:7F86	 strikes at the Elemental	이(가) 정령을 공격	part	
+code:UUKRUL.OVR:80C4	the Elemental strikes at 	정령이 →을(를) 공격	part	
+code:UUKRUL.OVR:8716	7658 4123		skip	
+code:UUKRUL.OVR:8993	017263540		skip	
+code:UUKRUL.OVR:899D	071625340		skip	
+code:UUKRUL.OVR:8A49	 runs away	은(는) 달아났다	part	
+code:UUKRUL.OVR:8A54	 flees	은(는) 달아났다	part	
+code:UUKRUL.OVR:8F75	Move 	이동 	draft	
+code:UUKRUL.OVR:8F7D	~S~p delay move	~S~p 나중에 이동	draft	
+code:UUKRUL.OVR:8F8D	~$ no more moves	~$ 이동 종료	draft	
+code:UUKRUL.OVR:8F9E	~Run from combat	~R 도망친다	draft	
+code:UUKRUL.OVR:8FAF	Run away (~y/~n) ?	도망칠까 (~y/~n)?	draft	
+code:UUKRUL.OVR:9495	??:88		skip	
+code:UUKRUL.OVR:9788	^ is no longer stunned	^은(는) 정신을 차렸다.	draft	
+code:UUKRUL.OVR:97C2	Your vitality is restored	체력이 회복되었다.	draft	
+code:UUKRUL.OVR:9802	You are no longer protected from magic	마법 보호가 사라졌다.	draft	
+code:UUKRUL.OVR:9829	The silken shroud vanishes	비단 장막이 사라졌다.	draft	
+code:UUKRUL.OVR:9844	The shell around~ dissipates	~을(를) 감싼 껍질이 사라졌다.	draft	
+code:UUKRUL.OVR:9861	The womb of safety dissolves	안전의 고치가 녹아 사라졌다.	draft	
+code:UUKRUL.OVR:987E	} can speak again	}이(가) 다시 말할 수 있다.	draft	
+code:UUKRUL.OVR:9890	~ can speak again	~이(가) 다시 말할 수 있다.	draft	
+code:UUKRUL.OVR:9B6C	Virtue point	덕성	draft	
+code:UUKRUL.OVR:9B79	Psychic point	정신력	draft	
+code:UUKRUL.OVR:9BD7	bare hands	맨손	draft	
+code:UUKRUL.OVR:9BE2	dead	사망	draft	
+code:UUKRUL.OVR:ABBB	an 		part	
+code:UUKRUL.OVR:ABBF	a 		part	
+code:UUKRUL.OVR:ABC2	the 		part	
+code:UUKRUL.OVR:AF55	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFBE	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFCB	$		skip	
+code:UUKRUL.OVR:B53D	KEYED.Tbl		skip	
+code:UUKRUL.OVR:B547	been surprised	기습을 당했다	part	
+code:UUKRUL.OVR:B556	the initiative	선수를 잡았다	part	
+code:UUKRUL.OVR:BA75	112345789;<=>??		skip	
+code:UUKRUL.OVR:BD5F	A 		part	
+code:UUKRUL.OVR:BD62	An 		part	
+code:UUKRUL.OVR:BD66	Some 		part	
+code:UUKRUL.OVR:BD6C	The 		part	
+code:UUKRUL.OVR:C0AC	KEYED.Tbl		skip	
+code:UUKRUL.OVR:C3D1	you have 	일행이 	part	
+code:UUKRUL.OVR:C71C	an 		part	
+code:UUKRUL.OVR:C720	a 		part	
+code:UUKRUL.OVR:CA67	the 		part	
+code:UUKRUL.OVR:122C7	 		part	
+code:UUKRUL.OVR:132D8	 		part	
+code:UUKRUL.OVR:16685	 		part	
+code:UUKRUL.OVR:19142	the 		part	
+code:UUKRUL.OVR:19147	 		part	
+code:UUKRUL.OVR:19675	The 		part	
+code:UUKRUL.OVR:1A764	KEYED.Tbl		skip	
+code:UUKRUL.OVR:1A8E2	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:1D245	 		part	
+slice:UUKRUL.OVR:6A5E:0	attack	이(가) →을(를) 공격	part	
+slice:UUKRUL.OVR:6A5E:7	strike	이(가) →에게 타격	part	
+slice:UUKRUL.OVR:6A5E:14	scald	이(가) →에게 화상 공격	part	
+slice:UUKRUL.OVR:6A5E:21	swoop	이(가) →에게 급강하	part	
+slice:UUKRUL.OVR:6A7B:0	hit	이(가) →에게 일격	part	
+slice:UUKRUL.OVR:6A7B:7	swing	이(가) →에게 휘두르기	part	
+slice:UUKRUL.OVR:6A7B:14	burn	이(가) →에게 화염 공격	part	
+slice:UUKRUL.OVR:6A7B:21	dart	이(가) →에게 돌진	part	
+slice:UUKRUL.OVR:6A98:0	bite	이(가) →에게 물기	part	
+slice:UUKRUL.OVR:6A98:7	claw	이(가) →에게 할퀴기	part	
+slice:UUKRUL.OVR:6A98:14	rip	이(가) →에게 찢기	part	
+slice:UUKRUL.OVR:6A98:21	thrust	이(가) →에게 찌르기	part	
+slice:UUKRUL.OVR:6AB5:0	stab	이(가) →에게 찌르기	part	
+slice:UUKRUL.OVR:6AB5:7	slashe	이(가) →에게 베기	part	
+slice:UUKRUL.OVR:6AB5:14	cut	이(가) →에게 베기	part	
+slice:UUKRUL.OVR:6AB5:21	touche	이(가) →에게 접촉	part	
+slice:UUKRUL.OVR:6AD2:0	lunge	이(가) →에게 돌격	part	
+slice:UUKRUL.OVR:6AD2:7	graze	이(가) →에게 스치기	part	
+slice:UUKRUL.OVR:6AD2:14	snap	이(가) →에게 물어뜯기	part	
+slice:UUKRUL.OVR:6AD2:21	sting	이(가) →에게 쏘기	part	

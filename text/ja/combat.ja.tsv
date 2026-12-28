@@ -1,0 +1,187 @@
+key	source	translation	status	note
+code:UUKRUL.EXE:6B84	 		part	
+code:UUKRUL.LIB:6ADB	 		part	
+code:UUKRUL.OVR:208A	~Strike opponent	~S 敵を攻撃	draft	
+code:UUKRUL.OVR:209B	~Parry attacks	~P 受け流す	draft	
+code:UUKRUL.OVR:20AA	~Invoke  ~Call elemental	~I 祈り  ~C 精霊を呼ぶ	draft	
+code:UUKRUL.OVR:20C3	~Cast a spell	~C 呪文	draft	
+code:UUKRUL.OVR:20D1	~Use an item	~U 物を使う	draft	
+code:UUKRUL.OVR:20DE	~Lay on hands	~L 癒しの手	draft	
+code:UUKRUL.OVR:20EC	~Turn undead	~T 不死退散	draft	
+code:UUKRUL.OVR:20F9	~Examine 	~E 調べる	draft	
+code:UUKRUL.OVR:2103	~$ no more attacks	~$ 攻撃終了	draft	
+code:UUKRUL.OVR:21E0	Choose direction:	方向を選択：	draft	
+code:UUKRUL.OVR:2CE3	FLEEING	逃走中	draft	
+code:UUKRUL.OVR:34EA	~S~p to choose target	~S~p 目標を選択	draft	
+code:UUKRUL.OVR:3500	~Cast the spell	~C 呪文を放つ	draft	
+code:UUKRUL.OVR:3510	11248DDD		skip	音效或動畫資料
+code:UUKRUL.OVR:3783	11247<AI		skip	
+code:UUKRUL.OVR:378C	the siphon grips 	吸精の触手が→を捕らえた	part	
+code:UUKRUL.OVR:379E	the siphon finds no victim	触手は獲物を見つけられない。	draft	
+code:UUKRUL.OVR:37BA	the siphon breaks	吸精の触手が切れた。	draft	
+code:UUKRUL.OVR:40FE	1358		skip	
+code:UUKRUL.OVR:4103	149B		skip	
+code:UUKRUL.OVR:4108	359>		skip	
+code:UUKRUL.OVR:410D	1248		skip	
+code:UUKRUL.OVR:4112	2469		skip	
+code:UUKRUL.OVR:4117	^ casts a spell	^が呪文を唱えた。	draft	
+code:UUKRUL.OVR:4498	Uukrul laughs at you, then waves his hands 	ウクルルは君たちをあざ笑い、手を一振りして	part	
+code:UUKRUL.OVR:44C4	and vanishes	姿を消した	part	
+code:UUKRUL.OVR:4A21	 heals its wounds	が自分の傷を癒した	part	
+code:UUKRUL.OVR:4B45	 stretches the passage of time	が時の流れを遅らせた	part	
+code:UUKRUL.OVR:4E3A	, and drains^'s energy	、さらに^の精力を奪った	part	
+code:UUKRUL.OVR:4E51	 to silence~	。~の声を封じる呪文だ	part	
+code:UUKRUL.OVR:4E5E	 lowering your vitality	。体力を下げる呪文だ	part	
+code:UUKRUL.OVR:4E76	 lowering your dexterity	。敏捷を下げる呪文だ	part	
+code:UUKRUL.OVR:509A	 to weaken^'s hit maximum	。^の生命力の上限を削る呪文だ	part	
+code:UUKRUL.OVR:50B4	 to silence}	。}の声を封じる呪文だ	part	
+code:UUKRUL.OVR:50C1	 to sap^'s strength	。^の筋力を奪う呪文だ	part	
+code:UUKRUL.OVR:50D5	 to stretch time	。時を遅らせる呪文だ	part	
+code:UUKRUL.OVR:52A0	 casts a pall of silence	が沈黙の帳を下ろした	part	
+code:UUKRUL.OVR:530B	, but it has no effect	が、効果はなかった	part	
+code:UUKRUL.OVR:5322	 casts a spell	が呪文を唱えた	part	
+code:UUKRUL.OVR:5332	sheet of flames	炎の幕	part	
+code:UUKRUL.OVR:5342	spray of acid	酸のしぶき	part	
+code:UUKRUL.OVR:5350	cloud of gas	毒の霧	part	
+code:UUKRUL.OVR:535D	 breathes a 	が→を吐いた	part	
+code:UUKRUL.OVR:536A	drains] experience	経験を吸い取った	part	
+code:UUKRUL.OVR:537D	rots some of] food	食料の一部を腐らせた	part	
+code:UUKRUL.OVR:5390	stuns\\ heavily	ひどく昏倒させた	part	
+code:UUKRUL.OVR:539F	 touches^ and 	が^に触れ、	part	
+code:UUKRUL.OVR:53AE	poison	毒液	part	
+code:UUKRUL.OVR:53B5	a jet of acid	強酸	part	
+code:UUKRUL.OVR:53C3	 spits 	が→を	part	
+code:UUKRUL.OVR:53CB	 at^	^に吐きかけた	part	
+code:UUKRUL.OVR:53D0	 steals^'s 	が^の→を盗んだ	part	
+code:UUKRUL.OVR:5BDA	10214292		skip	
+code:UUKRUL.OVR:635E	but misses	だが外れた	part	
+code:UUKRUL.OVR:6369	but doesn't wound it	だが傷を負わせられない	part	
+code:UUKRUL.OVR:637E	kills him	とどめを刺した	part	
+code:UUKRUL.OVR:6388	hits it critically	致命傷を与えた	part	
+code:UUKRUL.OVR:639B	kills it	とどめを刺した	part	
+code:UUKRUL.OVR:63A4	hits for 		part	
+code:UUKRUL.OVR:63AE	strikes for 		part	
+code:UUKRUL.OVR:63BB	inflicts 		part	
+code:UUKRUL.OVR:63C5	wounds it for 		part	
+code:UUKRUL.OVR:63D4	 hit points	 ダメージ	part	
+code:UUKRUL.OVR:63E0	strikes it	命中した	part	
+code:UUKRUL.OVR:63EB	, but] 	、だが]→は	part	
+code:UUKRUL.OVR:63F3	 		part	
+code:UUKRUL.OVR:63F5	crumbles into a pile of rust	崩れて錆の山になった	part	
+code:UUKRUL.OVR:6412	breaks with the blow	この一撃で折れた	part	
+code:UUKRUL.OVR:6427	, and stuns it	、さらに気絶させた	part	
+code:UUKRUL.OVR:6437	and 		part	
+code:UUKRUL.OVR:643C	^ hits at 	^が→に一撃	part	
+code:UUKRUL.OVR:6447	^ strikes at 	^が→に打撃	part	
+code:UUKRUL.OVR:6455	^ attacks 	^が→を攻撃	part	
+code:UUKRUL.OVR:6460	^ lunges at 	^が→に突き	part	
+code:UUKRUL.OVR:646D	^ swings at 	^が→に一振り	part	
+code:UUKRUL.OVR:647A	, 	、	part	
+code:UUKRUL.OVR:6AEF	 for 	、	part	
+code:UUKRUL.OVR:6AF5	, inflicting 	、	part	
+code:UUKRUL.OVR:6B03	 hit points	 ダメージ	part	
+code:UUKRUL.OVR:6B0F	s at^	^＿	part	
+code:UUKRUL.OVR:6B15	wounds\\	傷を負わせた	part	
+code:UUKRUL.OVR:6B1D	strikes\\	命中した	part	
+code:UUKRUL.OVR:6B26	cuts\\	切り裂いた	part	
+code:UUKRUL.OVR:6B2D	s at^, and 	^＿、	part	
+code:UUKRUL.OVR:6B39	s^	^＿	part	
+code:UUKRUL.OVR:6B3C	 misses\\	だが外れた	part	
+code:UUKRUL.OVR:6B45	 misses	だが外れた	part	
+code:UUKRUL.OVR:6B4D	[ parries the blow	だが[は一撃を受け流した	part	
+code:UUKRUL.OVR:6B60	 fails	だが失敗した	part	
+code:UUKRUL.OVR:6B67	touch	が→に触れようとした	part	
+code:UUKRUL.OVR:6B6D	tries to 		part	
+code:UUKRUL.OVR:6B77	^, but	^＿、	part	
+code:UUKRUL.OVR:6B7E	s at^, but	^＿、	part	
+code:UUKRUL.OVR:731A	.[ is stunned by the blow	。[は衝撃で気絶した	part	
+code:UUKRUL.OVR:7334	.[ is poisoned	。[は毒に侵された	part	
+code:UUKRUL.OVR:7343	.[ is infected with plague	。[は疫病にかかった	part	
+code:UUKRUL.OVR:7368	. A piece of] armor	。]防具の一つが	part	
+code:UUKRUL.OVR:737C	.] 	。]→が	part	
+code:UUKRUL.OVR:7381	 rusts and falls apart	錆びて崩れ落ちた	part	
+code:UUKRUL.OVR:7398	.^ is slain	。^は殺された	part	
+code:UUKRUL.OVR:73A4	 		part	
+code:UUKRUL.OVR:7A5F	^ tries to drain 	^が→の生命力を奪おうとした	part	
+code:UUKRUL.OVR:7A71	but fails	だが失敗した	part	
+code:UUKRUL.OVR:7A7B	^ touches 	^が→に触れた	part	
+code:UUKRUL.OVR:7A86	and it drains] experience!	、だが逆に]経験を奪われた！	part	
+code:UUKRUL.OVR:7AA1	^ lays hands on 	^が→に手を当て	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	、	part	
+code:UUKRUL.OVR:7AC4	 hit points	 ダメージ	part	
+code:UUKRUL.OVR:7AD0	and kills it	、とどめを刺した	part	
+code:UUKRUL.OVR:7ADD	, 	、	part	
+code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
+code:UUKRUL.OVR:7F86	 strikes at the Elemental	が精霊を攻撃	part	
+code:UUKRUL.OVR:80C4	the Elemental strikes at 	精霊が→を攻撃	part	
+code:UUKRUL.OVR:8716	7658 4123		skip	
+code:UUKRUL.OVR:8993	017263540		skip	
+code:UUKRUL.OVR:899D	071625340		skip	
+code:UUKRUL.OVR:8A49	 runs away	は逃げ出した	part	
+code:UUKRUL.OVR:8A54	 flees	は逃げ出した	part	
+code:UUKRUL.OVR:8F75	Move 	移動 	draft	
+code:UUKRUL.OVR:8F7D	~S~p delay move	~S~p 後で動く	draft	
+code:UUKRUL.OVR:8F8D	~$ no more moves	~$ 移動終了	draft	
+code:UUKRUL.OVR:8F9E	~Run from combat	~R 逃げる	draft	
+code:UUKRUL.OVR:8FAF	Run away (~y/~n) ?	逃げる (~y/~n)？	draft	
+code:UUKRUL.OVR:9495	??:88		skip	
+code:UUKRUL.OVR:9788	^ is no longer stunned	^は意識を取り戻した。	draft	
+code:UUKRUL.OVR:97C2	Your vitality is restored	体力が元に戻った。	draft	
+code:UUKRUL.OVR:9802	You are no longer protected from magic	魔法の守りが消えた。	draft	
+code:UUKRUL.OVR:9829	The silken shroud vanishes	絹の帳が消えた。	draft	
+code:UUKRUL.OVR:9844	The shell around~ dissipates	~を包む殻が消えた。	draft	
+code:UUKRUL.OVR:9861	The womb of safety dissolves	安全の繭が溶け去った。	draft	
+code:UUKRUL.OVR:987E	} can speak again	}はまた話せるようになった。	draft	
+code:UUKRUL.OVR:9890	~ can speak again	~はまた話せるようになった。	draft	
+code:UUKRUL.OVR:9B6C	Virtue point	徳	draft	
+code:UUKRUL.OVR:9B79	Psychic point	精神力	draft	
+code:UUKRUL.OVR:9BD7	bare hands	素手	draft	
+code:UUKRUL.OVR:9BE2	dead	死亡	draft	
+code:UUKRUL.OVR:ABBB	an 		part	
+code:UUKRUL.OVR:ABBF	a 		part	
+code:UUKRUL.OVR:ABC2	the 		part	
+code:UUKRUL.OVR:AF55	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFBE	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:AFCB	$		skip	
+code:UUKRUL.OVR:B53D	KEYED.Tbl		skip	
+code:UUKRUL.OVR:B547	been surprised	不意を突かれた	part	
+code:UUKRUL.OVR:B556	the initiative	先手を取った	part	
+code:UUKRUL.OVR:BA75	112345789;<=>??		skip	
+code:UUKRUL.OVR:BD5F	A 		part	
+code:UUKRUL.OVR:BD62	An 		part	
+code:UUKRUL.OVR:BD66	Some 		part	
+code:UUKRUL.OVR:BD6C	The 		part	
+code:UUKRUL.OVR:C0AC	KEYED.Tbl		skip	
+code:UUKRUL.OVR:C3D1	you have 	君たちは	part	
+code:UUKRUL.OVR:C71C	an 		part	
+code:UUKRUL.OVR:C720	a 		part	
+code:UUKRUL.OVR:CA67	the 		part	
+code:UUKRUL.OVR:122C7	 		part	
+code:UUKRUL.OVR:132D8	 		part	
+code:UUKRUL.OVR:16685	 		part	
+code:UUKRUL.OVR:19142	the 		part	
+code:UUKRUL.OVR:19147	 		part	
+code:UUKRUL.OVR:19675	The 		part	
+code:UUKRUL.OVR:1A764	KEYED.Tbl		skip	
+code:UUKRUL.OVR:1A8E2	MONSTERS.Tbl		skip	
+code:UUKRUL.OVR:1D245	 		part	
+slice:UUKRUL.OVR:6A5E:0	attack	が→を攻撃	part	
+slice:UUKRUL.OVR:6A5E:7	strike	が→に打撃	part	
+slice:UUKRUL.OVR:6A5E:14	scald	が→に灼熱の一撃	part	
+slice:UUKRUL.OVR:6A5E:21	swoop	が→に急降下	part	
+slice:UUKRUL.OVR:6A7B:0	hit	が→に一撃	part	
+slice:UUKRUL.OVR:6A7B:7	swing	が→に一振り	part	
+slice:UUKRUL.OVR:6A7B:14	burn	が→に炎の一撃	part	
+slice:UUKRUL.OVR:6A7B:21	dart	が→に飛びかかり	part	
+slice:UUKRUL.OVR:6A98:0	bite	が→に噛みつき	part	
+slice:UUKRUL.OVR:6A98:7	claw	が→に爪の一撃	part	
+slice:UUKRUL.OVR:6A98:14	rip	が→に引っかき	part	
+slice:UUKRUL.OVR:6A98:21	thrust	が→に突き	part	
+slice:UUKRUL.OVR:6AB5:0	stab	が→に突き刺し	part	
+slice:UUKRUL.OVR:6AB5:7	slashe	が→に斬撃	part	
+slice:UUKRUL.OVR:6AB5:14	cut	が→に斬りつけ	part	
+slice:UUKRUL.OVR:6AB5:21	touche	が→に接触	part	
+slice:UUKRUL.OVR:6AD2:0	lunge	が→に突進	part	
+slice:UUKRUL.OVR:6AD2:7	graze	が→にかすめ打ち	part	
+slice:UUKRUL.OVR:6AD2:14	snap	が→に食いつき	part	
+slice:UUKRUL.OVR:6AD2:21	sting	が→に針の一刺し	part	

@@ -12,6 +12,7 @@ stage.py check <包或目錄> <with-data|public>
 import hashlib, io, os, pathlib, shutil, struct, sys, zipfile, zlib
 
 REPO, ORIGINAL = pathlib.Path(__file__).resolve().parents[2], pathlib.Path('/orig')
+TEXTS = {'zh-TW': 'text', 'zh-CN': 'text-zh-CN', 'ja': 'text-ja', 'ko': 'text-ko'}  # 語言與包裡的目錄
 NEEDED = ['UUKRUL.EXE', 'UUKRUL.OVR', 'UUKRUL.LIB', 'MSG.TBL', 'HOBBIT.IMG']
 
 README = '''《The Dark Heart of Uukrul》繁體中文化　{version}
@@ -27,8 +28,9 @@ macOS：解開後在 uukrul.app 上按右鍵選「打開」，第一次要這樣
 Android：安裝 APK。
 iPhone、iPad：.ipa 要先用自己的 Apple ID 簽章，步驟在專案網址的 docs/IPHONE.zh-TW.md。
 
-語言：在視窗上方的工具列選繁體中文、简体中文或英文原版，手機版按「設定」。選過的中文會記住。
-想一開始就用簡體，Windows 可以開 uukrul-zh-CN.bat，macOS 開 uukrul-zh-CN.command，Linux 加 -lang zh-CN。
+語言：在視窗上方的工具列選繁體中文、简体中文、日本語、한국어或英文原版，手機版按「設定」。選過的會記住。
+想一開始就用別的語言，Windows 可以開 uukrul-zh-CN.bat、uukrul-ja.bat 或 uukrul-ko.bat，macOS 開同名的 .command，
+Linux 加 -lang zh-CN、-lang ja 或 -lang ko。
 
 第一次會用附贈的 HOBBIT 隊伍開始，之後接續上次存檔的隊伍。
 要開別的隊伍，在命令列加 -party 隊伍名，例如 uukrul-cht -party zorros。
@@ -39,9 +41,9 @@ W、A、D　前進、左轉、右轉
 Q W E A S D Z X C 或數字鍵盤　戰鬥移動
 畫面上的黃色字母　選該項目
 Esc　存檔與離開的選單
-F12 中文與原版切換　F11 全螢幕　F10 截圖
+F12 譯文與原版切換　F11 全螢幕　F10 截圖
 全螢幕時工具列會收起來，滑鼠移到最上緣就出現。
-隊員的名字可以用輸入法打中文，最多 5 個字。手機版只能打英文。
+隊員的名字可以用輸入法打中文、日文或韓文，最多 5 個字。手機版只能打英文。
 
 手機版直接點畫面上的字就會選，左邊是方向盤，右邊是確定、選單、鍵盤與設定。
 
@@ -72,6 +74,104 @@ Windows 版在 Wine 上測過，沒有在實機上測過。手機版只在模擬
 原版遊戲屬於 Digital Studios 與 Brøderbund Software，不在本授權範圍內。
 專案網址：https://github.com/wicanr2/uukrul-cht
 '''
+README_JA = '''『The Dark Heart of Uukrul』日本語版　{version}
+{line}
+
+{intro}
+
+遊び方
+------
+Windows：フォルダーごと展開し、uukrul-ja.bat をダブルクリックします。
+Linux：AppImage に実行権限を付け、-lang ja を付けて起動します。
+macOS：展開した uukrul-ja.command を開きます。初回は uukrul.app を右クリックして「開く」を選ぶ必要があります。
+Android：APK を入れます。端末の言語が日本語なら、日本語で始まります。
+iPhone、iPad：.ipa はご自分の Apple ID で署名してから入れてください。
+
+言語は、画面上のツールバーで切り替えられます。スマートフォンでは「設定」を押します。選んだ言語は次回も使われます。
+最初は付属の HOBBIT 隊で始まり、次からは最後に保存した隊で再開します。
+
+キー操作
+--------
+W、A、D　前進、左を向く、右を向く
+Q W E A S D Z X C またはテンキー　戦闘中の移動
+画面の黄色い文字　その項目を選ぶ
+Esc　保存と終了のメニュー
+F12　訳文と英語原版の切り替え　F11　全画面　F10　画面の保存
+仲間の名前は、日本語入力で 5 文字まで付けられます（パソコン版のみ）。
+呪文、祈り、聖域、転送所の名前など、ゲームに打ち込む言葉は英字のままです。
+
+保存
+----
+Windows　%AppData%\\uukrul-cht\\save
+macOS　~/Library/Application Support/uukrul-cht/save
+Linux　~/.local/share/uukrul-cht/save
+Esc に続けて S を押すと保存されます。ウィンドウを閉じただけでは保存されません。
+
+ご注意
+------
+訳文は AI が翻訳し、別の AI が校正したものです。日本語を母語とする人の確認は受けていません。
+オリジナル版に音はないため、この版にも音はありません。
+macOS 版は動作を確かめていません。Windows 版は Wine、スマートフォン版はエミュレーターで確かめました。
+
+ライセンス
+----------
+日本語化のプログラムと訳文は RRSAL-1.0 です。非商用なら無償で使えます。全文は licenses/uukrul-cht.txt にあります。
+フォントは GNU Unifont（SIL OFL 1.1）です。
+オリジナル版のゲームは Digital Studios と Brøderbund Software のもので、このライセンスには含まれません。
+https://github.com/wicanr2/uukrul-cht
+'''
+WITH_DATA_JA = 'これはオリジナル版のゲームを含む完全版で、個人で使うためのものです。アップロードや配布はしないでください。'
+PUBLIC_JA = '''これは公開版で、オリジナル版のゲームは含まれていません。お持ちのオリジナル版（UUKRUL.EXE のあるフォルダー全体）を original という名前に変え、
+プログラムの隣、または下の「保存」のフォルダーの一つ上に置いてください。スマートフォンでは初回に「zip を選ぶ」を押します。'''
+README_KO = '''《The Dark Heart of Uukrul》 한국어판　{version}
+{line}
+
+{intro}
+
+시작하기
+--------
+Windows: 폴더째 압축을 풀고 uukrul-ko.bat을 두 번 누릅니다.
+Linux: AppImage에 실행 권한을 주고 -lang ko를 붙여 실행합니다.
+macOS: 압축을 풀고 uukrul-ko.command를 엽니다. 처음에는 uukrul.app을 오른쪽 클릭해 “열기”를 골라야 합니다.
+Android: APK를 설치합니다. 기기 언어가 한국어이면 한국어로 시작합니다.
+iPhone, iPad: .ipa는 자신의 Apple ID로 서명한 뒤 설치해 주세요.
+
+언어는 창 위쪽 도구 모음에서 바꿀 수 있습니다. 휴대전화에서는 “설정”을 누릅니다. 고른 언어는 다음에도 그대로 쓰입니다.
+처음에는 함께 들어 있는 HOBBIT 일행으로 시작하고, 다음부터는 마지막에 저장한 일행으로 이어집니다.
+
+조작
+----
+W, A, D　전진, 왼쪽으로 돌기, 오른쪽으로 돌기
+Q W E A S D Z X C 또는 숫자 키패드　전투 중 이동
+화면의 노란 글자　그 항목 고르기
+Esc　저장과 종료 메뉴
+F12　번역과 영어 원판 전환　F11　전체 화면　F10　화면 저장
+동료의 이름은 한글 입력기로 다섯 글자까지 지을 수 있습니다(컴퓨터판만).
+주문, 기도문, 성소, 전송소의 이름처럼 게임에 직접 입력하는 말은 영문 그대로입니다.
+
+저장
+----
+Windows　%AppData%\\uukrul-cht\\save
+macOS　~/Library/Application Support/uukrul-cht/save
+Linux　~/.local/share/uukrul-cht/save
+Esc를 누르고 S를 누르면 저장됩니다. 창만 닫으면 저장되지 않습니다.
+
+알아 두실 점
+------------
+번역은 AI가 하고 다른 AI가 교정했습니다. 한국어를 모국어로 쓰는 사람의 검토는 받지 않았습니다.
+원판에 소리가 없으므로 이 판에도 소리가 없습니다.
+macOS판은 실행해 보지 못했습니다. Windows판은 Wine에서, 휴대전화판은 에뮬레이터에서 확인했습니다.
+
+사용 허락
+---------
+한국어화 프로그램과 번역은 RRSAL-1.0이며, 비상업적 용도로는 무료입니다. 전문은 licenses/uukrul-cht.txt에 있습니다.
+글꼴은 GNU Unifont(SIL OFL 1.1)입니다.
+원판 게임은 Digital Studios와 Brøderbund Software의 것이며 이 사용 허락에 포함되지 않습니다.
+https://github.com/wicanr2/uukrul-cht
+'''
+WITH_DATA_KO = '이것은 원판 게임이 들어 있는 완전판이며 개인용입니다. 올리거나 배포하지 말아 주세요.'
+PUBLIC_KO = '''이것은 공개판이며 원판 게임이 들어 있지 않습니다. 가지고 계신 원판(UUKRUL.EXE가 있는 폴더 전체)의 이름을 original로 바꾸어
+프로그램 옆이나 아래 “저장” 폴더의 바로 위에 두세요. 휴대전화에서는 처음에 “zip 선택”을 누릅니다.'''
 WITH_DATA = '這是完整版，內含原版遊戲，只供自己使用。請不要上傳或散布。'
 PUBLIC = '''這是公開版，不含原版遊戲。請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）改名為 original，
 放在程式旁邊，或放在下面「存檔」那個目錄的上一層。手機版第一次打開時按「選擇 zip」，挑原版的 zip 檔。'''
@@ -85,15 +185,17 @@ def put(path, text, crlf=True):
 def stage(version, out, data):
     out = pathlib.Path(out)
     shutil.rmtree(out, ignore_errors=True)
-    for lang, source in (('zh-TW', REPO / 'text'), ('zh-CN', pathlib.Path('/zh-CN'))):
-        target = out / ('text' if lang == 'zh-TW' else 'text-zh-CN')
+    for lang, folder in TEXTS.items():
+        source = {'zh-TW': REPO / 'text', 'zh-CN': pathlib.Path('/zh-CN')}.get(lang, REPO / 'text' / lang)
+        target = out / folder
         target.mkdir(parents=True)
         files = sorted(source.glob(f'*.{lang}.tsv')) + [source / 'labels.tsv', source / 'input.tsv']
         assert len(files) > 10, source
         for f in files:
             shutil.copyfile(f, target / f.name)
     (out / 'font').mkdir()
-    shutil.copyfile('/font/uukrul-zh-TW.golemfnt', out / 'font/uukrul-zh-TW.golemfnt')
+    for name in ('uukrul-zh-TW', 'uukrul-ja'):  # 日文的漢字字形不同，自己一份（docs/spec/024）
+        shutil.copyfile(f'/font/{name}.golemfnt', out / f'font/{name}.golemfnt')
     lic = out / 'licenses'
     lic.mkdir()
     for src, name in ((REPO / 'LICENSE', 'uukrul-cht.txt'), (pathlib.Path('/dosgolem/LICENSE'), 'dosgolem.txt'),
@@ -109,8 +211,10 @@ def stage(version, out, data):
         for f in found:
             shutil.copyfile(f, lic / f"{mod.split('@')[0].replace('/', '_')}-{f.name.lower().removesuffix('.txt')}.txt")
     shutil.copyfile('/goroot-license', lic / 'go.txt')
-    title = f'《The Dark Heart of Uukrul》繁體中文化　{version}'
-    put(out / 'README-CHT.txt', README.format(version=version, line='=' * 2 * len(title), intro=WITH_DATA if data else PUBLIC))
+    for name, text, intro in (('CHT', README, WITH_DATA if data else PUBLIC), ('JA', README_JA, WITH_DATA_JA if data else PUBLIC_JA),
+                              ('KO', README_KO, WITH_DATA_KO if data else PUBLIC_KO)):
+        title = text.split('\n')[0].format(version=version)
+        put(out / f'README-{name}.txt', text.format(version=version, line='=' * 2 * len(title), intro=intro))
     if data:
         shutil.copytree(ORIGINAL, out / 'original')
         for f in (out / 'original').iterdir():
@@ -141,7 +245,7 @@ def assets(src, out):
     """Android：只放遊戲要讀的，不放給人看的說明。"""
     src = pathlib.Path(src)
     with zipfile.ZipFile(out, 'w') as z:
-        for name in ('text', 'text-zh-CN', 'font', 'original'):
+        for name in (*TEXTS.values(), 'font', 'original'):
             if (src / name).is_dir():
                 add_tree(z, src / name, name)
 
@@ -175,7 +279,7 @@ def iosapp(src, binary, out, version, build, platform):
     src, out = pathlib.Path(src), pathlib.Path(out)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    for name in ('text', 'text-zh-CN', 'font', 'original', 'licenses'):
+    for name in (*TEXTS.values(), 'font', 'original', 'licenses'):
         if (src / name).is_dir():
             shutil.copytree(src / name, out / name)
     shutil.copyfile(binary, out / 'uukrul')
@@ -225,7 +329,7 @@ def check(path, mode):
             hits.append(name)
         if name.endswith('.bat'):
             assert data.isascii() and data.count(b'\r\n') == data.count(b'\n'), name
-        if base == 'README-CHT.TXT':
+        if base in ('README-CHT.TXT', 'README-JA.TXT', 'README-KO.TXT'):
             assert data.startswith(b'\xef\xbb\xbf') and data.count(b'\r\n') == data.count(b'\n'), name
     if mode == 'public' and hits:
         sys.exit(f'公開版裡有原版檔案：{hits[:5]}')

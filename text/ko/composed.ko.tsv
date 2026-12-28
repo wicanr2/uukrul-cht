@@ -1,0 +1,213 @@
+key	source	translation	status	note
+code:UUKRUL.LIB:1877	It has 	단추: 	draft	
+code:UUKRUL.LIB:187F	one	하나	draft	
+code:UUKRUL.LIB:1883	two	둘	draft	
+code:UUKRUL.LIB:1887	three	    셋	draft	
+code:UUKRUL.LIB:188D	four	넷	draft	
+code:UUKRUL.LIB:1892	 button:	:	draft	
+code:UUKRUL.LIB:189E	 buttons:	:	draft	
+code:UUKRUL.LIB:18A8	Press 	누르기: 	draft	
+code:UUKRUL.LIB:18AF	, or	,	draft	
+code:UUKRUL.LIB:1DC0	there is a 	→이(가) 있다	part	
+code:UUKRUL.LIB:1DCC	 it	그것	part	
+code:UUKRUL.LIB:1DFC	 them	그것들	part	
+code:UUKRUL.LIB:1E55	^ is dead	^은(는) 죽었다.	draft	
+code:UUKRUL.LIB:1E5F	^ picks	^이(가) →을(를) 	part	
+code:UUKRUL.LIB:1E67	 up	집어 들었다	part	
+code:UUKRUL.LIB:25F2	a die face marked 	주사위의 → 면이 새겨져 있다	part	
+code:UUKRUL.LIB:2605	 is carved here		part	
+code:UUKRUL.OVR:E265	Amulets.Tbl		skip	
+code:UUKRUL.OVR:E271	RUNES.Fnt		skip	
+code:UUKRUL.OVR:EA1B	TPORTS.Tbl		skip	
+code:UUKRUL.OVR:11887	-		skip	
+code:UUKRUL.OVR:122C9	*		skip	
+code:UUKRUL.OVR:13A88	, and] 	. 또한 ] 	part	
+code:UUKRUL.OVR:13A90	 has fallen	이(가) 떨어졌다	part	
+code:UUKRUL.OVR:13B30	 experience points	 잃었다	part	
+code:UUKRUL.OVR:13B43	the resurrection succeeds,^ is alive again.[ has lost 	부활에 성공해 ^이(가) 되살아났다. [은(는) 경험치를 	part	
+code:UUKRUL.OVR:144DB	WUR QANAR WUR STILOR WUR KAS		skip	點火禱文的最後一句，要玩家輸入
+code:UUKRUL.OVR:14896	%		skip	英鎊符號
+code:UUKRUL.OVR:154B1	<		skip	代入物品名用
+code:UUKRUL.OVR:154B3	>		skip	
+code:UUKRUL.OVR:15CF7	~ is awarded a ring of 	~은(는) →의 반지를 받았다	part	
+code:UUKRUL.OVR:15D10	 in the arkana of 	. 아르카나는 	part	
+code:UUKRUL.OVR:15D23	all 15	전체 15	part	
+code:UUKRUL.OVR:15D2A	the first 	처음 	part	
+code:UUKRUL.OVR:15D35	you may read 		part	
+code:UUKRUL.OVR:15D43	 passages from the archives	개 구절의 기록을 읽을 수 있다	part	
+code:UUKRUL.OVR:160BE	} is awarded an anointed 	}은(는) 축성된 →의 반지를 받았다	part	
+code:UUKRUL.OVR:160D9	 ring from the god 	. 내린 신은 	part	
+code:UUKRUL.OVR:16674	squares	사각형	part	
+code:UUKRUL.OVR:1667C	diamonds	마름모	part	
+code:UUKRUL.OVR:16721	On the wall here is a painted pattern showing 	이곳 벽에 무늬가 그려져 있다. 	part	
+code:UUKRUL.OVR:16750	 above 	, 그 아래에 	part	
+code:UUKRUL.OVR:16847	There is a	이곳 바닥에 	part	
+code:UUKRUL.OVR:16852	 stain on the floor here, covering 	얼룩이 있고, 	part	
+code:UUKRUL.OVR:16876	 small indentation	작은 홈을 덮고 있다	part	
+code:UUKRUL.OVR:16C54	You have released 	일행은 이미 	part	
+code:UUKRUL.OVR:16C67	 of the clamps already	죔쇠를 풀었다	part	
+code:UUKRUL.OVR:16FDB	Open"	열림”	part	
+code:UUKRUL.OVR:16FE1	Closed"	닫힘”	part	
+code:UUKRUL.OVR:16FE9	It reads "Turbine Gate A: 	이렇게 적혀 있다. “터빈 게이트 A: 	part	
+code:UUKRUL.OVR:171D9	STRIYA		skip	站名，要玩家輸入
+code:UUKRUL.OVR:171E0	NUZILN		skip	站名，要玩家輸入
+code:UUKRUL.OVR:17588	a readout is built into a copper cabinet...	구리 캐비닛에 표시 장치가 달려 있다...	draft	
+code:UUKRUL.OVR:175B4	"All quadrants secure."	“모든 사분면 잠김.”	draft	
+code:UUKRUL.OVR:175CC	"North quadrant armed."	“북쪽 사분면 가동.”	draft	
+code:UUKRUL.OVR:175E4	"East quadrant armed."	“동쪽 사분면 가동.”	draft	
+code:UUKRUL.OVR:175FB	"South quadrant armed."	“남쪽 사분면 가동.”	draft	
+code:UUKRUL.OVR:17613	"West quadrant armed."	“서쪽 사분면 가동.”	draft	
+code:UUKRUL.OVR:17716	AVCLREY		skip	資料
+code:UUKRUL.OVR:1771E	Latch X	걸쇠 X	draft	
+code:UUKRUL.OVR:17726	mechanism restarted	장치가 다시 움직인다	draft	
+code:UUKRUL.OVR:1773A	1 step left	1걸음 남음	draft	
+code:UUKRUL.OVR:17746	 steps left	걸음 남았다	part	
+code:UUKRUL.OVR:17753	1 latch left	걸쇠 1개 남음	draft	
+code:UUKRUL.OVR:17760	 latches left	개의 걸쇠가 남았다	part	
+code:UUKRUL.OVR:17F99	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:17FA6	RUNES.Fnt		skip	
+code:UUKRUL.OVR:187E4	Pits.Tbl		skip	
+code:UUKRUL.OVR:18C9A	} burns a cone of incense to supplicate 	}은(는) 향을 피워 →에게 간구했다	part	
+code:UUKRUL.OVR:18DCE	the gods	신들	part	
+code:UUKRUL.OVR:1913E	659		skip	
+code:UUKRUL.OVR:19149	 into the lock,[ turns it and the lock springs open!	[이(가) 돌리자 자물쇠가 튕기듯 열렸다!	part	
+code:UUKRUL.OVR:195AD	There is a secret door in the 	→쪽 벽에 비밀 문이 있다	part	
+code:UUKRUL.OVR:195CC	 wall		part	
+code:UUKRUL.OVR:195E9	96		skip	
+code:UUKRUL.OVR:1961E	9755		skip	
+code:UUKRUL.OVR:19623	 a secret door in the 	. 위치는 →쪽 벽이다	part	
+code:UUKRUL.OVR:1964D	947		skip	
+code:UUKRUL.OVR:19672	69		skip	
+code:UUKRUL.OVR:1967A	 wall 	쪽 벽이 	part	
+code:UUKRUL.OVR:19681	, and you can 	 	part	
+code:UUKRUL.OVR:19690	 of a secret door there		part	
+code:UUKRUL.OVR:19975	, but there is a 	. 하지만 →에 밧줄을 묶을 수 있을 것 같다	part	
+code:UUKRUL.OVR:19998	 here that you could tie a rope to		part	
+code:UUKRUL.OVR:19A9E	59		skip	
+code:UUKRUL.OVR:19AC9	495		skip	
+code:UUKRUL.OVR:19AEC	694		skip	
+code:UUKRUL.OVR:19AF0	at the far end	←저쪽 끝을 보니 	part	
+code:UUKRUL.OVR:19AFF	it is pitch black 	캄캄하다	part	
+code:UUKRUL.OVR:19B12	you can't make out anything 	아무것도 보이지 않는다	part	
+code:UUKRUL.OVR:19B2F	 faint light 	희미한 빛이 보인다	part	
+code:UUKRUL.OVR:19B3D	 well lit area 	환한 곳이 있다	part	
+code:UUKRUL.OVR:19B4D	 passage 	통로가 있다	part	
+code:UUKRUL.OVR:19B57	 glint of light 	반짝이는 것이 있다	part	
+code:UUKRUL.OVR:19B68	something moves in the shadows 	어둠 속에서 무언가 움직인다	part	
+code:UUKRUL.OVR:19B88	the shaft continues out of sight	수직갱은 보이지 않는 곳까지 이어진다.	draft	
+code:UUKRUL.OVR:19CEB	Pits.Tbl		skip	
+code:UUKRUL.OVR:19FCF	Pits.Tbl		skip	
+code:UUKRUL.OVR:1AA61	INSCRIPS.Tbl		skip	
+code:UUKRUL.OVR:1B350	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1B35A	~$		skip	
+code:UUKRUL.OVR:1B8BE	TRAPS.Tbl		skip	
+code:UUKRUL.OVR:1BC1E	the stars twinkle brightly	별들이 밝게 반짝인다.	draft	
+code:UUKRUL.OVR:1BC39	the star twinkles brightly	별이 밝게 반짝인다.	draft	
+code:UUKRUL.OVR:1C05C	1231		skip	啟動序列，供比對
+code:UUKRUL.OVR:1C061	3144		skip	
+code:UUKRUL.OVR:1C066	1344		skip	
+code:UUKRUL.OVR:1C06B	3325		skip	
+code:UUKRUL.OVR:1C085	the readout says "	표시 장치에 이렇게 떠 있다. “	part	
+code:UUKRUL.OVR:1C098	 quadrant now armed."	쪽 사분면 가동.”	part	
+code:UUKRUL.OVR:1C26F	Paradox: Sequence Denied	모순: 절차 거부	part	
+code:UUKRUL.OVR:1C288	VGAK		skip	代碼，供比對
+code:UUKRUL.OVR:1C28D	DIVIDE		skip	指令，要玩家輸入
+code:UUKRUL.OVR:1C294	6		skip	
+code:UUKRUL.OVR:1C296	North Quadrant: 1231	북쪽 사분면: 1231	part	
+code:UUKRUL.OVR:1C2AB	XBHW		skip	
+code:UUKRUL.OVR:1C2B0	ADD		skip	
+code:UUKRUL.OVR:1C2B4	72		skip	
+code:UUKRUL.OVR:1C2B7	East Quadrant: 3144	동쪽 사분면: 3144	part	
+code:UUKRUL.OVR:1C2CB	LFPW		skip	
+code:UUKRUL.OVR:1C2D0	SUBTRACT		skip	
+code:UUKRUL.OVR:1C2D9	18		skip	
+code:UUKRUL.OVR:1C2DC	South Quadrant: 1344	남쪽 사분면: 1344	part	
+code:UUKRUL.OVR:1C2F1	BPKQ		skip	
+code:UUKRUL.OVR:1C2F6	MULTIPLY		skip	
+code:UUKRUL.OVR:1C2FF	5		skip	
+code:UUKRUL.OVR:1C301	West Quadrant: 3325	서쪽 사분면: 3325	part	
+code:UUKRUL.OVR:1C315	The display reads "	화면에 이렇게 떠 있다. “	part	
+code:UUKRUL.OVR:1CAA3	SSLRROLLLO		skip	
+code:UUKRUL.OVR:1D1C6	*		skip	
+code:UUKRUL.OVR:20451	-		skip	
+code:UUKRUL.OVR:20507	Apply to	누구에게	draft	
+code:UUKRUL.OVR:20510	Who will	누가	draft	
+code:UUKRUL.OVR:20ECF	AEWF		skip	
+code:UUKRUL.OVR:2112F	Spells.Tbl		skip	
+slice:UUKRUL.LIB:25DF:0	I	I	part	
+slice:UUKRUL.LIB:25DF:3	II	II	part	
+slice:UUKRUL.LIB:25DF:6	III	III	part	
+slice:UUKRUL.LIB:25DF:9	IV	IV	part	
+slice:UUKRUL.LIB:25DF:12	V	V	part	
+slice:UUKRUL.LIB:25DF:15	VI	VI	part	
+slice:UUKRUL.OVR:15A5C:4	Iron	철	part	
+slice:UUKRUL.OVR:15A5C:10	Copper	구리	part	
+slice:UUKRUL.OVR:15A5C:18	Silver	은	part	
+slice:UUKRUL.OVR:15A5C:28	Gold	금	part	
+slice:UUKRUL.OVR:15A5C:32	Platinum	백금	part	
+slice:UUKRUL.OVR:15A5C:41	Crystal	수정	part	
+slice:UUKRUL.OVR:15CC4:6	Fire	불꽃	part	
+slice:UUKRUL.OVR:15CC4:15	Frost	서리	part	
+slice:UUKRUL.OVR:15CC4:33	Healing	치유	part	
+slice:UUKRUL.OVR:15CC4:41	Knowledge	지식	part	
+slice:UUKRUL.OVR:16094:0	Ufthu	Ufthu	part	
+slice:UUKRUL.OVR:16094:7	Drutho	Drutho	part	
+slice:UUKRUL.OVR:16094:14	Golthur	Golthur	part	
+slice:UUKRUL.OVR:16094:21	Fshofth	Fshofth	part	
+slice:UUKRUL.OVR:1665F:0	two	두 개의 	part	
+slice:UUKRUL.OVR:1665F:5	three	세 개의 	part	
+slice:UUKRUL.OVR:1665F:10	four	네 개의 	part	
+slice:UUKRUL.OVR:1665F:15	five	다섯 개의 	part	
+slice:UUKRUL.OVR:167FD:0	`crimson	진홍색 	part	
+slice:UUKRUL.OVR:167FD:8	`maroon	적갈색 	part	
+slice:UUKRUL.OVR:167FD:16	n`ochre	황토색 	part	
+slice:UUKRUL.OVR:167FD:24	`violet	보라색 	part	
+slice:UUKRUL.OVR:1681E:0	a	한 개의 	part	
+slice:UUKRUL.OVR:1681E:5	two	두 개의 	part	
+slice:UUKRUL.OVR:1681E:10	three	세 개의 	part	
+slice:UUKRUL.OVR:1681E:15	four	네 개의 	part	
+slice:UUKRUL.OVR:1681E:20	five	다섯 개의 	part	
+slice:UUKRUL.OVR:1681E:25	six	여섯 개의 	part	
+slice:UUKRUL.OVR:1681E:30	seven	일곱 개의 	part	
+slice:UUKRUL.OVR:1681E:35	eight	여덟 개의 	part	
+slice:UUKRUL.OVR:16C3A:0	one	한 개의 	part	
+slice:UUKRUL.OVR:16C3A:5	two	두 개의 	part	
+slice:UUKRUL.OVR:16C3A:10	three	세 개의 	part	
+slice:UUKRUL.OVR:16C3A:15	four	네 개의 	part	
+slice:UUKRUL.OVR:16C3A:20	five	다섯 개의 	part	
+slice:UUKRUL.OVR:19116:0	fits snugly	은(는) 자물쇠에 꼭 맞았다. 	part	
+slice:UUKRUL.OVR:19116:13	slips easily	은(는) 자물쇠에 쉽게 들어갔다. 	part	
+slice:UUKRUL.OVR:19116:26	fits securely	은(는) 자물쇠에 단단히 들어맞았다. 	part	
+slice:UUKRUL.OVR:19598:0	North	북	part	
+slice:UUKRUL.OVR:19598:5	East	동	part	
+slice:UUKRUL.OVR:19598:10	South	남	part	
+slice:UUKRUL.OVR:19598:15	West	서	part	
+slice:UUKRUL.OVR:195D2:0	\x7f discovers	\x7f이(가) →을(를) 발견했다	part	
+slice:UUKRUL.OVR:195D2:11	\x7f finds	\x7f이(가) →을(를) 찾아냈다	part	
+slice:UUKRUL.OVR:195EC:0	`evidence of	비밀 문의 흔적	part	
+slice:UUKRUL.OVR:195EC:16	`the outline of	비밀 문의 윤곽	part	
+slice:UUKRUL.OVR:195EC:32	`the presence of	비밀 문의 기척	part	
+slice:UUKRUL.OVR:1963A:0	glows	빛나더니	part	
+slice:UUKRUL.OVR:1963A:6	moves	움직이더니	part	
+slice:UUKRUL.OVR:1963A:12	throbs	떨리더니	part	
+slice:UUKRUL.OVR:19651:0	detect the shape	비밀 문의 모양이 드러난다	part	
+slice:UUKRUL.OVR:19651:16	discern the form	비밀 문의 형체가 보인다	part	
+slice:UUKRUL.OVR:19987:0	rock	바위	part	
+slice:UUKRUL.OVR:19987:4	crag	바위 모서리	part	
+slice:UUKRUL.OVR:19987:8	ring	쇠고리	part	
+slice:UUKRUL.OVR:19987:12	hook	갈고리	part	
+slice:UUKRUL.OVR:19A83:0	there is a		part	
+slice:UUKRUL.OVR:19A83:13	you can see a		part	
+slice:UUKRUL.OVR:19AA1:0	below	←아래를 보니 	part	
+slice:UUKRUL.OVR:19AA1:13	down there	←내려다보니 	part	
+slice:UUKRUL.OVR:19AA1:26	at the bottom	←바닥을 보니 	part	
+slice:UUKRUL.OVR:19ACD:0	above	←위를 보니 	part	
+slice:UUKRUL.OVR:19ACD:10	up there	←올려다보니 	part	
+slice:UUKRUL.OVR:19ACD:20	at the top	←꼭대기를 보니 	part	
+slice:UUKRUL.OVR:1C070:0	North	북	part	
+slice:UUKRUL.OVR:1C070:5	East	동	part	
+slice:UUKRUL.OVR:1C070:10	South	남	part	
+slice:UUKRUL.OVR:1C070:15	West	서	part	
+join:shrine	Shrine of *:	* 사당:	draft	
+join:no-suitable	No suitable *	쓸 만한 * 없음	draft	
+join:successor	* takes up the possessions passed on from^, dons] Soul Amulet, and joins your party	*이(가) ^의 유품을 물려받고 영혼의 부적을 걸친 뒤 일행에 합류했다.	draft	

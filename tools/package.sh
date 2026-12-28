@@ -27,9 +27,10 @@ android_image=kol-android:1.26.7-ebiten2.9.9-sdk35-20261211-r1
 for d in "$work/dosgolem" "$work/original/drkhrtuu" "$work/font" "$work/gocache" "$upstream/workplace/gomodcache"; do
     test -d "$d" || { echo "缺少 $d，先跑 tools/probe.sh setup" >&2; exit 1; }
 done
-test -f "$work/font/uukrul-zh-TW.golemfnt" || { echo "缺字型，先跑 tools/run.sh font" >&2; exit 1; }
+test -f "$work/font/uukrul-zh-TW.golemfnt" && test -f "$work/font/uukrul-ja.golemfnt" || { echo "缺字型，先跑 tools/run.sh font" >&2; exit 1; }
 test -z "$(git -C "$work/dosgolem" status --porcelain)" || { echo "dosgolem 副本還有未提交的改動" >&2; exit 1; }
 bash "$root/tools/run.sh" simplify >/dev/null # 簡體一律由目前的繁體重新產生
+for l in ja ko; do bash "$root/tools/run.sh" check "$l" >/dev/null || { echo "$l 的譯文檢查沒過" >&2; exit 1; }; done
 name="uukrul-cht-$version$suffix" out="$root/dist-all/$version" stage="$pkg/stage$suffix/uukrul-cht"
 mkdir -p "$out" "$pkg/bin" "$pkg/signing" "$pkg/stage$suffix" "$pkg/gocache-macos"
 stamp="$version ($(git -C "$root" rev-parse --short HEAD))"
@@ -68,6 +69,8 @@ linux() {
 Type=Application
 Name=The Dark Heart of Uukrul
 Name[zh_TW]=The Dark Heart of Uukrul 繁體中文版
+Name[ja]=The Dark Heart of Uukrul 日本語版
+Name[ko]=The Dark Heart of Uukrul 한국어판
 Exec=uukrul
 Icon=uukrul
 Categories=Game;RolePlaying;
@@ -84,7 +87,7 @@ windows() {
     local dir="$pkg/windows/uukrul-cht"
     fresh windows && mkdir -p "$pkg/windows" && cp -r "$stage" "$dir"
     cp "$pkg/bin/uukrul-cht.exe" "$dir/" # 不叫 uukrul.exe，免得和原版混淆
-    printf '@echo off\r\nstart "" "%%~dp0uukrul-cht.exe" -lang zh-CN\r\n' >"$dir/uukrul-zh-CN.bat"
+    for l in zh-CN ja ko; do printf '@echo off\r\nstart "" "%%~dp0uukrul-cht.exe" -lang %s\r\n' "$l" >"$dir/uukrul-$l.bat"; done
     py zip /pkg/windows/uukrul-cht "/out/$name-windows-x86_64.zip"
     py check "/out/$name-windows-x86_64.zip" "$data"
 }
@@ -94,11 +97,11 @@ macos() {
     local top="$pkg/macos/uukrul-cht" app="$pkg/macos/uukrul-cht/uukrul.app/Contents"
     fresh macos && mkdir -p "$app/MacOS"
     cp -r "$stage" "$app/Resources"
-    mv "$app/Resources/README-CHT.txt" "$top/" && cp -r "$app/Resources/licenses" "$top/"
+    mv "$app/Resources"/README-*.txt "$top/" && cp -r "$app/Resources/licenses" "$top/"
     cp "$pkg/bin/uukrul-macos" "$app/MacOS/uukrul" && cp "$pkg/icons/uukrul.icns" "$app/Resources/"
     sed "s/@VERSION@/$version/g" "$root/tools/package/Info.plist" >"$app/Info.plist"
-    printf '#!/bin/sh\nopen "$(dirname "$0")/uukrul.app" --args -lang zh-CN\n' >"$top/uukrul-zh-CN.command"
-    chmod 755 "$app/MacOS/uukrul" "$top/uukrul-zh-CN.command"
+    for l in zh-CN ja ko; do printf '#!/bin/sh\nopen "$(dirname "$0")/uukrul.app" --args -lang %s\n' "$l" >"$top/uukrul-$l.command"; done
+    chmod 755 "$app/MacOS/uukrul" "$top"/uukrul-*.command
     py zip /pkg/macos/uukrul-cht "/out/$name-macos-universal.zip"
     py check "/out/$name-macos-universal.zip" "$data"
 }

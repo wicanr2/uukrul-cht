@@ -48,6 +48,7 @@ bash tools/run.sh extract   # 抽取程式改過才要重跑，重跑後看 text
 2. 依畫面分檔，例如 `text/combat.zh-TW.tsv`。`key` 與 `source` 照 `text/en.tsv`，頭尾空白也要保留。
 3. `status`：`skip` 不是給玩家看的，`blank` 中文不顯示，`part` 是拼句子的片段（譯文可以是空的）。
 4. 改完跑 `check`、`simplify`，再到現場看。
+5. 日文與韓文在 `text/ja/`、`text/ko/`，規則見 `docs/translation-ja-ko.md`。改了繁體的 `source`、`skip` 或增刪列，兩份都要跟著改。
 
 到現場看：`apps/uukrul/play/places_test.go` 的 `place` 可以把隊伍放到任何一格，地點與存檔格式在 `docs/re/005`。
 走進去之後看 `trace` 列出的「英」列，就是還沒有中文的字。

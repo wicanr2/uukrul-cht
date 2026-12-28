@@ -1,0 +1,42 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:BDAD	^ is carrying too much	^は荷物が多すぎる。	draft	
+code:UUKRUL.OVR:EA04	^ is carrying too much	^は荷物が多すぎる。	draft	
+code:UUKRUL.OVR:11981	^ is carrying too much	^は荷物が多すぎる。	draft	
+code:UUKRUL.OVR:152A5	.  ~$ to exit.	。~$ 終了	draft	
+code:UUKRUL.OVR:1D4A7	Type letter of item to 	記号で物品を選択：	draft	
+code:UUKRUL.OVR:1D4BF	.  ~$ to exit.	。~$ 終了	draft	
+code:UUKRUL.OVR:1D5C5	.  Press ~$	。~$ を押す	draft	
+code:UUKRUL.OVR:1D9DD	main armor	鎧	draft	
+code:UUKRUL.OVR:1D9E8	robe	衣	draft	
+code:UUKRUL.OVR:1D9ED	helmet	兜	draft	
+code:UUKRUL.OVR:1D9F4	headgear	被り物	draft	
+code:UUKRUL.OVR:1D9FD	boots	長靴	draft	
+code:UUKRUL.OVR:1DA03	footwear	履物	draft	
+code:UUKRUL.OVR:1DA0C	gloves	手袋	draft	
+code:UUKRUL.OVR:1DA13	leggings	すね当て	draft	
+code:UUKRUL.OVR:1DA1C	shield	盾	draft	
+code:UUKRUL.OVR:1DC76	~Weapon	~W 武器	draft	
+code:UUKRUL.OVR:1DC7E	~Inspect  ~Drop  ~Give  ~Weapon  ~Armor	~I 調べる  ~D 捨てる  ~G 渡す  ~W 武器  ~A 防具	draft	
+code:UUKRUL.OVR:1DCA6	~Inspect  ~Drop  ~Give	~I 調べる ~D 捨てる ~G 渡す	draft	
+code:UUKRUL.OVR:1DCBD	.  ~$ to exit.	。~$ 終了	draft	
+code:UUKRUL.OVR:1DCCC	inspect	調べる	draft	
+code:UUKRUL.OVR:1DCD5	its powers are exhausted	力を使い果たしている	draft	
+code:UUKRUL.OVR:1DCEE	it is used up	使い切っている	draft	
+code:UUKRUL.OVR:1DCFC	drop	廃棄	draft	
+code:UUKRUL.OVR:1DD01	That would not be very wise.	それは賢明ではない。	draft	
+code:UUKRUL.OVR:1DD1E	Are you sure (~y/~n) ?	本当に (~y/~n)？	draft	
+code:UUKRUL.OVR:1DD35	give	渡す	draft	
+code:UUKRUL.OVR:1DD3A	Give it to whom (~1-~4) ?	誰に渡す (~1-~4)？	draft	
+code:UUKRUL.OVR:1DD54	^ is carrying too much	^は荷物が多すぎる。	draft	
+code:UUKRUL.OVR:1DD7A	weapon	武器	draft	
+item:17:base	helmet	兜	draft	
+item:27:base	gloves	手袋	draft	
+item:30:base	gloves	手袋	draft	
+item:31:base	leggings	すね当て	draft	
+item:33:base	leggings	すね当て	draft	
+item:37:base	shield	盾	draft	
+item:38:base	shield	盾	draft	
+join:select-armor	Select *,  ~Z none,  ~$ no change	*を選択、~Z なし、~$ 変更しない	draft	
+join:used-up	* (used`up)	*（使用済み）	draft	
+join:broken	* (broken)	*（壊れている）	draft	
+join:now-has	^ now has the *	^は*を手に入れた。	draft	

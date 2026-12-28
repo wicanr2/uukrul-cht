@@ -1,0 +1,31 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:1C999	~Listen at door	~L 문에 귀 대기	draft	
+code:UUKRUL.OVR:1C9A9	An inscription:	비문:	draft	
+code:UUKRUL.OVR:1C9B9	A map or drawing:	지도나 그림:	draft	
+code:UUKRUL.OVR:1C9CB	A locked grate:	잠긴 쇠창살:	draft	
+code:UUKRUL.OVR:1C9DB	A hole or pit:	구덩이:	draft	
+code:UUKRUL.OVR:1C9EA	A roof opening:	천장 구멍:	draft	
+code:UUKRUL.OVR:1C9FA	A secret door:	비밀 문:	draft	
+code:UUKRUL.OVR:1CA09	~Cast  ~Invoke  ~Use	~C 주문  ~I 기도  ~U 사용	draft	
+code:UUKRUL.OVR:1CA1E	~Search walls  ~Map	~S 벽 수색  ~M 지도	draft	
+code:UUKRUL.OVR:1CA32	~Read inscription	~R 비문 읽기	draft	
+code:UUKRUL.OVR:1CA44	~Read the map	~R 지도 보기	draft	
+code:UUKRUL.OVR:1CA52	~Open the grate	~O 쇠창살 열기	draft	
+code:UUKRUL.OVR:1CA62	~Look down	~L 아래 보기	draft	
+code:UUKRUL.OVR:1CA6D	~Look up	~L 위 보기	draft	
+code:UUKRUL.OVR:1CA76	~Open the door	~O 문 열기	draft	
+code:UUKRUL.OVR:1CA85	~Heading check	~H 방위 확인	draft	
+code:UUKRUL.OVR:1CA94	~Examine party	~E 일행 보기	draft	
+code:UUKRUL.OVR:EF96	Game functions:	게임 기능:	draft	
+code:UUKRUL.OVR:EFA6	~Save game	~S 저장	draft	
+code:UUKRUL.OVR:EFB1	~Quit game	~Q 종료	draft	
+code:UUKRUL.OVR:EFBC	~Backup game	~B 백업	draft	
+code:UUKRUL.OVR:EFC9	~$ to resume game	~$ 게임으로	draft	
+code:UUKRUL.OVR:1EFD5	Party details:	일행 정보:	draft	
+code:UUKRUL.OVR:1EFE4	Money: %	소지금:  %	draft	
+code:UUKRUL.OVR:1EFED	Food: 	식량: 	draft	
+code:UUKRUL.OVR:1EFF4	none	없음	draft	
+code:UUKRUL.OVR:1EFF9	 unit	개	draft	
+code:UUKRUL.OVR:1EFFF	s		blank	
+code:UUKRUL.OVR:1F001	(~1-~4) for profiles	(~1-~4) 개인 정보	draft	
+code:UUKRUL.OVR:1F016	~$ to exit	~$ 나가기	draft	

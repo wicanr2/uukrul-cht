@@ -1,0 +1,338 @@
+key	source	translation	status	note
+item:0:base	gown and cloak	가운과 망토	draft	
+item:0:desc	everyday pieces of clothing	평소에 입는 옷가지다.	draft	
+item:1:base	robes	로브	draft	
+item:1:name	standard robes	평범한 로브	draft	
+item:1:desc	the robes are made of heavy fabric	두꺼운 천으로 지은 로브다.	draft	
+item:2:base	robes	로브	draft	
+item:2:name	silken robes	비단 로브	draft	
+item:2:desc	this feels like expensive fabric	값비싼 천 같은 감촉이다.	draft	
+item:3:base	robes	로브	draft	
+item:3:name	enchanted robes	마법 로브	draft	
+item:3:desc	the fabric has a strange feeling	천의 감촉이 묘하다.	draft	
+item:4:base	leather cloak	가죽 망토	draft	
+item:4:desc	it is well made, but unremarkable	잘 만들었지만 특별하지는 않다.	draft	
+item:5:base	breastplate	흉갑	draft	
+item:5:desc	it is made of tough leather	질긴 가죽으로 만들었다.	draft	
+item:6:base	cuirass	몸통 갑옷	draft	
+item:6:desc	it is sturdy, but quite light	튼튼하면서도 꽤 가볍다.	draft	
+item:7:base	armor	갑옷	draft	
+item:7:name	studded armor	징 박은 갑옷	draft	
+item:7:desc	it is made of leather with metal studs	가죽에 금속 징을 박아 만들었다.	draft	
+item:8:base	breastplate	흉갑	draft	
+item:8:name	iron breastplate	철제 흉갑	draft	
+item:8:desc	it is a breastplate of heavy iron	무거운 쇠로 만든 흉갑이다.	draft	
+item:9:base	chain mail	사슬 갑옷	draft	
+item:9:desc	it is strong, but quite heavy	튼튼하지만 꽤 무겁다.	draft	
+item:10:base	chain mail	사슬 갑옷	draft	
+item:10:name	elfin chain mail	요정 사슬 갑옷	draft	
+item:10:desc	it seems exceptionally light	유난히 가벼운 듯하다.	draft	
+item:11:base	plate mail	판금 갑옷	draft	
+item:11:desc	it is very strong but very heavy	아주 튼튼하지만 아주 무겁다.	draft	
+item:12:base	plate mail	판금 갑옷	draft	
+item:12:name	enchanted mail	마법 갑옷	draft	
+item:12:desc	it tingles slightly as you touch it	손을 대면 살짝 찌릿하다.	draft	
+item:13:base	cap	모자	draft	
+item:13:desc	this looks like a very plain cap	아주 수수한 모자로 보인다.	draft	
+item:14:base	pointed hat	뾰족 모자	draft	
+item:14:name	mage's hat	법사 모자	draft	
+item:14:desc	it is made of stiff black velvet	빳빳한 검은 벨벳으로 만들었다.	draft	
+item:15:base	pointed hat	뾰족 모자	draft	
+item:15:name	crown of thought	사색의 관	draft	
+item:15:desc	the stars on it seem to shimmer	겉에 달린 별들이 아른거리는 듯하다.	draft	
+item:16:base	coif	두건	draft	
+item:16:name	leather coif	가죽 두건	draft	
+item:16:desc	it is sturdy, but quite light	튼튼하면서도 꽤 가볍다.	draft	
+item:17:name	sallet	경투구	draft	
+item:17:desc	it is well made, but unremarkable	잘 만들었지만 특별하지는 않다.	draft	
+item:18:base	coif	두건	draft	
+item:18:name	mail coif	사슬 두건	draft	
+item:18:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:19:base	full helmet	전면 투구	draft	
+item:19:name	armet	아멧	draft	
+item:19:desc	it is a standard full helmet	평범한 전면 투구다.	draft	
+item:20:base	full helmet	전면 투구	draft	
+item:20:name	great helm	대형 투구	draft	
+item:20:desc	it is a fine, strong helmet	훌륭하고 튼튼한 투구다.	draft	
+item:21:base	soft leather boots	부드러운 장화	draft	
+item:21:desc	the leather is soft and light	가죽이 부드럽고 가볍다.	draft	
+item:22:base	soft leather boots	부드러운 장화	draft	
+item:22:name	elfin boots	요정 장화	draft	
+item:22:desc	they seem almost weightless	무게가 거의 느껴지지 않는다.	draft	
+item:23:base	buskins	반장화	draft	
+item:23:desc	they are plain leather buskins	수수한 가죽 반장화다.	draft	
+item:24:base	pair of boots	장화 한 켤레	draft	
+item:24:name	hard leather boots	단단한 가죽 장화	draft	
+item:24:desc	tough leather with a thick sole	질긴 가죽에 두꺼운 밑창을 댔다.	draft	
+item:25:base	pair of boots	장화 한 켤레	draft	
+item:25:name	pair of steel boots	강철 장화 한 켤레	draft	
+item:25:desc	they are heavy and strong	무겁고 튼튼하다.	draft	
+item:26:base	pair of boots	장화 한 켤레	draft	
+item:26:name	magic boots	마법 장화	draft	
+item:26:desc	they give off a strong foot odor	고약한 발 냄새가 진동한다.	draft	
+item:27:name	leather gloves	가죽 장갑	draft	
+item:27:desc	they are plain leather gloves	수수한 가죽 장갑이다.	draft	
+item:28:base	gauntlet	건틀릿	draft	
+item:28:name	studded gauntlet	징 박은 건틀릿	draft	
+item:28:desc	it is made of leather with metal studs	가죽에 금속 징을 박아 만들었다.	draft	
+item:29:base	gauntlet	건틀릿	draft	
+item:29:name	iron gauntlet	철제 건틀릿	draft	
+item:29:desc	it is a sturdy, well made gauntlet	튼튼하고 잘 만든 건틀릿이다.	draft	
+item:30:name	battle gloves	전투 장갑	draft	
+item:30:desc	these are heavy, but look very powerful	무겁지만 아주 강력해 보인다.	draft	
+item:31:name	standard leggings	평범한 각반	draft	
+item:31:desc	they are plain and a bit cumbersome	수수하고 조금 거추장스럽다.	draft	
+item:32:base	greaves	각갑	draft	
+item:32:desc	they are made of light metal	가벼운 금속으로 만들었다.	draft	
+item:33:name	steel leggings	강철 각반	draft	
+item:33:desc	they are made of strong steel	단단한 강철로 만들었다.	draft	
+item:34:base	small shield	작은 방패	draft	
+item:34:desc	it is made of tough leather	질긴 가죽으로 만들었다.	draft	
+item:35:base	small shield	작은 방패	draft	
+item:35:name	sacred targe	신성한 방패	draft	
+item:35:desc	this is a finely crafted small shield	정교하게 만든 작은 방패다.	draft	
+item:36:base	large shield	큰 방패	draft	
+item:36:desc	it is a standard large shield	평범한 큰 방패다.	draft	
+item:37:name	battle shield	전투 방패	draft	
+item:37:desc	it is a sturdy, well made shield	튼튼하고 잘 만든 방패다.	draft	
+item:38:name	warshield	전쟁 방패	draft	
+item:38:desc	the shield pulsates with a magical aura	방패에서 마법의 기운이 고동친다.	draft	
+item:39:base	staff	봉	draft	
+item:39:name	quarter staff	장봉	draft	
+item:39:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:40:base	staff	봉	draft	
+item:40:name	larchwood staff	낙엽송 지팡이	draft	
+item:40:desc	it has good feel and balance	손맛과 균형이 좋다.	draft	
+item:41:base	staff	봉	draft	
+item:41:name	staff of power	힘의 지팡이	draft	
+item:41:desc	the staff throbs faintly in your grasp	손에 쥔 지팡이가 희미하게 맥동한다.	draft	
+item:42:base	dagger	단검	draft	
+item:42:desc	it is a standard dagger	평범한 단검이다.	draft	
+item:43:base	club	곤봉	draft	
+item:43:desc	this looks like a very plain club	아주 수수한 곤봉으로 보인다.	draft	
+item:44:base	club	곤봉	draft	
+item:44:name	club of holy power	신성한 힘의 곤봉	draft	
+item:44:desc	there is a religious symbol carved on it	종교 상징이 새겨져 있다.	draft	
+item:45:base	short club	짧은 곤봉	draft	
+item:45:name	bludgeon	몽둥이	draft	
+item:45:desc	this is a nasty looking weapon	흉측해 보이는 무기다.	draft	
+item:46:base	mace	철퇴	draft	
+item:46:desc	it is a sturdy, well made mace	튼튼하고 잘 만든 철퇴다.	draft	
+item:47:base	flail	편곤	draft	
+item:47:desc	it is well made, but unremarkable	잘 만들었지만 특별하지는 않다.	draft	
+item:48:base	morning star	모닝스타	draft	
+item:48:desc	a spiked iron ball on a chain	사슬에 가시 돋친 쇠공이 달려 있다.	draft	
+item:49:base	hammer	망치	draft	
+item:49:name	warhammer	전투 망치	draft	
+item:49:desc	it is a heavy, solid weapon	묵직하고 단단한 무기다.	draft	
+item:50:base	hammer	망치	draft	
+item:50:name	obsidian hammer	흑요석 망치	draft	
+item:50:desc	the shaft is inlaid with obsidian	자루에 흑요석이 박혀 있다.	draft	
+item:51:base	short sword	소검	draft	
+item:51:name	short iron sword	철제 소검	draft	
+item:51:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:52:base	sword	검	draft	
+item:52:name	long sword	장검	draft	
+item:52:desc	it looks like a normal sword	평범한 검으로 보인다.	draft	
+item:53:base	sword	검	draft	
+item:53:name	broadsword	브로드소드	draft	
+item:53:desc	it has a wide, keen blade	날이 넓고 예리하다.	draft	
+item:54:base	sword	검	draft	
+item:54:name	greatsword	대검	draft	
+item:54:desc	this is a large and menacing sword	크고 위협적인 검이다.	draft	
+item:55:base	sword	검	draft	
+item:55:name	silver sword	은검	draft	
+item:55:desc	it looks like a normal sword	평범한 검으로 보인다.	draft	
+item:56:base	sword	검	draft	
+item:56:name	scimitar	곡도	draft	
+item:56:desc	it has a broad, curved blade	날이 넓고 휘어 있다.	draft	
+item:57:base	sword	검	draft	
+item:57:name	soul cleaver	영혼 절단검	draft	
+item:57:desc	it looks like a normal sword	평범한 검으로 보인다.	draft	
+item:58:base	sword	검	draft	
+item:58:name	killer blade	살수의 검	draft	
+item:58:desc	tiny sparks flit around the shaft	자루 둘레에 작은 불티가 날아다닌다.	draft	
+item:59:base	flaming sword	화염검	draft	
+item:59:name	glaive of fire	불의 언월도	draft	
+item:59:desc	blue-green flames appear as you swing it	휘두르면 청록색 불꽃이 일어난다.	draft	
+item:60:base	fork	작살	draft	
+item:60:name	trident	삼지창	draft	
+item:60:desc	a long three-pronged fork	갈래가 셋인 긴 작살이다.	draft	
+item:61:base	lance	장창	draft	
+item:61:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:62:base	halberd	미늘창	draft	
+item:62:desc	it is a standard halberd	평범한 미늘창이다.	draft	
+item:63:base	axe	도끼	draft	
+item:63:name	hand axe	손도끼	draft	
+item:63:desc	this looks like a very plain axe	아주 수수한 도끼로 보인다.	draft	
+item:64:base	axe	도끼	draft	
+item:64:name	battleaxe	전투 도끼	draft	
+item:64:desc	it is a sturdy, well made axe	튼튼하고 잘 만든 도끼다.	draft	
+item:65:base	nasty knife	흉한 칼	draft	
+item:65:name	kris of resting	안식의 크리스	draft	
+item:65:desc	blood drips continually from its tip	칼끝에서 피가 쉴 새 없이 떨어진다.	draft	
+item:66:base	religious symbol	종교 성물	draft	
+item:66:name	cross of ebony	흑단 십자가	draft	
+item:66:desc	it is made of heavy wood	묵직한 나무로 만들었다.	draft	
+item:67:base	religious symbol	종교 성물	draft	
+item:67:name	cross of silver	은 십자가	draft	
+item:67:desc	it is made of silver	은으로 만들었다.	draft	
+item:68:base	religious symbol	종교 성물	draft	
+item:68:name	cross of gold	금 십자가	draft	
+item:68:desc	it is made of finest gold	가장 순수한 금으로 만들었다.	draft	
+item:69:base	vial of potion	약병	draft	
+item:69:name	poison antidote	해독제	draft	
+item:69:desc	it contains a brown, syrupy potion	갈색의 걸쭉한 약이 들어 있다.	draft	
+item:70:base	vial of potion	약병	draft	
+item:70:name	plague antidote	역병 치료제	draft	
+item:70:desc	it contains a milky liquid	우윳빛 액체가 들어 있다.	draft	
+item:71:base	vial of potion	약병	draft	
+item:71:name	aconite extract	바곳 추출액	draft	
+item:71:desc	it contains a thick, dark gray liquid	걸쭉한 진회색 액체가 들어 있다.	draft	
+item:72:base	bubbling liquid	끓는 액체	draft	
+item:72:name	elixir of energy	활력의 영약	draft	
+item:72:desc	it effervesces continually	거품이 끊임없이 인다.	draft	
+item:73:base	bubbling liquid	끓는 액체	draft	
+item:73:name	flask of acid	강산 한 병	draft	
+item:73:desc	it gives off acrid brown fumes	매캐한 갈색 연기를 내뿜는다.	draft	
+item:74:base	holy water	성수	draft	
+item:74:desc	a thin, clear liquid	묽고 맑은 액체다.	draft	
+item:75:base	sealed glass bulb	밀봉된 유리구	draft	
+item:75:name	ampoule	앰풀	draft	
+item:75:desc	it contains a vaporous yellow fluid	증기가 이는 노란 액체가 들어 있다.	draft	
+item:76:base	ointment	연고	draft	
+item:76:name	healing salve	치유 연고	draft	
+item:76:desc	a small pot of white ointment	하얀 연고가 든 작은 단지다.	draft	
+item:77:base	pill	알약	draft	
+item:77:name	strength pill	힘의 알약	draft	
+item:77:desc	it has a bitter taste	맛이 쓰다.	draft	
+item:78:base	pill	알약	draft	
+item:78:name	bitter pill	쓴 알약	draft	
+item:78:desc	it has a bitter taste	맛이 쓰다.	draft	
+item:79:base	strange herb	이상한 약초	draft	
+item:79:name	sprig of athelas	아셀라스 가지	draft	
+item:79:desc	it is brittle, with a sharp taste	잘 바스러지고 맛이 톡 쏜다.	draft	
+item:80:base	pouch of powder	가루 주머니	draft	
+item:80:name	caustic powder	부식성 가루	draft	
+item:80:desc	you touch the powder and it stings	가루를 만지니 따끔거린다.	draft	
+item:81:base	scroll	주문서	draft	
+item:81:name	scroll of kunlazar	KUNLAZAR 주문서	draft	
+item:81:desc	there is a magical glyph on it	마법 문자가 적혀 있다.	draft	
+item:82:base	scroll	주문서	draft	
+item:82:name	scroll of sehkakim	SEHKAKIM 주문서	draft	
+item:82:desc	there is a magical glyph on it	마법 문자가 적혀 있다.	draft	
+item:83:base	scroll	주문서	draft	
+item:83:name	scroll of silence	침묵의 주문서	draft	
+item:83:desc	there is a magical glyph on it	마법 문자가 적혀 있다.	draft	
+item:84:base	scroll	주문서	draft	
+item:84:name	scroll of luqmar	LUQMAR 주문서	draft	
+item:84:desc	there is a magical glyph on it	마법 문자가 적혀 있다.	draft	
+item:85:base	ancient book	고서	draft	
+item:85:name	tome of ruination	파멸의 서	draft	
+item:85:desc	it must command some fearsome power	무시무시한 힘을 지닌 것이 분명하다.	draft	
+item:86:base	black bound book	검은 표지의 책	draft	
+item:86:name	necronomicon	네크로노미콘	draft	
+item:86:desc	it must command some fearsome power	무시무시한 힘을 지닌 것이 분명하다.	draft	
+item:87:base	bandage	붕대	draft	
+item:87:desc	a plain cotton bandage	평범한 무명 붕대다.	draft	
+item:88:base	wand	마법봉	draft	
+item:88:name	wand of potency	위력의 마법봉	draft	
+item:88:desc	the wand pulsates with a magical aura	마법봉에서 마법의 기운이 고동친다.	draft	
+item:89:base	broken bone	부러진 뼈	draft	
+item:89:name	bone of cursing	저주의 뼈	draft	
+item:89:desc	a dirty, broken bone	더럽고 부러진 뼈다.	draft	
+item:90:base	medal	훈장	draft	
+item:90:name	medal of escape	탈출의 훈장	draft	
+item:90:desc	it is small and shiny	작고 반짝인다.	draft	
+item:91:base	strange statue	이상한 조각상	draft	
+item:91:name	plane nexus	차원의 매듭	draft	
+item:91:desc	a totally awesome object, totally	진짜 끝내주는 물건이다, 진짜로.	draft	
+item:92:base	blue crystal	푸른 수정	draft	
+item:92:name	fulminating crystal	폭렬 수정	draft	
+item:92:desc	a large, rough blue crystal	크고 거친 푸른 수정이다.	draft	
+item:93:base	small silver cube	작은 은 정육면체	draft	
+item:93:name	adron's die	아드론 주사위	draft	
+item:93:desc	there are odd symbols on its faces	면마다 기묘한 기호가 새겨져 있다.	draft	
+item:94:base	globe	구슬	draft	
+item:94:name	globe of blood	피의 구슬	draft	
+item:94:desc	the globe is an opaline red color	구슬은 단백석 같은 붉은빛이다.	draft	
+item:95:base	mirror	거울	draft	
+item:95:name	scrying mirror	점술 거울	draft	
+item:95:desc	your reflection doesn't do you justice	거울에 비친 모습이 실물만 못하다.	draft	
+item:96:base	book	책	draft	
+item:96:desc	it might be worth reading	읽어 볼 만할지도 모른다.	draft	
+item:97:base	card	카드	draft	
+item:97:name	card of moving	이동의 카드	draft	
+item:97:desc	it has a strange magical aura	이상한 마법의 기운이 감돈다.	draft	
+item:98:base	kauri plaque	카우리 명판	draft	
+item:98:name	areth's plaque	아레스의 명판	draft	
+item:98:desc	it bears the script "I will rule"	“I will rule”(내가 다스리리라)라고 적혀 있다.	draft	
+item:99:base	contractual scroll	계약 두루마리	draft	
+item:99:desc	it is a contract, full of escape clauses	면책 조항이 가득한 계약서다.	draft	
+item:100:base	ancient book	고서	draft	
+item:100:name	codex of perdition	멸망의 법전	draft	
+item:100:desc	it radiates an awesome power	어마어마한 힘이 뿜어져 나온다.	draft	
+item:101:base	bone	뼈	draft	
+item:101:desc	this looks like a very plain bone	아주 평범한 뼈로 보인다.	draft	
+item:102:base	skull	해골	draft	
+item:102:desc	at least it's not yours	적어도 일행의 것은 아니다.	draft	
+item:103:base	shred of cloth	천 조각	draft	
+item:103:desc	this can't possibly be of any use	아무짝에도 쓸모가 없을 것이다.	draft	
+item:104:base	yellow gem	노란 보석	draft	
+item:104:name	garnet	석류석	draft	
+item:104:desc	it has a red tinge to it	붉은 기가 돈다.	draft	
+item:105:base	small gem	작은 보석	draft	
+item:105:name	flawed diamond	흠 있는 다이아	draft	
+item:105:desc	it catches the light and sparkles	빛을 받아 반짝인다.	draft	
+item:106:base	green gem	녹색 보석	draft	
+item:106:name	small emerald	작은 에메랄드	draft	
+item:106:desc	it has a deep lustre	깊은 광택이 난다.	draft	
+item:107:base	green gem	녹색 보석	draft	
+item:107:name	large emerald	큰 에메랄드	draft	
+item:107:desc	it has a deep lustre	깊은 광택이 난다.	draft	
+item:108:base	blue gem	푸른 보석	draft	
+item:108:name	cut sapphire	세공 사파이어	draft	
+item:108:desc	it has been cut skilfully	솜씨 좋게 세공했다.	draft	
+item:109:base	jewelled ring	보석 반지	draft	
+item:109:name	ruby ring	루비 반지	draft	
+item:109:desc	a fine ring set with a deep red jewel	짙붉은 보석을 박은 고운 반지다.	draft	
+item:110:base	necklace	목걸이	draft	
+item:110:name	gold necklace	금목걸이	draft	
+item:110:desc	a small gem on a fine gold chain	가는 금줄에 작은 보석이 달려 있다.	draft	
+item:111:base	pendant	펜던트	draft	
+item:111:name	jewelled pendant	보석 펜던트	draft	
+item:111:desc	a jewelled pendant of precious metals	귀금속으로 만든 보석 펜던트다.	draft	
+item:112:base	silver pin	은 핀	draft	
+item:112:desc	it is a small trinket of jewellery	자그마한 장신구다.	draft	
+item:113:base	brooch	브로치	draft	
+item:113:desc	a piece of ornamental jewellery	장식용 보석 장신구다.	draft	
+item:114:base	coronet	작은 왕관	draft	
+item:114:desc	it is exquisitely crafted	더없이 정교하게 만들었다.	draft	
+item:115:base	ornate cup	화려한 잔	draft	
+item:115:name	chalice	성배	draft	
+item:115:desc	it is exquisitely crafted	더없이 정교하게 만들었다.	draft	
+item:116:base	coil of rope	밧줄 한 사리	draft	
+item:116:desc	it should take your weight	일행의 무게는 견딜 것이다.	draft	
+item:117:base	cone of incense	원뿔 향	draft	
+item:117:desc	a small, rich cone of incense	향이 짙은 작은 원뿔 향이다.	draft	
+item:118:base	cruse of oil	기름 단지	draft	
+item:118:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:119:base	stick of chalk	분필	draft	
+item:119:desc	it looks like a normal stick of chalk	평범한 분필로 보인다.	draft	
+item:120:base	parchment	양피지	draft	
+item:120:desc	there seems nothing unusual about it	특이한 점은 없어 보인다.	draft	
+item:121:base	brass key	황동 열쇠	draft	
+item:121:desc	it looks much like any other brass key	여느 황동 열쇠와 다를 바 없어 보인다.	draft	
+item:122:base	bronze key	청동 열쇠	draft	
+item:122:desc	it looks much like any other bronze key	여느 청동 열쇠와 다를 바 없어 보인다.	draft	
+item:123:base	chrome key	크롬 열쇠	draft	
+item:123:desc	it looks much like any other chrome key	여느 크롬 열쇠와 다를 바 없어 보인다.	draft	
+item:124:base	iron key	쇠 열쇠	draft	
+item:124:desc	it looks much like any other iron key	여느 쇠 열쇠와 다를 바 없어 보인다.	draft	
+item:125:base	ornate key	화려한 열쇠	draft	
+item:125:desc	it has an unusual shape and design	모양과 장식이 특이하다.	draft	
+item:126:base	stone heart	돌 심장	draft	
+item:126:desc	it looks like a petrified human heart	돌로 굳은 사람 심장처럼 보인다.	draft	
+item:127:base	heart of glass	유리 심장	draft	
+item:127:name	obsidian heart	흑요석 심장	draft	
+item:127:desc	the opaque black glass pulses faintly	불투명한 검은 유리가 희미하게 맥동한다.	draft	

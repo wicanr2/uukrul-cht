@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Mon, 28 Dec 2026 11:56:26 +0800
+Subject: [PATCH 43/44] =?UTF-8?q?uukrul-survey=EF=BC=9A=E5=8F=AF=E4=BB=A5?=
+ =?UTF-8?q?=E6=8C=87=E5=AE=9A=E8=AD=AF=E6=96=87=E7=9A=84=E8=AA=9E=E8=A8=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmd/uukrul-survey/main.go     | 34 ++++++++++++++++++----------------
+ cmd/uukrul-survey/messages.go |  5 ++---
+ cmd/uukrul-trace/main.go      |  2 +-
+ 3 files changed, 21 insertions(+), 20 deletions(-)
+
+diff --git a/cmd/uukrul-survey/main.go b/cmd/uukrul-survey/main.go
+index bc78030d..f8a93446 100644
+--- a/cmd/uukrul-survey/main.go
++++ b/cmd/uukrul-survey/main.go
+@@ -66,18 +66,18 @@ func (c stepCPU) BP() uint16             { return c.m.CPU.R[cpu.BP] }
+ func (c stepCPU) DS() uint16             { return c.m.CPU.Seg[cpu.DS] }
+ 
+ type survey struct {
+-	original, save, text, party string
+-	mode                        string // 顯示模式的開機參數
+-	keys                        []string
+-	kinds                       []int        // 只走這幾種事件；空的是全部
+-	set                         map[int]byte // 開局前改的存檔位元組，例如劇情旗標
+-	where                       bool         // 每一步都印出位置
+-	unplayed                    bool         // 用全新隊伍的狀態
+-	sides                       bool         // 每一格從所有走得進去的方向各走一次
+-	font                        *xlate.Font
+-	product                     *uukrul.Live // 產品用的設定：賢者的引號與圖形標籤由這裡抄
+-	catalog                     uukrul.Catalog
+-	skipped                     map[string]bool // 標成 skip 的原文，供程式比對，不顯示
++	original, save, text, lang, party string
++	mode                              string // 顯示模式的開機參數
++	keys                              []string
++	kinds                             []int        // 只走這幾種事件；空的是全部
++	set                               map[int]byte // 開局前改的存檔位元組，例如劇情旗標
++	where                             bool         // 每一步都印出位置
++	unplayed                          bool         // 用全新隊伍的狀態
++	sides                             bool         // 每一格從所有走得進去的方向各走一次
++	font                              *xlate.Font
++	product                           *uukrul.Live // 產品用的設定：賢者的引號與圖形標籤由這裡抄
++	catalog                           uukrul.Catalog
++	skipped                           map[string]bool // 標成 skip 的原文，供程式比對，不顯示
+ 
+ 	seed        int    // 進關之後把亂數種子改成這個值；負的是不改
+ 	shots       string // -tree 每一步的畫面存在這裡；空的是不存
+@@ -329,10 +329,10 @@ var unescape = strings.NewReplacer(`\\`, `\`, `\x7f`, "\x7f")
+ 
+ // load 讀字型與譯文，並記下標成 skip 的原文。
+ func (s *survey) load(font string) (err error) {
+-	if s.font, err = xlate.LoadFont(font); err != nil {
++	if s.font, err = xlate.LoadFont(play.FontFor(font, s.lang)); err != nil {
+ 		return err
+ 	}
+-	paths, err := filepath.Glob(filepath.Join(s.text, "*.zh-TW.tsv"))
++	paths, err := filepath.Glob(filepath.Join(s.text, "*."+s.lang+".tsv"))
+ 	if err != nil || len(paths) == 0 {
+ 		return fmt.Errorf("%s 裡沒有譯文：%v", s.text, err)
+ 	}
+@@ -352,14 +352,15 @@ func (s *survey) load(font string) (err error) {
+ 	if s.catalog, err = uukrul.LoadCatalog(files...); err != nil {
+ 		return err
+ 	}
+-	s.product, err = play.NewLive(s.font, s.text, "")
++	s.catalog.Speak(uukrul.Languages[s.lang])
++	s.product, err = play.NewLive(s.font, s.text, s.lang)
+ 	return err
+ }
+ 
+ // live 是新的覆繪，設定與產品相同。
+ func (s *survey) live() *uukrul.Live {
+ 	l := uukrul.NewLive(s.font, s.catalog)
+-	l.Quotes, l.Labels = s.product.Quotes, s.product.Labels
++	l.Lang, l.Labels = s.product.Lang, s.product.Labels
+ 	return l
+ }
+ 
+@@ -373,6 +374,7 @@ func run() (left int, err error) {
+ 	flag.StringVar(&s.original, "original", "", "唯讀原版目錄")
+ 	flag.StringVar(&s.save, "save", "", "可寫的暫存存檔目錄，內容會被改掉")
+ 	flag.StringVar(&s.text, "text", "", "譯文目錄")
++	flag.StringVar(&s.lang, "lang", "zh-TW", "譯文的語言：zh-TW、ja 或 ko")
+ 	flag.StringVar(&s.party, "party", "hobbit", "用哪一支隊伍")
+ 	font := flag.String("font", "", "8×16 GOLEMFNT")
+ 	list := flag.String("levels", "", "關卡編號，用逗號分開；不給就是全部")
+diff --git a/cmd/uukrul-survey/messages.go b/cmd/uukrul-survey/messages.go
+index b7cb0781..69886056 100644
+--- a/cmd/uukrul-survey/messages.go
++++ b/cmd/uukrul-survey/messages.go
+@@ -8,7 +8,6 @@ import (
+ 	"slices"
+ 	"strings"
+ 
+-	"github.com/wicanr2/dosgolem/apps/uukrul"
+ 	"github.com/wicanr2/dosgolem/apps/uukrul/play"
+ 	"github.com/wicanr2/dosgolem/internal/cpu"
+ 	"github.com/wicanr2/dosgolem/internal/state"
+@@ -75,7 +74,7 @@ func (s *survey) printMessages(kind string, n, of int) (int, error) {
+ 		return 0, fmt.Errorf("沒有 -messages %q，可用 story、sage、quiz", kind)
+ 	}
+ 	p := &printer{route: r}
+-	raw, err := os.ReadFile(filepath.Join(s.text, "messages.zh-TW.tsv"))
++	raw, err := os.ReadFile(filepath.Join(s.text, "messages."+s.lang+".tsv"))
+ 	if err != nil {
+ 		return 0, err
+ 	}
+@@ -112,7 +111,7 @@ func (s *survey) printMessages(kind string, n, of int) (int, error) {
+ 		return 0, err
+ 	}
+ 	g.configure(s.save)
+-	g.live = uukrul.NewLive(s.font, s.catalog)
++	g.live = s.live()
+ 	g.live.Record = true
+ 	p.g = g
+ 	for _, k := range r.keys {
+diff --git a/cmd/uukrul-trace/main.go b/cmd/uukrul-trace/main.go
+index 3bacb62d..4a099da7 100644
+--- a/cmd/uukrul-trace/main.go
++++ b/cmd/uukrul-trace/main.go
+@@ -26,7 +26,7 @@ func main() {
+ 	flag.StringVar(&cfg.Original, "original", "", "唯讀原版目錄")
+ 	flag.StringVar(&cfg.Save, "save", "", "可寫存檔目錄")
+ 	flag.StringVar(&cfg.Text, "text", "", "譯文目錄")
+-	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW（預設）或 zh-CN")
++	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW（預設）、zh-CN、ja 或 ko")
+ 	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
+ 	flag.StringVar(&cfg.Party, "party", "", "隊伍名")
+ 	flag.IntVar(&cfg.Clock, "clock", 0, "機器時脈百分比（0＝預設）")

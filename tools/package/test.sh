@@ -8,7 +8,7 @@ set -euo pipefail
 if [[ "${1:-}" != inside ]]; then
     root="$(cd "$(dirname "$0")/../.." && pwd)" os="${1:?平台}" pack="$(realpath "${2:?包}")"
     out="$root/workplace/package/test-$os"
-    case "$os" in linux) image=uukrul-ime:r2 ;; windows) image=kol-wine-verify:ubuntu-noble-20261209-r2 ;; *) exit 2 ;; esac
+    case "$os" in linux) image=uukrul-ime:r3 ;; windows) image=kol-wine-verify:ubuntu-noble-20261209-r2 ;; *) exit 2 ;; esac
     [[ $pack == *-with-data* ]] || out+=-public
     test -f "$pack" && test -d "$root/workplace/original/drkhrtuu" && mkdir -p "$out"
     exec timeout 420 docker run --rm --init --pull=never --name "uukrul-package-test-$os-$$" --network none --memory 3g --cpus 3 --pids-limit 512 \
@@ -47,7 +47,7 @@ find_window() { # 視窗開起來才算，最多等 50 秒
     return 1
 }
 if [[ $pack != *-with-data* ]]; then
-    for lang in "" zh-CN; do
+    for lang in "" zh-CN ja ko; do
         (run ${lang:+-lang $lang} >/dev/null 2>&1 || true) &
         find_window || { echo "失敗：沒有原版時${lang:+，指定 $lang}沒有視窗說明" >&2; exit 1; }
         sleep 3; cp /tmp/fb/Xvfb_screen0 "/out/notice$lang.xwd"
@@ -61,8 +61,9 @@ run -frames 640 -script "$keys" -shot "$(shot title)"
 cksum "$save/HOBBIT.IMG" >/tmp/before
 run -lang zh-CN -frames 1060 -script "$keys,640:p,800:w,860:Escape,920:s" -shot "$(shot saved)"
 run -frames 900 -script "$keys,640:p,800:e" -shot "$(shot party)"
+for l in ja ko; do run -lang $l -frames 640 -script "$keys" -shot "$(shot title-$l)"; done
 if [[ "$(cksum "$save/HOBBIT.IMG")" == "$(cat /tmp/before)" ]]; then echo "失敗：存檔沒有寫進 $save" >&2; exit 1; fi
-for n in title saved party; do test -s "/out/$n.png" || { echo "失敗：沒有 $n.png" >&2; exit 1; }; done
+for n in title saved party title-ja title-ko; do test -s "/out/$n.png" || { echo "失敗：沒有 $n.png" >&2; exit 1; }; done
 # 照玩家的方式開視窗，用滑鼠在工具列切到簡體，選擇要寫進設定檔（docs/spec/019）
 prefs="$(dirname "$save")/settings.json"
 (run >/dev/null 2>&1 || true) &

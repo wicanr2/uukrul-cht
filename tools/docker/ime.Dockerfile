@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-RRSAL-1.0
-# 測中文輸入用：虛擬顯示器裡跑真正的 ibus，與 Ubuntu 24.04 桌面同一組套件（tools/keytest.sh ime）。
-#   docker build -t uukrul-ime:r2 -f tools/docker/ime.Dockerfile tools/docker
+# 測中文、日文與韓文輸入用：虛擬顯示器裡跑真正的 ibus，與 Ubuntu 24.04 桌面同一組套件（tools/keytest.sh ime）。
+#   docker build -t uukrul-ime:r3 -f tools/docker/ime.Dockerfile tools/docker
 FROM ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ibus ibus-chewing ibus-libpinyin ibus-table ibus-table-cangjie5 dbus-x11 dconf-cli gsettings-desktop-schemas \
+        ibus ibus-chewing ibus-libpinyin ibus-table ibus-table-cangjie5 ibus-mozc ibus-hangul dbus-x11 dconf-cli gsettings-desktop-schemas \
         xvfb xdotool x11-utils x11-xserver-utils imagemagick xxd locales procps \
         libgl1 libgl1-mesa-dri libglx-mesa0 libegl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libxxf86vm1 libasound2t64 \
     && rm -rf /var/lib/apt/lists/*

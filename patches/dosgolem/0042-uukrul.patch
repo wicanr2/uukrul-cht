@@ -1,0 +1,1482 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Mon, 28 Dec 2026 11:56:26 +0800
+Subject: [PATCH 42/44] =?UTF-8?q?uukrul=EF=BC=9A=E6=97=A5=E6=96=87?=
+ =?UTF-8?q?=E8=88=87=E9=9F=93=E6=96=87=E7=9A=84=E4=BB=8B=E9=9D=A2=E3=80=81?=
+ =?UTF-8?q?=E5=AD=97=E5=9E=8B=E3=80=81=E6=A8=99=E9=A1=8C=E5=9C=96=E8=88=87?=
+ =?UTF-8?q?=E5=A7=93=E5=90=8D=E8=BC=B8=E5=85=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/app/app.go            |   7 +-
+ apps/uukrul/app/touch.go          |  18 ++--
+ apps/uukrul/art/logo-ja-vga.png   | Bin 0 -> 3045 bytes
+ apps/uukrul/art/logo-ja.png       | Bin 0 -> 1934 bytes
+ apps/uukrul/art/logo-ko-vga.png   | Bin 0 -> 2740 bytes
+ apps/uukrul/art/logo-ko.png       | Bin 0 -> 1790 bytes
+ apps/uukrul/art/ribbon-ja-vga.png | Bin 0 -> 1707 bytes
+ apps/uukrul/art/ribbon-ja.png     | Bin 0 -> 1137 bytes
+ apps/uukrul/art/ribbon-ko-vga.png | Bin 0 -> 1507 bytes
+ apps/uukrul/art/ribbon-ko.png     | Bin 0 -> 930 bytes
+ apps/uukrul/picture.go            |   3 +-
+ apps/uukrul/play/bundle.go        |  10 --
+ apps/uukrul/play/bundle_test.go   |   4 +-
+ apps/uukrul/play/editor.go        |  31 +++---
+ apps/uukrul/play/home.go          |  20 ++--
+ apps/uukrul/play/home_test.go     |   2 +-
+ apps/uukrul/play/input.go         |   4 +-
+ apps/uukrul/play/langs.go         |  68 ++++++++++++
+ apps/uukrul/play/langs_test.go    | 169 ++++++++++++++++++++++++++++++
+ apps/uukrul/play/naming.go        |  25 ++---
+ apps/uukrul/play/panel.go         |  65 +++++++++---
+ apps/uukrul/play/phone.go         |  23 ++--
+ apps/uukrul/play/play.go          |  38 ++++---
+ apps/uukrul/play/settings.go      |   2 +-
+ apps/uukrul/play/spell.go         |  84 +++++++++++++++
+ apps/uukrul/play/switch_test.go   |  23 ++--
+ cmd/uukrul-play/main.go           |   4 +-
+ 27 files changed, 484 insertions(+), 116 deletions(-)
+ create mode 100644 apps/uukrul/art/logo-ja-vga.png
+ create mode 100644 apps/uukrul/art/logo-ja.png
+ create mode 100644 apps/uukrul/art/logo-ko-vga.png
+ create mode 100644 apps/uukrul/art/logo-ko.png
+ create mode 100644 apps/uukrul/art/ribbon-ja-vga.png
+ create mode 100644 apps/uukrul/art/ribbon-ja.png
+ create mode 100644 apps/uukrul/art/ribbon-ko-vga.png
+ create mode 100644 apps/uukrul/art/ribbon-ko.png
+ create mode 100644 apps/uukrul/play/langs.go
+ create mode 100644 apps/uukrul/play/langs_test.go
+ create mode 100644 apps/uukrul/play/spell.go
+
+diff --git a/apps/uukrul/app/app.go b/apps/uukrul/app/app.go
+index 19eb62d1..e341ecdb 100644
+--- a/apps/uukrul/app/app.go
++++ b/apps/uukrul/app/app.go
+@@ -22,7 +22,8 @@ import (
+ )
+ 
+ // Titles 是各語言的視窗標題。
+-var Titles = map[string]string{"zh-TW": "The Dark Heart of Uukrul 繁體中文版", "zh-CN": "The Dark Heart of Uukrul 简体中文版"}
++var Titles = map[string]string{"zh-TW": "The Dark Heart of Uukrul 繁體中文版", "zh-CN": "The Dark Heart of Uukrul 简体中文版",
++	"ja": "The Dark Heart of Uukrul 日本語版", "ko": "The Dark Heart of Uukrul 한국어판"}
+ 
+ var keyNames = map[ebiten.Key]string{
+ 	ebiten.KeyEnter: "Enter", ebiten.KeyNumpadEnter: "Enter", ebiten.KeyEscape: "Escape",
+@@ -220,6 +221,10 @@ func (g *Game) act(a play.Action) {
+ 		g.speak("zh-TW")
+ 	case play.ShowCN:
+ 		g.speak("zh-CN")
++	case play.ShowJA:
++		g.speak("ja")
++	case play.ShowKO:
++		g.speak("ko")
+ 	case play.ShowOriginal:
+ 		g.chinese = false
+ 	case play.CheatUnhurt:
+diff --git a/apps/uukrul/app/touch.go b/apps/uukrul/app/touch.go
+index 2d6350d4..7d4e2d35 100644
+--- a/apps/uukrul/app/touch.go
++++ b/apps/uukrul/app/touch.go
+@@ -21,7 +21,7 @@ type Touch struct {
+ 
+ 	desk   bool
+ 	touch  play.Touch
+-	labels *labels
++	labels map[string]*labels // 各語言的字型，日文的漢字字形不同
+ 	frame  *ebiten.Image
+ 	w, h   float64 // 畫面大小，dp
+ 	scale  float64 // 版面的一個單位是幾個實體點：手機是 dp，桌面版的版面本來就用實體的點
+@@ -32,11 +32,15 @@ type Touch struct {
+ 
+ // NewTouch 以同一場遊戲做觸控版。
+ func NewTouch(g *Game, fontPath string) (*Touch, error) {
+-	l, err := newLabels(fontPath)
+-	if err != nil {
+-		return nil, err
++	all := map[string]*labels{}
++	for _, lang := range g.s.Langs() {
++		l, err := newLabels(play.FontFor(fontPath, lang))
++		if err != nil {
++			return nil, err
++		}
++		all[lang] = l
+ 	}
+-	return &Touch{Game: g, labels: l, frame: ebiten.NewImage(play.Width, play.Height)}, nil
++	return &Touch{Game: g, labels: all, frame: ebiten.NewImage(play.Width, play.Height)}, nil
+ }
+ 
+ // NewDesk 以同一場遊戲做桌面版：滑鼠按工具列，鍵盤照舊。
+@@ -177,7 +181,7 @@ func (t *Touch) Draw(screen *ebiten.Image) {
+ 	if p := pad.Panel; p.W > 0 {
+ 		t.fill(screen, p, color.Black)
+ 		vector.StrokeRect(screen, float32(p.X*t.scale), float32(p.Y*t.scale), float32(p.W*t.scale), float32(p.H*t.scale), float32(2*u), bright, false)
+-		t.labels.draw(screen, pad.Title, (p.X+p.W/2)*t.scale, p.Y*t.scale+20*u, big, color.White)
++		t.labels[t.s.Lang()].draw(screen, pad.Title, (p.X+p.W/2)*t.scale, p.Y*t.scale+20*u, big, color.White)
+ 		for _, b := range pad.Items {
+ 			t.button(screen, b, u, small)
+ 		}
+@@ -208,7 +212,7 @@ func (t *Touch) button(screen *ebiten.Image, b play.Button, u, size float64) {
+ 		arrow(screen, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, b.W*k*.24, dx, dy)
+ 		return
+ 	}
+-	t.labels.draw(screen, b.Label, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, size, ink)
++	t.labels[t.s.Lang()].draw(screen, b.Label, (b.X+b.W/2)*k, (b.Y+b.H/2)*k, size, ink)
+ }
+ 
+ // direction 是方向盤那一格朝哪裡；數字鍵盤的排法。
+diff --git a/apps/uukrul/art/logo-ja-vga.png b/apps/uukrul/art/logo-ja-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..70b42d1812725a9c63bf04ced95fa5a5e41d542d
+GIT binary patch
+literal 3045
+zcmeHJ_gB+b8;=TM1*m{X7@{DgC`e?M%21|~K-gB18YC=35M^m)Bk(#PWtbr%MI;Cc
+zgrUqpA}UG*HLNCtQ3E-UKwFehWtjKIU*7Zn554!CJHGe1&-mQW^PKN>KVL6ZWnE<m
+z1fqK4xO)HuvW)`P4;6QSQM90#0fB5k?}rZZ09y#89&|{3y=(weuxuGDYf{jIrBd1O
+zZ34@0^8XJ1BJe*1q*AfeF?dGbrXQkp2l8Dw1SXxKNxLGYC3|OL<w}mpg(G3dbRZ0~
+zhkS5pXHtM~ARyBJHHb+A^&AAE1V7<^Ea)<CxdLAzH~`CwR$@q}=1$fcaz_l#-q@DC
+zU+#E3+oC=oumWrFgP}I%hkGs;?thdt_0*9q{ic1tkB(VBzo~?bXYJ1(kb3mFnLPDL
+z>#|Sr*45qi@}N%4-HZa>!gvBNJR!IcBG5z=J-Xd~N<*=KyO&o~<e9aiEL@@6{fV}@
+z{GsPQ*ed0_MR0d@+eA!iIsy4zFv6rbQpIz|>cIO2i95!a`B^?uks-ApDx?|wB}%R#
+zUI>Rb)^If~fG`|ZB&08|yb~+tf0b~a!diV=5vPF{E;@X>3Y=SQi{PvZl2H`T<BusK
+zds(x!w0ndz2d+A<l3P25Z`*8tW58UkrI83h^>M72^y^Sb9F%#_Gpkd9643IiXR2E3
+zOgE<*Be9u1>U0Dt*4-v-#1<u0Pv&VD-fvnt@!qd}DmJJ2y(03YyfNc;E1885-rjHR
+zjcYo21Lk6Ab~|Fd>oj%=m`P^M(bK#RQ!~zy5O6r9?A5~;+iK;Av0_nH^Qa<n0&1O~
+z%O1r>A)?}&&(sdu$kB~1TnOE*%d4FqlP{Kebbw+984DIYcf7`{yP~FQFCpG&V-Tjs
+z+nx-Wpa2p(U{k@$=)PYo+;TBXAB`|k$y3v^vm=F&#4x1U^H0>XTP>F5XGOQpe)K8r
+z>|m%(joGEtm802PQ`|Ex91w%T$o)EYedI?Ry&%8qMIEt1Jf6;*de$b34_Y0Lk(Tgh
+zyNV1%e)bNlZimKRjJz2pYx4jo>)52`2f|zN31jc(<7>nM!@u-zrZogb)$GJJs(Ts^
+zEqIF3E;`&ORwfTV3|*wxeTgZJJTL;(PC!dB$Cpcd&pRtI*OiWbc{IH?u<Ns`B*Ylu
+z{IDhUQ%N3(+>#QfDuFY~Ui?^wWcG2^3~7F%H`#U7r?R;tipYPq1=0io9Ib+hbmvIY
+zJnwBZZwYmg*vCn6kT;zu&UFyEjg-(#DPaI3RhYBtL_X_Tb``nB>F>Bp8TMOw2-M|k
+za%hKVYPV$6R1_X})w;D-rN26Q%U-c^9c6U&D!X{Zq9x6!x-U!QgYue7?X+vm<xVIf
+zomq~1Y+w|==gT3JmLSByOS0+jJFP}U+0UOe?{RO%rr2)3brLxsZzP}Vi!v7Qj4y>b
+zTD)HwxDK;#fIT>8ygMRoqw6U!szQ69#VrYnvb9}7ai-533D5$vx}f|)o9*^DV=TWw
+z3NCv9p?k%s-%@Kr6P~_UKz(UKP2y7l@~Jshk4c!#(KXR!*ZD(R4`}mV&U1ocfJ>hW
+zI^7ke0dG%!i`m*F@J4GY`E6+j^V-rueh7Q9^w-qsYn1ZOCV|q;s1uC5=MroDCw7>g
+zj7o0?20l@Lw#JGCoSV*H0<A^AY_{wkw<MIJw~{IcH+o{ZE&c~MG6<N=KiMqocz9H;
+z=I(wYaY|vjqa>pLH_CW#0fNdWzn^Pp*ojTcitX+r4K9>c_CNC}By{7h$03Hw_Stlm
+zJpmkWX09&A@RRvJF3mNGz3B<D0VS_eIA{Vq(+poNyUZf>hyz{X29>oB`FLw^&)+d4
+z7+|*SK$fde0&rx?vVVf80DH*?u5G@SX4F3^Kgn6MDi6yX#%!(2Aj)3EeC2%Spsm)G
+zwvYG(k2`(j+UL3%S7Rn$6BhY1e#()w<(^+oGSoqrk0an;J(U3li6@aQb(!+)c%y1G
+z+eOU0s+4SE-_DDXqs++BoDPeJ2ypE}chB;1U&cF|80wrbL<L;(LZ)}IN{5tzLQlP;
+z<@qMmVg;F>2nta>wptXy@&CJH)wpPtx^ytyy!el1lLT>f=*VC<W2lo6jhE?${^ec2
+zuiw?gYMS=G?M%^2G(Om52g?`ust&W2jD(rF&?}mgEQ<YUw<~M^q5ZK%R`>A%meY}K
+zZw5z+hHg@3$dTd|1`A!Tha3L}(c8B~;_3$$ZUeh@>eK#<D1|7EQ+6~$DB*Nbg%95L
+z%dx0OJFz`kRk#jQiPcpiCFkO&@2EaF2@-F)H5kopo3?sAdZBhF)-h`l<Dv|UE9p6y
+zm~zhSl4-Fdw)4#Tu_K3vR`#}nA_mA{@e41C?_A*y6*SV0Q#6`UeId~q@Q6B@f!Owi
+z#mdL`x`XZ&@@XY0`%s~#hRP)1qNYxV2T|`cw+uXkhtr2fkNoCYSLn#1t%*xWJ797z
+z^Y74A9RPQJDt3*dkqZm8xAP&rG6(5pk6hJG&p_`r*S)@!N8+N`TB<ioBK*7=!nd(<
+zI+<7@jE}<UlXlG#Y&tskTNBdQ|EU2LMP0{f!_$AlG=tyv<KU~dmEE{CK$Jb$VILev
+zPi|mkmJTmBrLGe|{)I6Y5LN{9>ewr|JCE%FqCz!n2Z~+cPD>3pqmr(SJYY1BD<Z$L
+z^ndE@JKMDWBpRDNH4ug&5{_&fPj@*Vwy5qA2lN;)XMb8lWGJ&w|8i~lxi*a=<R{QU
+z22Hb8wg1FyMwsKV>p_#w9JO|IMpaxB;C(JU{FL=OsEV@%kz?hYC%p?Q1q?dy@oW2%
+zMcHBV4gbl@pEF50c$6lU0ghCK-DbMbr~bBd=2Ia!Y0ks5_bkQ$O`ADY<~^n)4KhZ*
+zA=YC<89;7HSv9oD%p_0n%^dU+|0%#EqZ@BG^q$#(f%M;n#)o(N^=gxNH&!@pO$XDD
+zR>%w}LHj>`?T!9JQL=}mA4-Zx>0O$_$H?haV!t=%46rKlbjwNei+1X;FA<B&;BCB+
+z`r5Arv%{{1p?0k{Lpvhk>*8cI%K5V017BWA>@28xUfBm3-XYKh9vM=mpKU4ej7%eW
+zoAUG|?A<CLnwzcUrEoI@edzVV3#U+H=4I#z;%<c{eXkbdL|@47QtuD7-)d}^l0xqN
+z$-^<+;r{%L5FjU4s-4PHsx7!bb-1BPJ>#_OQ(|0CEJ7dk{ga%A$Y|g<5nEJfPf)R_
+k8dbhPn+Jg>`WH$e+}W0mhC7e8%YM5~c=)<Ex?*$w3kJE(TL1t6
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/logo-ja.png b/apps/uukrul/art/logo-ja.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c0c92a2c79b2727dd14cbe5c6c9443fd758d96e
+GIT binary patch
+literal 1934
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/logo-ko-vga.png b/apps/uukrul/art/logo-ko-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f6567de8365c5fd6d40069377361c20aa9c887c
+GIT binary patch
+literal 2740
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/logo-ko.png b/apps/uukrul/art/logo-ko.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d37c7180918aa4dc5d67a1de69727eb8126a213e
+GIT binary patch
+literal 1790
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon-ja-vga.png b/apps/uukrul/art/ribbon-ja-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac97a2798d834361c97f792af4733c32048779b8
+GIT binary patch
+literal 1707
+zcmeAS@N?(olHy`uVBq!ia0vp^W<b1{gBeJEGmw>MU|@<4@Ck7Rav2y_0U^VxRUiUL
+zg@Tx&An+duL;wE=5nu|)1gjq<MneD*0{{QN{%;d{U&iDxgUBoffkXzL|M!>u-<2v_
+z`)x8%m0(GbUobG`pa2HdwKJ0#7?|IAx;TbZ+*&&`x@nC9k4vP}xBb%fUeimLN2{)!
+z!16|0-q^|F(*?EEOHUkc{tCUl?d;8WZ6`KKo(VY`l6>0jM!=T%gdm>umu4PmKaH14
+z#DC&t?7qmwq0F7Uj^X940KcG5p8FbiZuQ(}_VfMLy}MOkv~K*XWsti3SZ#*No2pdb
+z{(FBf+a2`bFK(B)y}GH!B$jC{+vcq+Mc)<eQmxfpbb4~D?n~3%nwHzHA5A<S+OSwB
+ztL#R)`#$j~z3w>o87j)>3?`<urJORH^<?=s<u+HJwp)+4>L%NqWVX*cY4GFLEu9Ya
+z?C66J)HCxc?2fpZTK-tNXMN=%+1<I%`DLnP1k-ZfZkzG>+?>Qk*RQOP{mNRISZ(@q
+z<&hbeS+ygSG`)KM2>zVO6nyB{3XUA+rLn)+`VzVqoK}D3EWbl6U~ksEt&e9dJ=6Ss
+zbJ63iGbWwoeZJ$^l?|6#vJFEMb{LB0iMquYH}}SB>C8y#ti8J0Dq2#c?YHcztRIKn
+zB8`p;Bu_k|_`de{yQ!AvHq>@4TzkH-DYcpPM&F4a4ABehBzCJQh8~<@y7GA9Wy5(_
+zS~@Sv9TzICxj!l7he)$%gy9YL$?_}SpD#)5x+j)c{K}@uP10iFI_CG9rSj_|S`W1E
+z3=|b@Iry06!bFFur@wRD-8fZX)6VTqttuY2o*_ohRV{<NW+a)MVF@tuT+?vzmci7R
+zlhYpT42gbpiQQr0eD?FXx0U>D>hJJxP&n7Beq(vQielEAH$7iU&u#pt-EpX)x4Gk`
+z*$(y_SDuIF{odpv;pJ1t9mT_a!|%r1{oFk}p5Is(@qTyHTl=Kx^~SZ@JxiqAv#%Kn
+z@wEq=&kW0WbNc=<zJFixbYzNnzP!Bq!`kNXx`@E<N8Uz%y#I-F+5X$d-kBfV(#qoY
+z-t_1r=Z6WEo_v+8rx(TAC!FwqDs=ev43U79O%vF8y+5|BIU{qmrPA|U&b>~a>1?li
+zQ$p+KAMt*~(D%8oye;8COn}Q@nbsVWWd~;TPM`BiX;*GT?q;FnBqn#Y78YKeqcd6}
+z{G(&tFLdlY(S9zkBjLlXJLQb})-#`!c;7p4CwS@g`{qv<D|+!o^=uZiUHE9TU3hT4
+zx^_>n!;??kJX4CAJSW;56T4RSSFqhSdbXgT@76O?Y{wpX2Ki|p`KIc#S97_<um6fm
+z@|#79dxS!sY41PKw&xm;_5YtToxFT!4Ca?v@w7<^&;EKq>f3U`p6mOS{0~J58I&K?
+z5YuRBk?>v|q^UMX{>x3fLi6^$-3xvCrH!jg4_wh~cCK2}8NA@d-NX#B+3`JFRL<-!
+z2y)YyapAt=vW?4^hC~*>^DGx?a_qa2BK&;bmx@+z^^HZ23Z*Xp7*#_wcxIR%m;ow0
+NJYD@<);T3K0RT5wG}ZtB
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon-ja.png b/apps/uukrul/art/ribbon-ja.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..70c86536da6e9aad2184ffa01a5140c5d0bc0108
+GIT binary patch
+literal 1137
+zcmV-%1djWOP)<h;3K|Lk000e1NJLTq001@s005&10{{R3_AnhE0000pP)t-s00000
+z0IC4000640ssI400II500II60RaI40RsU80RaO80|5a80RsaA0RsaA00001iW9st&
+z000qmQchF<|NsC0|NsC0|NsC0|Ns90C9Roa000BrNkl<Zc-pO*%Yx+~2t-}fTKWI4
+zoxXV}g@7g#7v1ri6GaVHpvZ&L`c-MInYQ}}ucawWRYg_(mPXiA#(hrHz;Kq{28mk!
+znnH{(`GJ7O$O6Ksg)vir&^Dxllz5O|V8%9yZIl1D?b|6qFDW*y>|bqTN<{4bFgrWK
+z{H+pWEh~t78zzu7%jF)eFqg|I8L#3n&)FsQDt$_N?fj3Ue*b>A4XoxR!WJANOwJMM
+z?Q*q@YY&s4#}%gRHipGhqA?oeul5qdCMHwuv2EKJ53=IrluVuP*``4}v26!~9i)2T
+zxrl{oQh8I}*F4~k-EHR!j^U07Q*GsLQT|T(Fd5f$U%BcV@<QKL<W=!8qYHMhKvJX_
+zok!#y6O0|Z^{WwP9rAPnc^J8Fxzx@@PF!)QUR7&txS}bw@OD(Dzv5HUOm~JWOih*s
+zT=A&{!;KB$mSMyd)!BSYhB-q_u|vJ)ok9HWif6?NgO7O<heui3_83=KTVg2tV_aZS
+zXN2jqNX&s`Fx4_)8<fT{Q*mb)C(iUl>!}G7r9J8vRgYZ~3ZJC21WP*mVe*1HUek>s
+z+BOecQ>P1>W#EFk9NtsvcCXllz|LH$iVVVZ;y6$ZpzO%E2tBc+5Tdb{M1=%MK1gIT
+z=Oa0jikPG~tOQUnNbG=~ZCFaKU`p^@s%>%M0#NAZ!Me5R1X(Qi1I&qY;R*J;*OL%A
+zcHWF|JI7dm3%oF3;UHo-4Q2rghZp17^VRFMtjVN%GF0^BWmt36Yre#j41I((BYK?x
+zoWB)bV&;7NyLXD!_@_4=!jG`}0vmGXJj=hvDt~$x77j56`t&aR9Ufs<tf-&F<*3+i
+z`2ZX5ZQ<iLz{W2mFgOyIVZKwSbrQk-K;FTkXx9r2u~$wpe2qy0r78$<&@dHGh|21q
+zS}-5UndUohKVH&*q*fDOp5rBc0LPq;w>z9L6BHTeoQcKzn2wi_gNJeE7Hg~GV`9Sd
+zoKxsdVZy}4no1V<n2CIh(M=Hyw#|GOu-U;Nms9cuW>yt*K1jU|VQ*+|3Tcf^`Am?&
+z$S@v%x=U0QlyXul`yAV_?fN4IduE&3Z)NPhJ*<CsbAG4C*SlBs;s#SpVS$a))ZEUP
+z69d@8C_$yZ@)K;zYpt;JpUsiz;J^yAX{V|%<e2EJ2lg<P>cb_721bJg*`~z;g^=K5
+zVN@!_g!6+o+b8DX&`(j6y5q*wTvez#WpGH36)_4F{dOpt#pZ#LmW0|1C#8gf3jI}4
+zKlZfLP}ZD#8Z!yOBu8|ziE~fGy~3oESh>KFIwJo7Cuhr}|CViR00000NkvXXu0mjf
+DQ#vXI
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon-ko-vga.png b/apps/uukrul/art/ribbon-ko-vga.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4af243219b07969cee246db8fee69fc68515d18a
+GIT binary patch
+literal 1507
+zcmeAS@N?(olHy`uVBq!ia0vp^W<b1zgBeJ^Hq~9uz`zt8;1l8s<T5a<0z!sWt3U*h
+z3I#DkLEt|ShW`H#BES@o306N!jD`Rr1pfbj{of|^zKqFX29a3|0*MSf|L-sRzbjR=
+z_S<BjD#4N<zhGd>K>-Y^YiA}gFfglmx;TbZ+<H4Rvgok^k4q)Xo&RRP8cWx7rs_sW
+zaf?nj4(0r(^tx5VWzo$G3&M2V-_-Ye=A_S-Fy!vJJ>$`g+cW08h&K3oK{v-SFwt8?
+za#>!=)J)baA4PWszr=pyvZQMFnpiu-%H_v6?l2!p_~Q1)@?q{buF2*JuQ+;N{=D&X
+z@1!lhM-q;lbndW;eDiw#T8)T6m3oQec}5zW8x_7W#jY^rG;H71E1XnWBmUSwp(L?{
+z`7wVokcjMAH`So^;?BBf8;p;Io?CURf5TG23==)goto>?lSAe%{%iin*klF6>-3<c
+z687jFb<D~(H4Pz2J-_l30wQ+J(qC}UH9{;X=J;bb8~5Ffxm#P7uZ+F#H@EbZ<kPeV
+zEMhZm<jaUWc)LEucU|S3BNhjgIKw}?u5Rfq*gT=6&+wOCSWLCH+4PgQB~pJrXIi~_
+z_3gWJyBfNf>?~Bhe@@f+$F*I;ddIDAPyKw7zJ6p#=xp~kNO)v3J>k${%X5icTu1Np
+zx80fXx%t{-kK4_ABN_tNd5a`2Jk|NP-5{w?VHt}xS5vUrl*ON7nsW5av~P5-m35!$
+zE!+PU=+?)_V!bwf^Ncc=4oiJ~e@FQy=577O*1y?qe}69aUw!)z<xLWiS7O8-n<eXY
+z+gzN_V=?c*l$5O-S-brkRYRIw-`N~jv);QdqI#>bk>!KXrFN2OOF2z*TLbv3pPpI3
+zuKUdD$n#|(Z$lMN9X7}*-yD#CF|0Px(=^RAKhXOV*S}w}vfsbo)txbKpQ8MQK-VYC
+zOtCTD|58-?v)3_l7_W**n7HSl)y(9W#7@RPGGePT>ufq*ci1fJar$rfN=&)h^j49D
+zspqj@#)krR(%)8Hy~S&wB{fN~?8T<9xxZ&~8*bH_bLi-d7pfJpK8A}<FvLZa%()n6
+zyyZk1yUhb}=O0`3{~2WHHM=dIXyKbSBh#a4eZ9uyFdzMZ6SIy^m?5XY9<kuS^-GM!
+zOBB1OXeX>+z0dlasniGOquV`qx$Ic6u1rh$w}{5p2~{(M4~qm(d2@VOuiGd7%ZKj7
+zuKl;<)Z)T#nr?H`G_=-VJh)`lsdpb9g~x@9-R_z^>wCRtqx{dP&rer?GM%TZpUXO@
+GgeCx8Jj*)(
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/art/ribbon-ko.png b/apps/uukrul/art/ribbon-ko.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ba07b4e33a6b4e74e0d57f832999b2c38814cdc
+GIT binary patch
+literal 930
+zcmeAS@N?(olHy`uVBq!ia0vp^W<b1zgBeJ^Hq~7Yq>KZ6LR^6~1H&pHWLUKdL;$H!
+z5Hl16{sUp?|NkHYOaYld)s4xoJ_9Mik|4iepa=?JP+dDSiGhKc*VDx@q~g}wnP(^6
+zcHn4vejxJE-}z=6>((&tV$6*7TP2kD?N_uXkF)>cg=-_uTiEr_zH!jZP;{n2W^$Ww
+zX7cCWIu>L8yNAL=M7M1^Ver}6aHiRUqdY}yk9fpZ<n{_2Hw^RDlUXKzB+mTJyz5I@
+zf(?BO8BO#$_7t&9ixv}0&)Pm?zufO-4=$8GXS^Ne#gMd#WrHkFVwO-6Bd>IOQsp0!
+z$@vLYiN6>o>n8(=-815*7I0rK|9j`~J;QZ>W4_k4tnGCOpFC-n`O&XAO}mV5*DKpO
+zH!DThPc~lWzajLMsKniU`Ty@;uxmFyxhrlX18-mA*PTxeTx0*Z>lSm)Yt^FJR$tz(
+z-Rx)?naAe0;JWtwi=HbynD5!Cn(ln^Q9!uKkkkBo_bQhFrDf;*4gP9|)qD?p6Q?Gh
+zJnLyZ*P3_h63ff2n6kKjJeV@&lXB!A^*c)C1zX>qo_nL`>T%`<RXM$b4VIlTO}=t^
+z1&qbh+Bzz$OuuLZ*-3v(n(N~h`{=cr%qauW#0gK1re5PVVU9Xg$*#FZuq?^@c;M3@
+z_2f!{^{YJ}hkujVaDPep<}KRQ|JC+RmfcW0>Gn<j8~gs}eatWFu6Gfe>3TMGV!vc@
+z<P_=8o`+8I_Vh4u=Nx?$oWMCX;mq9UH_m$IzxX)eOCQ(C@3XY(rW{SqPf>4Ot;t~9
+zz2NwvmLGdHefRpL8ptTunfre=(tQzNbi^eoy~^|6!SDNLKmNCIxB9Z>`6t**LIi&@
+zEb8_)oS*V(#}largXLYU$DZ(hJ1H}n%bVxHcY{^SetvA}E~xa8Z2ebzRoAH6^j1;D
+zYc<x_=NE*3oU{G))r{#0Q9LS=Wo4Is_<08TTy%K5wm@cf8fTz*Fpp=4Kd1FM1^J~Z
+z7dWz$v{HU-TYoLVq*x~7Tkc7o;%(A<{yNWmvaWiPX}_YOt)t?Mw|5pSJdh}p_>FB_
+zz4Y?r{p;EO1boa3(iha*wR->5iF>)`Yz?T65I8Kt{XTuEamJM&2D&<bR+-K>sVq5X
+zcXW#}kL%meF7X>{wA&ARui3LsXPc<H>HGZ*JzaM^uawyZgYufEtDnm{r-UW|opZ4*
+
+literal 0
+HcmV?d00001
+
+diff --git a/apps/uukrul/picture.go b/apps/uukrul/picture.go
+index 52dfc8b8..30a6c3d0 100644
+--- a/apps/uukrul/picture.go
++++ b/apps/uukrul/picture.go
+@@ -52,7 +52,8 @@ var titlePlates = []plate{
+ }
+ 
+ // artNames 是譯文對應的圖檔，由 uukrul-cht 的 tools/title_art.py 產生。
+-var artNames = map[string]string{"黑暗之心": "ribbon.png", "烏克魯": "logo-tw.png", "乌克鲁": "logo-cn.png"}
++var artNames = map[string]string{"黑暗之心": "ribbon.png", "烏克魯": "logo-tw.png", "乌克鲁": "logo-cn.png",
++	"闇の心臓": "ribbon-ja.png", "ウクルル": "logo-ja.png", "어둠의 심장": "ribbon-ko.png", "우크룰": "logo-ko.png"}
+ 
+ //go:embed art/*.png
+ var artFiles embed.FS
+diff --git a/apps/uukrul/play/bundle.go b/apps/uukrul/play/bundle.go
+index 54d81dd2..ba6c0a41 100644
+--- a/apps/uukrul/play/bundle.go
++++ b/apps/uukrul/play/bundle.go
+@@ -12,16 +12,6 @@ import (
+ 	"strings"
+ )
+ 
+-// SystemLang 把系統語言換成譯文的語言。簡體地區用簡體，其他都用繁體。
+-func SystemLang(tag string) string {
+-	tag = strings.ToLower(strings.ReplaceAll(tag, "_", "-"))
+-	if strings.HasPrefix(tag, "zh") && !strings.Contains(tag, "hant") &&
+-		(strings.Contains(tag, "hans") || strings.HasSuffix(tag, "-cn") || strings.HasSuffix(tag, "-sg")) {
+-		return "zh-CN"
+-	}
+-	return "zh-TW"
+-}
+-
+ // Unpack 把內含的資源解到 dir 底下，以內容的雜湊當目錄名。更新 App 之後會換新的目錄，舊的刪掉。
+ func Unpack(archive []byte, dir string) (string, error) {
+ 	if len(archive) == 0 {
+diff --git a/apps/uukrul/play/bundle_test.go b/apps/uukrul/play/bundle_test.go
+index 0e618d9b..b22eaa15 100644
+--- a/apps/uukrul/play/bundle_test.go
++++ b/apps/uukrul/play/bundle_test.go
+@@ -9,10 +9,10 @@ import (
+ 	"testing"
+ )
+ 
+-// TestLanguage：簡體地區用簡體，其他一律繁體（規格 016）。
++// TestSystemLang：簡體地區用簡體，其他用繁體（規格 016）。日文與韓文見 langs_test.go。
+ func TestSystemLang(t *testing.T) {
+ 	for tag, want := range map[string]string{"zh-TW": "zh-TW", "zh-Hant-TW": "zh-TW", "zh-Hant-HK": "zh-TW", "zh-HK": "zh-TW", "zh-CN": "zh-CN",
+-		"zh-Hans-CN": "zh-CN", "zh_CN": "zh-CN", "zh-SG": "zh-CN", "zh-Hans": "zh-CN", "zh-Hans-HK": "zh-CN", "zh-Hans-SG": "zh-CN", "en-US": "zh-TW", "ja-JP": "zh-TW", "": "zh-TW"} {
++		"zh-Hans-CN": "zh-CN", "zh_CN": "zh-CN", "zh-SG": "zh-CN", "zh-Hans": "zh-CN", "zh-Hans-HK": "zh-CN", "zh-Hans-SG": "zh-CN", "en-US": "zh-TW", "fr-FR": "zh-TW", "": "zh-TW"} {
+ 		if got := SystemLang(tag); got != want {
+ 			t.Errorf("%q：%s，預期 %s", tag, got, want)
+ 		}
+diff --git a/apps/uukrul/play/editor.go b/apps/uukrul/play/editor.go
+index f487d0bb..118171d2 100644
+--- a/apps/uukrul/play/editor.go
++++ b/apps/uukrul/play/editor.go
+@@ -9,7 +9,7 @@ import (
+ )
+ 
+ const (
+-	maxHan   = 5  // 一個名字最多幾個漢字
++	maxHan   = 5  // 一個名字最多幾個全形字
+ 	maxAlias = 11 // 遊戲的名字欄最多幾個字元
+ 	giveUp   = 20 // 送出一個鍵之後，這麼多格游標都沒重畫就當成遊戲不收
+ 	patience = 10 // 按了鍵之後，這麼多次更新都沒有字元，就是在組字
+@@ -45,9 +45,10 @@ type editor struct {
+ 	entered int  // 扣著一個這樣的 Enter，過了幾次更新；0 是沒有
+ }
+ 
+-func isHan(r rune) bool { return r >= 0x4E00 && r <= 0x9FFF }
++// isWide 回報是不是輸入法打出來的字：漢字、假名、韓文。擴充 A 區的漢字沒有字模。
++func isWide(r rune) bool { return uukrul.IsLetter(r) && (r < 0x3400 || r >= 0x4E00) }
+ 
+-func hasHan(text []rune) bool { return slices.ContainsFunc(text, isHan) }
++func hasWide(text []rune) bool { return slices.ContainsFunc(text, isWide) }
+ 
+ // sendable 回報遊戲讀得到這個字。
+ func sendable(r rune) bool {
+@@ -73,7 +74,7 @@ func (e *editor) open(f uukrul.Field) bool {
+ func (e *editor) edit(in Input, f uukrul.Field) Input {
+ 	typed := in.typed()
+ 	// 中文一定是輸入法送的；組字組了一陣子才來的英文也是
+-	composed := hasHan(typed) || len(typed) > 0 && e.composing > 0 && e.waited > patience
++	composed := hasWide(typed) || len(typed) > 0 && e.composing > 0 && e.waited > patience
+ 	if e.entered > 0 && len(typed) > 0 && !composed { // Enter 之後才直接打的字，不屬於這一欄
+ 		typed = nil
+ 	}
+@@ -119,7 +120,7 @@ func (e *editor) edit(in Input, f uukrul.Field) Input {
+ 	}
+ 	if len(typed) > 0 || back > 0 || escape {
+ 		for _, r := range typed {
+-			if (isHan(r) || sendable(r)) && e.fits(r) {
++			if (isWide(r) || sendable(r)) && e.fits(r) {
+ 				e.buf = append(e.buf, r)
+ 			}
+ 		}
+@@ -127,7 +128,7 @@ func (e *editor) edit(in Input, f uukrul.Field) Input {
+ 		e.limit = maxAlias
+ 		e.translate()
+ 	}
+-	e.enter = enter && !(hasHan(e.buf) && e.want == "") // 詞還沒打完，不能送出空的答案
++	e.enter = enter && !(hasWide(e.buf) && e.want == "") // 詞還沒打完，不能送出空的答案
+ 	return rest
+ }
+ 
+@@ -194,11 +195,11 @@ func (e *editor) commits(composed bool, keys []Press, open bool) (pass []Press)
+ func (e *editor) fits(r rune) bool {
+ 	han := 0
+ 	for _, c := range e.buf {
+-		if isHan(c) {
++		if isWide(c) {
+ 			han++
+ 		}
+ 	}
+-	return !e.name || len(e.buf) < maxAlias && (!isHan(r) || han < maxHan)
++	return !e.name || len(e.buf) < maxAlias && (!isWide(r) || han < maxHan)
+ }
+ 
+ // translate 由玩家打的字決定欄位裡要放什麼英文。
+@@ -208,7 +209,7 @@ func (e *editor) translate() {
+ 	}
+ 	text := string(e.buf)
+ 	switch {
+-	case !hasHan(e.buf):
++	case !hasWide(e.buf):
+ 		e.want = text
+ 	case e.name:
+ 		e.want = aliasFor(text, e.limit, e.names.known, e.names.reserved)
+@@ -232,12 +233,12 @@ func (e *editor) word(text string) string {
+ 
+ // trimUnknown 丟掉湊不成任何收錄詞的中文，免得看不見的字卡住後面打的。英文留著。
+ func (e *editor) trimUnknown(buf []rune) []rune {
+-	for i := 0; i < len(buf) && isHan(buf[i]); i++ {
++	for i := 0; i < len(buf) && isWide(buf[i]); i++ {
+ 		if start := string(buf[i:]); e.begins(start) {
+ 			return buf[i:]
+ 		}
+ 	}
+-	return slices.DeleteFunc(slices.Clone(buf), isHan)
++	return slices.DeleteFunc(slices.Clone(buf), isWide)
+ }
+ 
+ // begins 回報有沒有收錄的詞以 start 開頭。
+@@ -257,7 +258,7 @@ func (e *editor) begins(start string) bool {
+ 
+ // draft 是欄位上要蓋的中文；空字串是照原版顯示。
+ func (e *editor) draft() string {
+-	if e.active && hasHan(e.buf) && (e.name || e.want == "") {
++	if e.active && hasWide(e.buf) && (e.name || e.want == "") {
+ 		return string(e.buf)
+ 	}
+ 	return ""
+@@ -309,9 +310,9 @@ func (e *editor) next(f uukrul.Field) (key dos.Key, ok bool) {
+ func (e *editor) refused(text string) {
+ 	switch {
+ 	case e.sent == "Escape" || e.sent == "Enter": // 沒清掉的話，接著會逐字刪
+-	case e.sent == "Backspace", hasHan(e.buf) && !e.name:
++	case e.sent == "Backspace", hasWide(e.buf) && !e.name:
+ 		e.buf, e.want, e.enter = []rune(text), text, false
+-	case hasHan(e.buf): // 代號太長或太寬，換短一點的
++	case hasWide(e.buf): // 代號太長或太寬，換短一點的
+ 		e.limit = len(text)
+ 		e.translate()
+ 	case len(text) < len(e.buf): // 只丟掉不收的那一個字
+@@ -326,7 +327,7 @@ func (e *editor) commit() {
+ 		return
+ 	}
+ 	var err error
+-	if hasHan(e.buf) {
++	if hasWide(e.buf) {
+ 		err = e.names.keep(e.want, string(e.buf))
+ 	} else {
+ 		err = e.names.english(e.want)
+diff --git a/apps/uukrul/play/home.go b/apps/uukrul/play/home.go
+index 99fa4670..65d09ea3 100644
+--- a/apps/uukrul/play/home.go
++++ b/apps/uukrul/play/home.go
+@@ -29,10 +29,16 @@ var ErrNoOriginal = errors.New("play: 找不到原版檔案")
+ 
+ // NoOriginalAt 是桌面版缺原版時給玩家看的說明，認得出是 ErrNoOriginal。dir 是玩家資料目錄。
+ func NoOriginalAt(lang, dir string) error {
+-	if lang == "zh-CN" {
+-		return noOriginal("找不到原版文件。\n\n请把自己的原版文件（UUKRUL.EXE 那一整个目录）改名为 original，放到这里，再打开一次：\n" + dir)
++	text := map[string]string{
++		"zh-TW": "找不到原版檔案。\n\n請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）改名為 original，放到這裡，再開一次：",
++		"zh-CN": "找不到原版文件。\n\n请把自己的原版文件（UUKRUL.EXE 那一整个目录）改名为 original，放到这里，再打开一次：",
++		"ja":    "オリジナル版のファイルが見つかりません。\n\nお持ちのオリジナル版（UUKRUL.EXE のあるフォルダー全体）を original という名前に変え、次の場所に置いてから、もう一度起動してください：",
++		"ko":    "원판 파일을 찾을 수 없습니다.\n\n가지고 계신 원판(UUKRUL.EXE가 있는 폴더 전체)의 이름을 original로 바꾸어 아래 위치에 두고 다시 실행해 주세요:",
+ 	}
+-	return noOriginal("找不到原版檔案。\n\n請把自己的原版檔案（UUKRUL.EXE 那一整個目錄）改名為 original，放到這裡，再開一次：\n" + dir)
++	if text[lang] == "" {
++		lang = defaultLang
++	}
++	return noOriginal(text[lang] + "\n" + dir)
+ }
+ 
+ type noOriginal string
+@@ -43,7 +49,7 @@ func (e noOriginal) Is(target error) bool { return target == ErrNoOriginal }
+ 
+ const (
+ 	homeName = "uukrul-cht"
+-	fontName = "uukrul-zh-TW.golemfnt" // 繁簡共用
++	fontName = "uukrul-zh-TW.golemfnt" // 日文以外共用，見 FontFor
+ )
+ 
+ // data 是玩家資料目錄。Linux 的存檔屬於資料，不是設定。
+@@ -60,14 +66,14 @@ func (h Host) data() string {
+ 	return filepath.Join(h.Env("HOME"), ".local", "share", homeName)
+ }
+ 
+-// Locate 找出資源與玩家資料的位置。lang 是 zh-TW 或 zh-CN，空字串是 zh-TW。
++// Locate 找出資源與玩家資料的位置。lang 是空字串時用 zh-TW。
+ // 找不到原版時回 ErrNoOriginal，其他欄位照樣填好，供說明用。
+ func Locate(h Host, lang string) (Place, error) {
+ 	if lang == "" {
+ 		lang = defaultLang
+ 	}
+-	if _, ok := quotes[lang]; !ok {
+-		return Place{}, fmt.Errorf("play: 不支援語言 %q，可用 zh-TW、zh-CN", lang)
++	if !supported(lang) {
++		return Place{}, fmt.Errorf("play: 不支援語言 %q，可用 %s", lang, strings.Join(langs, "、"))
+ 	}
+ 	root, data := filepath.Dir(h.Exe), h.data()
+ 	if h.OS == "darwin" && filepath.Base(root) == "MacOS" {
+diff --git a/apps/uukrul/play/home_test.go b/apps/uukrul/play/home_test.go
+index 7cc83e39..66e9914d 100644
+--- a/apps/uukrul/play/home_test.go
++++ b/apps/uukrul/play/home_test.go
+@@ -59,7 +59,7 @@ func TestLocate(t *testing.T) {
+ 	if got, err := Locate(home, "zh-TW"); err != nil || got.Original != filepath.Join(data, "original") || got.Save != filepath.Join(data, "save") {
+ 		t.Errorf("玩家資料目錄：%+v（%v）", got, err)
+ 	}
+-	if _, err := Locate(home, "ja"); err == nil {
++	if _, err := Locate(home, "en"); err == nil {
+ 		t.Error("不支援的語言沒有報錯")
+ 	}
+ }
+diff --git a/apps/uukrul/play/input.go b/apps/uukrul/play/input.go
+index 548173dc..a4f9d14f 100644
+--- a/apps/uukrul/play/input.go
++++ b/apps/uukrul/play/input.go
+@@ -19,6 +19,8 @@ const (
+ 	Fullscreen                   // F11
+ 	ShowTW                       // 以下只有介面上的按鈕（規格 019、020）
+ 	ShowCN
++	ShowJA
++	ShowKO
+ 	ShowOriginal
+ 	CheatUnhurt
+ 	CheatPoints
+@@ -27,7 +29,7 @@ const (
+ )
+ 
+ var reserved = map[string]Action{"F12": Toggle, "F3": Mute, "F10": Shot, "F11": Fullscreen,
+-	"Lang:zh-TW": ShowTW, "Lang:zh-CN": ShowCN, "Lang:original": ShowOriginal,
++	"Lang:zh-TW": ShowTW, "Lang:zh-CN": ShowCN, "Lang:ja": ShowJA, "Lang:ko": ShowKO, "Lang:original": ShowOriginal,
+ 	"Cheat:unhurt": CheatUnhurt, "Cheat:points": CheatPoints, "Cheat:food": CheatFood, "Cheat:money": CheatMoney}
+ 
+ // Input 是一次更新的主機鍵盤輸入。Keys 由 Repeater 產生；字元的連發由作業系統負責。
+diff --git a/apps/uukrul/play/langs.go b/apps/uukrul/play/langs.go
+new file mode 100644
+index 00000000..4f7f09a5
+--- /dev/null
++++ b/apps/uukrul/play/langs.go
+@@ -0,0 +1,68 @@
++package play
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++)
++
++// 語言清單與介面用字（規格 011、019、024）。
++
++const defaultLang = "zh-TW"
++
++// langs 是介面上的順序。
++var langs = []string{"zh-TW", "zh-CN", "ja", "ko"}
++
++// langNames 是切換語言的按鈕，各用自己的字，看得懂的人才找得到。
++var langNames = map[string]string{"zh-TW": "繁體中文", "zh-CN": "简体中文", "ja": "日本語", "ko": "한국어"}
++
++// supported 回報是不是支援的語言。
++func supported(lang string) bool {
++	_, ok := uukrul.Languages[lang]
++	return ok
++}
++
++// phrases 是介面用字：語言、繁體、那個語言的字。設定視窗的按鈕很窄，日文與韓文用短的說法。
++var phrases = map[string]map[string]string{
++	"zh-CN": simplified,
++	"ja": {
++		"設定": "設定", "截圖": "撮影", "全螢幕": "全画面", "確定": "決定", "選單": "メニュー", "鍵盤": "キー", "刪除": "削除", "空白": "空白",
++		"作弊": "チート", "中/英": "日/英", "英文原版": "英語原版", "：": "：", "開": "入", "關": "切", "關閉": "閉じる",
++		"不會受傷": "無傷", "食物全滿": "食料満杯", "德行與靈力用不完": "徳・精神力 無限",
++		"金錢 +1000（現有 %d）": "所持金 +1000（現在 %d）", "金錢 +1000（遊戲中可用）": "所持金 +1000（ゲーム中）",
++		"選擇 zip": "zip を選ぶ", "再試一次": "もう一度", "無法開始遊戲": "ゲームを開始できません",
++	},
++	"ko": {
++		"設定": "설정", "截圖": "촬영", "全螢幕": "전체화면", "確定": "확인", "選單": "메뉴", "鍵盤": "키보드", "刪除": "삭제", "空白": "공백",
++		"作弊": "치트", "中/英": "한/영", "英文原版": "영어원판", "：": ": ", "開": "켬", "關": "끔", "關閉": "닫기",
++		"不會受傷": "무적", "食物全滿": "식량가득", "德行與靈力用不完": "덕성 정신력 무한",
++		"金錢 +1000（現有 %d）": "돈 +1000 (현재 %d)", "金錢 +1000（遊戲中可用）": "돈 +1000 (게임 중)",
++		"選擇 zip": "zip 선택", "再試一次": "다시 시도", "無法開始遊戲": "게임을 시작할 수 없습니다",
++	},
++}
++
++// FontFor 是一種語言用的字型檔。日文的漢字字形不同，自己有一份，放在共用的旁邊（規格 024 第 9 點）。
++func FontFor(shared, lang string) string {
++	if lang == "ja" {
++		own := filepath.Join(filepath.Dir(shared), "uukrul-ja.golemfnt")
++		if _, err := os.Stat(own); err == nil {
++			return own
++		}
++	}
++	return shared
++}
++
++// SystemLang 把系統語言換成譯文的語言。日文、韓文與簡體地區用自己的，其他都用繁體。
++func SystemLang(tag string) string {
++	tag, _, _ = strings.Cut(strings.ToLower(strings.ReplaceAll(tag, "_", "-")), ".")
++	main, _, _ := strings.Cut(tag, "-")
++	switch {
++	case main == "ja" || main == "ko":
++		return main
++	case main == "zh" && !strings.Contains(tag, "hant") && (strings.Contains(tag, "hans") || strings.HasSuffix(tag, "-cn") || strings.HasSuffix(tag, "-sg")):
++		return "zh-CN"
++	}
++	return defaultLang
++}
+diff --git a/apps/uukrul/play/langs_test.go b/apps/uukrul/play/langs_test.go
+new file mode 100644
+index 00000000..4887a033
+--- /dev/null
++++ b/apps/uukrul/play/langs_test.go
+@@ -0,0 +1,169 @@
++package play
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/wicanr2/dosgolem/apps/uukrul"
++	"github.com/wicanr2/dosgolem/xlate"
++)
++
++// 日文與韓文的介面、字型與姓名（規格 024）。
++
++var four = []string{"zh-TW", "zh-CN", "ja", "ko"}
++
++func TestSystemLangJapaneseKorean(t *testing.T) {
++	for tag, want := range map[string]string{"ja-JP": "ja", "ja": "ja", "ja_JP.UTF-8": "ja", "ko-KR": "ko", "ko_KR.UTF-8": "ko", "zh_CN.UTF-8": "zh-CN",
++		"zh-Hant-TW": "zh-TW", "en-US": "zh-TW", "jav": "zh-TW", "kok-IN": "zh-TW", "C.UTF-8": "zh-TW", "": "zh-TW"} {
++		if got := SystemLang(tag); got != want {
++			t.Errorf("%q 得到 %q，應為 %q", tag, got, want)
++		}
++	}
++}
++
++func hasScript(text, lang string) bool {
++	return strings.ContainsFunc(text, func(r rune) bool {
++		return lang == "ja" && r >= 0x3041 && r <= 0x30FF || lang == "ko" && r >= 0xAC00 && r <= 0xD7A3
++	})
++}
++
++// 介面上的字都有日文與韓文，說明用的是自己的文字。
++func TestInterfaceSpeaksEveryLanguage(t *testing.T) {
++	keys := []string{"作弊", "中/英", "英文原版", "："}
++	for key := range simplified {
++		keys = append(keys, key)
++	}
++	for _, lang := range []string{"ja", "ko"} {
++		for _, key := range keys {
++			if phrases[lang][key] == "" {
++				t.Errorf("%s 沒有「%s」", lang, key)
++			}
++			if strings.Contains(key, "%d") != strings.Contains(phrases[lang][key], "%d") {
++				t.Errorf("%s「%s」的數字不見了", lang, key)
++			}
++		}
++		for _, system := range []string{"android", "ios"} {
++			for _, err := range []error{ErrNoOriginal, ErrVersion, os.ErrPermission} {
++				if text := Explain(err, lang, system); !hasScript(text, lang) {
++					t.Errorf("%s %s %v：%q", lang, system, err, text)
++				}
++			}
++		}
++		if text := NoOriginalAt(lang, "/玩家").Error(); !hasScript(text, lang) || !strings.Contains(text, "/玩家") || !strings.Contains(text, "original") {
++			t.Errorf("%s 缺原版的說明：%q", lang, text)
++		}
++	}
++}
++
++// 五個語言按鈕在工具列與手機的設定視窗都放得下。
++func TestFiveLanguageButtons(t *testing.T) {
++	want := []string{"Lang:zh-TW", "Lang:zh-CN", "Lang:ja", "Lang:ko", "Lang:original"}
++	keysOf := func(list []Button) (out []string) {
++		for _, b := range list {
++			if strings.HasPrefix(b.Key, "Lang:") {
++				out = append(out, b.Key)
++			}
++		}
++		return out
++	}
++	for _, lang := range four {
++		for _, money := range []int{-1, 60000} {
++			look := Look{Lang: lang, Langs: four, Chinese: true, Money: money, Cheats: uukrul.Cheats{Unhurt: true}}
++			for _, w := range []float64{640, 1280} {
++				touch := Touch{Look: look, panel: true}
++				p := touch.Desk(w, w*400/640+32, 1)
++				if got := keysOf(p.Buttons); !slices.Equal(got, want) {
++					t.Errorf("%s 工具列 %q", lang, got)
++				}
++				tidy(t, fmt.Sprint(lang, " 工具列 ", w), p.Bar, p.Buttons, 0, 0, 8)
++				tidy(t, fmt.Sprint(lang, " 作弊視窗 ", w), p.Panel, p.Items, 0, 0, 8)
++			}
++			for _, size := range append(phones, [2]float64{568, 320}) {
++				touch := Touch{Look: look, panel: true, manual: true}
++				p := touch.Layout(size[0], size[1])
++				if got := keysOf(p.Items); !slices.Equal(got, want) {
++					t.Errorf("%s %v 設定視窗 %q", lang, size, got)
++				}
++				screen := Area{0, 0, size[0], size[1]}
++				tidy(t, fmt.Sprint(lang, size, " 視窗"), screen, []Button{{Area: p.Panel}}, 0, 0, 0)
++				tidy(t, fmt.Sprint(lang, size, " 設定"), p.Panel, p.Items, 48, 48, 8*1.2)
++				tidy(t, fmt.Sprint(lang, size, " 兩側"), screen, p.Buttons, 48, 48, 8*1.4)
++			}
++		}
++	}
++	for key, want := range map[string]Action{"Lang:ja": ShowJA, "Lang:ko": ShowKO} {
++		if _, acts := MapKeys(Input{Keys: []Press{{Name: key, First: true}}}); !slices.Equal(acts, []Action{want}) {
++			t.Errorf("%s 的動作是 %v", key, acts)
++		}
++	}
++}
++
++func TestAliasForKanaAndHangul(t *testing.T) {
++	for name, want := range map[string]string{
++		"さくら": "Sakura", "サクラ": "Sakura", "きょうこ": "Kyouko", "ジュン": "Jun", "ちゃちゃ": "Chacha", "いっき": "Ikki", "アーサー": "Aasaa", "ファン": "Fan",
++		"あ": "Aa", "シン": "Shin", "太郎": "Tailang", "김철수": "Gimcheolsu", "이": "Ii", "영희": "Yeonghui", "박쥐": "Bakjwi", "별": "Byeol", "ひなBob": "Hinabob",
++	} {
++		if got := aliasFor(name, maxAlias, nil, nil); got != want {
++			t.Errorf("%s：%q，應為 %q", name, got, want)
++		}
++	}
++}
++
++// 假名與韓文和漢字一樣留在前端，遊戲裡放英文代號。
++func TestTypingKanaAndHangul(t *testing.T) {
++	for name, want := range map[string]string{"さくら": "Sakura", "영희": "Yeonghui"} {
++		e := editor{names: &nameBook{known: map[string]string{}}, words: map[string]string{}, warn: func(error) {}}
++		e.edit(Input{Chars: []rune(name)}, uukrul.Field{Open: true, Name: true, ID: 1})
++		if e.want != want || e.draft() != name {
++			t.Errorf("%s：代號 %q，顯示 %q", name, e.want, e.draft())
++		}
++		e = editor{names: &nameBook{known: map[string]string{}}, words: map[string]string{name: "sage"}, warn: func(error) {}}
++		e.edit(Input{Chars: []rune(name)}, uukrul.Field{Open: true, ID: 1})
++		if e.want != "sage" {
++			t.Errorf("用 %s 回答謎題，送出 %q", name, e.want)
++		}
++	}
++}
++
++// 日文用自己的字型；沒有那個檔時沿用共用的。
++func TestFontPerLanguage(t *testing.T) {
++	dir := t.TempDir()
++	shared := filepath.Join(dir, "uukrul-zh-TW.golemfnt")
++	if got := FontFor(shared, "ja"); got != shared {
++		t.Errorf("沒有日文字型時：%s", got)
++	}
++	own := filepath.Join(dir, "uukrul-ja.golemfnt")
++	if err := os.WriteFile(own, nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	for lang, want := range map[string]string{"ja": own, "ko": shared, "zh-TW": shared, "zh-CN": shared} {
++		if got := FontFor(shared, lang); got != want {
++			t.Errorf("%s：%s", lang, got)
++		}
++	}
++}
++
++// 兩份字型都要有介面、名字會用到的字，換語言時名字才不會變回英文。
++func TestFontsCoverNamesAndButtons(t *testing.T) {
++	for _, name := range []string{"uukrul-zh-TW", "uukrul-ja"} {
++		font, err := xlate.LoadFont("/font/" + name + ".golemfnt")
++		if err != nil {
++			t.Skip("沒有字型，先跑 tools/run.sh font")
++		}
++		text := "さくらアーサー영희김힣가嘉乌鲁繁體中文简体日本語한국어"
++		for _, table := range phrases {
++			for _, s := range table {
++				text += strings.ReplaceAll(s, "%d", "0")
++			}
++		}
++		for _, r := range text {
++			if _, ok := font.Glyphs[r]; !ok {
++				t.Errorf("%s 沒有「%c」", name, r)
++			}
++		}
++	}
++}
+diff --git a/apps/uukrul/play/naming.go b/apps/uukrul/play/naming.go
+index 4475bd7d..4df0e44c 100644
+--- a/apps/uukrul/play/naming.go
++++ b/apps/uukrul/play/naming.go
+@@ -40,27 +40,18 @@ func isLetter(r rune) bool { return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+ func titled(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+ 
+ // aliasFor 替中文名取一個英文代號，最多 limit 個字母。不和 used 裡代表別人的代號重複，也避開 reserved。
+-// 每個漢字至少兩個字母，代號的寬度才放得下中文。放不下時回空字串。
++// 放不下時回空字串。
+ func aliasFor(name string, limit int, used map[string]string, reserved map[string]bool) string {
+ 	for _, alias := range slices.Sorted(maps.Keys(used)) {
+ 		if used[alias] == name && len(alias) <= limit {
+ 			return alias
+ 		}
+ 	}
+-	var b strings.Builder
+-	for _, r := range name {
+-		s := pinyin()[r]
+-		switch {
+-		case isLetter(r):
+-			s = strings.ToLower(string(r))
+-		case s == "" && isHan(r):
+-			s = "xx" // 沒有讀音的罕用字
+-		case len(s) == 1:
+-			s += s
+-		}
+-		b.WriteString(s)
++	base := spell(name)
++	if base == "" {
++		return ""
+ 	}
+-	base := titled(b.String())
++	base = titled(base)
+ 	for tail := []byte(nil); ; tail = nextTail(tail) {
+ 		keep := min(len(base), limit-len(tail))
+ 		if keep < 1 || keep+len(tail) < 2 { // 代號至少兩個字母，才不會和單一字母混淆
+@@ -239,8 +230,8 @@ func memberNames(save string) (out []string) {
+ func (s *Session) loadNames(save string, texts map[string]string) error {
+ 	var sources []byte
+ 	words := map[string]string{}
+-	for _, text := range texts {
+-		paths, err := filepath.Glob(filepath.Join(text, "*.zh-*.tsv"))
++	for lang, text := range texts {
++		paths, err := filepath.Glob(filepath.Join(text, "*."+lang+".tsv"))
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -251,7 +242,7 @@ func (s *Session) loadNames(save string, texts map[string]string) error {
+ 			}
+ 			sources = append(append(sources, b...), '\n')
+ 		}
+-		more, err := loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isHan([]rune(zh + " ")[0]) && en != "" })
++		more, err := loadPairs(filepath.Join(text, "input.tsv"), func(zh, en string) bool { return isWide([]rune(zh + " ")[0]) && en != "" })
+ 		if err != nil {
+ 			return err
+ 		}
+diff --git a/apps/uukrul/play/panel.go b/apps/uukrul/play/panel.go
+index 37d300d6..56249ce2 100644
+--- a/apps/uukrul/play/panel.go
++++ b/apps/uukrul/play/panel.go
+@@ -27,24 +27,23 @@ var simplified = map[string]string{
+ 	"金錢 +1000（現有 %d）": "金钱 +1000（现有 %d）", "金錢 +1000（遊戲中可用）": "金钱 +1000（游戏中可用）",
+ }
+ 
+-// Say 回外殼按鈕的用字，lang 是 zh-TW 或 zh-CN。
++// Say 回外殼按鈕的用字。text 是繁體。
+ func Say(lang, text string) string { return Look{Lang: lang}.say(text) }
+ 
+ // say 回介面用字，跟著目前的語言。
+ func (l Look) say(text string) string {
+-	if zh := simplified[text]; l.Lang == "zh-CN" && zh != "" {
+-		return zh
++	if own := phrases[l.Lang][text]; own != "" {
++		return own
+ 	}
+ 	return text
+ }
+ 
+ // languages 是切換語言的按鈕，還沒有位置。
+ func (l Look) languages() (out []Button) {
+-	names := map[string]string{"zh-TW": "繁體中文", "zh-CN": "简体中文"} // 各用自己的字，看得懂的人才找得到
+ 	for _, lang := range l.Langs {
+-		out = append(out, Button{Label: names[lang], Key: "Lang:" + lang, On: l.Chinese && lang == l.Lang})
++		out = append(out, Button{Label: langNames[lang], Key: "Lang:" + lang, On: l.Chinese && lang == l.Lang})
+ 	}
+-	return append(out, Button{Label: "英文原版", Key: "Lang:original", On: !l.Chinese})
++	return append(out, Button{Label: l.say("英文原版"), Key: "Lang:original", On: !l.Chinese})
+ }
+ 
+ func (l Look) toggle(name, key string, on bool) Button {
+@@ -52,7 +51,7 @@ func (l Look) toggle(name, key string, on bool) Button {
+ 	if on {
+ 		state = l.say("開")
+ 	}
+-	return Button{Label: l.say(name) + "：" + state, Key: key, On: on}
++	return Button{Label: l.say(name) + l.say("：") + state, Key: key, On: on}
+ }
+ 
+ // BarHeight 是工具列的高度，介面單位。
+@@ -60,6 +59,7 @@ const BarHeight = 32
+ 
+ const (
+ 	barPad  = 8
++	barW    = 560    // 五個語言都在時，工具列最寬多少
+ 	frameH  = 8      // 工具列最多蓋住遊戲上緣多少
+ 	hintFor = 4 * 60 // 收起來之前先顯示幾次更新
+ 	panelW  = 360
+@@ -80,7 +80,7 @@ func labelW(text string) (w float64) {
+ // 遊戲畫面用整數倍，不因為工具列縮小一級。差一點點時工具列蓋住遊戲最上緣的石框；
+ // 差得更多時先顯示一下再收起來，游標移到最上緣才蓋在畫面上。
+ func (t *Touch) Desk(w, h, unit float64) Pad {
+-	unit = min(unit, w/500) // 視窗很窄時整列縮小
++	unit = min(unit, w/barW) // 視窗很窄時整列縮小
+ 	bar := BarHeight * unit
+ 	k, full := min(w/Width, (h-bar)/Height), min(w/Width, h/Height)
+ 	if full >= 1 {
+@@ -95,7 +95,7 @@ func (t *Touch) Desk(w, h, unit float64) Pad {
+ 	p.Game.X, p.Game.Y = math.Floor((w-p.Game.W)/2), top+math.Floor((h-top-p.Game.H)/2)
+ 	if !t.tight || t.over || t.panel || t.shown < hintFor {
+ 		p.Bar = Area{W: w, H: bar}
+-		left := append(t.Look.languages(), Button{Label: "作弊", Key: PanelButton, On: t.Look.Cheats != uukrul.Cheats{}})
++		left := append(t.Look.languages(), Button{Label: t.Look.say("作弊"), Key: PanelButton, On: t.Look.Cheats != uukrul.Cheats{}})
+ 		x := 0.0
+ 		for i, b := range left {
+ 			if b.Key == PanelButton {
+@@ -116,7 +116,7 @@ func (t *Touch) Desk(w, h, unit float64) Pad {
+ 		p.Buttons = append(left, right...)
+ 	}
+ 	if t.panel {
+-		t.addPanel(&p, "作弊", Area{0, bar, w, h - bar}, w, unit, 36, nil)
++		t.addPanel(&p, t.Look.say("作弊"), Area{0, bar, w, h - bar}, w, unit, 36, nil)
+ 	}
+ 	return p
+ }
+@@ -135,8 +135,12 @@ func (t *Touch) addPanel(p *Pad, title string, screen Area, limit, unit, rowH fl
+ 		{{Label: money, Key: "Cheat:money"}},
+ 		{{Label: l.say("關閉"), Key: PanelButton}},
+ 	}
+-	if len(first) == 0 {
++	switch {
++	case len(first) == 0:
+ 		rows = rows[1:]
++	case len(first) > 3: // 語言排成兩列，把「關閉」併到上一列，總高度才不變
++		points := append(rows[2], rows[4]...)
++		rows = [][]Button{first[:3], first[3:], rows[1], points, rows[3]}
+ 	}
+ 	n := float64(len(rows))
+ 	w, h := min(limit, panelW*unit), (head+2*edge+n*rowH+(n-1)*gap)*unit
+@@ -144,16 +148,47 @@ func (t *Touch) addPanel(p *Pad, title string, screen Area, limit, unit, rowH fl
+ 	p.Panel = Area{X: screen.X + (screen.W-w)/2, Y: screen.Y + (screen.H-h)/2, W: w, H: h}
+ 	y := p.Panel.Y + (head+edge)*unit
+ 	for _, row := range rows {
+-		m := float64(len(row))
+-		cw := (w - (2*edge+(m-1)*gap)*unit) / m
+-		for i, b := range row {
+-			b.Area = Area{X: p.Panel.X + edge*unit + float64(i)*(cw+gap*unit), Y: y, W: cw, H: rowH * unit}
++		room := w - (2*edge+(float64(len(row))-1)*gap)*unit
++		x := p.Panel.X + edge*unit
++		for i, cw := range share(row, room, minItemW*unit) {
++			b := row[i]
++			b.Area = Area{X: x, Y: y, W: cw, H: rowH * unit}
++			x += cw + gap*unit
+ 			p.Items = append(p.Items, b)
+ 		}
+ 		y += (rowH + gap) * unit
+ 	}
+ }
+ 
++// minItemW 是設定視窗裡一個按鈕最窄多少。
++const minItemW = 48
++
++// share 分配一列的寬度。平分放得下就平分，否則照字數分。
++func share(row []Button, room, least float64) []float64 {
++	out := make([]float64, len(row))
++	longest, total := 0.0, 0.0
++	for _, b := range row {
++		longest, total = max(longest, labelW(b.Label)), total+labelW(b.Label)
++	}
++	for i, b := range row {
++		if out[i] = room / float64(len(row)); longest*float64(len(row)) > total*1.5 {
++			out[i] = room * labelW(b.Label) / total
++		}
++	}
++	for i := range out { // 太窄的補到最小，由最寬的出
++		if lack := least - out[i]; lack > 0 {
++			widest := 0
++			for j := range out {
++				if out[j] > out[widest] {
++					widest = j
++				}
++			}
++			out[i], out[widest] = least, out[widest]-lack
++		}
++	}
++	return out
++}
++
+ // Point 告訴桌面版游標在哪一列，單位與 Desk 相同。
+ func (t *Touch) Point(y, unit float64) {
+ 	const hot = 8 // 最上緣多近才叫出工具列
+diff --git a/apps/uukrul/play/phone.go b/apps/uukrul/play/phone.go
+index 4a0f408c..c94a81ec 100644
+--- a/apps/uukrul/play/phone.go
++++ b/apps/uukrul/play/phone.go
+@@ -165,9 +165,14 @@ func readZipped(f *zip.File) ([]byte, error) {
+ 
+ // Explain 把開機失敗的原因寫成給玩家看的說明。沒有問題時是空字串。system 是 runtime.GOOS。
+ func Explain(err error, lang, system string) string {
+-	say := func(tw, cn string) string {
+-		if lang == "zh-CN" {
++	say := func(tw, cn, ja, ko string) string {
++		switch lang {
++		case "zh-CN":
+ 			return cn
++		case "ja":
++			return ja
++		case "ko":
++			return ko
+ 		}
+ 		return tw
+ 	}
+@@ -176,13 +181,19 @@ func Explain(err error, lang, system string) string {
+ 		return ""
+ 	case errors.Is(err, ErrNoOriginal) && system == "android":
+ 		return say("這個 App 不含原版遊戲，請放入你自己的。\n\n按「選擇 zip」挑原版的 zip 檔，裡面要有 UUKRUL.EXE。\n手上是整個目錄的話，先壓成一個 zip。",
+-			"这个 App 不含原版游戏，请放入你自己的。\n\n点“选择 zip”挑原版的 zip 文件，里面要有 UUKRUL.EXE。\n手上是整个目录的话，先压成一个 zip。")
++			"这个 App 不含原版游戏，请放入你自己的。\n\n点“选择 zip”挑原版的 zip 文件，里面要有 UUKRUL.EXE。\n手上是整个目录的话，先压成一个 zip。",
++			"このアプリにオリジナル版のゲームは含まれていません。お持ちのものを入れてください。\n\n「zip を選ぶ」を押し、UUKRUL.EXE の入ったオリジナル版の zip を選びます。\nフォルダーのままお持ちの場合は、先に一つの zip にまとめてください。",
++			"이 앱에는 원판 게임이 들어 있지 않습니다. 가지고 계신 것을 넣어 주세요.\n\n“zip 선택”을 눌러 UUKRUL.EXE가 들어 있는 원판 zip을 고르세요.\n폴더로 가지고 계시면 먼저 zip 하나로 압축해 주세요.")
+ 	case errors.Is(err, ErrNoOriginal):
+ 		return say("這個 App 不含原版遊戲，請放入你自己的。\n\n按「選擇 zip」挑原版的 zip 檔。\n或打開「檔案」App，到「我的 iPhone › Uukrul」，把含有 UUKRUL.EXE 的整個目錄放進去。",
+-			"这个 App 不含原版游戏，请放入你自己的。\n\n点“选择 zip”挑原版的 zip 文件。\n或打开“文件”App，到“我的 iPhone › Uukrul”，把含有 UUKRUL.EXE 的整个目录放进去。")
++			"这个 App 不含原版游戏，请放入你自己的。\n\n点“选择 zip”挑原版的 zip 文件。\n或打开“文件”App，到“我的 iPhone › Uukrul”，把含有 UUKRUL.EXE 的整个目录放进去。",
++			"このアプリにオリジナル版のゲームは含まれていません。お持ちのものを入れてください。\n\n「zip を選ぶ」を押し、オリジナル版の zip を選びます。\nまたは「ファイル」アプリの「この iPhone 内 › Uukrul」に、UUKRUL.EXE のあるフォルダーごと入れてください。",
++			"이 앱에는 원판 게임이 들어 있지 않습니다. 가지고 계신 것을 넣어 주세요.\n\n“zip 선택”을 눌러 원판 zip을 고르세요.\n또는 “파일” 앱의 “나의 iPhone › Uukrul”에 UUKRUL.EXE가 있는 폴더를 통째로 넣어 주세요.")
+ 	case errors.Is(err, ErrVersion):
+ 		return say("這個 zip 裡的 UUKRUL.EXE 不是支援的版本，沒有解開。\n\n請換另一份原版的 zip。",
+-			"这个 zip 里的 UUKRUL.EXE 不是支持的版本，没有解开。\n\n请换另一份原版的 zip。")
++			"这个 zip 里的 UUKRUL.EXE 不是支持的版本，没有解开。\n\n请换另一份原版的 zip。",
++			"この zip の UUKRUL.EXE は対応していない版のため、展開しませんでした。\n\n別のオリジナル版の zip を選んでください。",
++			"이 zip의 UUKRUL.EXE는 지원하지 않는 판이어서 풀지 않았습니다.\n\n다른 원판 zip을 골라 주세요.")
+ 	}
+-	return say("遊戲沒有開起來：", "游戏没有打开：") + err.Error()
++	return say("遊戲沒有開起來：", "游戏没有打开：", "ゲームを起動できませんでした：", "게임을 실행하지 못했습니다: ") + err.Error()
+ }
+diff --git a/apps/uukrul/play/play.go b/apps/uukrul/play/play.go
+index 17691625..28cf6bd4 100644
+--- a/apps/uukrul/play/play.go
++++ b/apps/uukrul/play/play.go
+@@ -39,12 +39,12 @@ type Config struct {
+ 	Original string // 唯讀的原版目錄
+ 	Save     string // 可寫的存檔目錄，不存在就建立
+ 	Text     string // 譯文目錄（*.<語言>.tsv）
+-	Lang     string // zh-TW 或 zh-CN，空字串是 zh-TW
++	Lang     string // zh-TW、zh-CN、ja 或 ko，空字串是 zh-TW
+ 	Font     string // 8×16 GOLEMFNT
+ 	Party    string // 隊伍名，空字串用遊戲預設
+ 	Clock    int    // 機器時脈百分比，0 用預設
+ 	Sound    bool   // 合成聲音；關著時 Samples 是空的，省下約一成的運算
+-	Switch   bool   // 一併載入旁邊另一種中文的譯文，遊戲中可以用 Use 切換（規格 019）
++	Switch   bool   // 一併載入旁邊其他語言的譯文，遊戲中可以用 Use 切換（規格 019）
+ 	EGA      bool   // 用 16 色的 EGA 畫面；關著是 VGA，和原版自己選的相同（規格 021）
+ 	Resume   string // Suspend 存的快照，從那裡接著玩；不存在或讀不出來就從頭開機
+ }
+@@ -168,10 +168,6 @@ func Open(cfg Config) (*Session, error) {
+ }
+ 
+ func open(cfg Config) (*Session, error) {
+-	font, err := xlate.LoadFont(cfg.Font)
+-	if err != nil {
+-		return nil, err
+-	}
+ 	if cfg.Lang == "" {
+ 		cfg.Lang = defaultLang
+ 	}
+@@ -179,11 +175,21 @@ func open(cfg Config) (*Session, error) {
+ 	if cfg.Switch {
+ 		texts = siblings(cfg.Text, cfg.Lang)
+ 	}
+-	lives := map[string]*uukrul.Live{}
++	lives, fonts := map[string]*uukrul.Live{}, map[string]*xlate.Font{}
+ 	for lang, dir := range texts {
+-		if lives[lang], err = NewLive(font, dir, lang); err != nil {
++		path := FontFor(cfg.Font, lang)
++		if fonts[path] == nil {
++			font, err := xlate.LoadFont(path)
++			if err != nil {
++				return nil, err
++			}
++			fonts[path] = font
++		}
++		live, err := NewLive(fonts[path], dir, lang)
++		if err != nil {
+ 			return nil, err
+ 		}
++		lives[lang] = live
+ 	}
+ 	exe, err := PrepareSave(cfg.Original, cfg.Save)
+ 	if err != nil {
+@@ -225,14 +231,6 @@ func open(cfg Config) (*Session, error) {
+ var layout = host.MouseLayout{Epoch: 1, Scale: host.OutputScale2, ChromeHeight: 36,
+ 	Canvas: host.Canvas{Width: 320, Height: 200}, FrameWidth: 640, FrameHeight: 436}
+ 
+-// quotes 是各語言的引號，也是支援的語言清單。
+-var quotes = map[string][2]string{"zh-TW": {"「", "」"}, "zh-CN": {"“", "”"}}
+-
+-const defaultLang = "zh-TW"
+-
+-// langs 是介面上的順序。
+-var langs = []string{"zh-TW", "zh-CN"}
+-
+ // siblings 找出譯文目錄旁邊的其他語言。繁體的目錄沒有字尾，其他語言加上「-語言」（規格 015）。
+ func siblings(text, lang string) map[string]string {
+ 	out := map[string]string{lang: text}
+@@ -255,8 +253,8 @@ func NewLive(font *xlate.Font, dir, lang string) (*uukrul.Live, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	l := uukrul.NewLive(font, catalog)
+-	l.Quotes = quotes[lang]
++	l := uukrul.NewLive(font, catalog.Speak(uukrul.Languages[lang]))
++	l.Lang = uukrul.Languages[lang]
+ 	l.Labels, err = loadPairs(filepath.Join(dir, "labels.tsv"), func(en, zh string) bool { return en != "english" && zh != "" })
+ 	return l, err
+ }
+@@ -265,8 +263,8 @@ func loadText(dir, lang string) (uukrul.Catalog, error) {
+ 	if lang == "" {
+ 		lang = defaultLang
+ 	}
+-	if _, ok := quotes[lang]; !ok {
+-		return nil, fmt.Errorf("play: 不支援語言 %q，可用 zh-TW、zh-CN", lang)
++	if !supported(lang) {
++		return nil, fmt.Errorf("play: 不支援語言 %q，可用 %s", lang, strings.Join(langs, "、"))
+ 	}
+ 	paths, err := filepath.Glob(filepath.Join(dir, "*."+lang+".tsv"))
+ 	if err != nil {
+diff --git a/apps/uukrul/play/settings.go b/apps/uukrul/play/settings.go
+index d62e754e..adb82c5d 100644
+--- a/apps/uukrul/play/settings.go
++++ b/apps/uukrul/play/settings.go
+@@ -21,7 +21,7 @@ func LoadSettings(path string) Settings {
+ 	if err != nil || json.Unmarshal(b, &s) != nil {
+ 		return Settings{}
+ 	}
+-	if _, ok := quotes[s.Lang]; !ok {
++	if !supported(s.Lang) {
+ 		s.Lang = ""
+ 	}
+ 	return s
+diff --git a/apps/uukrul/play/spell.go b/apps/uukrul/play/spell.go
+new file mode 100644
+index 00000000..064d0e02
+--- /dev/null
++++ b/apps/uukrul/play/spell.go
+@@ -0,0 +1,84 @@
++package play
++
++import "strings"
++
++// spell 把名字寫成小寫的羅馬字，當英文代號用（規格 012、024 第 12 點）。漢字用拼音，假名用黑本式，韓文用 2000 年式。
++func spell(name string) string {
++	var out string
++	text := []rune(name)
++	for i, r := range text {
++		k := r
++		if k >= 0x30A1 && k <= 0x30F6 { // 片假名換成平假名
++			k -= 0x60
++		}
++		switch s := kana[k]; {
++		case isLetter(r):
++			out += strings.ToLower(string(r))
++		case r >= 0xAC00 && r <= 0xD7A3:
++			n := int(r - 0xAC00)
++			out += initials[n/588] + vowels[n%588/28] + finals[n%28]
++		case k == 'っ': // 重複下一個字的子音
++			if i+1 < len(text) {
++				if next := spell(string(text[i+1:])); next != "" && !strings.Contains("aeiou", next[:1]) {
++					out += next[:1]
++				}
++			}
++		case r == 'ー': // 長音重複前面的母音
++			if n := len(out); n > 0 && strings.Contains("aeiou", out[n-1:]) {
++				out += out[n-1:]
++			}
++		case small[k] != "": // 小字和前一個字合成一個音
++			s = small[k]
++			switch {
++			case strings.HasSuffix(out, "shi") || strings.HasSuffix(out, "chi") || strings.HasSuffix(out, "ji"):
++				out = out[:len(out)-1] + strings.TrimPrefix(s, "y")
++			case len(out) > 1 && strings.Contains("aeiou", out[len(out)-1:]):
++				out = out[:len(out)-1] + s
++			default:
++				out += s
++			}
++		case k == 'ん':
++			out += "n"
++		case s != "":
++			out += s
++		case isWide(r):
++			switch s = pinyin()[r]; len(s) {
++			case 0:
++				s = "xx" // 沒有讀音的罕用字
++			case 1:
++				s += s // 每個漢字至少兩個字母
++			}
++			out += s
++		}
++	}
++	if len(out) == 1 && len(text) == 1 && isWide(text[0]) {
++		out += out // 代號至少兩個字母
++	}
++	return out
++}
++
++// kana 是平假名的黑本式寫法。
++var kana = func() map[rune]string {
++	out := map[rune]string{}
++	for _, row := range []string{
++		"あ a い i う u え e お o", "か ka き ki く ku け ke こ ko", "が ga ぎ gi ぐ gu げ ge ご go", "さ sa し shi す su せ se そ so",
++		"ざ za じ ji ず zu ぜ ze ぞ zo", "た ta ち chi つ tsu て te と to", "だ da ぢ ji づ zu で de ど do", "な na に ni ぬ nu ね ne の no",
++		"は ha ひ hi ふ fu へ he ほ ho", "ば ba び bi ぶ bu べ be ぼ bo", "ぱ pa ぴ pi ぷ pu ぺ pe ぽ po", "ま ma み mi む mu め me も mo",
++		"や ya ゆ yu よ yo", "ら ra り ri る ru れ re ろ ro", "わ wa ゐ i ゑ e を o ゔ vu",
++	} {
++		f := strings.Fields(row)
++		for i := 0; i < len(f); i += 2 {
++			out[[]rune(f[i])[0]] = f[i+1]
++		}
++	}
++	return out
++}()
++
++var small = map[rune]string{'ゃ': "ya", 'ゅ': "yu", 'ょ': "yo", 'ゎ': "wa", 'ぁ': "a", 'ぃ': "i", 'ぅ': "u", 'ぇ': "e", 'ぉ': "o"}
++
++// 韓文音節的聲母、韻母與尾音，依碼點的順序。
++var (
++	initials = strings.Split("g kk n d tt r m b pp s ss  j jj ch k t p h", " ")
++	vowels   = strings.Split("a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i", " ")
++	finals   = strings.Split(" k k k n n n t l k m l l l p l m p p t t ng t t k t p t", " ")
++)
+diff --git a/apps/uukrul/play/switch_test.go b/apps/uukrul/play/switch_test.go
+index 2d2622d6..da40b6f5 100644
+--- a/apps/uukrul/play/switch_test.go
++++ b/apps/uukrul/play/switch_test.go
+@@ -18,7 +18,7 @@ func digestOf(t *testing.T, s *Session) string {
+ 	return fmt.Sprintf("%d %x %x", d.Steps, d.MemorySHA256, d.IndexedSHA256)
+ }
+ 
+-// TestSwitchLanguage：遊戲中切換繁簡，畫面與一開始就用那個語言相同，原版狀態不受影響；續玩之後也能切換（規格 019）。
++// TestSwitchLanguage：遊戲中切換四種語言，畫面與一開始就用那個語言相同，原版狀態不受影響；續玩之後也能切換（規格 019）。
+ func TestSwitchLanguage(t *testing.T) {
+ 	requireOriginal(t)
+ 	if _, err := os.Stat("/text-zh-CN"); err != nil {
+@@ -63,9 +63,9 @@ func TestSwitchLanguage(t *testing.T) {
+ 		}()
+ 		return out
+ 	}
+-	twRun, cnRun := only(t, "/text", ""), only(t, "/text-zh-CN", "zh-CN")
++	twRun, cnRun, jaRun, koRun := only(t, "/text", ""), only(t, "/text-zh-CN", "zh-CN"), only(t, "/text-ja", "ja"), only(t, "/text-ko", "ko")
+ 	s := open(t, "/text", "", "", true)
+-	if got := s.Langs(); !slices.Equal(got, []string{"zh-TW", "zh-CN"}) || s.Lang() != "zh-TW" {
++	if got := s.Langs(); !slices.Equal(got, []string{"zh-TW", "zh-CN", "ja", "ko"}) || s.Lang() != "zh-TW" {
+ 		t.Fatalf("可以切換的語言 %q，目前 %q", got, s.Lang())
+ 	}
+ 	if s.Use("en") || s.Lang() != "zh-TW" {
+@@ -81,7 +81,7 @@ func TestSwitchLanguage(t *testing.T) {
+ 			continue
+ 		}
+ 		seen[frame] = map[string][]byte{}
+-		for _, lang := range []string{"zh-CN", "zh-TW"} {
++		for _, lang := range []string{"zh-CN", "ja", "ko", "zh-TW"} {
+ 			if !s.Use(lang) || s.Lang() != lang {
+ 				t.Fatalf("切不到 %s", lang)
+ 			}
+@@ -94,19 +94,22 @@ func TestSwitchLanguage(t *testing.T) {
+ 		}
+ 	}
+ 	digest := digestOf(t, s)
+-	tw, cn := <-twRun, <-cnRun
++	tw, cn, ja, ko := <-twRun, <-cnRun, <-jaRun, <-koRun
+ 	for _, frame := range checks {
+-		if bytes.Equal(tw.pictures[frame], cn.pictures[frame]) {
+-			t.Fatalf("第 %d 格的繁簡畫面本來就相同，這個檢查點沒有用", frame)
++		want := map[string][]byte{"zh-TW": tw.pictures[frame], "zh-CN": cn.pictures[frame], "ja": ja.pictures[frame], "ko": ko.pictures[frame]}
++		for _, lang := range []string{"zh-CN", "ja", "ko"} {
++			if bytes.Equal(want["zh-TW"], want[lang]) {
++				t.Fatalf("第 %d 格的繁體與 %s 畫面本來就相同，這個檢查點沒有用", frame, lang)
++			}
+ 		}
+-		for lang, want := range map[string][]byte{"zh-TW": tw.pictures[frame], "zh-CN": cn.pictures[frame]} {
++		for lang, want := range want {
+ 			if !bytes.Equal(seen[frame][lang], want) {
+ 				t.Errorf("第 %d 格切到 %s，畫面與一開始就用它不同", frame, lang)
+ 			}
+ 		}
+ 	}
+-	if digest != tw.digest || digest != cn.digest {
+-		t.Errorf("切換語言之後原版狀態不同：%s、%s、%s", digest, tw.digest, cn.digest)
++	if digest != tw.digest || digest != cn.digest || digest != ja.digest || digest != ko.digest {
++		t.Errorf("切換語言之後原版狀態不同：%s、%s、%s、%s、%s", digest, tw.digest, cn.digest, ja.digest, ko.digest)
+ 	}
+ 	again := open(t, "/text-zh-CN", "zh-CN", path, true)
+ 	if again.Lang() != "zh-CN" || !bytes.Equal(again.Compose(true), cn.pictures[940]) {
+diff --git a/cmd/uukrul-play/main.go b/cmd/uukrul-play/main.go
+index 932221f4..72e98144 100644
+--- a/cmd/uukrul-play/main.go
++++ b/cmd/uukrul-play/main.go
+@@ -84,7 +84,7 @@ func run(cfg *play.Config) error {
+ 	flag.StringVar(&cfg.Original, "original", "", "唯讀原版目錄（含 UUKRUL.EXE）；不給就當成打包版，自己找檔案")
+ 	flag.StringVar(&cfg.Save, "save", "", "存檔目錄；第一次會由原版複製")
+ 	flag.StringVar(&cfg.Text, "text", "", "譯文目錄")
+-	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW 或 zh-CN；不給就用上次在工具列選的")
++	flag.StringVar(&cfg.Lang, "lang", "", "譯文的語言：zh-TW、zh-CN、ja 或 ko；不給就用上次在工具列選的")
+ 	flag.StringVar(&cfg.Font, "font", "", "8×16 GOLEMFNT")
+ 	flag.StringVar(&cfg.Party, "party", "", "隊伍名（最多 7 字）")
+ 	flag.BoolVar(&cfg.EGA, "ega", false, "用 16 色的 EGA 畫面；不給就是 VGA，和原版自己選的相同")
+@@ -168,7 +168,7 @@ func main() {
+ 	player := cfg.Font != "" // 玩家從檔案總管、桌面或附的捷徑開，看不到終端機
+ 	flag.Visit(func(f *flag.Flag) { player = player && f.Name != "frames" && f.Name != "original" })
+ 	if player {
+-		if notice, bad := app.NewNotice(cfg.Font, play.Say(cfg.Lang, "無法開始遊戲"), strings.TrimPrefix(err.Error(), "play: ")); bad == nil {
++		if notice, bad := app.NewNotice(play.FontFor(cfg.Font, cfg.Lang), play.Say(cfg.Lang, "無法開始遊戲"), strings.TrimPrefix(err.Error(), "play: ")); bad == nil {
+ 			window("The Dark Heart of Uukrul")
+ 			_ = ebiten.RunGame(notice)
+ 		}

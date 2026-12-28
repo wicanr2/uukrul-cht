@@ -32,7 +32,7 @@ class Subset(unittest.TestCase):
 
     def test_every_han_character_is_included(self):
         # 玩家可以用輸入法取中文名（docs/spec/012），所以有字模的漢字全部收錄。
-        self.assertEqual(font.han(HEX), "門")
+        self.assertEqual(font.letters(HEX), "門")
 
     def test_missing_glyph_is_an_error(self):
         with self.assertRaisesRegex(font.FontError, "缺"):

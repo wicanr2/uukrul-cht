@@ -1,0 +1,101 @@
+english	ja	kind	source	note
+Uukrul	ウクルル	人名		讀音 oo-krul
+Mara	マーラ	人名		女性，莊重有禮
+Eriosthe	エリオステ	地名		地下城市
+Adron	アドロン	人名		
+Areth	アレス	人名		
+Kiriya	キリヤ	人名		男性
+Sagaris	サガリス	人名		老賢者
+Suraqis	スラキス	人名		
+Cyqie	シキエ	人名		祕術師
+Bobdoran	ボブドラン	人名		甲冑師
+Arlobb	アーロブ	人名		大祭司
+Sildar	シルダー	人名		補給店主
+Thurgood	サーグッド	公司名		
+Western Lands	西方諸国	地名		
+Ancients	古代人	種族		
+Sanctuary	聖域	地點		各聖所的英文名要輸入，不譯
+Soul Amulet	魂の護符	物品		
+Hospice	施療院	地點		
+Mausoleum	霊廟	地點		
+Training Guild	訓練ギルド	地點		
+Guild	ギルド	地點		
+Magic Circle	魔術師の環	地點		Circle of Magicians 同譯
+Temple	神殿	地點		
+Forge	鍛冶場	地點		
+Fighter	戦士	職業		
+Paladin	聖騎士	職業		
+Priest	司祭	職業		
+High Priest	大司祭	職業		
+Magician	魔術師	職業		
+Conjurer	召喚師	職業		
+Sorcerer	妖術師	職業		敵人寫成 Sorceror
+Enchanter	付与術師	職業		
+Sage	賢者	職業		
+Mystic	秘術師	職業		
+Cast	呪文を唱える	指令		法師
+Spell	呪文	名詞		咒語名要輸入，不譯
+Invoke	祈る	指令		祭司
+Prayer	祈り	名詞		禱文名要輸入，不譯
+Psychic Points	精神力	數值		
+Virtue Points	徳	數值		
+Arkana	アルカナ	名詞		火焰、寒霜、防護、治療、知識五系
+Fire / Frost / Protection / Healing / Knowledge	炎／霜／防護／治癒／知識	奧術		
+Strength / Intelligence / Piety / Dexterity / Vitality	筋力／知力／信仰／敏捷／体力	能力		
+Ufthu	Ufthu	神名		不譯
+Drutho	Drutho	神名		不譯
+Golthur	Golthur	神名		不譯
+Fshofth	Fshofth	神名		不譯
+White Order	白の教団	組織		
+Council	評議会	組織		
+the Chaos	混沌	地名		傳送站名 Chaos 要輸入，不譯
+beacon	狼煙台	物品		傳送站名 Beacon 要輸入，不譯
+the dark one	闇の主	稱號		指烏克魯
+obsidian hammer	黒曜石の槌	物品		
+guardian heart	守護の心臓	物品		
+stone heart	石の心臓	物品		
+glass heart	ガラスの心臓	物品		
+Heart Urn	心臓の壺	物品		
+heart	心臓	名詞		比喻用法可以譯成「心」「마음」
+Whispering Lake	ささやきの湖	地名		
+levitation shaft	浮遊シャフト	地點		
+shaft	縦穴	地點		
+teleport station	転送所	地點		站名要輸入，不譯
+teleporter	転送装置	物品		
+kauri	カウリ	名詞		樹名
+plaque	銘板	物品		
+card	札	物品		魔法卡、移動卡
+medal	勲章	物品		
+tablet	石板	物品		
+scroll	巻物	物品		
+code book	暗号書	物品		
+Code Machine	暗号機	物品		
+quadrant	象限	名詞		
+Turbine Gate	タービンゲート	地點		
+Conveyance Port	搬送口	地點		
+Carriage	車両	物品		carriageway 是車道：軌道／선로
+latch	掛け金	物品		
+lever	レバー	物品		
+clamp	留め具	物品		
+grate	鉄格子	物品		
+trapdoor	落とし戸	物品		
+secret door	隠し扉	物品		
+inscription	碑文	物品		
+rune	ルーン	名詞		
+archives	記録庫	地點		
+vision	幻影	名詞		
+apparition	亡霊	名詞		
+demon	悪魔	怪物		
+Elemental	精霊	怪物		
+Phoenix	不死鳥	怪物		
+Gargoyle	ガーゴイル	怪物		
+cave-dew plant	洞窟モウセンゴケ	怪物		
+siphon	吸精の触手	咒語效果		
+altar	祭壇	物品		
+incense	香	物品		
+cache	保管箱	物品		聖所的儲物箱
+iron rations	携帯食	物品		
+hit points	生命力	數值		戰況裡的傷害寫「ダメージ」「피해」
+stunned	気絶	狀態		
+poisoned	毒	狀態		
+plague	疫病	狀態		

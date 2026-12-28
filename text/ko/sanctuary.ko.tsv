@@ -1,0 +1,36 @@
+key	source	translation	status	note
+code:UUKRUL.OVR:BD95	^ is dead	^은(는) 죽었다.	draft	
+code:UUKRUL.OVR:BD9F	^ picks it up	^이(가) 주웠다.	draft	
+code:UUKRUL.OVR:DF92	Resting...	휴식 중...	draft	
+code:UUKRUL.OVR:DF9D	Any key to stop	아무 키나 중지	draft	
+code:UUKRUL.OVR:E515	 advances to level 	 레벨 상승: 	draft	
+code:UUKRUL.OVR:E529	is dead	사망	draft	
+code:UUKRUL.OVR:E531	has made level 15	레벨 15 달성	draft	
+code:UUKRUL.OVR:E543	needs 	앞으로 	draft	
+code:UUKRUL.OVR:E54A	to make level 	이면 레벨 	draft	
+code:UUKRUL.OVR:E973	~List stored items	~L 보관품 목록	draft	
+code:UUKRUL.OVR:E986	~Pick up items	~P 꺼낸다	draft	
+code:UUKRUL.OVR:E9A0	Nothing has been stored here	이곳에 보관한 것이 없다	draft	
+code:UUKRUL.OVR:E9BD	Select item.  ~$ exits.	물건 선택. ~$ 나가기	draft	
+code:UUKRUL.OVR:E9D5	(~1-~4) to pick it up.	(~1-~4) 가진다.	draft	
+code:UUKRUL.OVR:E9EC	^ is dead	^은(는) 죽었다.	draft	
+code:UUKRUL.OVR:E9F6	^ picks it up	^이(가) 주웠다.	draft	
+code:UUKRUL.OVR:EA26	Stored here:	보관품:	draft	
+code:UUKRUL.OVR:EA33	Stored at 	보관: 	draft	
+code:UUKRUL.OVR:EA40	nothing	없음	draft	
+code:UUKRUL.OVR:EA48	Arrow keys. ~$ exits.	방향키. ~$ 나가기	draft	
+code:UUKRUL.OVR:F0BE	~Rest to recuperate	~R 쉬며 회복	draft	
+code:UUKRUL.OVR:F0D2	~Skill levels	~S 기술 레벨	draft	
+code:UUKRUL.OVR:F0E0	~Open cache	~O 보관함	draft	
+code:UUKRUL.OVR:F0FB	~Leave sanctuary	~L 성소 나가기	draft	
+code:UUKRUL.OVR:F10C	Leave sanctuary by:	나가는 길:	draft	
+code:UUKRUL.OVR:F120	~Eastern exit	~E 동쪽 출구	draft	
+code:UUKRUL.OVR:F12E	~Western exit	~W 서쪽 출구	draft	
+code:UUKRUL.OVR:F13C	~Teleporter	~T 전송 장치	draft	
+code:UUKRUL.OVR:F148	~$ don't leave	~$ 머문다	draft	
+code:UUKRUL.OVR:149EC	Select item.  ~$ exits.	물건 선택. ~$ 나가기	draft	
+code:UUKRUL.OVR:190BE	^ is dead	^은(는) 죽었다.	draft	
+code:UUKRUL.OVR:1DB01	The cache in this sanctuary is full.	이 성소의 보관함은 가득 찼다.	draft	
+code:UUKRUL.OVR:1DB26	store here	보관	draft	
+code:UUKRUL.OVR:2029C	^ is dead	^은(는) 죽었다.	draft	
+join:sanctuary	Sanctuary *:	성소 *:	draft	

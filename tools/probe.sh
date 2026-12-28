@@ -63,7 +63,10 @@ run)
     exit "$code" ;;
 survey | cases)
     # cases 先由原版的關卡檔算出劇本，再交給同一支走訪工具；紀錄各留一份，coverage 才統計得到。
-    name=part extra=()
+    # UUKRUL_LANG=ja 或 ko 換成那個語言的譯文，紀錄檔名加上語言。
+    lang=${UUKRUL_LANG:-zh-TW} tag="" name=part extra=()
+    if [[ $lang != zh-TW ]]; then [[ $lang =~ ^(ja|ko)$ ]] || { echo "語言只能是 ja 或 ko" >&2; exit 2; }; tag="-$lang"; fi
+    texts=$root/text; [[ -z $tag ]] || texts=$root/text/$lang
     for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$root/tools"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
     mkdir -p "$work/survey"
     if [[ $1 == cases ]]; then
@@ -74,12 +77,13 @@ survey | cases)
         shift
     fi
     shift
+    name=$name$tag
     rm -f "$work/survey/$name"-?.txt
     pids=() code=0
     for p in 0 1 2; do
         box 3600 --name "uukrul-survey-$$-$p" --memory 1g --cpus 1 -v "$work/original/drkhrtuu:/orig:ro" -v "$work/bin:/b:ro" \
-            -v "$work/survey:/cases:ro" -v "$root/text:/text:ro" -v "$work/font:/font:ro" python:3.12-slim \
-            /b/uukrul-survey -original /orig -save /tmp/save -text /text -font /font/uukrul-zh-TW.golemfnt -part "$p/3" "${extra[@]}" "$@" \
+            -v "$work/survey:/cases:ro" -v "$texts:/text:ro" -v "$work/font:/font:ro" python:3.12-slim \
+            /b/uukrul-survey -original /orig -save /tmp/save -text /text -lang "$lang" -font /font/uukrul-zh-TW.golemfnt -part "$p/3" "${extra[@]}" "$@" \
             >"$work/survey/$name-$p.txt" 2>&1 &
         pids+=($!)
     done
