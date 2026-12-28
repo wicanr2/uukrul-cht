@@ -49,7 +49,12 @@ done
 sleep 45
 adb install -r /app.apk
 # 「新裝了套件」的廣播送到時，系統會重建已經打開的 Activity，和上面一樣會遺失 GL context，所以等廣播送完
-timeout 600 adb shell am wait-for-broadcast-idle | tail -n 1
+# 主機忙的時候，系統服務可能在這時重啟，指令會斷線。等它回來再等一次
+for n in 1 2 3; do
+    if timeout 600 adb shell am wait-for-broadcast-idle | tail -n 1; then break; fi
+    ((n < 3)) || { echo "模擬器的系統服務一直重啟" >&2; exit 1; }
+    echo "系統服務斷線，重等"; sleep 15; booted
+done
 sleep 20
 echo ready >/out/state
 wait
