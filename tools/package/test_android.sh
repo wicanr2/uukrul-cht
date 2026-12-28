@@ -73,10 +73,17 @@ press() { # <文字…>：找到就點，沒有就回 1
     at="$(spot "$@")" || return 1
     tap $at # 兩個數字，要分開
 }
+# 主機忙的時候，選檔器沒回應，系統會連同我們的 App 一起收掉，回到桌面。App 自己當掉也是回到桌面，那要算失敗
+back_from_home() {
+    adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | grep -i launcher >/dev/null || return 0
+    if adb logcat -d -b crash 2>/dev/null | grep "$app" >/dev/null; then adb logcat -d -b crash >"$out/crash.txt"; fail "App 當掉了，見 crash.txt"; fi
+    echo "回到了桌面，沒有當機紀錄，重新打開 App"
+    open_app
+}
 choose() { # <檔名> <紀錄裡要出現的字>：按「選擇 zip」，在系統的選檔器裡點檔案，直到遊戲有回應。不在眼前就從側邊的選單進「下載」
     for _ in $(seq 40); do # 選檔器太久沒反應會被系統關掉，連剛點的那一下也不算，回到我們的說明就再來一次
         if said "$2"; then return; fi
-        calm; look || true
+        calm; back_from_home; look || true
         press "$1" || press "選擇 zip" || press "下載" "Downloads" || press "顯示根目錄" "Show roots" || true
         sleep 4
     done
