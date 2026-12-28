@@ -179,8 +179,8 @@ docker build -t uukrul-ime:r3 -f tools/docker/ime.Dockerfile tools/docker && bas
 ## 打包
 
 ```bash
-bash tools/package.sh 1.0.0                # 公開版：Windows、Linux AppImage、macOS、Android，不含原版遊戲
-bash tools/package.sh 1.0.0 --with-data    # 完整版：內含自己的原版檔案，只供自己使用
+bash tools/package.sh 1.1.0                # 公開版：Windows、Linux AppImage、macOS、Android，不含原版遊戲
+bash tools/package.sh 1.1.0 --with-data    # 完整版：內含自己的原版檔案，只供自己使用
 ```
 
 產物在 `dist-all/`，不進版控。公開版要自己放入原版檔案，位置寫在包裡的 `README-CHT.txt`；手機版第一次打開時按「選擇 zip」。
@@ -193,7 +193,7 @@ iPhone 版發行用的執行檔要在 Mac 上編，由 [GitHub Actions](.github/
 ```bash
 rm -rf workplace/package/ios-bin    # gh 不覆蓋舊檔
 gh run download -n iphone-binary -D workplace/package/ios-bin
-bash tools/package.sh 1.0.0 ios            # 加 --with-data 就是完整版
+bash tools/package.sh 1.1.0 ios            # 加 --with-data 就是完整版
 ```
 
 改 iPhone 版的程式時，推送前先用 `bash tools/ios_local.sh` 在本機試編，它只抓編譯與連結的錯。

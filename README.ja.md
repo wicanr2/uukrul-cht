@@ -59,7 +59,8 @@
 
 ## 動作の確認
 
-日本語の表示は、Linux 版、Wine 上の Windows 版、エミュレーター上の Android 版で確かめました。iPhone 版は 1.0.0 をシミュレーターで確かめています。
+日本語の表示は、Linux 版、Wine 上の Windows 版、エミュレーター上の Android 版で確かめました。
+iPhone 版は、オリジナル版の代わりに自作の小さなプログラムを使い、シミュレーターで確かめました。
 macOS 版は動かしていません。Windows、macOS、Android、iPhone の実機では確かめていません。
 
 ## ライセンス

@@ -59,7 +59,8 @@
 
 ## 확인한 환경
 
-한국어 표시는 Linux판, Wine에서 돌린 Windows판, 에뮬레이터의 Android판에서 확인했습니다. iPhone판은 1.0.0을 시뮬레이터에서 확인했습니다.
+한국어 표시는 Linux판, Wine에서 돌린 Windows판, 에뮬레이터의 Android판에서 확인했습니다.
+iPhone판은 원판 대신 직접 만든 작은 프로그램으로 시뮬레이터에서 확인했습니다.
 macOS판은 실행해 보지 못했습니다. Windows, macOS, Android, iPhone의 실제 기기에서는 확인하지 않았습니다.
 
 ## 사용 허락
