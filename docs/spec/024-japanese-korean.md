@@ -1,6 +1,6 @@
 # 024 日文與韓文
 
-狀態：READY（2026-12-28）。使用者要求：「另外請支援日文還有韓文」。
+狀態：CONFORMED（2026-12-28）。作者自審，待獨立驗收。使用者要求：「另外請支援日文還有韓文」。
 位置：`text/ja/`、`text/ko/`、`tools/langs.py`、`tools/uukcheck.py`、`tools/font.py`、`apps/uukrul/lang.go`、`catalog.go`、`message.go`、`play/`。
 
 ## 證據

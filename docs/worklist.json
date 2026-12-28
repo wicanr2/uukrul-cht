@@ -62,7 +62,7 @@
     {"id": "lang-text", "title": "日文與韓文譯文", "status": "done", "priority": "P0", "depends_on": ["lang-core"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "tools/run.sh check ja、ko 無錯；譯名一致；由沒參與翻譯的 AI 代理校對過"},
     {"id": "lang-ui", "title": "介面、標題圖、字型與系統語言", "status": "done", "priority": "P0", "depends_on": ["lang-core"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "工具列與手機可以切換五個選項，標題、標籤、說明都換；切換前後逐點相同"},
     {"id": "lang-names", "title": "用日文與韓文輸入隊員名", "status": "done", "priority": "P1", "depends_on": ["lang-core"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "真正的輸入法打出名字並存檔，重開後還在"},
-    {"id": "lang-survey", "title": "日文與韓文在原版裡逐則印過", "status": "open", "priority": "P1", "depends_on": ["lang-text", "lang-ui"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "訊息表、各關走訪、劇本場合都沒有留英文；戰況語序正確"},
+    {"id": "lang-survey", "title": "日文與韓文在原版裡逐則印過", "status": "done", "priority": "P1", "depends_on": ["lang-text", "lang-ui"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "訊息表、各關走訪、劇本場合都沒有留英文；戰況語序正確"},
     {"id": "lang-package", "title": "五個平台的包加上日文與韓文", "status": "open", "priority": "P1", "depends_on": ["lang-survey"], "docs": "docs/spec/015-packages.md", "acceptance": "各平台的包都有四種譯文與兩份字型，檢查過沒有原版檔案；README 有日文與韓文說明"}
   ]
 }
