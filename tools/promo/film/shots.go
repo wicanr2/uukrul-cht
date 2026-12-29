@@ -30,11 +30,15 @@ func open(name string) *clip {
 	return c
 }
 
+// path 是一格的檔案。lang 是 zh（這一段本來的語言）、en（原版），或另外錄的 cn、ja、ko。
 func (c *clip) path(lang string, n int) string {
-	return fmt.Sprintf("/promo/%s/film/%s-%05d.png", c.name, lang, n)
+	if lang == "zh" || lang == "en" {
+		return fmt.Sprintf("/promo/%s/film/%s-%05d.png", c.name, lang, n)
+	}
+	return fmt.Sprintf("/promo/%s-%s/film/zh-%05d.png", c.name, lang, n)
 }
 
-// raw 取一格的點，lang 是 zh 或 en。超出範圍就停在頭尾。
+// raw 取一格的點。超出範圍就停在頭尾。
 func (c *clip) raw(lang string, n float64) []float32 {
 	img, err := loadImage(c.path(lang, clampi(int(n), 1, c.count)))
 	if err != nil {
@@ -100,10 +104,12 @@ func (p play) make(seconds float64) drawer {
 // 開頭：從 2026 倒帶回 1990。
 func rewind(seconds float64) drawer {
 	type cut struct {
-		c *clip
-		n float64
+		c    *clip
+		lang string
+		n    float64
 	}
-	cuts := []cut{{open("mausoleum"), 120}, {open("combat"), 340}, {open("shop"), 120}, {open("sage"), 190}, {open("sanctuary"), 130}, {open("profile"), 110}, {open("walk"), 235}, {open("menu"), 40}}
+	cuts := []cut{{open("mausoleum"), "ko", 120}, {open("combat"), "zh", 340}, {open("shop"), "ja", 120}, {open("sage"), "cn", 190}, {open("sanctuary"), "zh", 130},
+		{open("profile"), "ko", 110}, {open("walk"), "cn", 235}, {open("menu"), "zh", 40}}
 	each := (seconds - .5) / float64(len(cuts))
 	return func(f Frame, t float64, n int) {
 		if t > seconds-.35 {
@@ -115,7 +121,7 @@ func rewind(seconds float64) drawer {
 		k := min(int(t/each), len(cuts)-1)
 		in := t - float64(k)*each
 		c := cuts[k]
-		crt(f, c.c.at("zh", c.n-in*FPS*6), Cam{z: 1.02 + .05*float64(k%2)}, t, Opt{power: 1, still: true})
+		crt(f, c.c.at(c.lang, c.n-in*FPS*6), Cam{z: 1.02 + .05*float64(k%2)}, t, Opt{power: 1, still: true})
 		Tape{1.2, .10 + .55*pulse(in, 0, .1), 1}.apply(f, n)
 		year := 2026 - int(36*ease(t/(seconds-.6))+.5)
 		osd(f, 0, "REW ◀◀", fmt.Sprint(year))
@@ -205,14 +211,15 @@ func forward(seconds float64) drawer {
 func places(seconds float64) drawer {
 	type place struct {
 		c     *clip
+		ch    channel
 		start float64
 		a, b  Cam
 		line  string
 	}
 	list := []place{
-		{open("sanctuary"), 60, aim(1.0, 320, 200), aim(1.34, 340, 236), "進聖所休息養傷"},
-		{open("shop"), 34, aim(1.36, 250, 150), aim(1.18, 290, 190), "到商店添購裝備"},
-		{open("mausoleum"), 20, aim(1.42, 300, 220), aim(1.10, 320, 220), "倒下的隊員，還能在陵墓復活"},
+		{open("sanctuary"), channels[1], 60, aim(1.0, 320, 200), aim(1.34, 340, 236), "进圣所休息养伤"},
+		{open("shop"), channels[2], 34, aim(1.36, 250, 150), aim(1.18, 290, 190), "店で装備をそろえる"},
+		{open("mausoleum"), channels[3], 20, aim(1.42, 300, 220), aim(1.10, 320, 220), "쓰러진 동료는 영묘에서 되살린다"},
 	}
 	each := seconds / float64(len(list))
 	other := newFrame()
@@ -220,7 +227,7 @@ func places(seconds float64) drawer {
 		k := min(int(t/each), len(list)-1)
 		in := t - float64(k)*each
 		draw := func(f Frame, p place, in float64) {
-			crt(f, p.c.at("zh", p.start+in*FPS), p.a.to(p.b, ease(in/each)), t, Opt{power: 1})
+			crt(f, p.c.at(p.ch.lang, p.start+in*FPS), p.a.to(p.b, ease(in/each)), t, Opt{power: 1})
 		}
 		draw(f, list[k], in)
 		const wipe = .4
@@ -239,7 +246,8 @@ func places(seconds float64) drawer {
 			}
 		}
 		Tape{1, .5 * pulse(t, 0, .3), 0}.apply(f, n)
-		caption(f, []string{list[k].line}, in-.15, each-.15)
+		captionIn(f, list[k].ch.lang, []string{list[k].line}, in-.15, each-.15)
+		textIn(fontOf(list[k].ch.lang), list[k].ch.no+" "+list[k].ch.name, 3).put(f, 90, H-128, green, 1)
 	}
 }
 
@@ -255,36 +263,54 @@ func macro(seconds float64) drawer {
 		crt(f, c.at("zh", 120), cam, t, Opt{power: 1})
 		blur(f, int(14*(1-ease(t/.8))))
 		Tape{.7, 0, 0}.apply(f, n)
-		caption(f, []string{"沒有原始碼，中文是一行一行疊上去的"}, t-.4, seconds-.4)
+		caption(f, []string{"沒有原始碼，譯文是一行一行疊上去的"}, t-.4, seconds-.4)
 	}
 }
 
-// 戰鬥：播到一半按暫停，把那一行打亮，再快轉打完。
+// 戰鬥：播到一半按暫停，那一行打亮，停著輪流換四種語言，再快轉打完。
 func combat(seconds float64) drawer {
 	c := open("combat")
-	const stop, resume = 1.7, 4.4
+	const stop, each = 1.7, 1.25
+	resume := stop + each*float64(len(channels))
 	a, b, d := aim(1.02, 320, 200).turn(.12, 0, -.008), aim(1.95, 455, 150), aim(1.06, 320, 200)
 	return func(f Frame, t float64, n int) {
 		frame, cam := 12+t*FPS*.6, a.to(b, ease((t-.6)/1.3))
 		o := Opt{power: 1}
 		tape := Tape{1, .8 * pulse(t, 0, .35), 0}
-		word := ""
+		word, name, lang, in := "", "", "zh", -1.0
 		switch {
 		case t < stop:
 		case t < resume:
 			frame = 12 + stop*FPS*.6
+			k := min(int((t-stop)/each), len(channels)-1)
+			lang, name, in = channels[k].lang, channels[k].name, t-stop-each*float64(k)
+			if k == 0 {
+				in = -1
+			}
 			o.spot = &Spot{322, 104, 616, 146, float32(ease((t-stop)/.35) * ease((resume-t)/.25))}
 			tape = Tape{1, .35*pulse(t, stop, .15) + .02, .10}
 			word = "PAUSE ‖"
 		default:
 			frame, cam = 64+(t-resume)*FPS*2.6, b.to(d, ease((t-resume)/1.5))
+			lang = "ko"
 			tape.search = .30
 			word = "FF ▶▶"
 		}
-		crt(f, c.at("zh", frame), cam, t, o)
+		if in >= 0 && in < burst { // 只有打亮的那一塊閃
+			o.spot = nil
+		}
+		tex := c.at(lang, frame)
+		if in >= 0 && in < .45 {
+			tex = newTex(tuned(c.raw(lang, frame), in, n))
+		}
+		crt(f, tex, cam, t, o)
 		tape.apply(f, n)
 		osd(f, 0, word, "")
-		caption(f, []string{"戰鬥的每一行，都讀得懂"}, t-1.0, seconds-1.0)
+		if name != "" {
+			m := textIn(fontOf(lang), name, 4)
+			m.put(f, W-110-m.w, 72, rgb{.94, .96, .94}, 1)
+		}
+		caption(f, []string{"同一行戰況，語序各自重排"}, t-1.3, seconds-1.3)
 	}
 }
 
@@ -315,10 +341,10 @@ func drawing(seconds float64) drawer {
 	c := open("drawing")
 	a, b := aim(2.1, 292, 168), aim(2.0, 215, 340)
 	return func(f Frame, t float64, n int) {
-		crt(f, c.at("zh", 60), a.to(b, ease((t-1.3)/1.3)), t, Opt{power: 1})
+		crt(f, c.at("cn", 60), a.to(b, ease((t-1.3)/1.3)), t, Opt{power: 1})
 		blur(f, int(12*(1-ease(t/.7))))
 		Tape{1, 0, 0}.apply(f, n)
-		caption(f, []string{"連牆上的路標也讀得懂"}, t-.3, seconds-.3)
+		caption(f, []string{"连墙上的路标，也读得懂"}, t-.3, seconds-.3)
 	}
 }
 
@@ -327,10 +353,15 @@ func wall(seconds float64) drawer {
 	names := [3][5]string{
 		{"station", "sanctuary", "title", "walk", "rune"},
 		{"profile", "combat", "sage", "shop", "menu"},
-		{"name", "choice", "drawing", "mausoleum", "market"},
+		{"name-ja", "choice", "drawing", "mausoleum", "market"},
+	}
+	langs := [3][5]string{
+		{"ja", "cn", "zh", "cn", "zh"},
+		{"ko", "ja", "zh", "ja", "ko"},
+		{"zh", "ko", "cn", "ko", "ja"}, // name-ja 本來就是日文的片段
 	}
 	start := map[string]float64{"station": 5, "sanctuary": 40, "title": 200, "walk": 40, "rune": 60, "profile": 60, "combat": 60, "sage": 190,
-		"shop": 30, "menu": 60, "name": 55, "choice": 100, "drawing": 30, "mausoleum": 40, "market": 60}
+		"shop": 30, "menu": 60, "name-ja": 55, "choice": 100, "drawing": 30, "mausoleum": 40, "market": 60}
 	var clips [3][5]*clip
 	for r := range names {
 		for c, name := range names[r] {
@@ -345,7 +376,7 @@ func wall(seconds float64) drawer {
 		for r := range clips {
 			for c := range clips[r] {
 				if math.Abs(float64(c-2))*cellW-1.6 < reach*2.05 && math.Abs(float64(r-1))*cellH-1.3 < reach*1.15 {
-					texs[r][c] = clips[r][c].at("zh", start[clips[r][c].name]+t*FPS*.8)
+					texs[r][c] = clips[r][c].at(langs[r][c], start[clips[r][c].name]+t*FPS*.8)
 				}
 			}
 		}
@@ -356,7 +387,7 @@ func wall(seconds float64) drawer {
 			return texs[row+1][col+2]
 		}})
 		Tape{.9, .4 * pulse(t, 0, .3), 0}.apply(f, n)
-		caption(f, []string{"一千三百六十八則訊息", "逐則在原版裡印過一遍"}, t-1.6, seconds-1.6)
+		caption(f, []string{"一千三百七十一則訊息", "四種語言，都逐則在原版裡印過"}, t-1.6, seconds-1.6)
 	}
 }
 
@@ -411,7 +442,7 @@ func pointer(f Frame, x, y float64) {
 	}
 }
 
-// 桌面版的視窗截圖（tools/keytest.sh ui 拍的），游標依序點過工具列。
+// 桌面版的視窗截圖（tools/keytest.sh ui 拍的），游標依序點過每一種語言。
 func toolbar(seconds float64) drawer {
 	const w, h, x0, y0 = 1280, 832, 320, 44
 	load := func(name string) []float32 {
@@ -425,7 +456,8 @@ func toolbar(seconds float64) drawer {
 		at   float64
 		img  []float32
 		x, y float64 // 換成這張之前，游標點的位置
-	}{{0, load("tw"), 640, 560}, {1.2, load("cn"), 126, 18}, {2.4, load("en"), 206, 18}, {3.7, load("cheat"), 276, 18}}
+	}{{0, load("tw"), 560, 420}, {1.1, load("cn"), 126, 18}, {2.2, load("ja"), 198, 18}, {3.3, load("ko"), 262, 18}, {4.4, load("en"), 334, 18}, {5.6, load("cheat"), 406, 18}}
+	last := len(steps) - 1
 	back := backdrop("menu", 100, Cam{z: .74, cx: .45, yaw: .3})
 	return func(f Frame, t float64, n int) {
 		copy(f, back)
@@ -438,53 +470,83 @@ func toolbar(seconds float64) drawer {
 		px, py := steps[k].x, steps[k].y
 		if k+1 < len(steps) {
 			next := steps[k+1]
-			g := ease((t - next.at + .7) / .55)
+			g := ease((t - next.at + .6) / .48)
 			px, py = px+(next.x-px)*g, py+(next.y-py)*g
 		} else { // 最後停在作弊視窗的按鈕上
 			g := ease((t - steps[k].at - .4) / .6)
 			px, py = px+(560-px)*g, py+(392-py)*g
 		}
-		if t > steps[3].at+1.2 { // 切到近景，放大兩倍，看得清楚每個選項
+		if t > steps[last].at+1.2 { // 切到近景，放大兩倍，看得清楚每個選項
 			for y := 0; y < h; y++ {
 				for x := 0; x < w; x++ {
 					a, b := ((y+y0)*W+x0+x)*3, ((y/2+h/4+16)*w+x/2+w/4)*3
-					copy(f[a:a+3], steps[3].img[b:b+3])
+					copy(f[a:a+3], steps[last].img[b:b+3])
 				}
 			}
 			px, py = (px-w/4)*2, (py-h/4-16)*2
 		}
 		pointer(f, x0+px, y0+py)
 		Tape{.55, .45 * pulse(t, 0, .3), 0}.apply(f, n)
-		at := steps[3].at
+		at := steps[last].at
 		if t < at {
-			caption(f, []string{"繁體、簡體、原文，隨時切換"}, t-.2, at-.2)
+			caption(f, []string{"工具列一按就換，不必重開"}, t-.2, at-.2)
 		} else {
 			caption(f, []string{"想輕鬆一點，還有作弊選項"}, t-at-.1, seconds-at-.1)
 		}
 	}
 }
 
-// 手機版：模擬器的截圖，放進一支手機的外框，從右邊滑進來。
+// 手機版：模擬器的截圖，放進一支手機的外框，從右邊滑進來，在設定裡點過四種語言。
 func phone(seconds float64) drawer {
 	const w, h = 1440, 648
-	img, err := loadImage("/promo/phone.png")
-	if err != nil {
-		panic(err)
+	load := func(name string) []float32 {
+		img, err := loadImage("/promo/phone-" + name + ".png")
+		if err != nil {
+			panic(err)
+		}
+		return pixels(img, w, h)
 	}
-	p := pixels(img, w, h)
+	steps := []struct {
+		at   float64
+		img  []float32
+		x, y float64 // 換成這張之前，手指點的位置，截圖的座標是 2400×1080
+	}{{0, load("game"), 0, 0}, {1.5, load("tw"), 2200, 311}, {2.4, load("cn"), 1263, 272}, {3.3, load("ja"), 1567, 272}, {4.2, load("ko"), 1034, 409}}
 	back := backdrop("market", 120, Cam{z: .74, cx: -.45, yaw: -.3})
 	return func(f Frame, t float64, n int) {
 		copy(f, back)
+		k := 0
+		for k+1 < len(steps) && t >= steps[k+1].at {
+			k++
+		}
 		x, y := 240+int(W*(1-easeOut(t/.7))), 96+int(6*math.Sin(t*1.1))
 		if x < W-w-60 {
 			panel(f, x-64, y-26, x+w+64, y+h+26, 60, rgb{.30, .30, .34})
 			panel(f, x-60, y-22, x+w+60, y+h+22, 56, rgb{.075, .075, .09})
-			paste(f, p, w, h, x, y)
+			paste(f, steps[k].img, w, h, x, y)
 		} else {
-			slide(f, p, w, h, x, y)
+			slide(f, steps[k].img, w, h, x, y)
+		}
+		for _, s := range steps[1:] { // 手指點下去的圓點
+			if d := t - s.at + .18; d > 0 && d < .42 {
+				dot(f, float64(x)+s.x*w/2400, float64(y)+s.y*h/1080, 20+46*d, float32(1-d/.42)*.75)
+			}
 		}
 		Tape{.55, 0, 0}.apply(f, n)
-		caption(f, []string{"Windows、Linux、macOS、Android、iPhone", "手機上，點畫面裡的字就能選"}, t-.5, seconds-.5)
+		caption(f, []string{"Windows、Linux、macOS、Android、iPhone", "手機也一樣，點一下就換"}, t-.5, seconds-.5)
+	}
+}
+
+// dot 是一個半透明的圓。
+func dot(f Frame, cx, cy, r float64, a float32) {
+	for y := max(int(cy-r), 0); y < min(int(cy+r)+1, H); y++ {
+		for x := max(int(cx-r), 0); x < min(int(cx+r)+1, W); x++ {
+			if d := math.Hypot(float64(x)-cx, float64(y)-cy); d < r {
+				i := (y*W + x) * 3
+				for k := range 3 {
+					f[i+k] += (1 - f[i+k]) * a
+				}
+			}
+		}
 	}
 }
 
@@ -499,39 +561,58 @@ func slide(f Frame, p []float32, w, h, x0, y0 int) {
 	}
 }
 
-// 結尾：標題畫面留著，選單的位置換成下載資訊，一行一行打出來，然後關機。
+// 結尾：標題的四種寫法輪流轉過，選單的位置換成下載資訊，一行一行打出來，然後關機。
 func ending(seconds float64) drawer {
-	base := open("menu").raw("zh", 120)
-	for y := 182; y < 328; y++ { // 選單在旗子右邊
-		for x := 132; x < TW; x++ {
-			i := (y*TW + x) * 3
-			base[i], base[i+1], base[i+2] = 0, 0, 0
+	c := open("menu")
+	var bases [][]float32
+	for _, ch := range channels {
+		base := c.raw(ch.lang, 120)
+		for y := 182; y < 328; y++ { // 選單在旗子右邊
+			for x := 132; x < TW; x++ {
+				i := (y*TW + x) * 3
+				base[i], base[i+1], base[i+2] = 0, 0, 0
+			}
 		}
+		bases = append(bases, base)
+	}
+	order, cuts := []int{0, 1, 2, 3, 0}, []float64{0, 1.6, 3.0, 4.4, 5.8}
+	type piece struct {
+		s, lang string
 	}
 	rows := []struct {
-		s  string
-		k  int
-		y  int
-		at float64
-		c  rgb
+		parts []piece
+		k, y  int
+		at    float64
+		c     rgb
 	}{
-		{"繁體中文版　免費下載", 2, 190, .7, rgb{1, .90, .42}},
-		{"github.com/wicanr2/uukrul-cht", 2, 232, 1.5, rgb{.60, .92, 1}},
-		{"不含原版遊戲，請自備合法取得的檔案", 1, 278, 2.7, rgb{.92, .92, .92}},
-		{"原版沒有聲音，這支影片也沒有", 1, 302, 3.5, rgb{.62, .62, .66}},
+		{[]piece{{"繁體中文　", ""}, {"简体中文", ""}}, 2, 186, .5, rgb{1, .90, .42}},
+		{[]piece{{"日本語　", "ja"}, {"한국어　", ""}, {"免費下載", ""}}, 2, 220, 1.3, rgb{1, .90, .42}},
+		{[]piece{{"github.com/wicanr2/uukrul-cht", ""}}, 2, 256, 2.3, rgb{.60, .92, 1}},
+		{[]piece{{"不含原版遊戲，請自備合法取得的檔案", ""}}, 1, 292, 3.6, rgb{.92, .92, .92}},
+		{[]piece{{"譯文由 AI 翻譯，歡迎指正。原版沒有聲音，影片也沒有", ""}}, 1, 311, 4.4, rgb{.62, .62, .66}},
 	}
 	off := seconds - 1.1
 	return func(f Frame, t float64, n int) {
-		p := append([]float32(nil), base...)
+		k, in := onAir(cuts, t)
+		p := append([]float32(nil), bases[order[k]]...)
+		if in >= 0 && in < burst { // 只有標題那一塊閃，下面的字留著
+			snow(p, n, 0, 182)
+		}
 		for _, r := range rows {
-			s := []rune(r.s)
-			k := int((t - r.at) * 26)
-			if k <= 0 {
-				continue
+			left, x := int((t-r.at)*26), 0
+			for _, q := range r.parts {
+				x += textIn(fontOf(q.lang), q.s, r.k).w
 			}
-			full := text(r.s, r.k)
-			part := s[:min(k, len(s))]
-			text(string(part), r.k).draw(p, TW, TH, 384-full.w/2, r.y, r.c, 1)
+			x = 384 - x/2
+			for _, q := range r.parts {
+				if left <= 0 {
+					break
+				}
+				s := []rune(q.s)
+				textIn(fontOf(q.lang), string(s[:min(left, len(s))]), r.k).draw(p, TW, TH, x, r.y, r.c, 1)
+				x += textIn(fontOf(q.lang), q.s, r.k).w
+				left -= len(s)
+			}
 		}
 		power := 1.0
 		if t > off {
@@ -545,24 +626,47 @@ func ending(seconds float64) drawer {
 	}
 }
 
+// 取名：三種輸入法各打一個名字。
+func naming(seconds float64) drawer {
+	list := []struct {
+		c     *clip
+		start float64
+	}{{open("name"), 40}, {open("name-ja"), 40}, {open("name-ko"), 40}}
+	each := seconds / float64(len(list))
+	a, b := aim(2.2, 215, 262), aim(1.8, 230, 240)
+	return func(f Frame, t float64, n int) {
+		k := min(int(t/each), len(list)-1)
+		in := t - each*float64(k)
+		frame := list[k].start + in*FPS*1.35
+		tex := list[k].c.at("zh", frame)
+		if k > 0 && in < .45 {
+			tex = newTex(tuned(list[k].c.raw("zh", frame), in, n))
+		}
+		crt(f, tex, a.to(b, ease(t/seconds)), t, Opt{power: 1})
+		Tape{1, .5 * pulse(t, 0, .3), 0}.apply(f, n)
+		caption(f, []string{"桌面版可以用輸入法替隊員取名", "中文、日文、韓文都行"}, t-.3, seconds-.3)
+	}
+}
+
 var shots = []shot{
 	{"倒帶", 3.8, rewind},
 	{"開機", 6.8, powerOn},
 	{"英文選單", 3.2, english},
-	{"快轉換成中文", 5.6, forward},
+	{"快轉換成中文", 5.2, forward},
+	{"轉台", 6.7, zap},
 	{"走進迷宮", 6.0, play{clip: "walk", start: 6, speed: 1.15, a: aim(.98, 330, 205).turn(.15, 0, -.010), b: aim(1.62, 262, 205), tearIn: .5,
 		lines: []string{"議會派出四個新手，從密道走進廢棄的山城"}}.make},
 	{"聖所、商店、陵墓", 7.2, places},
 	{"微距", 6.0, macro},
-	{"戰鬥停格", 7.6, combat},
+	{"戰鬥停格", 9.4, combat},
+	{"四台並排", 6.4, quad},
 	{"左右對照", 5.8, split},
 	{"符文", 5.6, play{clip: "rune", start: 62, speed: .85, a: aim(1.06, 330, 268).turn(.10, 0, 0), b: aim(1.50, 360, 322), focus: 12,
 		lines: []string{"符文解出幾個字母，中文就露出幾分"}}.make},
 	{"路標", 4.6, drawing},
-	{"取名", 5.0, play{clip: "name", start: 36, a: aim(2.3, 215, 262), b: aim(1.75, 235, 236), tearIn: .5,
-		lines: []string{"桌面版可以用輸入法，替隊員取中文名"}}.make},
+	{"取名", 6.6, naming},
 	{"電視牆", 6.8, wall},
-	{"工具列", 6.6, toolbar},
-	{"手機", 5.0, phone},
-	{"結尾", 8.4, ending},
+	{"工具列", 8.6, toolbar},
+	{"手機", 6.0, phone},
+	{"結尾", 9.6, ending},
 }

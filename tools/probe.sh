@@ -63,10 +63,11 @@ run)
     exit "$code" ;;
 survey | cases)
     # cases 先由原版的關卡檔算出劇本，再交給同一支走訪工具；紀錄各留一份，coverage 才統計得到。
-    # UUKRUL_LANG=ja 或 ko 換成那個語言的譯文，紀錄檔名加上語言。
+    # UUKRUL_LANG=ja、ko 或 zh-CN 換成那個語言的譯文，紀錄檔名加上語言。
     lang=${UUKRUL_LANG:-zh-TW} tag="" name=part extra=()
-    if [[ $lang != zh-TW ]]; then [[ $lang =~ ^(ja|ko)$ ]] || { echo "語言只能是 ja 或 ko" >&2; exit 2; }; tag="-$lang"; fi
+    if [[ $lang != zh-TW ]]; then [[ $lang =~ ^(ja|ko|zh-CN)$ ]] || { echo "語言只能是 ja、ko 或 zh-CN" >&2; exit 2; }; tag="-$lang"; fi
     texts=$root/text; [[ -z $tag ]] || texts=$root/text/$lang
+    if [[ $lang == zh-CN ]]; then texts=$work/text-zh-CN; test -d "$texts" || { echo "缺簡體譯文，先跑 tools/run.sh simplify" >&2; exit 1; }; fi
     for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$root/tools"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
     mkdir -p "$work/survey"
     if [[ $1 == cases ]]; then

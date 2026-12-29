@@ -139,9 +139,12 @@ type Mask struct {
 	on   []bool
 }
 
-var glyphs = map[rune]string{}
+var (
+	glyphs   = map[rune]string{}
+	glyphsJA = map[rune]string{} // 日文的漢字字形
+)
 
-func loadFont(path string) error {
+func loadFont(path string, glyphs map[rune]string) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
@@ -163,7 +166,9 @@ func loadFont(path string) error {
 }
 
 // text 是 GNU Unifont 的點陣字，放大 k 倍。
-func text(s string, k int) Mask {
+func text(s string, k int) Mask { return textIn(glyphs, s, k) }
+
+func textIn(glyphs map[rune]string, s string, k int) Mask {
 	type cell struct {
 		w    int
 		rows [16]uint64
@@ -240,7 +245,10 @@ func osd(f Frame, t float64, word, year string) {
 }
 
 // caption 是下方的字幕，底下壓暗，畫面再花也讀得到。
-func caption(f Frame, lines []string, t, total float64) {
+func caption(f Frame, lines []string, t, total float64) { captionIn(f, "", lines, t, total) }
+
+// captionIn 指定字幕的語言，只影響日文的字形。
+func captionIn(f Frame, lang string, lines []string, t, total float64) {
 	a := float32(ease(t/.35) * ease((total-t)/.35))
 	if a <= 0 || len(lines) == 0 {
 		return
@@ -255,7 +263,7 @@ func caption(f Frame, lines []string, t, total float64) {
 		}
 	}
 	for _, s := range lines {
-		m := text(s, 4)
+		m := textIn(fontOf(lang), s, 4)
 		m.put(f, (W-m.w)/2, y, rgb{1, .955, .72}, a)
 		y += step
 	}

@@ -95,7 +95,8 @@
 | `2CEh` | 不是 0 時，瑪拉已經獲救 |
 
 兩者都成立時走進烽火臺，就是點火儀式與結局，結束後程式回到 DOS。
-`uukrul-survey -set 2CE=1,2CB=f -only 15:1:1` 可以直接走到那裡。
+`uukrul-survey -set 2CE=1,2CB=f -only 15:1:1` 可以直接走到那裡。預設只按一次 Enter，停在儀式開頭；
+要看到最後一則，`-keys` 要給儀式要打的字，後面再接 75 次 Enter（45 次時還差兩則）。
 
 測試用 `apps/uukrul/play/places_test.go` 的 `place` 改自己的存檔副本，原版檔案與執行中的記憶體都不動。
 

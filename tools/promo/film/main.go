@@ -6,9 +6,9 @@
 //	film shot <編號> <輸出.mp4>        算一個鏡頭
 //	film still <編號> <秒> <輸出.png>  取一格
 //
-// 畫面取自 tools/promo/record.sh 錄下的 PNG（/promo/<片段>/film/），字用 GNU Unifont（/font.hex）。
+// 畫面取自 tools/promo/record.sh 錄下的 PNG（/promo/<片段>/film/），字用 GNU Unifont（/font.hex，日文是 /font-ja.hex）。
 // 手法：映像管的弧面、掃描線、三色條、輝光與滾動暗帶；推軌、搖攝、微距、失焦轉合焦、停格打光、電視牆；
-// 錄影帶的倒帶、快轉、暫停、色彩外滲、雜訊與跟蹤線。
+// 錄影帶的倒帶、快轉、暫停、色彩外滲、雜訊與跟蹤線；老電視的轉台，雪花、滾動的畫面與螢幕上的綠字。
 package main
 
 import (
@@ -43,7 +43,10 @@ func run(args []string) error {
 	if len(args) < 3 {
 		return fmt.Errorf("用法：film list | shot <編號> <輸出> | still <編號> <秒> <輸出>")
 	}
-	if err := loadFont("/font.hex"); err != nil {
+	if err := loadFont("/font.hex", glyphs); err != nil {
+		return err
+	}
+	if err := loadFont("/font-ja.hex", glyphsJA); err != nil {
 		return err
 	}
 	k, err := strconv.Atoi(args[1])
