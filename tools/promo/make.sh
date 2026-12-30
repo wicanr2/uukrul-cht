@@ -3,14 +3,19 @@
 # 合成推廣影片。先跑 tools/promo/record.sh，再備妥兩組截圖，放在 workplace/promo/：
 #   bar-{tw,cn,ja,ko,en,cheat}.png    取自 tools/keytest.sh ui 的 1-title、2-simplified、2-japanese、2-korean、2-original、4-on
 #   phone-{game,tw,cn,ja,ko}.png      取自 tools/package/test_android.sh 的 3-walk、3-settings、3-simplified、3-japanese、3-korean
-#   tools/promo/make.sh [版本 [鏡頭編號…]]     不給鏡頭就全部重算，給了就只重算那幾個，再接起來
+#   tools/promo/make.sh [版本 [鏡頭編號…]]     不給鏡頭就全部重算，給了就只重算那幾個，再接起來；寫 sound 就只重做聲音
 # 輸出 dist-all/<版本>/uukrul-cht-<版本>-promo.mp4 與接觸表 workplace/promo/sheet.png。
-# 影片含原版畫面，只留本機，不進版控。沒有配樂：原版沒有聲音，不拿別的音樂頂替。
+# 影片含原版畫面，不進版控。
+# 原版遊戲沒有聲音（docs/re/006）。配樂經使用者同意（2026-12-30）用 CC0 的曲子，放在 workplace/promo/audio/，雜湊在 music.sha256：
+#   rpgchip*.ogg          Aureolus_Omicron，https://opengameart.org/content/15-melodic-rpg-chiptunes
+#   dungeon-ambience.ogg  yd，https://opengameart.org/content/dungeon-ambience （原檔名 dungeon002_0.ogg）
+# 電視、錄影機與滑鼠的聲音由 film/sound.go 產生。
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)" version="${1:-1.1.0}"
 work="$root/workplace" out="$root/dist-all/$version" name="uukrul-cht-$version-promo"
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版本要寫成 1.0.0 的形式" >&2; exit 2; }
 for f in bar-{tw,cn,ja,ko,en,cheat} phone-{game,tw,cn,ja,ko}; do test -f "$work/promo/$f.png" || { echo "缺 workplace/promo/$f.png" >&2; exit 1; }; done
+test -d "$work/promo/audio" && (cd "$work/promo/audio" && sha256sum --quiet -c "$root/tools/promo/music.sha256") || { echo "缺配樂或雜湊不符，來源見本檔開頭" >&2; exit 1; }
 test -f "$work/font/unifont_t-17.0.05.hex" && test -f "$work/font/unifont_jp-17.0.05.hex" && mkdir -p "$out" "$work/promo/shots"
 box() { # <名稱> <指令…>
     timeout "${limit:-280}" docker run --rm --init --pull=never --name "uukrul-promo-$1-$$" --network none --memory 2g --cpus "${cpus:-1}" --pids-limit 256 \
@@ -22,15 +27,22 @@ export -f box shot
 export root work out
 
 cpus=2 box build bash -c 'mkdir /tmp/w && cp /src/*.go /tmp/w && cd /tmp/w && printf "module film\n\ngo 1.26\n" >go.mod && go vet . && go build -o /promo/film-bin .'
-count=$(box list /promo/film-bin list | head -1 | cut -d' ' -f1)
-if (($# > 1)); then todo=("${@:2}"); else mapfile -t todo < <(seq 0 $((count - 1))); fi
-printf '%s\n' "${todo[@]}" | xargs -P3 -I{} bash -c 'set -euo pipefail; shot {}' # 一次三個，每個一顆核心
+count=$(box list /promo/film-bin list) # 不接 head，截斷輸出會讓 pipefail 中止
+count=${count%% *}
+if [[ ${2:-} == sound ]]; then todo=(); elif (($# > 1)); then todo=("${@:2}"); else mapfile -t todo < <(seq 0 $((count - 1))); fi
+((${#todo[@]} == 0)) || printf '%s\n' "${todo[@]}" | xargs -P3 -I{} bash -c 'set -euo pipefail; shot {}' # 一次三個，每個一顆核心
 
 for ((j = 0; j < count; j++)); do printf "file '%02d.mp4'\n" "$j"; done >"$work/promo/shots/list.txt"
-# 每個鏡頭的編碼設定相同，直接接起來。加一條無聲音軌，有些播放器沒有音軌就不放。
-# 先寫到工作區，成功才換上，中斷時不會蓋掉前一份
-box concat ffmpeg -v error -y -f concat -safe 0 -i /promo/shots/list.txt -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -shortest \
-    -c:v copy -c:a aac -b:a 64k -movflags +faststart /promo/next.mp4
+# 聲音：曲子解成裸資料，照分鏡表排好，整體響度調到 -16 LUFS，峰值壓在 -1.5 dB 以下
+cpus=2 box sound bash -c 'set -euo pipefail; mkdir /tmp/a; cd /promo/audio
+for f in *.ogg; do ffmpeg -nostdin -v error -i "$f" -ar 48000 -ac 2 -f f32le "/tmp/a/${f%.ogg}.f32"; done
+/promo/film-bin sound /tmp/a /tmp/mix.f32
+in=(-f f32le -ar 48000 -ac 2 -i /tmp/mix.f32)
+i=$(ffmpeg -nostdin -hide_banner -nostats "${in[@]}" -af ebur128 -f null - 2>&1 | sed -n "s/^ *I: *\([-0-9.]*\) LUFS/\1/p" | tail -1)
+ffmpeg -nostdin -v error -y "${in[@]}" -af "volume=$(awk "BEGIN{print -16 - ($i)}")dB,alimiter=limit=0.72:level=false" /promo/sound.wav'
+# 每個鏡頭的編碼設定相同，直接接起來。先寫到工作區，成功才換上，中斷時不會蓋掉前一份
+box concat ffmpeg -v error -y -f concat -safe 0 -i /promo/shots/list.txt -i /promo/sound.wav -map 0:v -map 1:a \
+    -c:v copy -c:a aac -b:a 192k -movflags +faststart /promo/next.mp4
 mv "$work/promo/next.mp4" "$out/$name.mp4"
 box sheet ffmpeg -v error -y -i "/out/$name.mp4" -vf "fps=1/2,scale=426:240,tile=6x10:padding=4:color=0x282828" -frames:v 1 /promo/sheet.png
 box probe ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration,nb_frames -of compact "/out/$name.mp4"

@@ -112,7 +112,7 @@ func rewind(seconds float64) drawer {
 		{open("profile"), "ko", 110}, {open("walk"), "cn", 235}, {open("menu"), "zh", 40}}
 	each := (seconds - .5) / float64(len(cuts))
 	return func(f Frame, t float64, n int) {
-		if t > seconds-.35 {
+		if t > seconds-stopBefore {
 			f.fill(rgb{.006, .006, .008})
 			Tape{1, 0, 0}.apply(f, n)
 			osd(f, 0, "STOP ■", "1990")
@@ -134,8 +134,8 @@ func powerOn(seconds float64) drawer {
 	black := newTex(make([]float32, TW*TH*3))
 	return func(f Frame, t float64, n int) {
 		on := 0.0
-		if t > .8 {
-			on = math.Min(.004+math.Pow((t-.8)/.45, 3), 1)
+		if t > onAt {
+			on = math.Min(.004+math.Pow((t-onAt)/.45, 3), 1)
 		}
 		tex := black
 		switch { // 片頭每張停很久，中間剪掉
@@ -170,7 +170,7 @@ func english(seconds float64) drawer {
 // 快轉三十六年，同一格畫面換成中文，再往後拉，露出整個標題。
 func forward(seconds float64) drawer {
 	c := open("menu")
-	const from, at = .4, 2.1
+	const from, at = ffAt, zhAt
 	near, mid, wide := aim(1.40, 385, 222), aim(1.60, 390, 232), aim(.98, 320, 200)
 	return func(f Frame, t float64, n int) {
 		lang, cam := "en", near.to(mid, t/at)
@@ -270,8 +270,7 @@ func macro(seconds float64) drawer {
 // 戰鬥：播到一半按暫停，那一行打亮，停著輪流換四種語言，再快轉打完。
 func combat(seconds float64) drawer {
 	c := open("combat")
-	const stop, each = 1.7, 1.25
-	resume := stop + each*float64(len(channels))
+	const stop, each, resume = pauseAt, pauseEach, pauseEnd
 	a, b, d := aim(1.02, 320, 200).turn(.12, 0, -.008), aim(1.95, 455, 150), aim(1.06, 320, 200)
 	return func(f Frame, t float64, n int) {
 		frame, cam := 12+t*FPS*.6, a.to(b, ease((t-.6)/1.3))
@@ -456,7 +455,7 @@ func toolbar(seconds float64) drawer {
 		at   float64
 		img  []float32
 		x, y float64 // 換成這張之前，游標點的位置
-	}{{0, load("tw"), 560, 420}, {1.1, load("cn"), 126, 18}, {2.2, load("ja"), 198, 18}, {3.3, load("ko"), 262, 18}, {4.4, load("en"), 334, 18}, {5.6, load("cheat"), 406, 18}}
+	}{{0, load("tw"), 560, 420}, {barClicks[0], load("cn"), 126, 18}, {barClicks[1], load("ja"), 198, 18}, {barClicks[2], load("ko"), 262, 18}, {barClicks[3], load("en"), 334, 18}, {barClicks[4], load("cheat"), 406, 18}}
 	last := len(steps) - 1
 	back := backdrop("menu", 100, Cam{z: .74, cx: .45, yaw: .3})
 	return func(f Frame, t float64, n int) {
@@ -510,7 +509,7 @@ func phone(seconds float64) drawer {
 		at   float64
 		img  []float32
 		x, y float64 // 換成這張之前，手指點的位置，截圖的座標是 2400×1080
-	}{{0, load("game"), 0, 0}, {1.5, load("tw"), 2200, 311}, {2.4, load("cn"), 1263, 272}, {3.3, load("ja"), 1567, 272}, {4.2, load("ko"), 1034, 409}}
+	}{{0, load("game"), 0, 0}, {phoneTaps[0], load("tw"), 2200, 311}, {phoneTaps[1], load("cn"), 1263, 272}, {phoneTaps[2], load("ja"), 1567, 272}, {phoneTaps[3], load("ko"), 1034, 409}}
 	back := backdrop("market", 120, Cam{z: .74, cx: -.45, yaw: -.3})
 	return func(f Frame, t float64, n int) {
 		copy(f, back)
@@ -575,23 +574,9 @@ func ending(seconds float64) drawer {
 		}
 		bases = append(bases, base)
 	}
-	order, cuts := []int{0, 1, 2, 3, 0}, []float64{0, 1.6, 3.0, 4.4, 5.8}
-	type piece struct {
-		s, lang string
-	}
-	rows := []struct {
-		parts []piece
-		k, y  int
-		at    float64
-		c     rgb
-	}{
-		{[]piece{{"繁體中文　", ""}, {"简体中文", ""}}, 2, 186, .5, rgb{1, .90, .42}},
-		{[]piece{{"日本語　", "ja"}, {"한국어　", ""}, {"免費下載", ""}}, 2, 220, 1.3, rgb{1, .90, .42}},
-		{[]piece{{"github.com/wicanr2/uukrul-cht", ""}}, 2, 256, 2.3, rgb{.60, .92, 1}},
-		{[]piece{{"不含原版遊戲，請自備合法取得的檔案", ""}}, 1, 292, 3.6, rgb{.92, .92, .92}},
-		{[]piece{{"譯文由 AI 翻譯，歡迎指正。原版沒有聲音，影片也沒有", ""}}, 1, 311, 4.4, rgb{.62, .62, .66}},
-	}
-	off := seconds - 1.1
+	order, cuts := []int{0, 1, 2, 3, 0}, endCuts
+	rows := endRows
+	off := seconds - offBefore
 	return func(f Frame, t float64, n int) {
 		k, in := onAir(cuts, t)
 		p := append([]float32(nil), bases[order[k]]...)
@@ -599,7 +584,7 @@ func ending(seconds float64) drawer {
 			snow(p, n, 0, 182)
 		}
 		for _, r := range rows {
-			left, x := int((t-r.at)*26), 0
+			left, x := int((t-r.at)*typeSpeed), 0
 			for _, q := range r.parts {
 				x += textIn(fontOf(q.lang), q.s, r.k).w
 			}

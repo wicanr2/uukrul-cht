@@ -80,7 +80,7 @@ func onAir(cuts []float64, t float64) (k int, in float64) {
 // zap 標題畫面停著，一台一台轉過去。
 func zap(seconds float64) drawer {
 	c := open("menu")
-	cuts := []float64{0, 1.7, 3.3, 4.9}
+	cuts := zapCuts
 	lines := []string{"這一次，不只有繁體中文", "也有简体中文", "日本語でも遊べます", "한국어로도 즐길 수 있습니다"}
 	a, b := aim(.98, 320, 200), aim(1.10, 330, 205).turn(-.05, 0, 0)
 	return func(f Frame, t float64, n int) {

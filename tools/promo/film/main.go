@@ -5,6 +5,7 @@
 //	film list                          鏡頭數、總長與每個鏡頭的秒數
 //	film shot <編號> <輸出.mp4>        算一個鏡頭
 //	film still <編號> <秒> <輸出.png>  取一格
+//	film sound <曲子目錄> <輸出.f32>   排出整支影片的聲音
 //
 // 畫面取自 tools/promo/record.sh 錄下的 PNG（/promo/<片段>/film/），字用 GNU Unifont（/font.hex，日文是 /font-ja.hex）。
 // 手法：映像管的弧面、掃描線、三色條、輝光與滾動暗帶；推軌、搖攝、微距、失焦轉合焦、停格打光、電視牆；
@@ -39,6 +40,13 @@ func run(args []string) error {
 			fmt.Printf("%02d %.1f %s\n", i, s.seconds, s.name)
 		}
 		return nil
+	}
+	if len(args) == 3 && args[0] == "sound" {
+		s, err := soundtrack(args[1])
+		if err != nil {
+			return err
+		}
+		return saveSound(args[2], s)
 	}
 	if len(args) < 3 {
 		return fmt.Errorf("用法：film list | shot <編號> <輸出> | still <編號> <秒> <輸出>")

@@ -51,6 +51,7 @@
     {"id": "touch", "title": "觸控操作", "status": "done", "priority": "P1", "docs": "docs/spec/016-touch.md", "acceptance": "點畫面上的字、方向盤、按鈕與螢幕鍵盤可以玩完規格 016 的驗收路徑"},
     {"id": "promo", "title": "推廣影片", "status": "done", "priority": "P1", "acceptance": "原版實際執行的錄影，復古遊戲的拍攝手法（映像管、錄影帶、微距、停格、電視牆），1920x1080，逐鏡頭看過；不含謎題答案與結局"},
     {"id": "promo-langs", "title": "推廣影片加上語言切換，簡體、日文、韓文入鏡", "status": "done", "priority": "P1", "acceptance": "1.1.0 影片 114 秒、1920x1080，逐鏡頭看過；轉台、停格、並排、工具列、手機都換過四種語言；不含謎題答案與結局。字幕的數字有紀錄可查"},
+    {"id": "promo-sound", "title": "推廣影片加上配樂與音效", "status": "done", "priority": "P1", "depends_on": ["promo-langs"], "acceptance": "使用者選定 CC0 配樂加電視音效。音效與畫面讀同一份時間點，27 個裡有 25 個量得到落點；整體 -16 LUFS、峰值 -1.5 dB。片尾與發行說明寫明原版沒有聲音與曲子出處。沒有人工試聽"},
     {"id": "picture-text", "title": "圖裡的英文字換成中文", "status": "done", "priority": "P2", "needs_user": false, "docs": "docs/spec/018-pictures.md", "acceptance": "標題畫面、片頭、羅盤四個方向、SEARCH 在原版畫面上是中文，範圍以外的像素不變，簡體也相同"},
     {"id": "settings-ui", "title": "工具列：在介面上選語言", "status": "done", "priority": "P1", "docs": "docs/spec/019-settings-ui.md", "acceptance": "遊戲中切換繁簡與原版，畫面與一開始就用那個語言逐點相同，原版狀態不變；重開後沿用；手機在設定視窗切換"},
     {"id": "cheats", "title": "作弊選項", "status": "done", "priority": "P1", "docs": "docs/spec/020-cheats.md", "acceptance": "不會受傷、食物全滿、點數用不完、加錢都在原版上生效並存檔；全部關著時原版狀態不變"},
