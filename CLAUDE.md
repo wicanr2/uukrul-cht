@@ -27,6 +27,7 @@ bash tools/package/test.sh linux <包>        # 用做好的包冷開機
 bash tools/ios_local.sh                      # 在本機試編 iPhone 版，只抓編譯與連結的錯，推送前先跑
 bash tools/package.sh 1.0.0 ios              # iPhone 的 .ipa，執行檔要先從 CI 取回，見 docs/spec/022
 bash tools/promo/record.sh && bash tools/promo/make.sh   # 錄片段、合成推廣影片；只錄一段一種語言寫成 record.sh menu:ja，只重做聲音寫成 make.sh 1.1.0 sound
+bash tools/promo/voice.sh say|check [句號…]   # 合成旁白、用語音辨識核對；稿子在 tools/promo/narration.tsv
 bash tools/dosbox_oracle.sh [v|e]            # DOSBox 跑原版，供 tools/compare.py 對拍
 bash tools/shots.sh [名稱…]                  # 重拍 README 的遊戲畫面
 bash tools/probe.sh export                   # dosgolem 副本的提交匯出成修補檔

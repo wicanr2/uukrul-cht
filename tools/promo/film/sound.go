@@ -5,12 +5,15 @@ package main
 import (
 	"bufio"
 	"encoding/binary"
+	"fmt"
 	"math"
 	"os"
+	"strconv"
+	"strings"
 )
 
 // 原版遊戲沒有聲音（docs/re/006）。這裡的配樂是 CC0 的曲子，來源見 tools/promo/make.sh；
-// 音效是影片裡那台電視、錄影機與滑鼠的聲音，由程式產生，不是遊戲音效。
+// 音效是影片裡那台電視、錄影機與滑鼠的聲音，由程式產生，不是遊戲音效。旁白由 tools/promo/voice.sh 合成。
 const rate = 48000
 
 type stereo [][2]float32
@@ -168,11 +171,11 @@ func (m stereo) muffle(from, to float64) {
 	}
 }
 
-// duck 把音樂壓低，讓短音效聽得清楚。
-func (m stereo) duck(from, to, level float64) {
-	for i := max(at(from-.03), 0); i < at(to+.05) && i < len(m); i++ {
+// duck 把一段壓低，讓蓋在上面的聲音聽得清楚。ramp 是前後各用多久退下與回來。
+func (m stereo) duck(from, to, level, ramp float64) {
+	for i := max(at(from-ramp), 0); i < at(to+ramp) && i < len(m); i++ {
 		t := float64(i) / rate
-		k := ease((t-from+.03)/.03) * ease((to+.05-t)/.05)
+		k := ease((t-from+ramp)/ramp) * ease((to+ramp-t)/ramp)
 		g := float32(1 - (1-level)*k)
 		m[i][0] *= g
 		m[i][1] *= g
@@ -223,7 +226,7 @@ func soundtrack(dir string) (stereo, error) {
 	fx.noise(seek, change-seek, .10, 500, 5000, flat)
 	fx.clunk(change)
 	burstAt := func(t float64) {
-		bed.duck(t, t+burst, .15)
+		bed.duck(t, t+burst, .15, .04)
 		fx.static(t)
 	}
 	for _, t := range zapCuts[1:] {
@@ -250,7 +253,7 @@ func soundtrack(dir string) (stereo, error) {
 	}
 	for _, t := range phoneTaps {
 		tap := start("手機") + t - .1
-		bed.duck(tap, tap+.08, .45)
+		bed.duck(tap, tap+.08, .45, .04)
 		fx.tap(tap)
 	}
 	for _, t := range endCuts[1:] {
@@ -268,10 +271,47 @@ func soundtrack(dir string) (stereo, error) {
 	fx.powerOff(off)
 	fx.noise(on, off-on, .006, 800, 9000, flat) // 帶子的底噪
 
+	said, err := narrate(dir, bed, fx)
+	if err != nil {
+		return nil, err
+	}
 	for i := range bed {
 		for c := range 2 {
-			bed[i][c] += fx[i][c]
+			bed[i][c] += fx[i][c] + said[i][c]
 		}
 	}
 	return bed, nil
+}
+
+// narrate 照 narration.tsv 把旁白放到各鏡頭，說話時把配樂與音效壓低。
+// 旁白超出給它的時間就報錯，不讓它拖到下一個鏡頭。
+func narrate(dir string, bed, fx stereo) (stereo, error) {
+	raw, err := os.ReadFile("/narration.tsv")
+	if err != nil {
+		return nil, err
+	}
+	said := make(stereo, len(bed))
+	for n, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+		f := strings.Split(line, "\t")
+		from, err1 := strconv.ParseFloat(f[1], 64)
+		to, err2 := strconv.ParseFloat(f[2], 64)
+		if err1 != nil || err2 != nil {
+			return nil, fmt.Errorf("narration.tsv 第 %d 句的時間不對", n)
+		}
+		v, err := loadSound(fmt.Sprintf("%s/voice-%02d.f32", dir, n))
+		if err != nil {
+			return nil, err
+		}
+		start, seconds := shotAt(f[0])
+		length := float64(len(v)) / rate
+		if from+length > to+.05 || to > seconds {
+			return nil, fmt.Errorf("第 %d 句 %.2f 秒，放不進 %s 的 %.2f 到 %.2f 秒", n, length, f[0], from, to)
+		}
+		t := start + from
+		fmt.Printf("%02d %6.2f 到 %6.2f %s\n", n, t, t+length, f[3])
+		bed.duck(t, t+length, .28, .22)
+		fx.duck(t, t+length, .55, .10)
+		said.music(v, t, t+length, 1, .005, .02)
+	}
+	return said, nil
 }
