@@ -107,9 +107,9 @@ code:UUKRUL.OVR:7A71	but fails	하지만 실패했다	part
 code:UUKRUL.OVR:7A7B	^ touches 	^이(가) →에게 손을 댔다	part	
 code:UUKRUL.OVR:7A86	and it drains] experience!	, 하지만 도리어 ] 경험치를 빼앗겼다!	part	
 code:UUKRUL.OVR:7AA1	^ lays hands on 	^이(가) →에게 손을 얹어	part	
-code:UUKRUL.OVR:7AB2	and drains it of 	 	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	생명을 빨아들여 	part	
 code:UUKRUL.OVR:7AC4	 hit points	의 피해	part	
-code:UUKRUL.OVR:7AD0	and kills it	, 숨통을 끊었다	part	
+code:UUKRUL.OVR:7AD0	and kills it	숨통을 끊었다	part	
 code:UUKRUL.OVR:7ADD	, 	, 	part	
 code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
 code:UUKRUL.OVR:7F86	 strikes at the Elemental	이(가) 정령을 공격	part	

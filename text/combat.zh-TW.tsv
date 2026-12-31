@@ -106,10 +106,10 @@ code:UUKRUL.OVR:7A5F	^ tries to drain 	^試圖吸取	part
 code:UUKRUL.OVR:7A71	but fails	但失敗了	part	
 code:UUKRUL.OVR:7A7B	^ touches 	^碰觸	part	
 code:UUKRUL.OVR:7A86	and it drains] experience!	結果反被吸走]經驗！	part	
-code:UUKRUL.OVR:7AA1	^ lays hands on 	^把手按在	part	
-code:UUKRUL.OVR:7AB2	and drains it of 	身上，吸走 	part	
+code:UUKRUL.OVR:7AA1	^ lays hands on 	^伸手按住	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	吸走生命，造成 	part	
 code:UUKRUL.OVR:7AC4	 hit points	 點傷害	part	
-code:UUKRUL.OVR:7AD0	and kills it	，殺死了牠	part	
+code:UUKRUL.OVR:7AD0	and kills it	殺死了牠	part	
 code:UUKRUL.OVR:7ADD	, 	，	part	
 code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
 code:UUKRUL.OVR:7F86	 strikes at the Elemental	攻擊元素精靈	part	

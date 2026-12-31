@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chun-Yu Wang <wicanr2@gmail.com>
+Date: Thu, 31 Dec 2026 16:48:29 +0800
+Subject: [PATCH 45/45] =?UTF-8?q?uukrul=EF=BC=9A=E6=89=93=E5=AE=8C?=
+ =?UTF-8?q?=E4=BB=97=E7=9A=84=E5=AF=B6=E7=89=A9=E5=90=8D=E7=A8=B1=E5=8F=AF?=
+ =?UTF-8?q?=E4=BB=A5=E9=A1=AF=E7=A4=BA=E8=AD=AF=E6=96=87?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+原版把冠詞、物品名與冒號拼成一段，印在 x=185。這一欄先前沒有登記，名稱留著英文。
+另外補上「殺死」與「按手攻擊」句子的測試，兩段譯文不能都帶逗號。
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ apps/uukrul/combat_test.go | 90 +++++++++++++++++++++++++++++++++++++-
+ apps/uukrul/live.go        |  2 +
+ 2 files changed, 91 insertions(+), 1 deletion(-)
+
+diff --git a/apps/uukrul/combat_test.go b/apps/uukrul/combat_test.go
+index ade2b2db..acca5be6 100644
+--- a/apps/uukrul/combat_test.go
++++ b/apps/uukrul/combat_test.go
+@@ -1,6 +1,11 @@
+ package uukrul
+ 
+-import "testing"
++import (
++	"os"
++	"path/filepath"
++	"regexp"
++	"testing"
++)
+ 
+ // 規格 010：戰況句子由片段拼成，整句拆得完才翻。
+ 
+@@ -114,3 +119,86 @@ func TestWeaponSummary(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// textCatalog 讀正式的譯文。目錄沒有掛進來就略過。
++func textCatalog(t *testing.T, pattern string) Catalog {
++	t.Helper()
++	paths, err := filepath.Glob(pattern)
++	if err != nil || len(paths) == 0 {
++		t.Skip("沒有譯文 " + pattern)
++	}
++	var files [][]byte
++	for _, p := range paths {
++		b, err := os.ReadFile(p)
++		if err != nil {
++			t.Fatal(err)
++		}
++		files = append(files, b)
++	}
++	c, err := LoadCatalog(files...)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return c
++}
++
++// TestKillSentences：原版把 `, ` 與 `and kills it` 分兩段接起來，兩段的譯文不能都帶逗號（規格 010 §1）。
++// 按手攻擊的三段取自 UUKRUL.OVR 檔案位移 7DD7 至 7E49 的程式。
++func TestKillSentences(t *testing.T) {
++	sentences := []string{
++		"^ swings at a Rat, and kills it",
++		"^ lays hands on the Rat, and drains it of 5 hit points",
++		"^ lays hands on the Rat, and kills it",
++	}
++	zh := textCatalog(t, "/text/*.zh-TW.tsv")
++	for i, want := range []string{"^揮向老鼠，殺死了牠。", "^伸手按住老鼠，吸走生命，造成 5 點傷害。", "^伸手按住老鼠，殺死了牠。"} {
++		if got, _ := zh.FindMessage(sentences[i]); got != want {
++			t.Errorf("%q：%q，預期 %q", sentences[i], got, want)
++		}
++	}
++	doubled := regexp.MustCompile(`[，、,]\s*[，、,]|\s\s`)
++	for _, pattern := range []string{"/text-zh-CN/*.zh-CN.tsv", "/text-ja/*.ja.tsv", "/text-ko/*.ko.tsv"} {
++		c := textCatalog(t, pattern)
++		for _, text := range sentences {
++			if got, ok := c.FindMessage(text); !ok || doubled.MatchString(got) {
++				t.Errorf("%s %q：%q", pattern, text, got)
++			}
++		}
++	}
++}
++
++// TestTreasureName：打完仗的寶物欄把冠詞、物品名與冒號拼成一段印在 x=185（UUKRUL.OVR 檔案位移 BF57），y 不固定。
++func TestTreasureName(t *testing.T) {
++	for _, c := range []struct {
++		text    string
++		x, y    uint16
++		chinese bool
++	}{
++		{"A dagger:", 185, 88, true}, {"Some pills:", 185, 88, true}, {"The dagger:", 185, 72, true},
++		{"A dagger:", 168, 88, false}, {"A gadget:", 185, 88, false}, {"Dagger", 38, 6, false},
++	} {
++		font := testFont()
++		font.Glyphs['：'], font.Glyphs['：'+rightHalf] = make([]byte, 16), make([]byte, 16)
++		live := NewLive(font, treasureCatalog(t))
++		if got := printed(live, newPrintCall(c.text, c.x, c.y), c.x+47); got != c.chinese {
++			t.Errorf("%q (%d,%d)：中文=%v，預期 %v", c.text, c.x, c.y, got, c.chinese)
++		} else if got && stampText(live) != "開：" {
++			t.Errorf("%q 顯示 %q", c.text, stampText(live))
++		}
++	}
++	for pattern, want := range map[string]string{"/text/*.zh-TW.tsv": "匕首：", "/text-ja/*.ja.tsv": "短剣：", "/text-ko/*.ko.tsv": "단검:"} {
++		if got, _ := textCatalog(t, pattern).FindMessage("A dagger:"); got != want {
++			t.Errorf("%s：%q，預期 %q", pattern, got, want)
++		}
++	}
++}
++
++func treasureCatalog(t *testing.T) Catalog {
++	t.Helper()
++	c, err := LoadCatalog([]byte(header + "code:A:1\tA \t\tpart\t\ncode:A:2\tSome \t\tpart\t\ncode:A:3\tThe \t\tpart\t\ncode:A:4\t:\t：\tpart\t\n" +
++		"item:1:base\tdagger\t開\tdraft\t\nitem:2:base\tpills\t開\tdraft\t\n"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	return c
++}
+diff --git a/apps/uukrul/live.go b/apps/uukrul/live.go
+index 588d7e99..d78a6dc5 100644
+--- a/apps/uukrul/live.go
++++ b/apps/uukrul/live.go
+@@ -290,6 +290,8 @@ func isItemField(p Print) bool {
+ 		return p.Y >= 53 && (p.Y-53)%9 == 0
+ 	case 193: // 鍛造場
+ 		return p.Y >= titleY
++	case 185: // 打完仗的寶物，前面帶冠詞，後面帶冒號
++		return true
+ 	case 195: // 賢者書房
+ 		return p.Y >= 55 && (p.Y-55)%9 == 0
+ 	}

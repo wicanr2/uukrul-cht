@@ -107,9 +107,9 @@ code:UUKRUL.OVR:7A71	but fails	だが失敗した	part
 code:UUKRUL.OVR:7A7B	^ touches 	^が→に触れた	part	
 code:UUKRUL.OVR:7A86	and it drains] experience!	、だが逆に]経験を奪われた！	part	
 code:UUKRUL.OVR:7AA1	^ lays hands on 	^が→に手を当て	part	
-code:UUKRUL.OVR:7AB2	and drains it of 	、	part	
+code:UUKRUL.OVR:7AB2	and drains it of 	命を吸い取って 	part	
 code:UUKRUL.OVR:7AC4	 hit points	 ダメージ	part	
-code:UUKRUL.OVR:7AD0	and kills it	、とどめを刺した	part	
+code:UUKRUL.OVR:7AD0	and kills it	とどめを刺した	part	
 code:UUKRUL.OVR:7ADD	, 	、	part	
 code:UUKRUL.OVR:7AE0	| lays hands upon*, to heal] wounds		skip	* 的意思沒有查清，先留英文
 code:UUKRUL.OVR:7F86	 strikes at the Elemental	が精霊を攻撃	part	

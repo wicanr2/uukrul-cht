@@ -67,6 +67,9 @@
     {"id": "lang-names", "title": "用日文與韓文輸入隊員名", "status": "done", "priority": "P1", "depends_on": ["lang-core"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "真正的輸入法打出名字並存檔，重開後還在"},
     {"id": "lang-survey", "title": "日文與韓文在原版裡逐則印過", "status": "done", "priority": "P1", "depends_on": ["lang-text", "lang-ui"], "docs": "docs/spec/024-japanese-korean.md", "acceptance": "訊息表、各關走訪、劇本場合都沒有留英文；戰況語序正確"},
     {"id": "lang-package", "title": "五個平台的包加上日文與韓文", "status": "done", "priority": "P1", "depends_on": ["lang-survey"], "docs": "docs/spec/015-packages.md", "acceptance": "各平台的包都有四種譯文與兩份字型，檢查過沒有原版檔案；README 有日文與韓文說明"},
-    {"id": "release-1.1.0", "title": "GitHub Release v1.1.0：加上日文與韓文的五個公開版", "status": "done", "priority": "P1", "docs": "docs/spec/015-packages.md", "acceptance": "使用者同意後於 2026-12-29 發布。五個包沒有原版檔案，下載回來雜湊相符，未登入也下載得到；Linux、Windows（Wine）、Android 模擬器用發布的檔案測過；實機未測，日韓譯文沒有母語人士看過，都寫在發行說明"}
+    {"id": "release-1.1.0", "title": "GitHub Release v1.1.0：加上日文與韓文的五個公開版", "status": "done", "priority": "P1", "docs": "docs/spec/015-packages.md", "acceptance": "使用者同意後於 2026-12-29 發布。五個包沒有原版檔案，下載回來雜湊相符，未登入也下載得到；Linux、Windows（Wine）、Android 模擬器用發布的檔案測過；實機未測，日韓譯文沒有母語人士看過，都寫在發行說明"},
+    {"id": "combat-kill-comma", "title": "戰況「殺死了牠」前面多一個逗號", "status": "done", "priority": "P1", "docs": "docs/spec/010-combat.md", "acceptance": "四種語言的殺死、按手攻擊句子都只有一個逗號"},
+    {"id": "combat-treasure-name", "title": "打完仗的寶物名稱留著英文", "status": "done", "priority": "P1", "docs": "docs/spec/009-places-and-item-names.md", "acceptance": "寶物欄的 A dagger: 顯示成匕首：，別的位置與沒有譯名的不變"},
+    {"id": "promo-play", "title": "推廣影片加上一段實際遊玩", "status": "done", "priority": "P2", "acceptance": "繁體中文，從探索、遇敵、施法到撿寶物一次玩完；畫面顯示按了哪個鍵；有旁白，並從成品聽寫核對"}
   ]
 }

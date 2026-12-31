@@ -156,7 +156,7 @@ code:UUKRUL.LIB:68A7	.		skip	標點
 code:UUKRUL.OVR:21DE	:		skip	標點
 code:UUKRUL.OVR:8F7B	:		skip	標點
 code:UUKRUL.OVR:9BD5	:		skip	標點
-code:UUKRUL.OVR:BD71	:		skip	標點
+code:UUKRUL.OVR:BD71	:	：	part	寶物名稱後面的冒號
 code:UUKRUL.OVR:EA3E	:		skip	標點
 code:UUKRUL.OVR:F0A7	:		skip	標點
 code:UUKRUL.OVR:14A04	:		skip	標點
