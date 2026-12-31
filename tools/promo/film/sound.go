@@ -204,6 +204,8 @@ func soundtrack(dir string) (stereo, error) {
 	on, change := start("開機")+onAt, start("快轉換成中文")+zhAt
 	seek := start("快轉換成中文") + ffAt
 	walk, fight, sage, name, end := start("走進迷宮"), start("戰鬥停格"), start("四台並排"), start("取名"), start("結尾")
+	live := start("實玩：探索")
+	during := func(frame float64) float64 { return live + playTime(frame) } // 實際遊玩的某一格在影片的第幾秒
 	resume, off := fight+pauseEnd, total-offBefore
 
 	// 配樂。每首照量到的響度調到差不多大
@@ -213,7 +215,12 @@ func soundtrack(dir string) (stereo, error) {
 	bed.music(title, change, walk+.3, .42, .02, .5)
 	bed.music(song["rpgchip06_dungeon"], walk, fight+.2, .46, .15, .3)
 	bed.music(song["rpgchip13_battle_1"], fight, sage+.2, .62, .02, .3)
-	bed.music(song["rpgchip07_the_shrine_of_mysteries"], sage, name+.3, .44, .15, .5)
+	bed.music(song["rpgchip07_the_shrine_of_mysteries"], sage, live+.3, .44, .15, .5)
+	bed.music(song["rpgchip06_dungeon"], live, during(1084)+.2, .46, .15, .2)
+	bed.music(song["rpgchip13_battle_1"], during(1084), during(skipFrom), .54, .02, .1)
+	bed.scrub(song["rpgchip13_battle_1"], during(skipFrom), during(skipTo), 40, 7, .20)
+	bed.music(song["rpgchip13_battle_1"][at(60):], during(skipTo), during(winAt)+.2, .54, .05, .3)
+	bed.music(song["rpgchip06_dungeon"], during(winAt), name+.3, .46, .3, .5)
 	bed.music(song["rpgchip11_airship"], name, end+.2, .38, .1, .4)
 	bed.music(title, end, off, .42, .02, .08)
 	bed.muffle(fight+pauseAt, resume)
@@ -238,6 +245,15 @@ func soundtrack(dir string) (stereo, error) {
 	}
 	fx.clunk(resume)
 	fx.noise(resume, sage-resume, .06, 500, 5000, flat)
+	keys, _, _ := scene("play")
+	for i, k := range keys {
+		if k.frame >= playFrom && (k.frame < skipFrom || k.frame > skipTo) {
+			fx.key(during(float64(k.frame)), i)
+		}
+	}
+	fx.clunk(during(skipFrom) - .05)
+	fx.noise(during(skipFrom), skipSeconds, .08, 500, 5000, flat)
+	fx.clunk(during(skipTo))
 	_, naming := shotAt("取名")
 	for k := range 3 {
 		t := name + naming/3*float64(k)

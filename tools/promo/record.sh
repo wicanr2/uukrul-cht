@@ -25,9 +25,11 @@ declare -A scene=(
     [shop]="-party hobbit -at 1:7:6:3 -script $boot,560:p,790:w,884:b -frames 1180 -film 780:1180:2"
     [mausoleum]="-party game -at 1:16:13:2 -script $boot,560:p,790:w -frames 1140 -film 780:1140:2"
     [station]="-party hobbit -at 14:1:5:0 -script $boot,560:p,790:w -frames 1140 -film 780:1140:2"
+    # 實際遊玩：走路、遇到老鼠、移動、攻擊、施法、自動戰鬥、撿寶物，一次玩完。戰況只跟動作順序有關，改時間不會變
+    [play]="-party hobbit -at 0:7:0:0 -script $boot,560:p,800:w,838:w,876:w,914:w,952:a,990:w,1028:a,1066:w,1421:d,1486:Enter,1601:s,1901:s,2246:p,2306:c,2340:a,2352:m,2364:r,2376:a,2388:s,2412:Enter,2530:c,2856:Escape,2900:a,4570:Enter,4650:4 -frames 4800 -film 780:4800:2"
     [profile]="-party hobbit -script $boot,560:p,760:e,820:3,920:i -frames 1140 -film 740:1140:2"
 )
-order=(title menu walk market combat sage choice rune name drawing sanctuary shop mausoleum station profile name-ja:ja name-ko:ko
+order=(title menu walk market combat sage choice rune name drawing sanctuary shop mausoleum station profile play name-ja:ja name-ko:ko
     {menu,combat,sage}:{cn,ja,ko} {sanctuary,drawing,walk}:cn {shop,market,station}:ja {mausoleum,profile,choice}:ko)
 for d in "$work/original/drkhrtuu" "$work/bin" "$work/font" "$root/text" "$work/text-zh-CN" "$root/text/ja" "$root/text/ko"; do test -d "$d" || { echo "缺少 $d" >&2; exit 1; }; done
 (($#)) && order=("$@")
@@ -48,7 +50,8 @@ record() {
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/original/drkhrtuu:/orig:ro" \
         -v "$work/bin:/b:ro" -v "$root/text:/text:ro" -v "$work/text-zh-CN:/text-zh-CN:ro" -v "$root/text/ja:/text-ja:ro" -v "$root/text/ko:/text-ko:ro" -v "$work/font:/font:ro" -v "$out:/out" python:3.12-slim \
         /b/uukrul-trace -original /orig -save /tmp/save -text "$text" -lang "$lang" -font /font/uukrul-zh-TW.golemfnt -out /out ${scene[$name]} >"$out/trace.txt" 2>&1
-    if [[ -n $lang ]]; then find "$out/film" -name 'en-*.png' -delete; fi
+    if [[ -n $lang || $name == play ]]; then find "$out/film" -name 'en-*.png' -delete; fi
+    echo "${scene[$name]}" >"$out/scene.txt" # 分鏡程式從這裡知道按了哪些鍵
     echo "$dir $(find "$out/film" -name 'zh-*.png' | wc -l) 格"
 }
 while ((${#order[@]})); do # 一次三個，每個一顆核心

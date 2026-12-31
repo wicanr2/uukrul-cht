@@ -24,7 +24,7 @@ box() { # <名稱> <指令…>
         --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOTOOLCHAIN=local -e GOAMD64=v3 -v "$root/tools/promo/film:/src:ro" -v "$root/tools/promo/narration.tsv:/narration.tsv:ro" \
         -v "$work/promo:/promo" -v "$out:/out" -v "$work/font/unifont_t-17.0.05.hex:/font.hex:ro" -v "$work/font/unifont_jp-17.0.05.hex:/font-ja.hex:ro" kol-media:1.26.7-ebiten2.9.9-20261209-r1 "${@:2}"
 }
-shot() { limit=900 box "shot$1" /promo/film-bin shot "$1" "/promo/shots/$(printf %02d "$1").mp4" && echo "鏡頭 $1"; }
+shot() { limit=1500 box "shot$1" /promo/film-bin shot "$1" "/promo/shots/$(printf %02d "$1").mp4" && echo "鏡頭 $1"; }
 export -f box shot
 export root work out
 
