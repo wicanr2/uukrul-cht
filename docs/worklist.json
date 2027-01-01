@@ -71,6 +71,7 @@
     {"id": "combat-kill-comma", "title": "戰況「殺死了牠」前面多一個逗號", "status": "done", "priority": "P1", "docs": "docs/spec/010-combat.md", "acceptance": "四種語言的殺死、按手攻擊句子都只有一個逗號"},
     {"id": "combat-treasure-name", "title": "打完仗的寶物名稱留著英文", "status": "done", "priority": "P1", "docs": "docs/spec/009-places-and-item-names.md", "acceptance": "寶物欄的 A dagger: 顯示成匕首：，別的位置與沒有譯名的不變"},
     {"id": "promo-play", "title": "推廣影片加上一段實際遊玩", "status": "done", "priority": "P2", "acceptance": "繁體中文，從探索、遇敵、施法到撿寶物一次玩完；畫面顯示按了哪個鍵；有旁白，並從成品聽寫核對"},
-    {"id": "promo-female-voice", "title": "推廣影片的旁白改用女聲", "status": "done", "priority": "P2", "depends_on": ["promo-voice", "promo-play"], "acceptance": "24 句都用同一個女聲，在自己的鏡頭內說完；音高在女聲音域；從成品逐句聽寫核對。口音與語氣沒有人試聽"}
+    {"id": "promo-female-voice", "title": "推廣影片的旁白改用女聲", "status": "done", "priority": "P2", "depends_on": ["promo-voice", "promo-play"], "acceptance": "24 句都用同一個女聲，在自己的鏡頭內說完；音高在女聲音域；從成品逐句聽寫核對。口音與語氣沒有人試聽"},
+    {"id": "release-1.1.1", "title": "GitHub Release v1.1.1：修正戰況與寶物名稱的譯文", "status": "done", "priority": "P1", "depends_on": ["combat-kill-comma", "combat-treasure-name", "promo-female-voice"], "docs": "docs/spec/015-packages.md", "acceptance": "使用者同意後於 2027-01-01 發布。五個包沒有原版檔案，下載回來雜湊相符，未登入也下載得到；Linux、Windows（Wine）、Android 模擬器用發布的檔案測過；實機未測，寫在發行說明"}
   ]
 }
